@@ -20,6 +20,8 @@ public class UmaSkill{
     private final SoundEvent sound;
     private final ResourceLocation upperSkill;
     private final boolean inheritable;
+    private final SkillRarity rarity;
+    private final boolean sold;
     private String descriptionId;
 
     public static final ResourceKey<Registry<UmaSkill>> REGISTRY_KEY = ResourceKey
@@ -33,6 +35,18 @@ public class UmaSkill{
         this.sound = builder.sound;
         this.upperSkill = builder.upperSkill;
         this.inheritable = builder.inheritable;
+        this.rarity = builder.rarity != null ? builder.rarity : SkillRarity.ofLevel(builder.level);
+        this.sold = builder.sold;
+    }
+
+    /** Whether trainers sell its book (not the computer runners' own skills, nor ones got some other way). */
+    public boolean isSold() {
+        return sold;
+    }
+
+    /** Which frame and fire it gets: by its level unless it was said. */
+    public SkillRarity getRarity() {
+        return rarity;
     }
 
     public SkillType getType() {
@@ -106,6 +120,8 @@ public class UmaSkill{
         private SoundEvent sound = SoundEvents.PLAYER_ATTACK_SWEEP;
         private ResourceLocation upperSkill;
         private boolean inheritable = true;
+        private SkillRarity rarity;
+        private boolean sold = true;
         public Builder type(SkillType type) {
             this.type = type;
             return this;
@@ -131,6 +147,18 @@ public class UmaSkill{
             return this;
         }
         
+        /** A rarity other than its level's (an evolved skill). */
+        public Builder rarity(SkillRarity rarity) {
+            this.rarity = rarity;
+            return this;
+        }
+
+        /** Trainers don't sell its book. */
+        public Builder notSold() {
+            this.sold = false;
+            return this;
+        }
+
         public Builder nonInheritable() {
             this.inheritable = false;
             return this;

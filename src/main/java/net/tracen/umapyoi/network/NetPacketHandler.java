@@ -5,6 +5,16 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.tracen.umapyoi.Umapyoi;
+import net.tracen.umapyoi.race.RaceAccountPayload;
+import net.tracen.umapyoi.race.RaceBetPayload;
+import net.tracen.umapyoi.race.RaceLivePayload;
+import net.tracen.umapyoi.race.RaceMeetingPayload;
+import net.tracen.umapyoi.race.RaceOddsPayload;
+import net.tracen.umapyoi.race.RaceGatePayload;
+import net.tracen.umapyoi.race.RaceNoticePayload;
+import net.tracen.umapyoi.race.RacePlayerSkillPayload;
+import net.tracen.umapyoi.race.RaceSkillPayload;
+import net.tracen.umapyoi.race.RaceStatePayload;
 
 @EventBusSubscriber(modid = Umapyoi.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class NetPacketHandler {
@@ -32,6 +42,56 @@ public class NetPacketHandler {
                          EmptyResultPacket.TYPE,
                          EmptyResultPacket.STREAM_CODEC,
                          EmptyResultPacket::handle
+                 )
+                 .playToClient(
+                         RaceStatePayload.TYPE,
+                         RaceStatePayload.STREAM_CODEC,
+                         RaceStatePayload::handle
+                 )
+                 .playToClient(
+                         RaceGatePayload.TYPE,
+                         RaceGatePayload.STREAM_CODEC,
+                         RaceGatePayload::handle
+                 )
+                 .playToClient(
+                         RaceNoticePayload.TYPE,
+                         RaceNoticePayload.STREAM_CODEC,
+                         RaceNoticePayload::handle
+                 )
+                 .playToClient(
+                         RacePlayerSkillPayload.TYPE,
+                         RacePlayerSkillPayload.STREAM_CODEC,
+                         RacePlayerSkillPayload::handle
+                 )
+                 .playToClient(
+                         RaceSkillPayload.TYPE,
+                         RaceSkillPayload.STREAM_CODEC,
+                         RaceSkillPayload::handle
+                 )
+                 .playToClient(
+                         RaceMeetingPayload.TYPE,
+                         RaceMeetingPayload.STREAM_CODEC,
+                         RaceMeetingPayload::handle
+                 )
+                 .playToClient(
+                         RaceLivePayload.TYPE,
+                         RaceLivePayload.STREAM_CODEC,
+                         RaceLivePayload::handle
+                 )
+                 .playToClient(
+                         RaceAccountPayload.TYPE,
+                         RaceAccountPayload.STREAM_CODEC,
+                         RaceAccountPayload::handle
+                 )
+                 .playToClient(
+                         RaceOddsPayload.TYPE,
+                         RaceOddsPayload.STREAM_CODEC,
+                         RaceOddsPayload::handle
+                 )
+                 .playToServer(
+                         RaceBetPayload.TYPE,
+                         RaceBetPayload.STREAM_CODEC,
+                         RaceBetPayload::handle
                  );
     }
 }

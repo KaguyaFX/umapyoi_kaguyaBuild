@@ -10,10 +10,13 @@ import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.api.UmapyoiAPI;
+import net.tracen.umapyoi.career.CareerState;
+import net.tracen.umapyoi.career.UmaCareerData;
 import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.registry.races.field.RaceField;
@@ -32,6 +35,8 @@ import static net.tracen.umapyoi.registry.races.field.RaceFieldRegistry.CONST_AD
 public class Race {
     public static final ResourceKey<Registry<Race>> REGISTRY_KEY = ResourceKey
             .createRegistryKey(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "races"));
+    /** The zodiac cups, the Major Matches after URA Finals (for the achievement for winning one). */
+    public static final TagKey<Race> ZODIAC_CUPS = TagKey.create(REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "zodiac_cups"));
 
     public static Codec<Race> CODEC = RecordCodecBuilder.create(instance -> instance
             .group(
@@ -49,7 +54,8 @@ public class Race {
                     Codec.BOOL.optionalFieldOf("exclusive", true).forGetter(Race::exclusive),
                     Codec.INT.optionalFieldOf("later_then", 0).forGetter(Race::laterThen),
                     ResourceLocation.CODEC.listOf().optionalFieldOf("after_race", List.of()).forGetter((r) -> r.afterRace.stream().toList()),
-                    Codec.STRING.optionalFieldOf("texture_predicate_override").forGetter(r -> Optional.ofNullable(r.texturePredicateOverride))
+                    Codec.STRING.optionalFieldOf("texture_predicate_override").forGetter(r -> Optional.ofNullable(r.texturePredicateOverride)),
+                    RaceDifficulty.CODEC.optionalFieldOf("difficulty", RaceDifficulty.NONE).forGetter(Race::difficulty)
             ).apply(instance, Race::new)
     );
 
@@ -114,10 +120,16 @@ public class Race {
     public String texturePredicateOverride() {
         return this.texturePredicateOverride;
     }
+    /** How hard its computer runners are in a race meeting, beyond its grade; whether it's a Major Match. */
+    public final RaceDifficulty difficulty;
+    public RaceDifficulty difficulty() {
+        return this.difficulty;
+    }
     public Race(ResourceLocation id, RaceRanking ranking, int length, int time, Set<Year> year, Surface surface,
                 Set<ResourceLocation> tags, ResourceLocation field, Set<Integer> attrCorr, int referenceLevel, Set<String> allowStatus,
-                boolean exclusive, int laterThen, Set<ResourceLocation> afterRace, String texturePredicateOverride) {
+                boolean exclusive, int laterThen, Set<ResourceLocation> afterRace, String texturePredicateOverride, RaceDifficulty difficulty) {
         this.id = id;
+        this.difficulty = difficulty;
         this.ranking = ranking;
         this.length = length;
         this.time = time;
@@ -144,7 +156,7 @@ public class Race {
 
     public Race(ResourceLocation id, RaceRanking ranking, int length, int time, List<Year> year, Surface surface,
                 List<ResourceLocation> tags, ResourceLocation field, List<Integer> attrCorr, int referenceLevel, List<String> allowStatus,
-                boolean exclusive, int laterThen, List<ResourceLocation> afterRace, Optional<String> texture) {
+                boolean exclusive, int laterThen, List<ResourceLocation> afterRace, Optional<String> texture, RaceDifficulty difficulty) {
         this(id, ranking, length, time,
                 new HashSet<>(year),
                 surface,
@@ -153,7 +165,7 @@ public class Race {
                 new HashSet<>(attrCorr),
                 referenceLevel,
                 new HashSet<>(allowStatus),
-                exclusive, laterThen, new HashSet<>(afterRace), texture.orElse(null)
+                exclusive, laterThen, new HashSet<>(afterRace), texture.orElse(null), difficulty
         );
     }
 
@@ -184,21 +196,27 @@ public class Race {
 
         UmaRaceHistory hist = stack.getOrDefault(DataComponentsTypeRegistry.UMA_RACE_HISTORY, UmaRaceHistory.DEFAULT);
         int last = hist.lastAttendTime();
-        if (this.exclusive) {
-            boolean canAttend = false;
+        // Only a soul in its three-year career keeps to the calendar, and the calendar is its career's:
+        // a race whose every year has gone by in the career is closed. Any race still ahead may be run
+        // whenever one likes, again and again, and running one closes nothing. Any other soul (automatic
+        // training, career over, retired) may run every race. The debut has no date: a career starts after it.
+        if (this.exclusive && this.ranking != RaceRanking.DEBUT && keepsToCalendar(stack)) {
+            int now = careerDate(stack);
+            boolean ahead = false;
             for (Year year: this.year) {
-                if (last < year.ordinal() * 24 + this.time) {
-                    canAttend = true;
+                if (year.ordinal() * 24 + this.time >= now) {
+                    ahead = true;
                     break;
                 }
             }
-            if (!canAttend)
-                return Component.translatable("tooltip.umapyoi.race.unavailable.time_passed", describeRaceTime(last));
+            if (!ahead)
+                return Component.translatable("tooltip.umapyoi.race.unavailable.time_passed", describeRaceTime(now));
         }
+        // A race asked for first counts only if won for real (see DataComponentsTypeRegistry.RACES_PASSED).
         if (!this.afterRace.isEmpty()) {
-            Map<ResourceLocation, Integer> attended = hist.attended();
+            List<ResourceLocation> passed = stack.getOrDefault(DataComponentsTypeRegistry.RACES_PASSED, List.of());
             boolean canAttend = false;
-            for (ResourceLocation key: attended.keySet()){
+            for (ResourceLocation key: passed){
                 if (this.afterRace.contains(key)) {
                     canAttend = true;
                     break;
@@ -229,6 +247,18 @@ public class Race {
         if (last < laterThen)
             return Component.translatable("tooltip.umapyoi.race.unavailable.too_early", describeRaceTime(laterThen));
         return null;
+    }
+
+    /** Whether races this soul's career has gone past are closed to it. */
+    public static boolean keepsToCalendar(ItemStack stack) {
+        return stack.get(DataComponentsTypeRegistry.CAREER_STATE) == CareerState.IN_CAREER
+                && stack.get(DataComponentsTypeRegistry.CAREER_DATA) != null;
+    }
+
+    /** Where a soul's three-year career is, on the race calendar (11 = Junior, early June, to 72). */
+    private static int careerDate(ItemStack stack) {
+        UmaCareerData career = stack.get(DataComponentsTypeRegistry.CAREER_DATA);
+        return career == null ? 0 : career.periodIndex();
     }
 
     private static String soulStatus(ItemStack stack) {
@@ -312,14 +342,37 @@ public class Race {
         soul.update(DataComponentsTypeRegistry.UMA_RACE_HISTORY, UmaRaceHistory.DEFAULT, i -> new UmaRaceHistory(i.historyWon(), i.attended(), lastAttend, i.hasDebut(), i.attendRaceTags()));
     }
 
+    /** Notes that the soul won this race for real (a race meeting; a Major Match in one's own). */
+    public static void pass(ItemStack soul, ResourceLocation race) {
+        List<ResourceLocation> passed = soul.getOrDefault(DataComponentsTypeRegistry.RACES_PASSED, List.of());
+        if (passed.contains(race))
+            return;
+        List<ResourceLocation> more = new ArrayList<>(passed);
+        more.add(race);
+        soul.set(DataComponentsTypeRegistry.RACES_PASSED, List.copyOf(more));
+    }
+
+    /** Why the terminal's quick race can't run this race with this soul: a Major Match is only run for real. */
+    @Nullable
+    public Component getQuickRaceProblem(ItemStack stack) {
+        if (this.difficulty.isMajor())
+            return Component.translatable("tooltip.umapyoi.race.unavailable.major_only");
+        return getUnavailableReason(stack);
+    }
+
     public static void setDebut(ItemStack soul) {
         soul.update(DataComponentsTypeRegistry.UMA_RACE_HISTORY, UmaRaceHistory.DEFAULT, i -> new UmaRaceHistory(i.historyWon(), i.attended(), i.lastAttendTime(), true, i.attendRaceTags()));
     }
 
     public void followUp(ItemStack stack, Level level) {
+        followUp(stack, level, this.isPassed(stack, level));
+    }
+
+    /** Notes on a soul that it ran this race, and perhaps won it. */
+    public void followUp(ItemStack stack, Level level, boolean won) {
         UmaRaceHistory hist = stack.getOrDefault(DataComponentsTypeRegistry.UMA_RACE_HISTORY, UmaRaceHistory.DEFAULT);
 
-        if (this.isPassed(stack, level)) {
+        if (won) {
             tags.stream().map(UmapyoiAPI.getRaceTagRegistry(level)::get).filter(Objects::nonNull)
                     .forEach((t) -> t.applyToUmaSoul(stack, this));
 
@@ -328,14 +381,11 @@ public class Race {
 
         attendRace(stack, this.id);
 
+        // The calendar moves on to this race's date, the earliest of its years still ahead.
+        // A race the soul has passed (one that is run again, or run by a soul off the calendar) leaves it where it is.
         int lastAttend = hist.lastAttendTime();
-        this.year.stream().filter(y -> (y.ordinal() * 24 + this.time) > lastAttend).min(Comparator.naturalOrder()).ifPresentOrElse(
-                y -> setLastAttend(stack, y.ordinal() * 24 + this.time),
-                () -> {
-                    Umapyoi.getLogger().error("Cannot calculate the right time.");
-                    setLastAttend(stack, lastAttend + 1);
-                }
-        );
+        this.year.stream().filter(y -> (y.ordinal() * 24 + this.time) > lastAttend).min(Comparator.naturalOrder())
+                .ifPresent(y -> setLastAttend(stack, y.ordinal() * 24 + this.time));
 
         if (this.ranking == RaceRanking.DEBUT) {
             setDebut(stack);
@@ -357,6 +407,7 @@ public class Race {
         private int later;
         private Set<ResourceLocation> afterRace;
         private String texturePredicateOverride;
+        private RaceDifficulty difficulty = RaceDifficulty.NONE;
 
         public RaceBuilder() {
             this.ranking = RaceRanking.DEBUT;
@@ -468,6 +519,24 @@ public class Race {
             return this;
         }
 
+        /** Grades stronger than usual for its grade, in a race meeting: the famous races. */
+        public RaceBuilder setStrength(int grades) {
+            this.difficulty = new RaceDifficulty(grades, this.difficulty.major());
+            return this;
+        }
+
+        /** What every computer runner in this Major Match gets on top (those that suit the length). */
+        public RaceBuilder setMajorSkills(List<ResourceLocation> skills) {
+            this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withSkills(skills)));
+            return this;
+        }
+
+        /** A Major Match: see {@link RaceDifficulty}. */
+        public RaceBuilder setMajor(int floor, RaceDifficulty.Range above, RaceDifficulty.Range rise, RaceDifficulty.Moods moods, boolean announce) {
+            this.difficulty = RaceDifficulty.major(floor, above, rise, moods, announce);
+            return this;
+        }
+
         public Race create(ResourceLocation id) {
             return new Race(id, this.ranking, this.length, this.time, this.year, this.surface, this.tags, this.field,
                     this.attrCorr, Optional.ofNullable(this.referenceLevel).orElseGet(() ->
@@ -478,7 +547,7 @@ public class Race {
                             case GII -> 30;
                             case GI -> 35;
                         }
-            ), this.allowStatus, this.exclusive, this.later, this.afterRace, this.texturePredicateOverride);
+            ), this.allowStatus, this.exclusive, this.later, this.afterRace, this.texturePredicateOverride, this.difficulty);
         }
     }
 }

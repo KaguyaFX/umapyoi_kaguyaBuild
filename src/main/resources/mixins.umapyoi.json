@@ -5,12 +5,14 @@
   "refmap": "mixins.umapyoi.refmap.json",
   "mixins": [
     "PlayerFoodExhaustionMixin",
+    "ServerLevelMixin",
     "ServerPlayerBackportMixin"
   ],
   "client": [
     "client.ElytraLayerMixin",
     "client.HumanoidArmorLayerMixin",
-    "client.ItemInHandLayerMixin"
+    "client.ItemInHandLayerMixin",
+    "client.ClientPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

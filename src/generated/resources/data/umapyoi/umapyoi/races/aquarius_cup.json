@@ -5,6 +5,25 @@
   "allow_status": [
     "retired"
   ],
+  "difficulty": {
+    "major": {
+      "above": [
+        2,
+        3
+      ],
+      "announce": true,
+      "floor": 25,
+      "moods": "no_bad",
+      "rise": [
+        2,
+        6
+      ],
+      "skills": [
+        "umapyoi:conqueror_of_stars",
+        "umapyoi:galaxy_destroyer"
+      ]
+    }
+  },
   "exclusive": false,
   "field": "umapyoi:tokyo",
   "id": "umapyoi:aquarius_cup",

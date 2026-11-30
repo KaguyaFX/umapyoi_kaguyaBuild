@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
@@ -22,6 +23,7 @@ import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.data.tag.UmapyoiBlockTags;
 import net.tracen.umapyoi.events.ApplyUmasoulAttributeEvent;
+import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.UmapyoiAttributesRegistry;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
@@ -111,7 +113,8 @@ public class PassiveSkillEvents {
             return;
         }
         
-        if (UmaSoulUtils.hasSkill(UmapyoiAPI.getUmaSoul(player), UmaSkillRegistry.MOUNTAIN_CLIMBER.getId())) {
+        ItemStack soul = UmapyoiAPI.getUmaSoul(player);
+        if (UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.MOUNTAIN_CLIMBER.getId()) || UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.HAVENT_LOST_YET.getId())) {
             if (!stepHeight.hasModifier(SKILL_HEIGHT))
                 stepHeight.addTransientModifier(heightModifier);
         } else {
@@ -119,13 +122,18 @@ public class PassiveSkillEvents {
         }
     }
 
+    /*
+     * Turf, Dirt and Snow Runner: faster on their ground. Not in the race world: the race sets the speed
+     * there and these skills have race versions of their own (RaceSkills); a race course also mixes blocks,
+     * so the speed-up would come and go stripe by stripe.
+     */
     @SubscribeEvent
     public static void passiveTurfRunner(PlayerTickEvent.Post event) {
         var player = event.getEntity();
         AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 
         var test_speed = new AttributeModifier(SKILL_TURF, 0.1D, Operation.ADD_MULTIPLIED_TOTAL);
-        if (UmapyoiAPI.getUmaSoul(player).isEmpty()) {
+        if (UmapyoiAPI.getUmaSoul(player).isEmpty() || RaceWorld.isRaceWorld(player.level())) {
             movementSpeed.removeModifier(test_speed);
             return;
         }
@@ -144,7 +152,7 @@ public class PassiveSkillEvents {
         AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 
         var test_speed = new AttributeModifier(SKILL_DIRT, 0.1D, Operation.ADD_MULTIPLIED_TOTAL);
-        if (UmapyoiAPI.getUmaSoul(player).isEmpty()) {
+        if (UmapyoiAPI.getUmaSoul(player).isEmpty() || RaceWorld.isRaceWorld(player.level())) {
             movementSpeed.removeModifier(test_speed);
             return;
         }
@@ -163,7 +171,7 @@ public class PassiveSkillEvents {
         AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 
         var test_speed = new AttributeModifier(SKILL_SNOW, 0.1D, Operation.ADD_MULTIPLIED_TOTAL);
-        if (UmapyoiAPI.getUmaSoul(player).isEmpty()) {
+        if (UmapyoiAPI.getUmaSoul(player).isEmpty() || RaceWorld.isRaceWorld(player.level())) {
             movementSpeed.removeModifier(test_speed);
             return;
         }
