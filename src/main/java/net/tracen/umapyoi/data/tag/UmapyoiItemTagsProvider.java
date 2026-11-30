@@ -12,6 +12,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.item.ItemRegistry;
+import net.tracen.umapyoi.item.TrainingItem;
 import net.tracen.umapyoi.utils.RaceRanking;
 
 public class UmapyoiItemTagsProvider extends ItemTagsProvider {
@@ -51,14 +52,27 @@ public class UmapyoiItemTagsProvider extends ItemTagsProvider {
 
         tag(UmapyoiItemTags.getMotivationFoodTag(1))
                 .add(ItemRegistry.HACHIMI_MID.get())
-                .add(ItemRegistry.CUPCAKE.get());
+                .add(ItemRegistry.CUPCAKE.get())
+                .add(Items.GOLDEN_CARROT);
 
         tag(UmapyoiItemTags.getMotivationFoodTag(2))
                 .add(ItemRegistry.HACHIMI_BIG.get())
                 .add(ItemRegistry.SWEET_CUPCAKE.get());
 
+        // Umamusume hate bitter things (design doc 12.2)
         tag(UmapyoiItemTags.getMotivationFoodTag(-1))
-                .add(ItemRegistry.ROYAL_BITTER.get());
+                .add(ItemRegistry.ROYAL_BITTER.get())
+                .add(Items.SPIDER_EYE, Items.ROTTEN_FLESH, Items.POISONOUS_POTATO);
+
+        tag(UmapyoiItemTags.CARROT_MOOD).addTag(Tags.Items.CROPS_CARROT);
+        tag(UmapyoiItemTags.CARROT_FOODS).addTag(Tags.Items.CROPS_CARROT).add(Items.GOLDEN_CARROT);
+        tag(UmapyoiItemTags.UMA_TREATS).addTag(Tags.Items.CROPS_CARROT)
+                .add(Items.GOLDEN_CARROT, Items.COOKIE, Items.PUMPKIN_PIE)
+                .add(ItemRegistry.CUPCAKE.get(), ItemRegistry.SWEET_CUPCAKE.get());
+        tag(UmapyoiItemTags.EAR_FRIENDLY_HEADWEAR);
+        ItemRegistry.ITEMS.getEntries().stream().filter(item -> item.get() instanceof TrainingItem)
+                .forEach(item -> tag(UmapyoiItemTags.NOTEBOOKS).add(item.get()));
+        tag(Tags.Items.HIDDEN_FROM_RECIPE_VIEWERS).add(ItemRegistry.CAREER_KEEPSAKE.get());
 
         tag(UmapyoiItemTags.SLOW_METABOLISM)
                 .add(ItemRegistry.HACHIMI_BIG.get()).add(ItemRegistry.SWEET_CUPCAKE.get());
@@ -79,6 +93,15 @@ public class UmapyoiItemTagsProvider extends ItemTagsProvider {
                 .addTag(Tags.Items.GEMS_DIAMOND);
 
         tag(UmapyoiItemTags.RACE_CHAMPIONS_MATERIAL).add(Items.ENDER_EYE);
+
+        // Spread over farming, livestock, fishing, foraging and bees (design doc 8.6).
+        tag(UmapyoiItemTags.FAVORITE_FOOD_CANDIDATES)
+                .add(Items.BREAD, Items.BAKED_POTATO, Items.COOKIE, Items.PUMPKIN_PIE, Items.MELON_SLICE,
+                        Items.BEETROOT_SOUP)
+                .add(Items.COOKED_BEEF, Items.COOKED_PORKCHOP, Items.COOKED_MUTTON, Items.COOKED_CHICKEN)
+                .add(Items.COOKED_SALMON, Items.COOKED_COD)
+                .add(Items.APPLE, Items.SWEET_BERRIES, Items.GLOW_BERRIES, Items.MUSHROOM_STEW, Items.RABBIT_STEW)
+                .add(Items.HONEY_BOTTLE);
     }
 
 }

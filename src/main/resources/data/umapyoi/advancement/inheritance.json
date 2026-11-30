@@ -1,0 +1,30 @@
+{
+  "parent": "umapyoi:uma_soul",
+  "display": {
+    "icon": {
+      "id": "umapyoi:uma_factor_item"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.inheritance.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.inheritance.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "umapyoi:uma_factor_item"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -46,4 +46,16 @@ public class UmapyoiItemTags {
     public static final TagKey<Item> RACE_CHAMPIONS_MATERIAL = TagUtils.modItemTag(Umapyoi.MODID, "race_champions_material");
 
     public static final TagKey<Item> SLOW_METABOLISM = TagUtils.modItemTag(Umapyoi.MODID, "slow_metabolism");
+    /** Foods the Three Goddesses can roll as a soul's likes and dislikes. Packs may add their own. */
+    public static final TagKey<Item> FAVORITE_FOOD_CANDIDATES = TagUtils.modItemTag(Umapyoi.MODID, "favorite_food_candidates");
+    /** Foods that sometimes raise motivation (carrots: loved, but too easy to farm to be a sure thing). */
+    public static final TagKey<Item> CARROT_MOOD = TagUtils.modItemTag(Umapyoi.MODID, "carrot_mood");
+    /** What counts for the "want a carrot" event: carrots and carrot dishes. Packs may add their own dishes. */
+    public static final TagKey<Item> CARROT_FOODS = TagUtils.modItemTag(Umapyoi.MODID, "carrot_foods");
+    /** Carrots and sweets: an Umamusume gets more out of them. */
+    public static final TagKey<Item> UMA_TREATS = TagUtils.modItemTag(Umapyoi.MODID, "uma_treats");
+    /** Every notebook (training item): notepads, writings and scrolls of all five stats. */
+    public static final TagKey<Item> NOTEBOOKS = TagUtils.modItemTag(Umapyoi.MODID, "notebooks");
+    /** Headwear that leaves room for the ears (none by default; for packs and future items). */
+    public static final TagKey<Item> EAR_FRIENDLY_HEADWEAR = TagUtils.modItemTag(Umapyoi.MODID, "ear_friendly_headwear");
 }

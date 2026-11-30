@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "umapyoi:uma_soul"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.root.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.root.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/granite.png"
+  },
+  "criteria": {
+    "join": {
+      "trigger": "umapyoi:grant_book_on_first_join"
+    }
+  },
+  "rewards": {
+    "loot": [
+      "umapyoi:grant_book_on_first_join"
+    ]
+  }
+}

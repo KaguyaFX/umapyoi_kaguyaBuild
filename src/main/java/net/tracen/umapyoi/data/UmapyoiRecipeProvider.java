@@ -84,7 +84,7 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BlockRegistry.RACE_SELECT_BLOCK.get()).pattern(" J ").pattern("BLB").pattern("AAA")
         .define('A', Tags.Items.INGOTS_GOLD)
         .define('B', Items.NETHER_STAR).define('L', Items.LECTERN)
-        .define('J', ItemRegistry.RACE_SELECT_BLOCK.get())
+        .define('J', ItemRegistry.UMA_RACE_TICKET.get())
         .unlockedBy("has_item", has(ItemRegistry.RACE_SELECT_BLOCK.get())).save(consumer);
         
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BlockRegistry.THREE_GODDESS.get()).pattern(" J ")
@@ -134,6 +134,10 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
                 .pattern("ILI").define('I', Tags.Items.INGOTS_IRON).define('L', Items.CRAFTING_TABLE)
                 .define('J', ItemRegistry.JEWEL.get()).unlockedBy("has_item", has(ItemRegistry.JEWEL.get()))
                 .save(consumer);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, BlockRegistry.SELF_TRAINING_TERMINAL.get())
+                .requires(BlockRegistry.TRAINING_FACILITY.get()).requires(Items.LAPIS_LAZULI)
+                .unlockedBy("has_item", has(BlockRegistry.TRAINING_FACILITY.get())).save(consumer);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BlockRegistry.FACTOR_RESEARCH_TABLE.get()).pattern("BJF")
                 .pattern("SSS").define('B', Items.BOOK).define('J', ItemRegistry.JEWEL.get())

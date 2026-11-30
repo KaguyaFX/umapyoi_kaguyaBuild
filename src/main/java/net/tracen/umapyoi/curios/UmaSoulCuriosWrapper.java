@@ -5,6 +5,7 @@ import com.google.common.collect.Multimap;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.career.CareerManager;
 import net.tracen.umapyoi.effect.MobEffectRegistry;
 import net.tracen.umapyoi.events.ApplyUmasoulAttributeEvent;
 import net.tracen.umapyoi.events.ResumeActionPointEvent;
@@ -39,12 +41,15 @@ public class UmaSoulCuriosWrapper implements ICurio {
 
     @Override
     public boolean canEquip(SlotContext slotContext) {
-        return slotContext.identifier().equals("uma_soul");
+        // A soul whose training route is not chosen yet can't be worn (three-year career).
+        return slotContext.identifier().equals("uma_soul") && UmaSoulUtils.hasSoulData(this.getStack())
+                && !CareerManager.isUndecided(this.getStack());
     }
 
     @Override
     public boolean canEquipFromUse(SlotContext slotContext) {
-        return slotContext.identifier().equals("uma_soul");
+        return slotContext.identifier().equals("uma_soul") && UmaSoulUtils.hasSoulData(this.getStack())
+                && !CareerManager.isUndecided(this.getStack());
     }
 
     @Override
@@ -59,7 +64,8 @@ public class UmaSoulCuriosWrapper implements ICurio {
 
     @Override
     public void curioTick(SlotContext slotContext) {
-        if (this.getStack().isEmpty())
+        // A bare soul forced into the slot (e.g. /item replace) does nothing instead of crashing.
+        if (!UmaSoulUtils.hasSoulData(this.getStack()))
             return;
         if (!slotContext.identifier().equalsIgnoreCase("uma_soul"))
             return;
@@ -69,6 +75,8 @@ public class UmaSoulCuriosWrapper implements ICurio {
 
         if (!commandSenderWorld.isClientSide()) {
             resumeActionPoint(entity);
+            if (entity instanceof ServerPlayer player)
+                CareerManager.tick(player, this.getStack());
         }
 
     }
@@ -86,9 +94,17 @@ public class UmaSoulCuriosWrapper implements ICurio {
     public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(SlotContext slotContext, ResourceLocation id) {
         Multimap<Holder<Attribute>, AttributeModifier> atts = LinkedHashMultimap.create();
         LivingEntity user = slotContext.entity();
-        if (!slotContext.identifier().equalsIgnoreCase("uma_soul"))
+        if (!slotContext.identifier().equalsIgnoreCase("uma_soul") || !UmaSoulUtils.hasSoulData(this.getStack()))
             return atts;
         CuriosApi.addSlotModifier(atts, "uma_suit", id, 1.0, AttributeModifier.Operation.ADD_VALUE);
+        // An Umamusume's body: a little more health and speed with any soul, trained or not (design doc 12.2).
+        ResourceLocation baseId = id.withSuffix("_uma_body");
+        if (UmapyoiConfig.UMA_BASE_HEALTH.get() > 0)
+            atts.put(Attributes.MAX_HEALTH, new AttributeModifier(baseId, UmapyoiConfig.UMA_BASE_HEALTH.get(),
+                    AttributeModifier.Operation.ADD_VALUE));
+        if (UmapyoiConfig.UMA_BASE_SPEED.get() > 0)
+            atts.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(baseId, UmapyoiConfig.UMA_BASE_SPEED.get(),
+                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         if (!Optional.ofNullable(getStack().get(DataComponentsTypeRegistry.UMADATA_TRAINING)).map(UmaDataTraining::hasTrained).orElse(true))
             return atts;
 

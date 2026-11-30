@@ -15,9 +15,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerSpawnPhantomsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
+import net.tracen.umapyoi.blessing.BlessingManager;
+import net.tracen.umapyoi.blessing.BlessingType;
 import net.tracen.umapyoi.data.tag.UmapyoiItemTags;
 import net.tracen.umapyoi.effect.MobEffectRegistry;
 import net.tracen.umapyoi.events.ApplyFactorEvent;
@@ -31,6 +34,7 @@ import net.tracen.umapyoi.utils.ResultRankingUtils;
 import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 import net.tracen.umapyoi.utils.UmaStatusUtils;
+import net.tracen.umapyoi.trait.PersonalityEffects;
 
 @EventBusSubscriber
 public class CommonEvents {
@@ -42,8 +46,14 @@ public class CommonEvents {
             return;
         if (event.getNewDamage() < UmapyoiConfig.DAMAGE_MOTIVATION_EFFECT.get())
             return;
-        if (UmapyoiConfig.CHANCE_MOTIVATION_EFFECT.get() > 0) {
-            if (entityLiving.level().getRandom().nextDouble() <= UmapyoiConfig.CHANCE_MOTIVATION_EFFECT.get())
+        // 玻璃心 x2, 開朗 x0.5
+        double chance = PersonalityEffects.hurtMoodChance(entityLiving, UmapyoiConfig.CHANCE_MOTIVATION_EFFECT.get());
+        // 平靜 blessing: -30 / 60 / 100 % chance
+        int calm = BlessingManager.level(entityLiving, BlessingType.CALM);
+        if (calm >= 0)
+            chance *= new double[] { 0.7, 0.4, 0.0 }[calm];
+        if (chance > 0) {
+            if (entityLiving.level().getRandom().nextDouble() <= chance)
                 UmaStatusUtils.downMotivation(soul);
         }
     }
@@ -53,6 +63,8 @@ public class CommonEvents {
         LivingEntity entityLiving = event.getEntity();
         ItemStack soul = UmapyoiAPI.getUmaSoul(entityLiving);
         if (soul.isEmpty() || UmaSoulUtils.getMotivation(soul) != Motivations.BAD)
+            return;
+        if (BlessingManager.level(entityLiving, BlessingType.CALM) >= 0) // 平靜: never panicking
             return;
         if (event.getNewDamage() < UmapyoiConfig.DAMAGE_MOTIVATION_EFFECT.get())
             return;
@@ -145,13 +157,30 @@ public class CommonEvents {
         if (player.isSleeping()) return;
         if (player instanceof ServerPlayer serverplayer) {
             if (UmapyoiAPI.getUmaSoul(serverplayer).isEmpty()) return;
+            if (BlessingManager.level(serverplayer, BlessingType.SLUMBER) >= 0) return; // 安眠: no Night Owl
             ServerStatsCounter serverstatscounter = serverplayer.getStats();
             int timeSinceRest = serverstatscounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
-            if (timeSinceRest >= UmapyoiConfig.NIGHT_OWL_THRESHOLD.get()) {
+            // 嗜睡: sooner
+            if (timeSinceRest >= PersonalityEffects.nightOwlThreshold(serverplayer, UmapyoiConfig.NIGHT_OWL_THRESHOLD.get())) {
                 MobEffectInstance effectInstance = new MobEffectInstance(MobEffectRegistry.NIGHT_OWL, -1);
                 serverplayer.addEffect(effectInstance);
             }
         }
+    }
+
+    /**
+     * A good night's sleep raises motivation by one step, for any worn soul.
+     * Only when the night actually passed (woken by the morning, not by leaving the bed),
+     * so getting in and out of bed can't be used to raise it.
+     */
+    @SubscribeEvent
+    public static void onPlayerWokeUp(PlayerWakeUpEvent evt) {
+        Player player = evt.getEntity();
+        if (player.level().isClientSide() || evt.wakeImmediately() || !player.isSleepingLongEnough())
+            return;
+        // 安眠 blessing: +1 / +1 / +2 on top
+        int slumber = BlessingManager.level(player, BlessingType.SLUMBER);
+        UmaStatusUtils.changeMotivation(player, 1 + (slumber < 0 ? 0 : slumber == 2 ? 2 : 1));
     }
 
     @SubscribeEvent

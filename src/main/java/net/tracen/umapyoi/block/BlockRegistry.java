@@ -22,6 +22,8 @@ public class BlockRegistry {
 			() -> new StatuesUpperBlock(THREE_GODDESS, Shapes.block(), true));
 	public static final DeferredBlock<TrainingFacilityBlock> TRAINING_FACILITY = BLOCKS.register("training_facility",
 			TrainingFacilityBlock::new);
+	public static final DeferredBlock<SelfTrainingTerminalBlock> SELF_TRAINING_TERMINAL = BLOCKS.register("self_training_terminal",
+			SelfTrainingTerminalBlock::new);
 	public static final DeferredBlock<SkillLearningTableBlock> SKILL_LEARNING_TABLE = BLOCKS
 			.register("skill_learning_table", SkillLearningTableBlock::new);
 	public static final DeferredBlock<RetireRegisterLecternBlock> REGISTER_LECTERN = BLOCKS.register("register_lectern",
@@ -31,6 +33,10 @@ public class BlockRegistry {
 			DisassemblyBlock::new);
 
 	public static final DeferredBlock<Block> UMA_STATUES = BLOCKS.register("uma_statues", UmaStatueBlock::new);
+
+	/** The keepsake of a finished three-year career (only ever given, never crafted). */
+	public static final DeferredBlock<CareerKeepsakeBlock> CAREER_KEEPSAKE = BLOCKS.register("career_keepsake",
+			CareerKeepsakeBlock::new);
 
 	public static final DeferredBlock<StatuesUpperBlock> UMA_STATUES_UPPER = BLOCKS.register("uma_statues_upper",
 			() -> new StatuesUpperBlock(UMA_STATUES, Block.box(4.0D, 0.0D, 4.0D, 12.0D, 16.0D, 12.0D), true));

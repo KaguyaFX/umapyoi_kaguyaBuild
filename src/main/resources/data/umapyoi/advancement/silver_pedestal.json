@@ -1,0 +1,30 @@
+{
+  "parent": "umapyoi:root",
+  "display": {
+    "icon": {
+      "id": "umapyoi:silver_uma_pedestal"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.silver_pedestal.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.silver_pedestal.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "umapyoi:silver_uma_pedestal"
+          }
+        ]
+      }
+    }
+  }
+}

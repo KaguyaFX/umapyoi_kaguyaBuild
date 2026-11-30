@@ -9,9 +9,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.tracen.umapyoi.Umapyoi;
+import net.tracen.umapyoi.career.CareerState;
+import net.tracen.umapyoi.career.UmaCareerData;
+import net.tracen.umapyoi.trait.UmaTraits;
 import net.tracen.umapyoi.registry.factors.FactorData;
 import net.tracen.umapyoi.registry.races.UmaRaceHistory;
 import net.tracen.umapyoi.registry.umadata.*;
+import net.tracen.umapyoi.career.event.CareerEventData;
 
 public class DataComponentsTypeRegistry {
 	public static final DeferredRegister.DataComponents DATA_COMPONENTS = DeferredRegister
@@ -103,4 +107,35 @@ public class DataComponentsTypeRegistry {
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> RACE_DATA =
 			DATA_COMPONENTS.registerComponentType("race",
 					builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
+	/** Training route of a soul (three-year career). Absent = already decided (old souls). */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CareerState>> CAREER_STATE =
+			DATA_COMPONENTS.registerComponentType("career_state",
+					builder -> builder.persistent(CareerState.CODEC).networkSynchronized(CareerState.STREAM));
+
+	/** Uma traits, personality traits and food preferences of a soul (all may be empty). */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<UmaTraits>> UMA_TRAITS =
+			DATA_COMPONENTS.registerComponentType("uma_traits",
+					builder -> builder.persistent(UmaTraits.CODEC).networkSynchronized(UmaTraits.STREAM));
+
+	/** Basic skill picked in the self-training terminal, learned when the career starts. */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> CAREER_SKILL =
+			DATA_COMPONENTS.registerComponentType("career_skill",
+					builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
+	/** The career's event table and the events in progress. */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CareerEventData>> CAREER_EVENTS =
+			DATA_COMPONENTS.registerComponentType("career_events",
+					builder -> builder.persistent(CareerEventData.CODEC).networkSynchronized(CareerEventData.STREAM));
+
+	/** Biomes this soul has already been to, for the Curious Uma trait. */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ResourceLocation>>> VISITED_BIOMES =
+			DATA_COMPONENTS.registerComponentType("visited_biomes",
+					builder -> builder.persistent(ResourceLocation.CODEC.listOf())
+							.networkSynchronized(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list())));
+
+	/** Three-year career progress, present once a career has started. */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<UmaCareerData>> CAREER_DATA =
+			DATA_COMPONENTS.registerComponentType("career_data",
+					builder -> builder.persistent(UmaCareerData.CODEC).networkSynchronized(UmaCareerData.STREAM));
 }

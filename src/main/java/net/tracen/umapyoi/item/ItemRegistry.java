@@ -30,12 +30,17 @@ public class ItemRegistry {
 
     public static final DeferredItem<Item> UMA_STATUE = register("uma_statue",
             () -> new BlockItem(BlockRegistry.UMA_STATUES.get(), Umapyoi.defaultItemProperties()));
+    /** Hidden: not in the creative menu nor recipe viewers; only given when a three-year career ends. */
+    public static final DeferredItem<Item> CAREER_KEEPSAKE = register("career_keepsake",
+            () -> new CareerKeepsakeItem(BlockRegistry.CAREER_KEEPSAKE.get()));
     
     public static final DeferredItem<Item> THREE_GODDESS = register("three_goddess",
             () -> new BlockItem(BlockRegistry.THREE_GODDESS.get(), Umapyoi.defaultItemProperties()));
 
     public static final DeferredItem<Item> TRAINING_FACILITY = register("training_facility",
             () -> new BlockItem(BlockRegistry.TRAINING_FACILITY.get(), Umapyoi.defaultItemProperties()));
+    public static final DeferredItem<Item> SELF_TRAINING_TERMINAL = register("self_training_terminal",
+            () -> new BlockItem(BlockRegistry.SELF_TRAINING_TERMINAL.get(), Umapyoi.defaultItemProperties()));
 
     public static final DeferredItem<Item> SKILL_LEARNING_TABLE = register("skill_learning_table",
             () -> new BlockItem(BlockRegistry.SKILL_LEARNING_TABLE.get(), Umapyoi.defaultItemProperties()));

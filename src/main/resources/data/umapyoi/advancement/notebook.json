@@ -1,0 +1,30 @@
+{
+  "parent": "umapyoi:skill_table",
+  "display": {
+    "icon": {
+      "id": "umapyoi:speed_low_item"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.notebook.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.notebook.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#umapyoi:notebooks"
+          }
+        ]
+      }
+    }
+  }
+}
