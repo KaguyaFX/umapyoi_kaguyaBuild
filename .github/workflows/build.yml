@@ -95,9 +95,7 @@ jobs:
           cp "$MAIN_JAR" "$asset"
 
           short="$(echo "$SHA" | cut -c1-7)"
-          notes="Automatic untested build from \`${BRANCH}\` (commit ${short}).
-
-This rolling prerelease is replaced on every push to the branch. It has not been tested."
+          notes="Automatic untested build from \`${BRANCH}\` (commit ${short})."$'\n\n'"This rolling prerelease is replaced on every push to the branch. It has not been tested."
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --yes --cleanup-tag
