@@ -43,7 +43,8 @@ jobs:
         run: bash ./gradlew build
 
       - name: Publish
-        if: startsWith(github.ref, 'refs/tags/')
+        # Nightly tags are GitHub prereleases only; do not publish them to CurseForge/Modrinth.
+        if: startsWith(github.ref, 'refs/tags/') && !startsWith(github.ref, 'refs/tags/nightly-')
         run: bash ./gradlew publishMod
         env:
           CURSE_TOKEN: ${{ secrets.CURSE_TOKEN }}
