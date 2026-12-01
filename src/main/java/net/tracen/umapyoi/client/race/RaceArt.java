@@ -334,6 +334,7 @@ public final class RaceArt {
 
     public static int tierColor(RaceRanking ranking) {
         return switch (ranking) {
+            case EX -> 0xFF8A3FC8;
             case GI -> 0xFF2F66C8;
             case GII -> 0xFFD84A8A;
             case GIII -> 0xFF2F8A2F;
@@ -344,7 +345,11 @@ public final class RaceArt {
     }
 
     public static Component field(Race race) {
-        return Component.translatable("race." + race.field.getNamespace() + ".field." + race.field.getPath());
+        return field(race.field);
+    }
+
+    public static Component field(ResourceLocation field) {
+        return Component.translatable("race." + field.getNamespace() + ".field." + field.getPath());
     }
 
     public static Component surface(RaceMeetingPayload held) {

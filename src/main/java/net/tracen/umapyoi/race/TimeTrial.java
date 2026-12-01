@@ -94,7 +94,7 @@ public final class TimeTrial {
     }
 
     private static void run(ServerPlayer player, ServerLevel level, RacecourseData data, RaceSetup setup, int opponentCount, int statLevel) {
-        TrackGeometry track = data.track();
+        TrackGeometry track = RaceWorld.raceTrack(data, setup);
         RaceSession session = new RaceSession(level, track, data.origin(), setup, opponentCount > 0 ? STRAGGLER_TICKS : 0, new RaceSession.Listener() {
         });
         ItemStack soul = UmapyoiAPI.getUmaSoul(player);

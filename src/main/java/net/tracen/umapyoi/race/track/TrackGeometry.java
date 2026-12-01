@@ -52,6 +52,11 @@ public record TrackGeometry(double straight, double radius, double width, double
     public record Point(double x, double z, float yaw) {
     }
 
+    /** The same course with progress 0 this far further on (a race's start, or its finish). */
+    public TrackGeometry shifted(double by) {
+        return new TrackGeometry(straight, radius, width, wrap(finish - by), mirrored);
+    }
+
     /** The same course, right- or left-handed. */
     public TrackGeometry withMirrored(boolean left) {
         return mirrored == left ? this : new TrackGeometry(straight, radius, width, finish, left);

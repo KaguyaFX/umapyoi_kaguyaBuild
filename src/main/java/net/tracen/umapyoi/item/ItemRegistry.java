@@ -87,6 +87,8 @@ public class ItemRegistry {
     public static final DeferredItem<Item> UMA_COSTUME = register("uma_costume", UmaCostumeItem::new);
 
     public static final DeferredItem<Item> JEWEL = register("jewel", ItemRegistry::newMaterial);
+    /** Given at the end of a three-year career: evolves a skill at the skill learning table. */
+    public static final DeferredItem<Item> STRANGE_JEWEL = register("strange_jewel", ItemRegistry::newMaterial);
 
     public static final DeferredItem<Item> BLANK_TICKET = register("blank_ticket", ItemRegistry::newMaterial);
     public static final DeferredItem<Item> UMA_TICKET = register("uma_ticket", UmaTicketItem::new);

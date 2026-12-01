@@ -27,8 +27,11 @@ final class RaceBoosts {
         SPEED, SLOW, ACCEL, FLAT, RELEASE, CHARGE, DRAIN, FREE, NO_TOUCH, KEEP_BONUS
     }
 
-    /** @param untilSpent it ends when stamina runs out */
-    private record Boost(Kind kind, double amount, int ticks, boolean untilSpent) {
+    /**
+     * @param untilSpent it ends when stamina runs out
+     * @param grow       added to the amount every tick
+     */
+    private record Boost(Kind kind, double amount, int ticks, boolean untilSpent, double grow) {
     }
 
     private final List<Boost> running = new ArrayList<>();
@@ -49,6 +52,12 @@ final class RaceBoosts {
     /** Full speed plus this many blocks a second. */
     void flat(double blocksPerSecond, int ticks) {
         add(Kind.FLAT, blocksPerSecond, ticks);
+    }
+
+    /** Full speed plus {@code from} blocks a second, and {@code perTick} more every tick. */
+    void ramp(double from, double perTick, int ticks) {
+        if (ticks > 0)
+            running.add(new Boost(Kind.FLAT, from, ticks, false, perTick));
     }
 
     /** While using what was saved up, this many blocks a second faster still. */
@@ -102,7 +111,7 @@ final class RaceBoosts {
 
     private void add(Kind kind, double amount, int ticks, boolean untilSpent) {
         if (ticks > 0)
-            running.add(new Boost(kind, amount, ticks, untilSpent));
+            running.add(new Boost(kind, amount, ticks, untilSpent, 0));
     }
 
     /** One tick passes. */
@@ -112,7 +121,7 @@ final class RaceBoosts {
             if (boost.ticks() <= 1)
                 running.remove(i);
             else
-                running.set(i, new Boost(boost.kind(), boost.amount(), boost.ticks() - 1, boost.untilSpent()));
+                running.set(i, new Boost(boost.kind(), boost.amount() + boost.grow(), boost.ticks() - 1, boost.untilSpent(), boost.grow()));
         }
     }
 

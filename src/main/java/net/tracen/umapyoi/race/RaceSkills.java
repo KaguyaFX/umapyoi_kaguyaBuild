@@ -42,8 +42,8 @@ public final class RaceSkills {
     private static final int SPEED = 0, STAMINA = 1, POWER = 2, GUTS = 3, WISDOM = 4;
     /** I Haven't Lost Yet: saved up anywhere at this much of the last runner's rate, and faster in the back half of the final leg. */
     private static final double NEVER_LOST_FLOOR = 0.2, NEVER_LOST_SPEED = 0.4;
-    /** Skills of the zodiac cups' computer runners: they do nothing outside a race. */
-    private static final Set<String> RACE_ONLY = Set.of("conqueror_of_stars", "galaxy_destroyer");
+    /** Skills that do nothing outside a race. */
+    private static final Set<String> RACE_ONLY = Set.of("conqueror_of_stars", "galaxy_destroyer", "blueshift", "redshift");
 
     private RaceSkills() {
     }
@@ -66,20 +66,26 @@ public final class RaceSkills {
         int near(double reach);
     }
 
+    /** Whether a hindering skill makes them lose touch (save nothing up). */
+    enum Touch {
+        KEPT, IF_CRUISING, LOST
+    }
+
     /**
-     * What a hindering skill does to everyone else within reach: slows them, and it may make them use more
-     * stamina for as long and, if they are only cruising, lose touch (save nothing up) for as long.
+     * What a hindering skill does to everyone else further than {@code inner} and within {@code reach}: slows
+     * them, and it may make them use more stamina for as long, lose touch for as long, and give the user this
+     * share of what they saved up.
      */
-    record Hindrance(int level, int ticks, double reach, double drain, boolean breakTouch) {
+    record Hindrance(int level, int ticks, double inner, double reach, double drain, Touch touch, double steal) {
         static Hindrance slow(int level, int ticks) {
-            return new Hindrance(level, ticks, REACH, 1, false);
+            return new Hindrance(level, ticks, 0, REACH, 1, Touch.KEPT, 0);
         }
 
         void on(RaceRunner runner) {
             runner.boosts().slow(level, ticks);
             if (drain != 1)
                 runner.boosts().drain(drain, ticks);
-            if (breakTouch && !runner.sprinting())
+            if (touch == Touch.LOST || touch == Touch.IF_CRUISING && !runner.sprinting())
                 runner.boosts().loseTouch(ticks);
         }
     }
@@ -87,7 +93,7 @@ public final class RaceSkills {
     /** When an active skill may be used. */
     enum When {
         ANY, MIDDLE, FINAL, FINAL_MIDDLE_RANKS, FINAL_CORNER, FINAL_MIDDLE_DISTANCE, MEDIUM_LONG, SPRINT_MILE, GUTS_ABOVE_A,
-        STAMINA_ABOVE_A, FINAL_SPEED_ABOVE_S;
+        STAMINA_ABOVE_A, FINAL_SPEED_ABOVE_S, CLOSER_LAST_40, FRONT_MIDDLE;
 
         boolean holds(User user) {
             RaceRunner runner = user.runner();
@@ -105,7 +111,13 @@ public final class RaceSkills {
                 case GUTS_ABOVE_A -> stat(user, GUTS) > A;
                 case STAMINA_ABOVE_A -> stat(user, STAMINA) > A && phase != RacePhase.OPENING;
                 case FINAL_SPEED_ABOVE_S -> last && stat(user, SPEED) > S && category != Distance.LONG;
+                case CLOSER_LAST_40 -> closer(runner.stats().style()) && runner.progress() >= runner.layout().distance() * 0.6;
+                case FRONT_MIDDLE -> !closer(runner.stats().style()) && phase == RacePhase.MIDDLE;
             };
+        }
+
+        private static boolean closer(Position style) {
+            return style == Position.LATE_SURGER || style == Position.END_CLOSER;
         }
 
         /** Whether a race of this length is one for it at all. */
@@ -214,7 +226,26 @@ public final class RaceSkills {
         });
         // Dominator evolved: further, harder, and it wears them out; anyone just cruising loses touch.
         active("requiem", When.GUTS_ABOVE_A, user -> {
-            user.hinder(new Hindrance(2, 5 * 20, 3, 1.10, true), Component.translatable("uma_skill.umapyoi.requiem"));
+            user.hinder(new Hindrance(2, 5 * 20, 0, 3, 1.10, Touch.IF_CRUISING, 0), Component.translatable("uma_skill.umapyoi.requiem"));
+            return 5 * 20;
+        });
+        // For late surgers and end closers, from 40% to go: every action point left gone; full speed rises
+        // by 0.05 every half second for two minutes, with no top yet, but acceleration is at 0.4 times, so
+        // power decides who keeps up; what was saved goes 0.1 further.
+        active("blueshift", When.CLOSER_LAST_40, user -> {
+            UmaSoulUtils.setActionPoint(user.soul(), 0);
+            RaceBoosts boosts = user.runner().boosts();
+            boosts.ramp(0.15, 0.05 / 10, 120 * 20);
+            boosts.accel(0.4, 120 * 20);
+            boosts.release(0.1, 120 * 20);
+            return 120 * 20;
+        });
+        // For front runners and pace chasers, mid-race: those within 2 blocks slowed and a quarter of what they
+        // saved up taken; those 2 to 4.5 blocks away slowed more and out of touch.
+        active("redshift", When.FRONT_MIDDLE, user -> {
+            Component name = Component.translatable("uma_skill.umapyoi.redshift");
+            user.hinder(new Hindrance(1, 3 * 20, 0, 2, 1, Touch.KEPT, 0.25), name);
+            user.hinder(new Hindrance(2, 5 * 20, 2, 4.5, 1, Touch.LOST, 0), name);
             return 5 * 20;
         });
     }
@@ -297,9 +328,12 @@ public final class RaceSkills {
     /** Slows everyone within reach; players are told who did it. @return how many */
     static int hinder(Object self, RaceRunner runner, double offset, List<RaceTraffic.Body> everyone, Hindrance hindrance,
             Component by, Component skill) {
-        List<RaceTraffic.Body> caught = within(self, runner, offset, everyone, hindrance.reach());
+        List<RaceTraffic.Body> caught = within(self, runner, offset, everyone, hindrance.reach()).stream()
+                .filter(other -> Math.hypot(other.progress() - runner.progress(), other.offset() - offset) > hindrance.inner()).toList();
         for (RaceTraffic.Body other : caught) {
             hindrance.on(other.runner());
+            if (hindrance.steal() > 0)
+                runner.addCharge(other.runner().takeCharge(hindrance.steal()));
             if (other.who() instanceof ServerPlayer player)
                 RaceSession.notice(player, Component.translatable("umapyoi.race.skill.hit", by, skill, hindrance.ticks() / 20)
                         .withStyle(ChatFormatting.RED));

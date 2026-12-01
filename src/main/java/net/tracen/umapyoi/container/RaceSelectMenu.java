@@ -1,10 +1,14 @@
 package net.tracen.umapyoi.container;
 
 import com.google.common.collect.Lists;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
@@ -25,6 +29,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class RaceSelectMenu extends AbstractContainerMenu implements IItemNameMutableMenu{
+    public static final Component TITLE = Component.translatable("container.umapyoi.raceselect");
 
     private final ContainerLevelAccess access;
     public final Level level;
@@ -59,6 +64,23 @@ public class RaceSelectMenu extends AbstractContainerMenu implements IItemNameMu
 
     public RaceSelectMenu(int pContainerId, Inventory pPlayerInventory, ContainerLevelAccess pAccess) {
         this(ContainerRegistry.RACE_SELECT_MENU.get(), pContainerId, pPlayerInventory, pAccess);
+    }
+
+    public static MenuProvider provider(Level level, BlockPos pos, ItemStack ticket) {
+        return new SimpleMenuProvider((id, inventory, player) -> {
+            RaceSelectMenu menu = new RaceSelectMenu(id, inventory, ContainerLevelAccess.create(level, pos));
+            if (!ticket.isEmpty())
+                menu.container.setItem(0, ticket);
+            return menu;
+        }, TITLE);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id != RaceCustomMenu.BUTTON_OTHER_PAGE)
+            return false;
+        RaceCustomMenu.switchPage(player, this.access, this.container, 0, true);
+        return true;
     }
 
     public RaceSelectMenu(@Nullable MenuType<?> pType, int pContainerId, Inventory pPlayerInventory,
@@ -213,7 +235,9 @@ public class RaceSelectMenu extends AbstractContainerMenu implements IItemNameMu
         this.recipes.clear();
         this.resultSlot.set(ItemStack.EMPTY);
         if (!ticket.isEmpty() && !lapis.isEmpty()) {
+            // Custom races are made on the other page.
             this.recipes = UmapyoiAPI.getRaceRegistry(level).entrySet().stream()
+                    .filter(entry -> !entry.getValue().custom())
                     .sorted(UmaRaceTicketItem.RaceEntryComparator.INSTANCE)
                     .map(Map.Entry::getKey)
                     .map(ResourceKey::location)
@@ -223,7 +247,7 @@ public class RaceSelectMenu extends AbstractContainerMenu implements IItemNameMu
     }
 
     private void setupResultSlot() {
-        if (!this.recipes.isEmpty() && this.getItemName() != null) {
+        if (!this.recipes.isEmpty() && this.getItemName() != null && this.recipes.contains(this.getItemName())) {
             ItemStack result = ItemRegistry.UMA_RACE_TICKET.get().getDefaultInstance();
             result.set(DataComponentsTypeRegistry.RACE_DATA, this.getItemName());
             this.resultSlot.set(result);

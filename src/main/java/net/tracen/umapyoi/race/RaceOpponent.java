@@ -24,6 +24,7 @@ import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.race.track.TrackGeometry;
+import net.tracen.umapyoi.registry.umadata.Motivations;
 import net.tracen.umapyoi.registry.umadata.UmaData;
 import net.tracen.umapyoi.utils.GachaRanking;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
@@ -125,6 +126,13 @@ final class RaceOpponent implements RaceSkills.User {
     /** @param major a Major Match's own rules for its field, or null */
     static List<RaceOpponent> field(ServerLevel level, TrackGeometry track, RaceSetup setup, RaceLayout layout, double distance,
             double plainSprint, int[] stats, @Nullable RaceDifficulty.Major major, List<Double> stalls, ItemStack except, RandomSource random) {
+        return field(level, track, setup, layout, distance, plainSprint, stats, major, null, stalls, except, random);
+    }
+
+    /** @param mood everyone's mood, or null for as usual */
+    static List<RaceOpponent> field(ServerLevel level, TrackGeometry track, RaceSetup setup, RaceLayout layout, double distance,
+            double plainSprint, int[] stats, @Nullable RaceDifficulty.Major major, @Nullable Motivations mood, List<Double> stalls,
+            ItemStack except, RandomSource random) {
         Registry<UmaData> registry = UmapyoiAPI.getUmaDataRegistry(level);
         List<ItemStack> souls = new ArrayList<>();
         List<ItemStack> suited = new ArrayList<>();
@@ -149,7 +157,7 @@ final class RaceOpponent implements RaceSkills.User {
             taken.add(identifier(registry, except));
         souls.removeIf(soul -> !taken.add(identifier(registry, soul)));
         List<RaceCast.Part> cast = new RaceCast(level, track, setup, layout, distance, plainSprint)
-                .cast(souls.subList(0, Math.min(stalls.size(), souls.size())), stats, major, random);
+                .cast(souls.subList(0, Math.min(stalls.size(), souls.size())), stats, major, mood, random);
         List<RaceOpponent> field = new ArrayList<>();
         for (int i = 0; i < cast.size(); i++)
             field.add(of(registry, track, setup, layout, distance, plainSprint, cast.get(i).soul(), cast.get(i).trim(), stalls.get(i), random));

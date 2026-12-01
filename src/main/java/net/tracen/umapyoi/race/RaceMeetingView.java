@@ -126,18 +126,20 @@ final class RaceMeetingView {
         RaceMeetingPayload.Course course = RaceMeetingPayload.Course.NONE;
         if (session != null) {
             RacecourseData data = RacecourseData.get(meeting.level);
-            TrackGeometry track = data.track();
+            TrackGeometry track = session.track();
             course = new RaceMeetingPayload.Course((float) track.straight(), (float) track.radius(), (float) track.width(),
                     (float) track.finish(), (float) session.distance(), (float) session.layout().finalFrom(), data.origin().asLong());
         }
-        return new RaceMeetingPayload(true, meeting.race.id(), meeting.applicantName, meeting.stage.ordinal(),
+        return new RaceMeetingPayload(true, meeting.race.id(), meeting.field, meeting.applicantName, meeting.stage.ordinal(),
                 meeting.stage == Stage.RUNNING ? session.raceTicks() : meeting.left, meeting.level.getGameTime(),
                 UmapyoiConfig.RACE_MEETING_CLOSE_SECONDS.get() * 20, (float) setup.distanceMeters(), setup.surface().ordinal(),
                 setup.leftHanded(), setup.weather().ordinal(), meeting.runnerLevel, course, rows());
     }
 
     private List<RaceMeetingPayload.Row> rows() {
-        List<Slot> all = meeting.slots.stream().sorted((a, b) -> Integer.compare(a.lane, b.lane)).toList();
+        // A time trial's spare stalls only show once a player is in one.
+        List<Slot> all = meeting.slots.stream().filter(slot -> !slot.spare || slot.player() != null)
+                .sorted((a, b) -> Integer.compare(a.lane, b.lane)).toList();
         if (meeting.stage.ordinal() < Stage.RUNNING.ordinal())
             meeting.refreshSouls();
         List<Integer> favourites = meeting.bets == null ? List.of() : meeting.bets.favourites();

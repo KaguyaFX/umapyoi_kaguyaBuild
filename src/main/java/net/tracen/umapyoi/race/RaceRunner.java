@@ -130,6 +130,17 @@ final class RaceRunner {
         return charge;
     }
 
+    /** Gives up this share of what was saved up. @return how much */
+    double takeCharge(double share) {
+        double taken = charge * share;
+        charge -= taken;
+        return taken;
+    }
+
+    void addCharge(double amount) {
+        charge = Math.min(1, charge + amount);
+    }
+
     boolean lostTouch() {
         return lostTouch;
     }

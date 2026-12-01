@@ -20,7 +20,7 @@ import net.tracen.umapyoi.utils.Surface;
 public class RacecourseData extends SavedData {
     private static final String NAME = "umapyoi_racecourse";
     /** Bumped when the course's shape is read differently or what is built on it changes; an older course counts as unbuilt and gets rebuilt. */
-    private static final int VERSION = 8;
+    private static final int VERSION = 9;
 
     private boolean built;
     private BlockPos origin = BlockPos.ZERO;
@@ -28,6 +28,8 @@ public class RacecourseData extends SavedData {
     private TrackGeometry track;
     private Surface surface = Surface.TURF;
     private boolean leftHanded;
+    /** Where the finish line, goal post and poles were last put: blocks on from the built one. */
+    private double finishAt;
     /** A repaint was started and never finished: the course may be a mix. */
     private boolean halfDressed;
 
@@ -45,6 +47,7 @@ public class RacecourseData extends SavedData {
             data.surface = Surface.TURF;
         }
         data.leftHanded = tag.getBoolean("left_handed");
+        data.finishAt = tag.getDouble("finish_at");
         data.halfDressed = tag.getBoolean("half_dressed");
         if (tag.contains("track")) {
             CompoundTag t = tag.getCompound("track");
@@ -58,6 +61,7 @@ public class RacecourseData extends SavedData {
         tag.putInt("version", VERSION);
         tag.putString("surface", surface.name());
         tag.putBoolean("left_handed", leftHanded);
+        tag.putDouble("finish_at", finishAt);
         tag.putBoolean("half_dressed", halfDressed);
         tag.putBoolean("built", built);
         tag.put("origin", NbtUtils.writeBlockPos(origin));
@@ -93,9 +97,15 @@ public class RacecourseData extends SavedData {
         return track == null ? null : track.withMirrored(leftHanded);
     }
 
-    /** Whether the course has to be repainted for a race on this surface and handedness. */
-    public boolean needsDressing(Surface surface, boolean left) {
-        return halfDressed || this.surface != surface || this.leftHanded != left;
+    /** Whether the course has to be repainted for a race on this surface and handedness, finishing there. */
+    public boolean needsDressing(Surface surface, boolean left, double finishAt) {
+        return halfDressed || this.surface != surface || this.leftHanded != left || Math.abs(this.finishAt - finishAt) > 0.01;
+    }
+
+    /** The course as it was last painted for a race: progress 0 at that race's finish. */
+    @Nullable
+    public TrackGeometry dressedTrack() {
+        return track == null ? null : track.withMirrored(leftHanded).shifted(finishAt);
     }
 
     void startBuilding(BlockPos origin) {
@@ -110,6 +120,7 @@ public class RacecourseData extends SavedData {
         this.track = track.withMirrored(false);
         this.surface = Surface.TURF;
         this.leftHanded = false;
+        this.finishAt = 0;
         this.halfDressed = false;
         setDirty();
     }
@@ -119,9 +130,10 @@ public class RacecourseData extends SavedData {
         setDirty();
     }
 
-    void markDressed(Surface surface, boolean leftHanded) {
+    void markDressed(Surface surface, boolean leftHanded, double finishAt) {
         this.surface = surface;
         this.leftHanded = leftHanded;
+        this.finishAt = finishAt;
         this.halfDressed = false;
         setDirty();
     }

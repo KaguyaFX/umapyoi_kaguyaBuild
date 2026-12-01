@@ -96,6 +96,11 @@ final class RaceCast {
      * @param major  for a Major Match: every stat raised to its floor and then some, and the moods it says
      */
     List<Part> cast(List<ItemStack> souls, int[] around, @Nullable RaceDifficulty.Major major, RandomSource random) {
+        return cast(souls, around, major, null, random);
+    }
+
+    /** @param mood everyone's mood, or null for as usual */
+    List<Part> cast(List<ItemStack> souls, int[] around, @Nullable RaceDifficulty.Major major, @Nullable Motivations mood, RandomSource random) {
         Kind kind = Kind.pick(random);
         double usual = 0;
         for (ItemStack soul : souls) {
@@ -122,7 +127,7 @@ final class RaceCast {
             for (Part part : parts)
                 set(part.soul(), raised(UmaSoulUtils.getProperty(part.soul()).toArray(), major, random));
         for (Part part : parts) {
-            UmaSoulUtils.setMotivation(part.soul(), major == null ? mood(random) : mood(major.moods(), random));
+            UmaSoulUtils.setMotivation(part.soul(), mood != null ? mood : major == null ? mood(random) : mood(major.moods(), random));
             RaceAiSkills.handOut(part.soul(), level, setup.surface(), random);
             if (major != null)
                 for (ResourceLocation skill : major.skills())

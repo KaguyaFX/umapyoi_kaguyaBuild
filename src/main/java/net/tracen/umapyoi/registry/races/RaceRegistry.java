@@ -3244,7 +3244,7 @@ public class RaceRegistry {
     // Final
 
     public static final ResourceKey<Race> URA_FINALS = simpleRegister("ura_finals",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.SENIOR)
                     .setTime(12, true)
                     .setSurface(Surface.ADAPTIVE)
@@ -3257,10 +3257,24 @@ public class RaceRegistry {
                     ::create
     );
 
+    // Custom races: what they are like is on the ticket (CustomRace).
+
+    public static final ResourceKey<Race> CUSTOM_RACE = simpleRegister("custom_race",
+            new RaceBuilder().setRanking(RaceRanking.EX)
+                    .addYear(Year.SENIOR)
+                    .setTime(12, true)
+                    .setSurface(Surface.TURF)
+                    .setField(TOKYO)
+                    .setLength(2400)
+                    .setExclusive(false)
+                    .setAllowStatus("untrained", "trained", "retired")
+                    ::create
+    );
+
     // Monthly Race
 
     public static final ResourceKey<Race> TAURUS_CUP = simpleRegister("taurus_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(5, false)
                     .setSurface(Surface.TURF)
@@ -3273,11 +3287,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> GEMINI_CUP = simpleRegister("gemini_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(6, false)
                     .setSurface(Surface.TURF)
@@ -3290,11 +3305,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> CANCER_CUP = simpleRegister("cancer_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(7, false)
                     .setSurface(Surface.TURF)
@@ -3307,11 +3323,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> LEO_CUP = simpleRegister("leo_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(8, false)
                     .setSurface(Surface.TURF)
@@ -3324,12 +3341,13 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
 
     public static final ResourceKey<Race> VIRGO_CUP = simpleRegister("virgo_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(9, false)
                     .setSurface(Surface.TURF)
@@ -3342,11 +3360,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> LIBRA_CUP = simpleRegister("libra_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(10, false)
                     .setSurface(Surface.TURF)
@@ -3359,11 +3378,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> SCORPIO_CUP = simpleRegister("scorpio_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(11, false)
                     .setSurface(Surface.TURF)
@@ -3376,11 +3396,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> SAGITTARIUS_CUP = simpleRegister("sagittarius_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(12, false)
                     .setSurface(Surface.TURF)
@@ -3393,11 +3414,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> CAPRICORNUS_CUP = simpleRegister("capricornus_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(1, false)
                     .setSurface(Surface.TURF)
@@ -3410,11 +3432,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> AQUARIUS_CUP = simpleRegister("aquarius_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(2, false)
                     .setSurface(Surface.DIRT)
@@ -3427,11 +3450,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> PISCES_CUP = simpleRegister("pisces_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(3, false)
                     .setSurface(Surface.TURF)
@@ -3444,11 +3468,12 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 
     public static final ResourceKey<Race> ARIES_CUP = simpleRegister("aries_cup",
-            new RaceBuilder().setRanking(RaceRanking.GI)
+            new RaceBuilder().setRanking(RaceRanking.EX)
                     .addYear(Year.AFTER_REGULAR)
                     .setTime(4, false)
                     .setSurface(Surface.TURF)
@@ -3461,6 +3486,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setRunners(9)
                     ::create
     );
 

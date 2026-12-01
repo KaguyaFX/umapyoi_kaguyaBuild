@@ -60,23 +60,31 @@ public record RaceDifficulty(int strength, Optional<Major> major) {
         }
     }
 
-    /** @param skills what every computer runner gets on top, of those that suit the race's length */
-    public record Major(int floor, Range above, Range rise, Moods moods, boolean announce, List<ResourceLocation> skills) {
+    /**
+     * @param skills  what every computer runner gets on top, of those that suit the race's length
+     * @param runners how many run, players included; 0 = as configured
+     */
+    public record Major(int floor, Range above, Range rise, Moods moods, boolean announce, List<ResourceLocation> skills, int runners) {
         public static final Codec<Major> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(1, 39).optionalFieldOf("floor", 1).forGetter(Major::floor),
                 Range.CODEC.optionalFieldOf("above", Range.ZERO).forGetter(Major::above),
                 Range.CODEC.optionalFieldOf("rise", Range.ZERO).forGetter(Major::rise),
                 Moods.CODEC.optionalFieldOf("moods", Moods.USUAL).forGetter(Major::moods),
                 Codec.BOOL.optionalFieldOf("announce", false).forGetter(Major::announce),
-                ResourceLocation.CODEC.listOf().optionalFieldOf("skills", List.of()).forGetter(Major::skills)
+                ResourceLocation.CODEC.listOf().optionalFieldOf("skills", List.of()).forGetter(Major::skills),
+                Codec.intRange(0, 18).optionalFieldOf("runners", 0).forGetter(Major::runners)
         ).apply(instance, Major::new));
 
         public Major(int floor, Range above, Range rise, Moods moods, boolean announce) {
-            this(floor, above, rise, moods, announce, List.of());
+            this(floor, above, rise, moods, announce, List.of(), 0);
         }
 
         public Major withSkills(List<ResourceLocation> skills) {
-            return new Major(floor, above, rise, moods, announce, List.copyOf(skills));
+            return new Major(floor, above, rise, moods, announce, List.copyOf(skills), runners);
+        }
+
+        public Major withRunners(int runners) {
+            return new Major(floor, above, rise, moods, announce, skills, runners);
         }
     }
 

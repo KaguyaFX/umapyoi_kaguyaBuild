@@ -161,6 +161,7 @@ public class RaceSelectScreen extends AbstractContainerScreen<RaceSelectMenu> im
         int i = this.leftPos;
         int j = this.topPos;
         pPoseStack.blit(BACKGROUND_TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        RaceSelectTabs.render(pPoseStack, this.font, i, j, 0, pX, pY);
         int k = (int) (41.0F * this.scrollOffs);
         pPoseStack.blit(BACKGROUND_TEXTURE, i + 116, j + 31 + k, 176 + (this.isScrollBarActive() ? 0 : SCROLLER_WIDTH), 0,
                 SCROLLER_WIDTH, SCROLLER_HEIGHT);
@@ -173,6 +174,7 @@ public class RaceSelectScreen extends AbstractContainerScreen<RaceSelectMenu> im
 
     protected void renderTooltip(GuiGraphics pPoseStack, int pX, int pY) {
         super.renderTooltip(pPoseStack, pX, pY);
+        RaceSelectTabs.tooltip(pPoseStack, this.font, this.leftPos, this.topPos, pX, pY);
         if (this.displayRecipes) {
             int i = this.leftPos + RECIPES_X;
             int j = this.topPos + RECIPES_Y;
@@ -275,7 +277,14 @@ public class RaceSelectScreen extends AbstractContainerScreen<RaceSelectMenu> im
         return result;
     }
 
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
+        return super.hasClickedOutside(mouseX, mouseY, left, top, button) && RaceSelectTabs.at(mouseX, mouseY, left, top) < 0;
+    }
+
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+        if (RaceSelectTabs.click(pMouseX, pMouseY, this.leftPos, this.topPos, 0, this.menu.containerId))
+            return true;
         this.scrolling = false;
         if (this.displayRecipes) {
             int i = this.leftPos + RECIPES_X;

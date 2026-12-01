@@ -58,6 +58,7 @@ final class RaceBets {
     private final RaceSetup setup;
     private final RaceSession session;
     private final long pool;
+    private final boolean forFun;
     /** By stall: the crowd's share of the pool on her; not there = she doesn't run. */
     private final Map<Integer, Double> win = new HashMap<>();
     private final Map<Integer, Double> placed = new HashMap<>();
@@ -74,6 +75,12 @@ final class RaceBets {
     private int age;
 
     RaceBets(MinecraftServer server, ServerLevel level, TrackGeometry track, RaceSetup setup, RaceSession session, long pool) {
+        this(server, level, track, setup, session, pool, false);
+    }
+
+    /** @param forFun a custom race's: bets are won and lost as usual, but everyone gets their stake back */
+    RaceBets(MinecraftServer server, ServerLevel level, TrackGeometry track, RaceSetup setup, RaceSession session, long pool, boolean forFun) {
+        this.forFun = forFun;
         this.server = server;
         this.level = level;
         this.track = track;
@@ -209,7 +216,8 @@ final class RaceBets {
         }
         bet.amount += amount;
         tell = true;
-        UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.BET);
+        if (!forFun)
+            UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.BET);
         return null;
     }
 
@@ -297,10 +305,20 @@ final class RaceBets {
         for (Bet bet : bets) {
             if (bet.state != RaceOddsPayload.WON && bet.state != RaceOddsPayload.LOST)
                 continue;
-            RaceAccounts.get(server).settle(server, bet.player, bet.amount, bet.paid);
+            RaceAccounts.get(server).settle(server, bet.player, bet.amount, forFun ? bet.amount : bet.paid);
             long[] sum = sums.computeIfAbsent(bet.player, key -> new long[2]);
             sum[0] += bet.amount;
             sum[1] += bet.paid;
+        }
+        if (forFun) {
+            // Shown as won or lost; nobody's account is any different.
+            sums.forEach((id, sum) -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                if (player != null)
+                    player.sendSystemMessage(Component.translatable("umapyoi.ticket.for_fun", sum[0], sum[1]).withStyle(ChatFormatting.GRAY));
+            });
+            tell = true;
+            return;
         }
         sums.forEach((id, sum) -> {
             RaceAccounts.get(server).result(server, id, sum[1] - sum[0]);

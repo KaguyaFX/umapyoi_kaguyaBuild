@@ -16,6 +16,7 @@ import net.tracen.umapyoi.registry.factors.FactorData;
 import net.tracen.umapyoi.registry.races.UmaRaceHistory;
 import net.tracen.umapyoi.registry.umadata.*;
 import net.tracen.umapyoi.career.event.CareerEventData;
+import net.tracen.umapyoi.race.CustomRace;
 
 public class DataComponentsTypeRegistry {
 	public static final DeferredRegister.DataComponents DATA_COMPONENTS = DeferredRegister
@@ -121,6 +122,11 @@ public class DataComponentsTypeRegistry {
 			DATA_COMPONENTS.registerComponentType("races_passed",
 					builder -> builder.persistent(ResourceLocation.CODEC.listOf())
 							.networkSynchronized(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list())));
+
+	/** On a custom race ticket (EX): what the race is like. */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomRace>> CUSTOM_RACE =
+			DATA_COMPONENTS.registerComponentType("custom_race",
+					builder -> builder.persistent(CustomRace.CODEC).networkSynchronized(CustomRace.STREAM_CODEC));
 
 	/** Uma traits, personality traits and food preferences of a soul (all may be empty). */
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<UmaTraits>> UMA_TRAITS =

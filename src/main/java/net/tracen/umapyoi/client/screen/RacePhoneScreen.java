@@ -262,8 +262,7 @@ public class RacePhoneScreen extends Screen {
         Race race = ClientUtils.getRaceRegistry().get(held.race());
         int x = this.left, y = this.top;
         MutableComponent what = Component.empty();
-        if (race != null)
-            what.append(RaceArt.field(race)).append(" ");
+        what.append(RaceArt.field(held.field())).append(" ");
         what.append(RaceArt.surface(held)).append(" " + RaceArt.meters(held.meters()) + " ").append(RaceArt.direction(held));
         RaceArt.line(graphics, what, x + 4, y + BODY_Y + 3, W - 8, RaceArt.DARK);
 

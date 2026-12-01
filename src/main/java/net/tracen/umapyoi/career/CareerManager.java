@@ -506,5 +506,9 @@ public final class CareerManager {
         keepsake.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(UmaSoulUtils.getName(soul)));
         if (!player.getInventory().add(keepsake))
             player.drop(keepsake, false);
+        // And a strange carrot jewel: it evolves a skill at the skill learning table.
+        ItemStack jewel = new ItemStack(ItemRegistry.STRANGE_JEWEL.get());
+        if (!player.getInventory().add(jewel))
+            player.drop(jewel, false);
     }
 }

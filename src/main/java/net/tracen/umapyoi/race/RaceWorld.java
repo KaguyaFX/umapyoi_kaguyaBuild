@@ -21,6 +21,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.minecraft.util.Mth;
 import net.tracen.umapyoi.race.track.TrackBuilder;
 import net.tracen.umapyoi.race.track.TrackGeometry;
 
@@ -40,6 +41,8 @@ public final class RaceWorld {
     private static final String MODE = "mode";
     /** Distance poles stand every this many race meters before the finish. */
     private static final double POLE_METERS = 200;
+    /** A race's stalls stand at least this far from either end of a straight. */
+    private static final double START_MARGIN = 3;
 
     public enum Entry {
         SENT, PREPARING, BUSY, ALREADY_THERE, MISSING
@@ -121,6 +124,50 @@ public final class RaceWorld {
     }
 
     /**
+     * Where a race this many blocks long starts, in blocks on from the goal post: always on a straight
+     * (never on a curve), and where it finishes as near the goal post as it can.
+     *
+     * @param course the course as built: progress 0 at the goal post
+     */
+    public static double startAt(TrackGeometry course, double distance) {
+        double lap = course.lap(), straight = course.straight(), post = course.finish(), curve = Math.PI * course.radius();
+        double ideal = signed(course, -distance);
+        double[][] straights = { { post - straight, post }, { post + curve, post + curve + straight } };
+        double best = 0, off = Double.MAX_VALUE;
+        for (double[] piece : straights)
+            for (int laps = -1; laps <= 1; laps++) {
+                double at = Mth.clamp(ideal + laps * lap, piece[0] + START_MARGIN, piece[1] - START_MARGIN);
+                double miss = Math.abs(signed(course, at - ideal));
+                if (miss < off) {
+                    off = miss;
+                    best = signed(course, at);
+                }
+            }
+        return best;
+    }
+
+    /** Where a race this many blocks long finishes, in blocks on from the goal post (below zero: before it). */
+    public static double finishAt(TrackGeometry course, double distance) {
+        return signed(course, startAt(course, distance) + distance);
+    }
+
+    /** Progress on the course as -half a lap to half a lap. */
+    private static double signed(TrackGeometry course, double progress) {
+        double wrapped = course.wrap(progress);
+        return wrapped > course.lap() / 2 ? wrapped - course.lap() : wrapped;
+    }
+
+    static double blocks(RaceSetup setup) {
+        return setup.distanceMeters() / UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+    }
+
+    /** The course as a race sees it: progress 0 at its start. */
+    static TrackGeometry raceTrack(RacecourseData data, RaceSetup setup) {
+        TrackGeometry course = data.track();
+        return course.shifted(startAt(course, blocks(setup)));
+    }
+
+    /**
      * Repaints the course for a race, if it isn't already laid out that way. The caller checks
      * {@link TrackBuilder#busy()} first and that there is a course.
      *
@@ -129,13 +176,18 @@ public final class RaceWorld {
     public static boolean dress(ServerLevel race, RaceSetup setup, IntConsumer onProgress, Runnable onDone) {
         RacecourseData data = RacecourseData.get(race);
         TrackGeometry track = data.baseTrack();
-        if (track == null || !data.needsDressing(setup.surface(), setup.leftHanded()))
+        if (track == null)
+            return false;
+        double finish = finishAt(track, blocks(setup));
+        if (!data.needsDressing(setup.surface(), setup.leftHanded(), finish))
             return false;
         RaceWorldEvents.used();
+        TrackGeometry previous = data.dressedTrack();
         data.startDressing();
-        TrackBuilder.dress(race, data.origin(), track.withMirrored(setup.leftHanded()), setup.surface(), poleSpacing(),
+        // The finish line, goal post and distance poles go where this race finishes.
+        TrackBuilder.dress(race, data.origin(), track.withMirrored(setup.leftHanded()).shifted(finish), previous, setup.surface(), poleSpacing(),
                 onProgress, () -> {
-                    data.markDressed(setup.surface(), setup.leftHanded());
+                    data.markDressed(setup.surface(), setup.leftHanded(), finish);
                     onDone.run();
                 });
         return true;

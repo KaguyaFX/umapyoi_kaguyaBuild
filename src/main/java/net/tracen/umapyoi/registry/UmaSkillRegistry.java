@@ -37,12 +37,12 @@ public class UmaSkillRegistry {
     public static final DeferredHolder<UmaSkill, UmaSkill> LOW_HEALTH_HEAL = SKILLS.register("low_health_heal",
             () -> new LowHealthHealSkill(new UmaSkill.Builder().level(1).upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "adv_low_health_heal")).type(SkillType.HEAL).actionPoint(400).requiredWisdom(2)));
     public static final DeferredHolder<UmaSkill, UmaSkill> ADV_LOWHEALTH_HEAL = SKILLS.register("adv_low_health_heal",
-            () -> new LowHealthHealSkill(new UmaSkill.Builder().level(2).type(SkillType.HEAL).actionPoint(650).requiredWisdom(4)));
+            () -> new LowHealthHealSkill(new UmaSkill.Builder().evolution(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "trinitas")).level(2).type(SkillType.HEAL).actionPoint(650).requiredWisdom(4)));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> LOW_HEALTH_BUFF = SKILLS.register("low_health_buff",
             () -> new LowHealthBuffSkill(new UmaSkill.Builder().level(1).upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "adv_low_health_buff")).type(SkillType.BUFF).actionPoint(400).requiredWisdom(2)));
     public static final DeferredHolder<UmaSkill, UmaSkill> ADV_LOWHEALTH_BUFF = SKILLS.register("adv_low_health_buff",
-            () -> new LowHealthBuffSkill(new UmaSkill.Builder().level(2).type(SkillType.BUFF).actionPoint(700).requiredWisdom(4)));
+            () -> new LowHealthBuffSkill(new UmaSkill.Builder().evolution(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "determination")).level(2).type(SkillType.BUFF).actionPoint(700).requiredWisdom(4)));
 
 
     public static final DeferredHolder<UmaSkill, UmaSkill> NUTRITIONAL_SUPPLEMENTS = SKILLS.register("nutritional_supplements",
@@ -51,13 +51,13 @@ public class UmaSkillRegistry {
             () -> new NutritionalSupplementsSkill(new UmaSkill.Builder().level(2).type(SkillType.HEAL).actionPoint(600).requiredWisdom(5)));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> SERENE = SKILLS.register("serene",
-            () -> new SereneSkill(new UmaSkill.Builder().level(1).type(SkillType.HEAL).actionPoint(300).requiredWisdom(2)));
+            () -> new SereneSkill(new UmaSkill.Builder().level(1).upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "steel_will")).type(SkillType.HEAL).actionPoint(300).requiredWisdom(2)));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> STEEL_WILL = SKILLS.register("steel_will",
             () -> new SteelWillSkill(new UmaSkill.Builder().level(2).type(SkillType.HEAL).actionPoint(1200).requiredWisdom(8).nonInheritable()));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> MOUNTAIN_CLIMBER = SKILLS.register("mountain_climber",
-            () -> new PassiveSkill(new UmaSkill.Builder().level(1).requiredWisdom(2)));
+            () -> new PassiveSkill(new UmaSkill.Builder().evolution(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "havent_lost_yet")).level(1).requiredWisdom(2)));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> DIG_SPEED = SKILLS.register("dig_speed",
             () -> new PassiveSkill(new UmaSkill.Builder().level(1).requiredWisdom(2)));
@@ -86,14 +86,19 @@ public class UmaSkillRegistry {
     public static final DeferredHolder<UmaSkill, UmaSkill> TETHER = SKILLS.register("tether",
             () -> new TetherSkill(new UmaSkill.Builder().level(1).upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "dominator")).type(SkillType.HINDER).actionPoint(350).requiredWisdom(2)));
     public static final DeferredHolder<UmaSkill, UmaSkill> DOMINATOR = SKILLS.register("dominator",
-            () -> new TetherSkill(new UmaSkill.Builder().level(2).type(SkillType.HINDER).actionPoint(550).requiredWisdom(4)));
+            () -> new TetherSkill(new UmaSkill.Builder().evolution(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "requiem")).level(2).type(SkillType.HINDER).actionPoint(550).requiredWisdom(4)));
 
     /** The zodiac cups' computer runners' skills, for races only; players get them by command or in creative. */
     public static final DeferredHolder<UmaSkill, UmaSkill> CONQUEROR_OF_STARS = SKILLS.register("conqueror_of_stars",
             () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(2500).requiredWisdom(15).nonInheritable().notSold()));
     public static final DeferredHolder<UmaSkill, UmaSkill> GALAXY_DESTROYER = SKILLS.register("galaxy_destroyer",
             () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(3000).requiredWisdom(15).nonInheritable().notSold()));
-    /** Evolved skills. How they evolve is still open: by command for now. */
+    /** From a zodiac cup won by whoever held it (a skill book, now and then); for races only. */
+    public static final DeferredHolder<UmaSkill, UmaSkill> BLUESHIFT = SKILLS.register("blueshift",
+            () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(1000).requiredWisdom(15).nonInheritable().notSold()));
+    public static final DeferredHolder<UmaSkill, UmaSkill> REDSHIFT = SKILLS.register("redshift",
+            () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.HINDER).actionPoint(1200).requiredWisdom(15).nonInheritable().notSold()));
+    /** Evolved skills: an upper skill evolves into one at the skill learning table, with a strange carrot jewel. */
     public static final DeferredHolder<UmaSkill, UmaSkill> REQUIEM = SKILLS.register("requiem",
             () -> new RequiemSkill(new UmaSkill.Builder().level(2).rarity(SkillRarity.EVOLVED).type(SkillType.HINDER).actionPoint(700).requiredWisdom(13)
                     .nonInheritable().notSold()));

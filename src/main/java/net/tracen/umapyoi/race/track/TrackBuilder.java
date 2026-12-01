@@ -124,15 +124,16 @@ public final class TrackBuilder {
      * Repaints the running surface, hedge flowers, finish line, goal post and distance poles of the
      * course already there (right- or left-handed as {@code track} says) for a race.
      *
-     * @param track       the course, as it should be after dressing
+     * @param track       the course, as it should be after dressing (progress 0 at the finish)
+     * @param previous    the course as it was last dressed: its poles come down
      * @param surface     what it is run on
      * @param poleSpacing blocks between distance poles, counted back from the finish
      * @param onProgress  told every 10%
      * @param onDone      told when the course is ready
      */
-    public static void dress(ServerLevel level, BlockPos origin, TrackGeometry track, Surface surface, double poleSpacing,
-            IntConsumer onProgress, Runnable onDone) {
-        JOBS.add(new DressJob(level, new CourseLayout(track, origin), surface, poleSpacing, onProgress, onDone));
+    public static void dress(ServerLevel level, BlockPos origin, TrackGeometry track, @Nullable TrackGeometry previous, Surface surface,
+            double poleSpacing, IntConsumer onProgress, Runnable onDone) {
+        JOBS.add(new DressJob(level, new CourseLayout(track, origin), previous, surface, poleSpacing, onProgress, onDone));
     }
 
     /** How high above the ground (the origin's height) people stand at the stand's entrance. */
@@ -144,7 +145,7 @@ public final class TrackBuilder {
     /** Whether a place (in the course's own coordinates) is on the racecourse's grounds: not behind the stand, nor far out. */
     public static boolean onGrounds(TrackGeometry track, double x, double z) {
         CourseLayout layout = new CourseLayout(track, BlockPos.ZERO);
-        if (TrackPaddock.part(track, x, z) != TrackPaddock.Part.NONE)
+        if (TrackPaddock.part(track, x, z) != TrackPaddock.Part.NONE || TrackDeck.onDeck(track, x, z))
             return true;
         double limit = layout.besideStand(Mth.floor(x), z) ? layout.standStart() + Grandstand.DEPTH : track.outer() + GROUNDS;
         return track.locate(x, z).offset() < limit;
@@ -290,6 +291,7 @@ public final class TrackBuilder {
                     return false;
                 }
                 default -> {
+                    TrackDeck.build(level, layout, connect);
                     for (BlockPos pos : connect)
                         level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), FLAGS);
                     TrackGeometry.Point view = track.pointAt(track.homeStraightStart() + 2, track.middle());
@@ -486,6 +488,8 @@ public final class TrackBuilder {
         private final ServerLevel level;
         private final CourseLayout layout;
         private final TrackGeometry track;
+        @Nullable
+        private final TrackGeometry previous;
         private final Surface surface;
         private final double poleSpacing;
         private final IntConsumer onProgress;
@@ -498,9 +502,11 @@ public final class TrackBuilder {
         private int k;
         private int lastTenth;
 
-        DressJob(ServerLevel level, CourseLayout layout, Surface surface, double poleSpacing, IntConsumer onProgress, Runnable onDone) {
+        DressJob(ServerLevel level, CourseLayout layout, @Nullable TrackGeometry previous, Surface surface, double poleSpacing,
+                IntConsumer onProgress, Runnable onDone) {
             this.level = level;
             this.layout = layout;
+            this.previous = previous;
             this.track = layout.track();
             this.surface = surface;
             this.poleSpacing = poleSpacing;
@@ -533,6 +539,8 @@ public final class TrackBuilder {
                 return false;
             TrackScenery.clearPoles(level, new CourseLayout(track.withMirrored(false), layout.origin()), poleSpacing);
             TrackScenery.clearPoles(level, new CourseLayout(track.withMirrored(true), layout.origin()), poleSpacing);
+            if (previous != null)
+                TrackScenery.clearPoles(level, new CourseLayout(previous, layout.origin()), poleSpacing);
             TrackScenery.poles(level, layout, poleSpacing);
             onDone.run();
             return true;

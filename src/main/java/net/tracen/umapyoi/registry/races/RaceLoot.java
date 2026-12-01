@@ -9,6 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -18,6 +19,18 @@ import net.tracen.umapyoi.utils.RaceRanking;
 
 /** What a race pays: its own loot table, or else the one of its racecourse and grade, or of its grade. */
 public final class RaceLoot {
+    /** A zodiac cup's skill books: a special skill this often, otherwise an upper one. */
+    private static final double ZODIAC_SPECIAL = 0.6;
+    private static final List<String> ZODIAC_SPECIALS = List.of("conqueror_of_stars", "galaxy_destroyer", "blueshift", "redshift");
+    private static final List<String> ZODIAC_UPPERS = List.of("heart_and_soul", "divine_speed", "adv_low_health_buff", "cooldown",
+            "adv_low_health_heal", "big_eater", "steel_will", "dominator");
+
+    /** The skill on the book a zodiac cup's winner may get. */
+    public static ResourceLocation zodiacSkill(RandomSource random) {
+        List<String> pool = random.nextDouble() < ZODIAC_SPECIAL ? ZODIAC_SPECIALS : ZODIAC_UPPERS;
+        return ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, pool.get(random.nextInt(pool.size())));
+    }
+
     private RaceLoot() {
     }
 
@@ -34,7 +47,8 @@ public final class RaceLoot {
                 Umapyoi.getLogger().error("No such race! {}", raceID);
                 return ItemStack.EMPTY;
             }
-            RaceRanking rank = race.ranking;
+            // EX races have no prize tables of their own: GI's.
+            RaceRanking rank = race.ranking == RaceRanking.EX ? RaceRanking.GI : race.ranking;
             if (soul.isEmpty()) {
                 Umapyoi.getLogger().error("Umasoul is no longer present.");
                 table = table(level, ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race/generic/race_" +

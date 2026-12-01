@@ -39,6 +39,11 @@ public class NetPacketHandler {
                          SetupResultPacket::handle
                  )
                  .playToServer(
+                         CustomRacePacket.TYPE,
+                         CustomRacePacket.STREAM_CODEC,
+                         CustomRacePacket::handle
+                 )
+                 .playToServer(
                          EmptyResultPacket.TYPE,
                          EmptyResultPacket.STREAM_CODEC,
                          EmptyResultPacket::handle

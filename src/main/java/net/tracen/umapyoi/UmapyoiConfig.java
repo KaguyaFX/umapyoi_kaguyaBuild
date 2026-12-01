@@ -178,6 +178,7 @@ public class UmapyoiConfig {
     public static ModConfigSpec.IntValue RACE_MEETING_RUNNERS;
     public static ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> RACE_MEETING_LEVELS;
     public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_MEETING_REWARDS;
+    public static ModConfigSpec.DoubleValue RACE_ZODIAC_BOOK_CHANCE;
     public static ModConfigSpec.DoubleValue RACE_MEETING_RAIN_CHANCE;
     public static ModConfigSpec.DoubleValue RACE_MEETING_STORM_CHANCE;
     public static ModConfigSpec.DoubleValue RACE_BLOCK_LENGTH;
@@ -601,6 +602,8 @@ public class UmapyoiConfig {
                 "terminal's quick race pays for the same soul.")
                 .defineList("race_meeting_rewards", java.util.List.of(1.0, 0.4, 0.25, 0.1), () -> 0.1,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
+        RACE_ZODIAC_BOOK_CHANCE = COMMON_BUILDER.comment("Zodiac cups: the chance that whoever held one and won it also gets a skill book (a special skill more often than an upper one).")
+                .defineInRange("race_zodiac_book_chance", 0.08, 0.0, 1.0);
         RACE_BET_POOLS = COMMON_BUILDER.comment("Betting: how many horse tickets the crowd bets on a race, for debut, pre-open, open, GIII, GII and GI races.",
                 "It's the most anybody can make out of it: whoever stakes a lot against it ruins their own odds. 0 = only what players bet.")
                 .defineList("race_bet_pools", java.util.List.of(500, 800, 1200, 2000, 3000, 5000), () -> 1000,

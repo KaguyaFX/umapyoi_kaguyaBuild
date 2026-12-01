@@ -164,7 +164,7 @@ final class TrackScenery {
                 if (Math.floorMod((long) along, (long) GAP_EVERY) < GAP)
                     continue;
                 TrackGeometry.Point point = track.pointAt(along, offset);
-                if (point.z() > 0 && Math.abs(point.x()) <= track.straight() / 2 + 4)
+                if (point.z() > 0 && Math.abs(point.x()) <= track.straight() / 2 + 4 || TrackDeck.nearDeck(track, point.x(), point.z()))
                     continue;
                 trees.add(new Tree(layout.world(Mth.floor(point.x()), 1, Mth.floor(point.z())), outsideKind(random), random.nextLong()));
             }

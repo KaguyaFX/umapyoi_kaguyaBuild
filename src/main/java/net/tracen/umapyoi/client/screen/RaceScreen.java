@@ -13,12 +13,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.tracen.umapyoi.utils.Surface;
+import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.client.race.RaceArt;
 import net.tracen.umapyoi.container.RaceContainer;
 import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.item.UmaRaceTicketItem;
+import net.tracen.umapyoi.race.CustomRace;
 import net.tracen.umapyoi.race.RaceAccountPayload;
 import net.tracen.umapyoi.race.RaceAccounts;
 import net.tracen.umapyoi.race.RaceBetClient;
@@ -316,17 +319,21 @@ public class RaceScreen extends AbstractContainerScreen<RaceContainer> {
             return;
         }
         this.label(graphic, getRaceNameInRawComponent(this.menu.getMeetingTicket()));
+        // A custom race's ticket says what it is like.
+        CustomRace custom = race.custom() ? this.menu.getMeetingTicket().get(DataComponentsTypeRegistry.CUSTOM_RACE) : null;
+        Surface surface = custom != null ? custom.surface() : race.surface;
+        Distance category = custom != null ? custom.category() : race.distance;
         int at = x + 31;
         at += RaceArt.tag(graphic, RaceArt.tier(race.ranking), at, y + 64, RaceArt.tierColor(race.ranking));
-        at += RaceArt.tag(graphic, RaceArt.field(race), at, y + 64, RaceArt.TAG_PLAIN);
-        RaceArt.tag(graphic, Component.translatable("race.umapyoi.surface." + race.surface.name().toLowerCase(Locale.ROOT)), at, y + 64, RaceArt.surfaceColor(race.surface));
+        at += RaceArt.tag(graphic, custom != null ? RaceArt.field(custom.field()) : RaceArt.field(race), at, y + 64, RaceArt.TAG_PLAIN);
+        RaceArt.tag(graphic, Component.translatable("race.umapyoi.surface." + surface.name().toLowerCase(Locale.ROOT)), at, y + 64, RaceArt.surfaceColor(surface));
         at = x + 31;
         MutableComponent distance = Component.empty();
-        if (race.distance != Distance.ADAPTIVE)
-            distance.append(RaceArt.meters(race.length) + " ");
-        distance.append(Component.translatable("tooltip.umapyoi.race.distance." + race.distance.name().toLowerCase(Locale.ROOT)));
-        at += RaceArt.tag(graphic, distance, at, y + 75, RaceArt.surfaceColor(race.surface));
-        RaceArt.tag(graphic, levelTag(RaceMeeting.runnerLevel(race)), at, y + 75, RaceArt.TAG_LEVEL);
+        if (category != Distance.ADAPTIVE)
+            distance.append(RaceArt.meters(custom != null ? custom.meters() : race.length) + " ");
+        distance.append(Component.translatable("tooltip.umapyoi.race.distance." + category.name().toLowerCase(Locale.ROOT)));
+        at += RaceArt.tag(graphic, distance, at, y + 75, RaceArt.surfaceColor(surface));
+        RaceArt.tag(graphic, levelTag(custom != null ? custom.level() : RaceMeeting.runnerLevel(race)), at, y + 75, RaceArt.TAG_LEVEL);
         // Why this player can't run in it, over the picture.
         Component problem = this.runProblem(race);
         if (problem != null) {
@@ -365,7 +372,7 @@ public class RaceScreen extends AbstractContainerScreen<RaceContainer> {
         int at = x + 7;
         if (race != null) {
             at += RaceArt.smallTag(graphic, RaceArt.tier(race.ranking), at, y + 64, RaceArt.tierColor(race.ranking));
-            at += RaceArt.smallTag(graphic, RaceArt.field(race), at, y + 64, RaceArt.TAG_PLAIN);
+            at += RaceArt.smallTag(graphic, RaceArt.field(held.field()), at, y + 64, RaceArt.TAG_PLAIN);
         }
         at += RaceArt.smallTag(graphic, Component.empty().append(RaceArt.surface(held)).append(" " + RaceArt.meters(held.meters())), at, y + 64, RaceArt.surfaceColor(held.surfaceNow()));
         List<Component> rest = List.of(RaceArt.direction(held), Component.translatable(held.weatherNow().key()), Component.translatable(held.weatherNow().ground().key()));

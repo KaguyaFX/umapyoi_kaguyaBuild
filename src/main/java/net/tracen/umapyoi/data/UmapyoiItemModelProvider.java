@@ -47,6 +47,12 @@ public class UmapyoiItemModelProvider extends AbstractItemModelProvider {
             if (item.get() instanceof UmaWeaponItem)
                 return;
 
+            // Looks like a carrot jewel for now.
+            if (item == ItemRegistry.STRANGE_JEWEL) {
+                withExistingParent("strange_jewel", mcLoc("item/generated")).texture("layer0", modLoc("item/jewel"));
+                return;
+            }
+
             if (item == ItemRegistry.UMA_PEDESTAL) {
                 withExistingParent(blockName(BlockRegistry.UMA_PEDESTAL),
                         ResourceLocation.parse("umapyoi:block/pedestal"));

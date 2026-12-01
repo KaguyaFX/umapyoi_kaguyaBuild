@@ -92,6 +92,9 @@ public class UmapyoiItemTagsProvider extends ItemTagsProvider {
         tag(UmapyoiItemTags.getRaceMaterialTag(RaceRanking.GI))
                 .addTag(Tags.Items.GEMS_DIAMOND);
 
+        tag(UmapyoiItemTags.getRaceMaterialTag(RaceRanking.EX))
+                .addTag(UmapyoiItemTags.getRaceMaterialTag(RaceRanking.GI));
+
         tag(UmapyoiItemTags.RACE_CHAMPIONS_MATERIAL).add(Items.ENDER_EYE);
 
         // Spread over farming, livestock, fishing, foraging and bees.

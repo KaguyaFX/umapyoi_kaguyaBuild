@@ -169,6 +169,15 @@ public class Race {
         );
     }
 
+    /** A custom race (EX): open to anyone, no rewards; what it's like is on the ticket. */
+    public boolean custom() {
+        return isCustom(this.id);
+    }
+
+    public static boolean isCustom(ResourceLocation race) {
+        return race.equals(RaceRegistry.CUSTOM_RACE.location());
+    }
+
     public boolean isAllowed(ItemStack stack) {
         UmaDataTraining training = stack.get(DataComponentsTypeRegistry.UMADATA_TRAINING);
         if (training == null) return this.allowStatus.contains("retired");
@@ -188,6 +197,8 @@ public class Race {
     public Component getUnavailableReason(ItemStack stack) {
         if (this.id.equals(RaceRegistry.DEFAULT.location()) || !stack.is(ItemRegistry.UMA_SOUL.get()))
             return Component.translatable("tooltip.umapyoi.race.unavailable.invalid");
+        if (this.custom())
+            return null;
         boolean debuted = UmaSoulUtils.hasUmaSoulDebut(stack);
         if (this.ranking == RaceRanking.DEBUT && debuted)
             return Component.translatable("tooltip.umapyoi.race.unavailable.already_debuted");
@@ -355,6 +366,8 @@ public class Race {
     /** Why the terminal's quick race can't run this race with this soul: a Major Match is only run for real. */
     @Nullable
     public Component getQuickRaceProblem(ItemStack stack) {
+        if (this.custom())
+            return Component.translatable("tooltip.umapyoi.race.unavailable.meeting_only");
         if (this.difficulty.isMajor())
             return Component.translatable("tooltip.umapyoi.race.unavailable.major_only");
         return getUnavailableReason(stack);
@@ -531,6 +544,12 @@ public class Race {
             return this;
         }
 
+        /** How many run in this Major Match, players included. */
+        public RaceBuilder setRunners(int runners) {
+            this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withRunners(runners)));
+            return this;
+        }
+
         /** A Major Match: see {@link RaceDifficulty}. */
         public RaceBuilder setMajor(int floor, RaceDifficulty.Range above, RaceDifficulty.Range rise, RaceDifficulty.Moods moods, boolean announce) {
             this.difficulty = RaceDifficulty.major(floor, above, rise, moods, announce);
@@ -545,7 +564,7 @@ public class Race {
                             case OP -> 15;
                             case GIII -> 25;
                             case GII -> 30;
-                            case GI -> 35;
+                            case GI, EX -> 35;
                         }
             ), this.allowStatus, this.exclusive, this.later, this.afterRace, this.texturePredicateOverride, this.difficulty);
         }

@@ -76,6 +76,9 @@ final class RaceSession {
     static final double START = -0.5;
     /** How fast a plain player sprints, in blocks per second: what computer runners are built on. */
     static final double PLAIN_SPRINT = 0.1 * 1.3 * RaceSpeed.BLOCKS_PER_SECOND;
+    /** The finish line's sparks: how often, how far apart across the course, how many layers and how far apart up. */
+    private static final int FINISH_EVERY = 8, FINISH_LAYERS = 6;
+    private static final double FINISH_SPACING = 1.5, FINISH_LAYER_HEIGHT = 1.5;
     /** The race goes on this long after the last one is in, so they're seen crossing the line. */
     private static final int LINGER_TICKS = 40;
     /** Gives up after this long. */
@@ -196,6 +199,11 @@ final class RaceSession {
 
     RaceSetup setup() {
         return setup;
+    }
+
+    /** The course as this race sees it: progress 0 at its start. */
+    TrackGeometry track() {
+        return track;
     }
 
     double distance() {
@@ -374,6 +382,8 @@ final class RaceSession {
         ticks++;
         if (ticks % 40 == 1)
             keepCourseLoaded();
+        if (ticks % FINISH_EVERY == 0)
+            showFinishLine();
         for (Racer racer : List.copyOf(racers))
             if (racer.running() && (racer.player.hasDisconnected() || !RaceWorld.isRaceWorld(racer.player.level())))
                 giveUp(racer.player);
@@ -393,8 +403,6 @@ final class RaceSession {
         int sinceOpen = ticks - openTick;
         if (sinceOpen == UmapyoiConfig.RACE_GATE_CLEAR_SECONDS.get() * 20)
             removeGates(true);
-        if (sinceOpen % 10 == 0)
-            showFinishLine();
 
         List<RaceTraffic.Body> everyone = bodies();
         chargeUp(runners());
@@ -497,15 +505,19 @@ final class RaceSession {
         ChunkPos.rangeClosed(from, to).forEach(pos -> level.getChunkSource().addRegionTicket(COURSE_TICKET, pos, 2, pos));
     }
 
-    /** Where a race that isn't a whole number of laps ends: a line of sparkles across the surface. */
+    /**
+     * Where the race ends: firework sparks falling across the course, layer upon layer, from the meeting's
+     * opening to the end. Sent to everyone in the race world however far away, so the stand sees it too.
+     */
     private void showFinishLine() {
         double at = track.wrap(distance);
-        if (at < 1 || at > track.lap() - 1)
-            return;
-        for (double offset = track.inner() + 0.5; offset < track.outer(); offset += 1) {
+        List<ServerPlayer> players = level.players();
+        for (double offset = track.inner() + 0.5; offset < track.outer(); offset += FINISH_SPACING) {
             TrackGeometry.Point point = track.pointAt(at, offset);
-            level.sendParticles(ParticleTypes.END_ROD, origin.getX() + point.x(), origin.getY() + 1.3,
-                    origin.getZ() + point.z(), 1, 0, 0.2, 0, 0);
+            for (int layer = 0; layer < FINISH_LAYERS; layer++)
+                for (ServerPlayer player : players)
+                    level.sendParticles(player, ParticleTypes.FIREWORK, true, origin.getX() + point.x(),
+                            origin.getY() + 1 + layer * FINISH_LAYER_HEIGHT, origin.getZ() + point.z(), 1, 0.15, 0.2, 0.15, 0);
         }
     }
 
@@ -705,8 +717,9 @@ final class RaceSession {
 
         @Override
         public int hinder(RaceSkills.Hindrance hindrance, Component skill) {
-            caught = RaceSkills.hinder(player, runner, offset, bodies(), hindrance, player.getDisplayName(), skill);
-            return caught;
+            int hit = RaceSkills.hinder(player, runner, offset, bodies(), hindrance, player.getDisplayName(), skill);
+            caught = Math.max(caught, 0) + hit;
+            return hit;
         }
 
         @Override

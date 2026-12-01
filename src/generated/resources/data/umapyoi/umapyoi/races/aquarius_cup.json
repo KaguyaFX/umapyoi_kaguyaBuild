@@ -18,6 +18,7 @@
         2,
         6
       ],
+      "runners": 9,
       "skills": [
         "umapyoi:conqueror_of_stars",
         "umapyoi:galaxy_destroyer"
@@ -28,7 +29,7 @@
   "field": "umapyoi:tokyo",
   "id": "umapyoi:aquarius_cup",
   "length": 1600,
-  "ranking": "gi",
+  "ranking": "ex",
   "reference_level": 30,
   "surface": "dirt",
   "tags": [],

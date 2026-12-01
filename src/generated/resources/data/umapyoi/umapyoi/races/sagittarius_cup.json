@@ -18,6 +18,7 @@
         2,
         6
       ],
+      "runners": 9,
       "skills": [
         "umapyoi:conqueror_of_stars",
         "umapyoi:galaxy_destroyer"
@@ -28,7 +29,7 @@
   "field": "umapyoi:nakayama",
   "id": "umapyoi:sagittarius_cup",
   "length": 2500,
-  "ranking": "gi",
+  "ranking": "ex",
   "reference_level": 30,
   "surface": "turf",
   "tags": [],

@@ -43,4 +43,7 @@ public class ContainerRegistry {
 
     public static final DeferredHolder<MenuType<?>, MenuType<RaceSelectMenu>> RACE_SELECT_MENU = CONTAINER_TYPES
             .register("race_select_menu", () -> new MenuType<>((RaceSelectMenu::new), FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<RaceCustomMenu>> RACE_CUSTOM_MENU = CONTAINER_TYPES
+            .register("race_custom_menu", () -> new MenuType<>((RaceCustomMenu::new), FeatureFlags.DEFAULT_FLAGS));
 }

@@ -26,9 +26,10 @@ import net.tracen.umapyoi.utils.Surface;
  *                   ticks since the gates opened
  * @param time       the game time when this was sent, which {@code left} counts from
  * @param closeTicks entries close this many ticks before the start
+ * @param field      the racecourse it stands for
  * @param rows       who runs, by stall
  */
-public record RaceMeetingPayload(boolean active, ResourceLocation race, String applicant, int stage, int left, long time, int closeTicks,
+public record RaceMeetingPayload(boolean active, ResourceLocation race, ResourceLocation field, String applicant, int stage, int left, long time, int closeTicks,
         float meters, int surface, boolean leftHanded, int weather, int runnerLevel, Course course, List<Row> rows) implements CustomPacketPayload {
 
     /**
@@ -127,6 +128,7 @@ public record RaceMeetingPayload(boolean active, ResourceLocation race, String a
             (buf, p) -> {
                 buf.writeBoolean(p.active);
                 buf.writeResourceLocation(p.race);
+                buf.writeResourceLocation(p.field);
                 buf.writeUtf(p.applicant);
                 buf.writeVarInt(p.stage);
                 buf.writeVarInt(p.left);
@@ -140,11 +142,11 @@ public record RaceMeetingPayload(boolean active, ResourceLocation race, String a
                 Course.write(buf, p.course);
                 buf.writeCollection(p.rows, Row::write);
             },
-            buf -> new RaceMeetingPayload(buf.readBoolean(), buf.readResourceLocation(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
+            buf -> new RaceMeetingPayload(buf.readBoolean(), buf.readResourceLocation(), buf.readResourceLocation(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
                     buf.readVarLong(), buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
                     Course.read(buf), buf.readCollection(ArrayList::new, Row::read)));
 
-    public static final RaceMeetingPayload NONE = new RaceMeetingPayload(false, RaceRegistry.DEFAULT.location(), "", 0, 0, 0, 0, 0,
+    public static final RaceMeetingPayload NONE = new RaceMeetingPayload(false, RaceRegistry.DEFAULT.location(), RaceRegistry.DEFAULT.location(), "", 0, 0, 0, 0, 0,
             Surface.TURF.ordinal(), false, 0, 0, Course.NONE, List.of());
 
     public RaceMeeting.Stage stageNow() {

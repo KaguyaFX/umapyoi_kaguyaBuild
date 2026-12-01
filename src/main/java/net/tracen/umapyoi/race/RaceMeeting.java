@@ -43,11 +43,14 @@ import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.item.UmaRaceTicketItem;
+import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.race.track.TrackBuilder;
 import net.tracen.umapyoi.race.track.TrackGeometry;
 import net.tracen.umapyoi.race.track.TrackPaddock;
 import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.registry.races.RaceLoot;
+import net.tracen.umapyoi.registry.UmaSkillRegistry;
+import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.registry.races.RaceRegistry;
 import net.tracen.umapyoi.registry.races.field.RaceField;
 import net.tracen.umapyoi.utils.Distance;
@@ -98,6 +101,8 @@ public final class RaceMeeting {
     static final class Slot {
         final int lane;
         private final RaceOpponent opponent;
+        /** A time trial's stall for any player who comes: its computer runner never runs. */
+        final boolean spare;
         @Nullable
         private UUID player;
         String playerName = "";
@@ -106,10 +111,21 @@ public final class RaceMeeting {
         /** The player gave up after entries closed: the stall stays empty. */
         boolean scratched;
 
-        private Slot(int lane, RaceOpponent opponent) {
+        private Slot(int lane, RaceOpponent opponent, boolean spare) {
             this.lane = lane;
             this.opponent = opponent;
+            this.spare = spare;
             this.soul = opponent.soul();
+        }
+
+        @Nullable
+        UUID player() {
+            return player;
+        }
+
+        /** Somebody is in it, as far as is known now. */
+        boolean runs() {
+            return !scratched && (player != null || !spare);
         }
     }
 
@@ -123,6 +139,11 @@ public final class RaceMeeting {
     final ServerLevel level;
     final Race race;
     final RaceSetup setup;
+    /** A custom race's settings (no rewards, anyone may run); null for any other race. */
+    @Nullable
+    final CustomRace custom;
+    /** The racecourse it stands for. */
+    final ResourceLocation field;
     private final UUID applicant;
     final String applicantName;
     private final boolean applicantRuns;
@@ -156,16 +177,24 @@ public final class RaceMeeting {
     /** The stalls from the favourite on, as last told. */
     private List<Integer> favourites = List.of();
 
-    private RaceMeeting(ServerPlayer applicant, ServerLevel level, Race race, RaceSetup setup, boolean applicantRuns, ItemStack ticket) {
+    private RaceMeeting(ServerPlayer applicant, ServerLevel level, Race race, RaceSetup setup, @Nullable CustomRace custom,
+            ResourceLocation field, boolean applicantRuns, ItemStack ticket) {
         this.server = applicant.server;
         this.level = level;
         this.race = race;
         this.setup = setup;
+        this.custom = custom;
+        this.field = field;
         this.applicant = applicant.getUUID();
         this.applicantName = applicant.getScoreboardName();
         this.applicantRuns = applicantRuns;
         this.ticket = ticket.copyWithCount(1);
-        this.around = around(race, UmapyoiAPI.getUmaSoul(applicant), level.getRandom());
+        if (custom != null) {
+            this.around = new int[5];
+            Arrays.fill(this.around, custom.level());
+        } else {
+            this.around = around(race, UmapyoiAPI.getUmaSoul(applicant), level.getRandom());
+        }
         this.runnerLevel = Math.round((float) Arrays.stream(around).sum() / around.length);
         this.paddock = new RaceParade(level);
         this.view = new RaceMeetingView(this);
@@ -209,13 +238,23 @@ public final class RaceMeeting {
                 return problem;
         }
         RandomSource random = level.getRandom();
+        CustomRace custom = race.custom() ? ticket.getOrDefault(DataComponentsTypeRegistry.CUSTOM_RACE, CustomRace.DEFAULT).clamped() : null;
         double sky = random.nextDouble();
         double storm = UmapyoiConfig.RACE_MEETING_STORM_CHANCE.get();
-        RaceWeather weather = sky < storm ? RaceWeather.THUNDER
+        RaceWeather weather = custom != null && custom.fixedWeather() != null ? custom.fixedWeather() : sky < storm ? RaceWeather.THUNDER
                 : sky < storm + UmapyoiConfig.RACE_MEETING_RAIN_CHANCE.get() ? RaceWeather.RAIN : RaceWeather.SUNNY;
-        RaceField field = race.field(level, soul);
-        RaceSetup setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather);
-        current = new RaceMeeting(player, level, race, setup, run, ticket);
+        RaceSetup setup;
+        ResourceLocation fieldId;
+        if (custom != null) {
+            RaceField field = UmapyoiAPI.getRaceFieldRegistry(level).get(custom.field());
+            fieldId = custom.field();
+            setup = new RaceSetup(custom.meters(), custom.surface(), field != null && field.leftHanded(), weather);
+        } else {
+            RaceField field = race.field(level, soul);
+            fieldId = field != null ? field.id() : race.field();
+            setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather);
+        }
+        current = new RaceMeeting(player, level, race, setup, custom, fieldId, run, ticket);
         current.prepare();
         return null;
     }
@@ -294,7 +333,7 @@ public final class RaceMeeting {
 
     private void open() {
         RacecourseData data = RacecourseData.get(level);
-        TrackGeometry track = data.track();
+        TrackGeometry track = RaceWorld.raceTrack(data, setup);
         session = new RaceSession(level, track, data.origin(), setup, UmapyoiConfig.RACE_MEETING_STRAGGLER_SECONDS.get() * 20, new RaceSession.Listener() {
             @Override
             public void opened() {
@@ -321,18 +360,28 @@ public final class RaceMeeting {
                 sync();
             }
         });
-        int runners = Mth.clamp(UmapyoiConfig.RACE_MEETING_RUNNERS.get(), 2, RaceSession.stalls(track));
+        boolean trial = custom != null && custom.trial();
+        int runners = custom != null ? custom.runners()
+                : race.difficulty().major().map(RaceDifficulty.Major::runners).filter(n -> n > 0).orElse(UmapyoiConfig.RACE_MEETING_RUNNERS.get());
+        runners = Mth.clamp(runners, trial ? 1 : 2, RaceSession.stalls(track));
+        // A time trial has every stall ready: players who come when it's full take a spare one.
+        int made = trial ? RaceSession.stalls(track) : runners;
         List<Double> stalls = new ArrayList<>();
-        for (int lane = 0; lane < runners; lane++)
+        for (int lane = 0; lane < made; lane++)
             stalls.add(RaceSession.stallOffset(track, lane));
-        for (RaceOpponent opponent : RaceOpponent.field(level, track, setup, session.layout(), session.distance(), RaceSession.PLAIN_SPRINT,
-                around.clone(), race.difficulty().major().orElse(null), stalls, ItemStack.EMPTY, level.getRandom())) {
-            slots.add(new Slot(opponent.lane(track), opponent));
-            session.add(opponent);
+        List<RaceOpponent> field = RaceOpponent.field(level, track, setup, session.layout(), session.distance(), RaceSession.PLAIN_SPRINT,
+                around.clone(), race.difficulty().major().orElse(null), custom == null ? null : custom.fixedMood(), stalls,
+                ItemStack.EMPTY, level.getRandom());
+        for (int i = 0; i < field.size(); i++) {
+            RaceOpponent opponent = field.get(i);
+            Slot slot = new Slot(opponent.lane(track), opponent, i >= runners);
+            slots.add(slot);
+            if (!slot.spare)
+                session.add(opponent);
         }
         List<? extends Integer> pools = UmapyoiConfig.RACE_BET_POOLS.get();
         int pool = pools.isEmpty() ? 0 : pools.get(Math.min(race.ranking().ordinal(), pools.size() - 1));
-        bets = new RaceBets(server, level, track, setup, session, pool);
+        bets = new RaceBets(server, level, track, setup, session, pool, custom != null);
         bets.field(entries());
         stage = Stage.OPEN;
         left = UmapyoiConfig.RACE_MEETING_OPEN_SECONDS.get() * 20;
@@ -416,7 +465,9 @@ public final class RaceMeeting {
     private Slot freeSlot(ItemStack soul) {
         var registry = UmapyoiAPI.getUmaDataRegistry(level);
         ResourceLocation identifier = RaceOpponent.identifier(registry, soul);
-        List<Slot> free = slots.stream().filter(slot -> slot.player == null).toList();
+        // A computer runner's stall first; a spare one only when they are all taken.
+        List<Slot> computers = slots.stream().filter(slot -> slot.player == null && !slot.spare).toList();
+        List<Slot> free = computers.isEmpty() ? slots.stream().filter(slot -> slot.player == null).limit(1).toList() : computers;
         if (free.isEmpty())
             return null;
         return free.stream().filter(slot -> RaceOpponent.identifier(registry, slot.opponent.soul()).equals(identifier)).findFirst()
@@ -448,7 +499,8 @@ public final class RaceMeeting {
         slot.player = null;
         slot.playerName = "";
         slot.soul = slot.opponent.soul();
-        session.add(slot.opponent);
+        if (!slot.spare)
+            session.add(slot.opponent);
     }
 
     /** This runner doesn't start after all. */
@@ -465,7 +517,7 @@ public final class RaceMeeting {
     private List<RaceOdds.Entry> entries() {
         refreshSouls();
         RaceAccounts accounts = RaceAccounts.get(server);
-        return slots.stream().filter(slot -> !slot.scratched).map(slot -> new RaceOdds.Entry(slot.lane, slot.soul.copy(),
+        return slots.stream().filter(Slot::runs).map(slot -> new RaceOdds.Entry(slot.lane, slot.soul.copy(),
                 slot.player == null ? slot.opponent.trim() : 1, slot.player != null, slot.player == null ? 0 : accounts.edge(slot.player))).toList();
     }
 
@@ -575,13 +627,13 @@ public final class RaceMeeting {
 
     /** The computer runners in the paddock, until the call to the stalls ({@link RaceParade}). */
     private void parade() {
-        paddock.tick(slots.stream().filter(slot -> !slot.scratched && slot.player == null)
+        paddock.tick(slots.stream().filter(slot -> slot.runs() && slot.player == null)
                 .map(slot -> new RaceParade.Runner(slot.lane, slot.soul)).toList(), age);
     }
 
     private void sendToTrack(ServerPlayer player) {
         RacecourseData data = RacecourseData.get(level);
-        TrackGeometry track = data.track();
+        TrackGeometry track = session != null ? session.track() : RaceWorld.raceTrack(data, setup);
         TrackGeometry.Point at = track.pointAt(track.lap() - ARRIVE_BEFORE_LINE, track.middle() + level.getRandom().nextDouble() * 6 - 3);
         arrive(player, at, data.origin(), 1);
     }
@@ -822,7 +874,7 @@ public final class RaceMeeting {
                 player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
                 player.connection.send(new ClientboundSetSubtitleTextPacket(name()));
                 player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("umapyoi.meeting.winner", places.getFirst().name()).withStyle(ChatFormatting.GOLD)));
-                if (!bound.contains(player.getUUID()))
+                if (!bound.contains(player.getUUID()) && custom == null)
                     UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.WATCH_RACE);
             }
             player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -844,6 +896,8 @@ public final class RaceMeeting {
 
     /** The crowd has seen how the players run. */
     private void learn(List<RaceSession.Place> places) {
+        if (custom != null)
+            return;
         for (RaceSession.Place place : places) {
             double expected = bets.expected(place.lane());
             if (place.player() != null && place.time() >= 0 && expected > 0)
@@ -854,7 +908,8 @@ public final class RaceMeeting {
     /** On the soul: the race was run, and perhaps won. */
     private void record(ServerPlayer player, boolean won) {
         ItemStack soul = UmapyoiAPI.getUmaSoul(player);
-        if (!UmaSoulUtils.hasSoulData(soul))
+        // A custom race leaves nothing behind.
+        if (custom != null || !UmaSoulUtils.hasSoulData(soul))
             return;
         race.followUp(soul, level, won);
         // A Major Match counts as passed only for the one who held it: nobody is carried through by another.
@@ -862,6 +917,15 @@ public final class RaceMeeting {
             Race.pass(soul, race.id());
         if (won)
             achievements(player);
+        if (won && player.getUUID().equals(applicant) && zodiac() && level.getRandom().nextDouble() < UmapyoiConfig.RACE_ZODIAC_BOOK_CHANCE.get()) {
+            ResourceLocation skill = RaceLoot.zodiacSkill(level.getRandom());
+            RaceMail.send(server, player.getUUID(), List.of(UmaSkillUtils.getSkillBook(UmaSkillRegistry.REGISTRY.get(skill))),
+                    Component.translatable("umapyoi.meeting.skill_book", name(), Component.translatable(Util.makeDescriptionId("uma_skill", skill))));
+        }
+    }
+
+    private boolean zodiac() {
+        return level.registryAccess().registryOrThrow(Race.REGISTRY_KEY).getHolder(race.id()).map(holder -> holder.is(Race.ZODIAC_CUPS)).orElse(false);
     }
 
     /** Achievements for winning this race by running in it; URA Finals and the zodiac cups only one's own. */
@@ -871,7 +935,7 @@ public final class RaceMeeting {
             return;
         if (race.id().equals(RaceRegistry.URA_FINALS.location()))
             UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.WIN_URA);
-        if (level.registryAccess().registryOrThrow(Race.REGISTRY_KEY).getHolder(race.id()).map(holder -> holder.is(Race.ZODIAC_CUPS)).orElse(false))
+        if (zodiac())
             UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.WIN_ZODIAC);
     }
 
@@ -880,6 +944,8 @@ public final class RaceMeeting {
         if (awarded)
             return;
         awarded = true;
+        if (custom != null)
+            return;
         List<? extends Double> shares = UmapyoiConfig.RACE_MEETING_REWARDS.get();
         if (shares.isEmpty())
             return;
@@ -1055,8 +1121,10 @@ public final class RaceMeeting {
     }
 
     private Component description() {
-        return Component.translatable("umapyoi.meeting.description",
-                Component.translatable("race.umapyoi.tier." + race.ranking().name().toLowerCase(java.util.Locale.ROOT)),
+        MutableComponent tier = Component.translatable("race.umapyoi.tier." + race.ranking().name().toLowerCase(java.util.Locale.ROOT));
+        if (custom != null)
+            tier.append(" ").append(CustomRace.typeName(custom.trial()));
+        return Component.translatable("umapyoi.meeting.description", tier,
                 Component.translatable("umapyoi.race.surface." + setup.surface().name().toLowerCase(java.util.Locale.ROOT)),
                 String.format("%.0f", setup.distanceMeters()));
     }

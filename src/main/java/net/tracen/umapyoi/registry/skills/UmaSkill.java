@@ -19,6 +19,8 @@ public class UmaSkill{
     private final int level;
     private final SoundEvent sound;
     private final ResourceLocation upperSkill;
+    /** What it can evolve into with a strange carrot jewel, or null. */
+    private final ResourceLocation evolution;
     private final boolean inheritable;
     private final SkillRarity rarity;
     private final boolean sold;
@@ -34,6 +36,7 @@ public class UmaSkill{
         this.actionPoint = builder.actionPoint;
         this.sound = builder.sound;
         this.upperSkill = builder.upperSkill;
+        this.evolution = builder.evolution;
         this.inheritable = builder.inheritable;
         this.rarity = builder.rarity != null ? builder.rarity : SkillRarity.ofLevel(builder.level);
         this.sold = builder.sold;
@@ -107,6 +110,10 @@ public class UmaSkill{
     public ResourceLocation getUpperSkill() {
         return upperSkill;
     }
+
+    public ResourceLocation getEvolution() {
+        return evolution;
+    }
     
     public boolean isInheritable() {
 		return inheritable;
@@ -119,6 +126,7 @@ public class UmaSkill{
         private int level = 1;
         private SoundEvent sound = SoundEvents.PLAYER_ATTACK_SWEEP;
         private ResourceLocation upperSkill;
+        private ResourceLocation evolution;
         private boolean inheritable = true;
         private SkillRarity rarity;
         private boolean sold = true;
@@ -166,6 +174,11 @@ public class UmaSkill{
 
         public Builder upperSkill(ResourceLocation upperSkill) {
             this.upperSkill = upperSkill;
+            return this;
+        }
+
+        public Builder evolution(ResourceLocation evolution) {
+            this.evolution = evolution;
             return this;
         }
     }

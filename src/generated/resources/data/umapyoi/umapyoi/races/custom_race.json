@@ -1,0 +1,19 @@
+{
+  "allow_status": [
+    "trained",
+    "untrained",
+    "retired"
+  ],
+  "exclusive": false,
+  "field": "umapyoi:tokyo",
+  "id": "umapyoi:custom_race",
+  "length": 2400,
+  "ranking": "ex",
+  "reference_level": 35,
+  "surface": "turf",
+  "tags": [],
+  "time": 24,
+  "year": [
+    "senior"
+  ]
+}

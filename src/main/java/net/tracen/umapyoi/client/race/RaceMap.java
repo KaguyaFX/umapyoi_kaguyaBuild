@@ -150,8 +150,16 @@ public final class RaceMap {
         return color;
     }
 
+    /**
+     * Drawn this far in front of the course picture, so they show whatever order the HUD is drawn in (some mods
+     * batch it, and the picture could otherwise come out on top).
+     */
+    private static final float ABOVE = 10;
+
     /** Chevrons pointing the way round, on the two straights. */
     public void arrows(GuiGraphics graphics) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, ABOVE);
         for (TrackGeometry.Section section : new TrackGeometry.Section[] { TrackGeometry.Section.BACK_STRAIGHT, TrackGeometry.Section.HOME_STRAIGHT }) {
             double from = track.sectionStart(section) + track.sectionLength(section) * (section == TrackGeometry.Section.HOME_STRAIGHT ? 0.2 : 0.4);
             if (held.course().distance() < track.lap() - 1 && track.wrap(from) > held.course().distance())
@@ -162,6 +170,7 @@ public final class RaceMap {
                 graphics.blit(RaceArt.PHONE, (int) Math.round(screenX(at, track.middle())) - 3, (int) Math.round(screenY(at, track.middle())) - 2, up ? 58 : 66, 238, 7, 4, 256, 256);
             }
         }
+        graphics.pose().popPose();
     }
 
     /** Everyone where they are; those in front on top. */
@@ -174,7 +183,7 @@ public final class RaceMap {
             boolean player = row != null && !row.player().isEmpty();
             double offset = Math.min(track.outer() - 1, Math.max(track.inner() + 1, spot.offset() * SPREAD + 1));
             graphics.pose().pushPose();
-            graphics.pose().translate(screenX(spot.progress(), offset), screenY(spot.progress(), offset), 0);
+            graphics.pose().translate(screenX(spot.progress(), offset), screenY(spot.progress(), offset), ABOVE);
             graphics.fill(-2, -3, 2, 3, player ? 0xFFFFFFFF : 0xFF303030);
             graphics.fill(-3, -2, 3, 2, player ? 0xFFFFFFFF : 0xFF303030);
             graphics.fill(-2, -2, 2, 2, RaceArt.bracketColor(spot.gate(), field));

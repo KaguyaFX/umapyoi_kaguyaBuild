@@ -20,6 +20,8 @@ import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.factors.FactorType;
 import net.tracen.umapyoi.registry.factors.UmaFactor;
 import net.tracen.umapyoi.registry.factors.UmaFactorStack;
+import net.tracen.umapyoi.race.CustomRace;
+import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.registry.races.RaceRegistry;
 import net.tracen.umapyoi.registry.training.card.SupportCard;
 import net.tracen.umapyoi.registry.umadata.UmaData;
@@ -196,6 +198,8 @@ public class UmapyoiCreativeGroup {
             if (race.key().location().equals(RaceRegistry.DEFAULT.location())) return;
             ItemStack result = ItemRegistry.UMA_RACE_TICKET.get().getDefaultInstance();
             result.set(DataComponentsTypeRegistry.RACE_DATA, race.key().location());
+            if (Race.isCustom(race.key().location()))
+                result.set(DataComponentsTypeRegistry.CUSTOM_RACE, CustomRace.DEFAULT);
             output.accept(result);
         });
     }
