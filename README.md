@@ -12,7 +12,7 @@ An unofficial, personally maintained continuation of **[Umapyoi](https://github.
 
 ## About this fork???
 
-- Official updates are merged in whenever there are any.
+- Official updates are merged in whenever there are any. (maybe!? Because some of the changes conflict with my current structure. im really sry for that!!!)
 - fixes, balance tweaks, and support for newer Minecraft versions.
 - **Planned:** many qol updates and more Umamusume models.
 
@@ -59,7 +59,7 @@ The 1.21 branch will only be updated when a major update is fully completed
 ## Roadmap
 
 - [ ] More Umamusume models??
-- [ ] Port to Minecraft 26.1+
+- [ ] Port to Minecraft 26.1+ 
 - [ ] endless QoL T-T
 - [ ] bro actually i dont know yet
 
