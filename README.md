@@ -4,9 +4,10 @@ An unofficial, personally maintained continuation of **[Umapyoi](https://github.
 
 
 > [!IMPORTANT]
-> This is **not** an official Umapyoi release. It is a personal update. Every new Umamusume model added
-> in this fork was modelled by me. Please don't report bugs from this fork to the original authors.
-> Correction: A large number of the more complex features were written and implemented by AI. I wasn't involved in much of that coding. I also created the model myself.
+> This is **not** an official Umapyoi release; it is a personal update.
+> The model in this fork was created by me. Please do not report bugs found in this fork to the original authors.
+> Clarification: Many of the more complex features were written and implemented by AI—I was not heavily involved in that part of the coding. However, I did create the model myself.
+> For any models not explicitly credited otherwise, the source is the original development team, and all rights belong to them. I realize my previous statement may have been ambiguous, so I am providing this clarification.
 
 
 
