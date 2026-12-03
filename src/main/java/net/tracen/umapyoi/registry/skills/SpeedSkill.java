@@ -20,8 +20,7 @@ public class SpeedSkill extends UmaSkill {
     public void applySkill(Level level, LivingEntity user) {
         ItemStack soul = UmapyoiAPI.getUmaSoul(user);
         int skillTime = this.getSpeedTime() + (UmaSoulUtils.getProperty(soul).wisdom() >= 10 ? 80 : 0);
-        int skillLevel = this.getSkillLevel() - 1 + (UmaSoulUtils.getProperty(soul).strength() >= 10 ? 1 : 0);
-        user.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, skillTime, skillLevel));
+        user.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, skillTime, this.getSkillLevel() - 1));
     }
 
     public int getSpeedTime() {

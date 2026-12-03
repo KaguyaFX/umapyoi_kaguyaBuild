@@ -21,6 +21,7 @@ public class ScreensRegistry {
 
         event.register(ContainerRegistry.UMA_SELECT_MENU.get(), UmaSelectScreen::new);
         event.register(ContainerRegistry.RACE_SELECT_MENU.get(), RaceSelectScreen::new);
+        event.register(ContainerRegistry.RACE_CUSTOM_MENU.get(), RaceCustomScreen::new);
 
         event.register(ContainerRegistry.RACE_REGISTER.get(), RaceScreen::new);
 

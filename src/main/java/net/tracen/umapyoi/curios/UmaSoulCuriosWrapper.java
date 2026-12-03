@@ -17,6 +17,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.career.CareerManager;
+import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.effect.MobEffectRegistry;
 import net.tracen.umapyoi.events.ApplyUmasoulAttributeEvent;
 import net.tracen.umapyoi.events.ResumeActionPointEvent;
@@ -39,6 +40,10 @@ public class UmaSoulCuriosWrapper implements ICurio {
         this.stack = stack;
     }
 
+    /**
+     * Not the place to ask for the race world: Curios also asks it of a soul that is being worn when a player is
+     * loaded, and takes it off them if the answer is no.
+     */
     @Override
     public boolean canEquip(SlotContext slotContext) {
         // A soul whose training route is not chosen yet can't be worn (three-year career).
@@ -49,7 +54,18 @@ public class UmaSoulCuriosWrapper implements ICurio {
     @Override
     public boolean canEquipFromUse(SlotContext slotContext) {
         return slotContext.identifier().equals("uma_soul") && UmaSoulUtils.hasSoulData(this.getStack())
-                && !CareerManager.isUndecided(this.getStack());
+                && !CareerManager.isUndecided(this.getStack()) && !inRaceWorld(slotContext);
+    }
+
+    /** In the race world the soul stays as it is: nobody has another one there to put on, and it doesn't come off. */
+    @Override
+    public boolean canUnequip(SlotContext slotContext) {
+        return !inRaceWorld(slotContext);
+    }
+
+    private static boolean inRaceWorld(SlotContext slotContext) {
+        LivingEntity entity = slotContext.entity();
+        return entity != null && RaceWorld.isRaceWorld(entity.level());
     }
 
     @Override
@@ -97,7 +113,7 @@ public class UmaSoulCuriosWrapper implements ICurio {
         if (!slotContext.identifier().equalsIgnoreCase("uma_soul") || !UmaSoulUtils.hasSoulData(this.getStack()))
             return atts;
         CuriosApi.addSlotModifier(atts, "uma_suit", id, 1.0, AttributeModifier.Operation.ADD_VALUE);
-        // An Umamusume's body: a little more health and speed with any soul, trained or not (design doc 12.2).
+        // An Umamusume's body: a little more health and speed with any soul, trained or not.
         ResourceLocation baseId = id.withSuffix("_uma_body");
         if (UmapyoiConfig.UMA_BASE_HEALTH.get() > 0)
             atts.put(Attributes.MAX_HEALTH, new AttributeModifier(baseId, UmapyoiConfig.UMA_BASE_HEALTH.get(),

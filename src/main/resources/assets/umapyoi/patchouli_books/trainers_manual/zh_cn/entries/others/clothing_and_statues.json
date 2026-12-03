@@ -1,0 +1,48 @@
+{
+    "name": "服装、雕像与闸门装饰",
+    "icon": "umapyoi:summer_uniform",
+    "category": "umapyoi:others",
+    "sortnum": 0,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "变身为马娘之后，你可以穿上专门为马娘所设计的各类服装。因为有了马娘的样貌，所以穿上她们的服装合情合理。$(p)村里的牧羊人会批发一些马娘的服装，毕竟马娘的数量也在日益增加。$(p)除了从村民那边购买服装，也可以自己去制作一些服装。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "戴上马娘之魂后，饰品栏会多出一个服装槽。夏季、秋季校服、训练服、泳装等服装只改变外观，不影响属性。$(p)进入$(l:racing/race_meeting_and_course)比赛世界$(/l)时，也会复制一份当前的服装穿进去。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:summer_uniform",
+            "text": "经典中的经典中的经典"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:winter_uniform",
+            "text": "冬天穿起来还是会有点冷"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:trainning_suit",
+            "text": "最适合运动的一集"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:swimsuit"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "舍不得让退役的爱马压箱底？造一座$(l)马娘雕像$()，右键放入马娘之魂（还可以再穿一件服装）就能摆在家里。$(p)想在主世界自己盖一座赛马场，可以合成 3 格高的$(l)闸箱$()和能用红石控制的$(l)闸门$()。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:uma_statue",
+            "recipe2": "umapyoi:gate"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:gate_door"
+        }
+    ]
+}

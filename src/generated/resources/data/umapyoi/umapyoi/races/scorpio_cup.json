@@ -5,11 +5,39 @@
   "allow_status": [
     "retired"
   ],
+  "difficulty": {
+    "major": {
+      "above": [
+        2,
+        3
+      ],
+      "announce": true,
+      "floor": 25,
+      "moods": "no_bad",
+      "rare_runners": 2,
+      "rare_skills": [
+        "umapyoi:inquisitive_mind",
+        "umapyoi:requiem",
+        "umapyoi:trinitas",
+        "umapyoi:determination",
+        "umapyoi:havent_lost_yet"
+      ],
+      "rise": [
+        2,
+        6
+      ],
+      "runners": 9,
+      "skills": [
+        "umapyoi:conqueror_of_stars",
+        "umapyoi:galaxy_destroyer"
+      ]
+    }
+  },
   "exclusive": false,
   "field": "umapyoi:tokyo",
   "id": "umapyoi:scorpio_cup",
   "length": 2000,
-  "ranking": "gi",
+  "ranking": "ex",
   "reference_level": 30,
   "surface": "turf",
   "tags": [],

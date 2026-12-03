@@ -1,0 +1,29 @@
+{
+  "distance_aptitude": [
+    3,
+    6,
+    6,
+    3
+  ],
+  "identifier": "umapyoi:ikuno_dictus",
+  "position": "pace_chaser",
+  "propertyRate": [
+    0,
+    0,
+    0,
+    20,
+    10
+  ],
+  "ranking": "sr",
+  "style_aptitude": [
+    3,
+    6,
+    6,
+    3
+  ],
+  "surface_aptitude": [
+    6,
+    0,
+    5
+  ]
+}

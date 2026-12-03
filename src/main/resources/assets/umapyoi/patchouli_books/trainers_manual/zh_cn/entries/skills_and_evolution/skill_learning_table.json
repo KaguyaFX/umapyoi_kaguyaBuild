@@ -1,0 +1,25 @@
+{
+    "name": "技能学习台",
+    "icon": "umapyoi:skill_learning_table",
+    "category": "umapyoi:skills_and_evolution",
+    "sortnum": 1,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "在技能学习台右侧放入$(l)还没退役$()的马娘之魂，就能看到这枚魂学会的技能和技能格。$(p)左上方是学习区：放入技能书和萝卜宝石，智力达到要求后按「学习」，就一定能学会。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)一般 / 特级技能书：$(#0a0)3 颗萝卜宝石$()，占用 1 个新的技能格。$(li)$(#FFAE1F)上级技能书$()：要先学会对应的下级技能，只要 $(#0a0)2 颗萝卜宝石$()，学会后$(l)取代下级技能$()，不多占技能格。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "「冷静」现在是「钢之意志」的下级技能。已经学会上级或进化版本的技能，就不能再学它的下级技能。$(p)技能格满了不能学新技能，但仍然可以把下级技能升级成上级。$(#f00)已退役的魂$()不能学习，进化技能的书也不能直接学。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:skill_learning_table",
+            "text": "技能书的话自己去箱子里找找看，或者问问路边的训练员。"
+        }
+    ]
+}

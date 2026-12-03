@@ -76,7 +76,7 @@ public class UmapyoiConfig {
     public static ModConfigSpec.IntValue NOTEBOOK_CAP_MID;
     public static ModConfigSpec.IntValue NOTEBOOK_CAP_HIGH;
 
-    // Uma traits and fright (design doc 8.4, 8.5). Checked once per second.
+    // Uma traits and fright. Checked once per second.
     public static ModConfigSpec.DoubleValue FRIGHT_BONUS_CUT;
     public static ModConfigSpec.IntValue FRIGHT_SECONDS;
     public static ModConfigSpec.IntValue FRIGHT_MOOD_INTERVAL_SECONDS;
@@ -90,7 +90,7 @@ public class UmapyoiConfig {
     public static ModConfigSpec.IntValue TRAIT_HORSE_RANGE;
     public static ModConfigSpec.IntValue TRAIT_HORSE_SECONDS;
 
-    // Personality traits (design doc 8.2, 8.3). Active whenever a soul that has them is worn.
+    // Personality traits. Active whenever a soul that has them is worn.
     public static ModConfigSpec.DoubleValue TIMID_CHANCE;
     public static ModConfigSpec.IntValue TIMID_SLOWNESS_SECONDS;
     public static ModConfigSpec.IntValue COWARDLY_RANGE;
@@ -111,13 +111,13 @@ public class UmapyoiConfig {
     public static ModConfigSpec.IntValue EXCITABLE_COMBAT_PERMILLE;
     public static ModConfigSpec.IntValue EXCITABLE_AP_PAUSE_SECONDS;
 
-    // Food likes and the Umamusume's own food habits (design doc 8.6, 12.2).
+    // Food likes and the Umamusume's own food habits.
     public static ModConfigSpec.DoubleValue DISLIKED_FOOD_MOOD_CHANCE;
     public static ModConfigSpec.DoubleValue CARROT_MOOD_CHANCE;
     public static ModConfigSpec.DoubleValue RAW_MEAT_MOOD_CHANCE;
     public static ModConfigSpec.DoubleValue SENSITIVE_STOMACH_MULTIPLIER;
 
-    // Career events (design doc ch. 9).
+    // Career events.
     public static ModConfigSpec.DoubleValue EVENT_CHANCE_PER_TURN;
     public static ModConfigSpec.IntValue EVENT_OPTIONAL_TURNS;
     public static ModConfigSpec.IntValue EVENT_MANDATORY_TURNS;
@@ -134,7 +134,7 @@ public class UmapyoiConfig {
     public static ModConfigSpec.IntValue IMPATIENT_FAIL_MOOD_STEPS;
     public static ModConfigSpec.DoubleValue EVENT_SKILL_CHANCE;
 
-    // What any Umamusume player is like (design doc 12.2).
+    // What any Umamusume player is like.
     public static ModConfigSpec.DoubleValue UMA_BASE_HEALTH;
     public static ModConfigSpec.DoubleValue UMA_BASE_SPEED;
     public static ModConfigSpec.DoubleValue UMA_SPRINT_HUNGER_MULTIPLIER;
@@ -146,6 +146,85 @@ public class UmapyoiConfig {
     public static ModConfigSpec.DoubleValue EAR_THUNDER_CHANCE;
     public static ModConfigSpec.IntValue EAR_COOLDOWN_SECONDS;
     public static ModConfigSpec.IntValue HELMET_MOOD_SECONDS;
+
+    public static ModConfigSpec.DoubleValue RACE_METERS_PER_BLOCK;
+    public static ModConfigSpec.DoubleValue TRACK_STRAIGHT_METERS;
+    public static ModConfigSpec.DoubleValue TRACK_LAP_METERS;
+    public static ModConfigSpec.IntValue TRACK_WIDTH;
+    public static ModConfigSpec.DoubleValue TRACK_FINISH_METERS;
+    public static ModConfigSpec.IntValue TRACK_BUILD_COLUMNS_PER_TICK;
+    public static ModConfigSpec.IntValue RACE_COUNTDOWN_SECONDS;
+    public static ModConfigSpec.DoubleValue RACE_START_WAIT_MIN;
+    public static ModConfigSpec.DoubleValue RACE_START_WAIT_MAX;
+    public static ModConfigSpec.IntValue RACE_START_FIDGETS;
+    public static ModConfigSpec.DoubleValue RACE_START_LATE_SECONDS;
+    public static ModConfigSpec.DoubleValue RACE_AI_LATE_START;
+    public static ModConfigSpec.IntValue RACE_GATE_CLEAR_SECONDS;
+    public static ModConfigSpec.DoubleValue RACE_SPEED_MAX_BONUS;
+    public static ModConfigSpec.DoubleValue RACE_CRUISE_RATIO;
+    public static ModConfigSpec.DoubleValue RACE_STAMINA_BASE;
+    public static ModConfigSpec.DoubleValue RACE_STAMINA_SCALE;
+    public static ModConfigSpec.DoubleValue RACE_LOW_STAMINA;
+    public static ModConfigSpec.DoubleValue RACE_LOW_BONUS_START;
+    public static ModConfigSpec.DoubleValue RACE_LOW_BONUS_END;
+    public static ModConfigSpec.DoubleValue RACE_EXHAUSTED_SPEED;
+    public static ModConfigSpec.DoubleValue RACE_AI_ERROR;
+    public static ModConfigSpec.IntValue RACE_MEETING_OPEN_SECONDS;
+    public static ModConfigSpec.IntValue RACE_MEETING_CLOSE_SECONDS;
+    public static ModConfigSpec.IntValue RACE_MEETING_GATE_SECONDS;
+    public static ModConfigSpec.IntValue RACE_MEETING_STRAGGLER_SECONDS;
+    public static ModConfigSpec.IntValue RACE_MEETING_RESULT_SECONDS;
+    public static ModConfigSpec.IntValue RACE_MEETING_LEAVE_SECONDS;
+    public static ModConfigSpec.IntValue RACE_MEETING_RUNNERS;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> RACE_MEETING_LEVELS;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_MEETING_REWARDS;
+    public static ModConfigSpec.DoubleValue RACE_ZODIAC_BOOK_CHANCE;
+    public static ModConfigSpec.DoubleValue RACE_MEETING_RAIN_CHANCE;
+    public static ModConfigSpec.DoubleValue RACE_MEETING_STORM_CHANCE;
+    public static ModConfigSpec.DoubleValue RACE_BLOCK_LENGTH;
+    public static ModConfigSpec.DoubleValue RACE_BLOCK_DECEL;
+    public static ModConfigSpec.DoubleValue RACE_AI_BOOST;
+    public static ModConfigSpec.DoubleValue RACE_EXHAUSTED_SPRINT;
+    public static ModConfigSpec.DoubleValue RACE_EXHAUSTED_ACCEL;
+    public static ModConfigSpec.DoubleValue RACE_EXHAUSTED_UNTIL;
+    public static ModConfigSpec.DoubleValue RACE_JUMP_STAMINA;
+    public static ModConfigSpec.IntValue RACE_REST_SECONDS;
+    public static ModConfigSpec.DoubleValue RACE_STAMINA_REGEN_PERCENT;
+    public static ModConfigSpec.DoubleValue RACE_ACTION_POINT_REGEN;
+    public static ModConfigSpec.DoubleValue RACE_SKILL_SPEED_PER_LEVEL;
+    public static ModConfigSpec.DoubleValue RACE_PHASE_MIDDLE_FROM;
+    public static ModConfigSpec.DoubleValue RACE_PHASE_FINAL_FROM;
+    public static ModConfigSpec.DoubleValue RACE_PHASE_SPURT_FROM;
+    public static ModConfigSpec.DoubleValue RACE_ACCEL_BASE;
+    public static ModConfigSpec.DoubleValue RACE_ACCEL_SCALE;
+    public static ModConfigSpec.DoubleValue RACE_DECEL;
+    public static ModConfigSpec.DoubleValue RACE_START_DASH;
+    public static ModConfigSpec.DoubleValue RACE_START_DASH_POWER;
+    public static ModConfigSpec.DoubleValue RACE_START_SPEED;
+    public static ModConfigSpec.DoubleValue RACE_SPRINT_KICK;
+    public static ModConfigSpec.DoubleValue RACE_MOMENTUM_MARGIN;
+    public static ModConfigSpec.DoubleValue RACE_COAST_SECONDS;
+    public static ModConfigSpec.DoubleValue RACE_COAST_DECEL;
+    public static ModConfigSpec.DoubleValue RACE_STOP_DECEL;
+    public static ModConfigSpec.DoubleValue RACE_STYLE_STRENGTH;
+    public static ModConfigSpec.DoubleValue RACE_CHARGE_BLOCKS;
+    public static ModConfigSpec.DoubleValue RACE_CHARGE_SPEED;
+    public static ModConfigSpec.DoubleValue RACE_CHARGE_GAP;
+    public static ModConfigSpec.DoubleValue RACE_FRONT_STAMINA_SAVE;
+    public static ModConfigSpec.DoubleValue RACE_AI_FORM;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> RACE_BET_POOLS;
+    public static ModConfigSpec.DoubleValue RACE_BET_KEEP;
+    public static ModConfigSpec.DoubleValue RACE_BET_CROWD_MAX;
+    public static ModConfigSpec.IntValue RACE_BET_CLOSE_SECONDS;
+    public static ModConfigSpec.IntValue RACE_BET_RUNS;
+    public static ModConfigSpec.IntValue RACE_BET_UNIT;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends String>> RACE_TICKET_VALUES;
+    public static ModConfigSpec.IntValue RACE_TICKET_JEWEL_PRICE;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_MOOD_MULTIPLIERS;
+    public static ModConfigSpec.DoubleValue RACE_GUTS_FLOOR_MAX;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_GROUND_ACCEL;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_GROUND_DRAIN;
+    public static ModConfigSpec.DoubleValue RACE_ACTION_POINT_REGEN_MAX;
     public static ModConfigSpec.DoubleValue EVENT_ACUPUNCTURE_CHANCE;
     public static ModConfigSpec.IntValue EVENT_NEW_YEAR_BUFF_SECONDS;
 
@@ -383,8 +462,8 @@ public class UmapyoiConfig {
                 .defineInRange("event_fail_keep_permille", 980, 0, 1000);
         EVENT_HUNGRY_MAX_FOOD = COMMON_BUILDER.comment("Hungry: only comes up at this food level or lower (full is 20).")
                 .defineInRange("event_hungry_max_food", 14, 0, 20);
-        EVENT_RUN_SECONDS = COMMON_BUILDER.comment("Want to run: seconds of sprinting in a row to complete it.")
-                .defineInRange("event_run_seconds", 30, 1, 600);
+        EVENT_RUN_SECONDS = COMMON_BUILDER.comment("Want to run: seconds of sprinting in all to complete it.")
+                .defineInRange("event_run_seconds_total", 60, 1, 600);
         EVENT_STAY_SECONDS = COMMON_BUILDER.comment("Want company / somewhere bright / to stay indoors: seconds in a row to complete them.")
                 .defineInRange("event_stay_seconds", 60, 1, 600);
         EVENT_HORSE_SECONDS = COMMON_BUILDER.comment("Want to see horses: seconds in a row near a horse, donkey or mule.")
@@ -435,6 +514,193 @@ public class UmapyoiConfig {
                 .defineInRange("helmet_mood_seconds", 300, 1, 36000);
         COMMON_BUILDER.pop();
 
+        COMMON_BUILDER.comment("Races run in person (prototype).").push("race");
+        RACE_METERS_PER_BLOCK = COMMON_BUILDER.comment("How many race meters one block stands for.")
+                .defineInRange("race_meters_per_block", 3.2, 0.5, 20.0);
+        TRACK_STRAIGHT_METERS = COMMON_BUILDER.comment("Racecourse: length of each straight, in meters.")
+                .defineInRange("track_straight_meters", 480.0, 0.0, 5000.0);
+        TRACK_LAP_METERS = COMMON_BUILDER.comment("Racecourse: one lap, in meters, measured one block outside the inner rail (where race distance is measured).",
+                "The curves take what the two straights leave. 2000 m makes a 2000 m race exactly one lap, starting and finishing in front of the stand.")
+                .defineInRange("track_lap_meters", 2000.0, 400.0, 20000.0);
+        TRACK_WIDTH = COMMON_BUILDER.comment("Racecourse: width of the running surface, in blocks (one starting stall is one block).")
+                .defineInRange("track_width", 20, 4, 64);
+        TRACK_FINISH_METERS = COMMON_BUILDER.comment("Racecourse: the finish line is this many meters before the home straight ends in the curve.")
+                .defineInRange("track_finish_meters", 100.0, 0.0, 5000.0);
+        TRACK_BUILD_COLUMNS_PER_TICK = COMMON_BUILDER.comment("Building a racecourse: block columns placed per tick. Lower it if building lags.")
+                .defineInRange("track_build_columns_per_tick", 1500, 16, 100000);
+        RACE_COUNTDOWN_SECONDS = COMMON_BUILDER.comment("Time trials: seconds in the starting stall before the call to stand still (race meetings call it when their clock runs out).")
+                .defineInRange("race_countdown_seconds", 3, 1, 10);
+        RACE_START_WAIT_MIN = COMMON_BUILDER.comment("Race start: after the call to stand still the gates open at a moment nobody knows, at least this many seconds later.")
+                .defineInRange("race_start_wait_min", 2.0, 0.0, 30.0);
+        RACE_START_WAIT_MAX = COMMON_BUILDER.comment("Race start: and at most this many seconds later.")
+                .defineInRange("race_start_wait_max", 5.0, 0.0, 30.0);
+        RACE_START_FIDGETS = COMMON_BUILDER.comment("Race start: how often a player may press a movement key in the stall after the call (and is warned) before being late out of it.")
+                .defineInRange("race_start_fidgets", 2, 0, 20);
+        RACE_START_LATE_SECONDS = COMMON_BUILDER.comment("Race start: how long a runner who is late out of the stall is held in it after the gates open.")
+                .defineInRange("race_start_late_seconds", 0.5, 0.0, 10.0);
+        RACE_AI_LATE_START = COMMON_BUILDER.comment("Race start: the chance that a computer runner is late out of the stall.")
+                .defineInRange("race_ai_late_start", 0.05, 0.0, 1.0);
+        RACE_GATE_CLEAR_SECONDS = COMMON_BUILDER.comment("The starting gates are taken off the course this many seconds after they open.")
+                .defineInRange("race_gate_clear_seconds", 8, 1, 60);
+        RACE_SPEED_MAX_BONUS = COMMON_BUILDER.comment("Race speed: the most the speed stat can add to an Umamusume's sprint, as a fraction (survival uses 0.84).",
+                "A race sprint is the plain player's sprint plus the Umamusume bonus (body + speed stat, mood and growth rate included).",
+                "Graduated and active souls both count at full strength in races for now.")
+                .defineInRange("race_speed_max_bonus", 0.5, 0.0, 10.0);
+        RACE_CRUISE_RATIO = COMMON_BUILDER.comment("Race speed: walking (cruising) is this fraction of the current sprint speed, and costs no stamina.")
+                .defineInRange("race_cruise_ratio", 0.85, 0.1, 1.0);
+        RACE_STAMINA_BASE = COMMON_BUILDER.comment("Race stamina: blocks of sprinting any runner has (one point per block sprinted).")
+                .defineInRange("race_stamina_base", 250.0, 1.0, 100000.0);
+        RACE_STAMINA_SCALE = COMMON_BUILDER.comment("Race stamina: blocks the stamina stat adds at most (same curve as speed).")
+                .defineInRange("race_stamina_scale", 500.0, 0.0, 100000.0);
+        RACE_LOW_STAMINA = COMMON_BUILDER.comment("Race stamina: below this fraction of the bar, the Umamusume speed bonus drops.")
+                .defineInRange("race_low_stamina", 0.5, 0.0, 1.0);
+        RACE_LOW_BONUS_START = COMMON_BUILDER.comment("Race stamina: the bonus drops at once to this fraction when stamina falls below the line above...")
+                .defineInRange("race_low_bonus_start", 0.8, 0.0, 1.0);
+        RACE_LOW_BONUS_END = COMMON_BUILDER.comment("...and keeps falling to this fraction at empty.")
+                .defineInRange("race_low_bonus_end", 0.1, 0.0, 1.0);
+        RACE_EXHAUSTED_SPEED = COMMON_BUILDER.comment("Race exhaustion: a runner whose stamina runs out is exhausted. They cruise at this fraction of what cruising would be",
+                "without it. They also can't jump and get no action points back.")
+                .defineInRange("race_exhausted_speed", 0.8, 0.1, 1.0);
+        RACE_EXHAUSTED_SPRINT = COMMON_BUILDER.comment("Race exhaustion: sprinting is this many times the exhausted cruise (close to 1: no strength left to sprint).")
+                .defineInRange("race_exhausted_sprint", 1.03, 1.0, 2.0);
+        RACE_EXHAUSTED_ACCEL = COMMON_BUILDER.comment("Race exhaustion: what acceleration is multiplied by.")
+                .defineInRange("race_exhausted_accel", 0.5, 0.0, 1.0);
+        RACE_EXHAUSTED_UNTIL = COMMON_BUILDER.comment("Race exhaustion: it ends when stamina is back to this fraction of the bar, so a short rest doesn't clear it.")
+                .defineInRange("race_exhausted_until", 0.1, 0.0, 1.0);
+        RACE_BLOCK_LENGTH = COMMON_BUILDER.comment("Race traffic: someone this many blocks or less behind another runner, in the same lane, can't run faster than them",
+                "and has to go round (0 = runners don't block each other).")
+                .defineInRange("race_block_length", 3.0, 0.0, 20.0);
+        RACE_BLOCK_DECEL = COMMON_BUILDER.comment("Race traffic: how quickly a blocked runner slows down to that, in blocks per second per second.")
+                .defineInRange("race_block_decel", 6.0, 0.01, 1000.0);
+        RACE_AI_BOOST = COMMON_BUILDER.comment("Computer runners: what every one of their stats is multiplied by (like a mood).")
+                .defineInRange("race_computer_boost", 1.05, 0.1, 10.0);
+        RACE_AI_ERROR = COMMON_BUILDER.comment("Computer runners: how badly they time their last sprint, as a fraction of the race's distance (standard deviation;",
+                "0 = always perfect).")
+                .defineInRange("race_ai_error", 0.04, 0.0, 0.5);
+        RACE_AI_FORM = COMMON_BUILDER.comment("Computer runners: how they feel on the day, which nobody knows: all their stats are multiplied by 1 plus or minus",
+                "about this (standard deviation; 0 = always the same).")
+                .defineInRange("race_ai_form", 0.04, 0.0, 0.5);
+        RACE_MEETING_OPEN_SECONDS = COMMON_BUILDER.comment("Race meetings: seconds from the race world opening to the start.")
+                .defineInRange("race_meeting_open_seconds", 300, 10, 7200);
+        RACE_MEETING_CLOSE_SECONDS = COMMON_BUILDER.comment("Race meetings: entries close this many seconds before the start; runners who aren't there then have withdrawn.")
+                .defineInRange("race_meeting_close_seconds", 120, 0, 7200);
+        RACE_MEETING_GATE_SECONDS = COMMON_BUILDER.comment("Race meetings: runners are put into the stalls this many seconds before the start.")
+                .defineInRange("race_meeting_gate_seconds", 15, 3, 600);
+        RACE_MEETING_STRAGGLER_SECONDS = COMMON_BUILDER.comment("Race meetings: whoever isn't in this many seconds after the winner hasn't finished (0 = no limit).")
+                .defineInRange("race_meeting_straggler_seconds", 20, 0, 600);
+        RACE_MEETING_RESULT_SECONDS = COMMON_BUILDER.comment("Race meetings: seconds until the result is announced.")
+                .defineInRange("race_meeting_result_seconds", 10, 0, 600);
+        RACE_MEETING_LEAVE_SECONDS = COMMON_BUILDER.comment("Race meetings: seconds to leave after that; then everyone is sent home and the race world closes.")
+                .defineInRange("race_meeting_leave_seconds", 180, 5, 7200);
+        RACE_MEETING_RUNNERS = COMMON_BUILDER.comment("Race meetings: how many run, players included.")
+                .defineInRange("race_meeting_runners", 12, 2, 18);
+        RACE_MEETING_LEVELS = COMMON_BUILDER.comment("Race meetings: what the computer runners' stats are around (1 to 39; 15 = S), for debut, pre-open, open, GIII, GII and GI races.",
+                "A race's data may add grades on top (\"difficulty\"); Major Matches (URA Finals, the zodiac cups) go by the player who holds them instead.")
+                .defineList("race_meeting_grade_levels", java.util.List.of(3, 5, 7, 11, 13, 15), () -> 10,
+                        value -> value instanceof Number number && number.intValue() >= 1 && number.intValue() <= 39);
+        RACE_MEETING_REWARDS = COMMON_BUILDER.comment("Race meetings: what first, second, third and everyone else who finishes gets, as a share of what the",
+                "terminal's quick race pays for the same soul.")
+                .defineList("race_meeting_rewards", java.util.List.of(1.0, 0.4, 0.25, 0.1), () -> 0.1,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
+        RACE_ZODIAC_BOOK_CHANCE = COMMON_BUILDER.comment("Zodiac cups: the chance that whoever held one and won it also gets a skill book (a special skill more often than an upper one).")
+                .defineInRange("race_zodiac_book_chance", 0.08, 0.0, 1.0);
+        RACE_BET_POOLS = COMMON_BUILDER.comment("Betting: how many horse tickets the crowd bets on a race, for debut, pre-open, open, GIII, GII and GI races.",
+                "It's the most anybody can make out of it: whoever stakes a lot against it ruins their own odds. 0 = only what players bet.")
+                .defineList("race_bet_pools", java.util.List.of(500, 800, 1200, 2000, 3000, 5000), () -> 1000,
+                        value -> value instanceof Number number && number.intValue() >= 0);
+        RACE_BET_KEEP = COMMON_BUILDER.comment("Betting: the share of the money that is paid out again.")
+                .defineInRange("race_bet_keep", 0.8, 0.0, 1.0);
+        RACE_BET_CROWD_MAX = COMMON_BUILDER.comment("Betting: the crowd puts at most this share of its money on one runner, however sure she is to win.",
+                "The more it does, the more those make who bet against a favourite who loses on purpose.")
+                .defineInRange("race_bet_crowd_max", 0.5, 0.05, 1.0);
+        RACE_BET_CLOSE_SECONDS = COMMON_BUILDER.comment("Betting: no more bets this many seconds before the start.")
+                .defineInRange("race_bet_close_seconds", 60, 0, 7200);
+        RACE_BET_RUNS = COMMON_BUILDER.comment("Betting: how many times the race is run in the background to find out the odds.")
+                .defineInRange("race_bet_runs", 200, 30, 5000);
+        RACE_BET_UNIT = COMMON_BUILDER.comment("Betting: bets are multiples of this many tickets.")
+                .defineInRange("race_bet_unit", 10, 1, 1000000);
+        RACE_TICKET_VALUES = COMMON_BUILDER.comment("Horse tickets: what can be paid in at the race terminal, and how many tickets one of it buys.")
+                .defineList("race_ticket_values", java.util.List.of("minecraft:iron_ingot=10", "minecraft:gold_ingot=20", "minecraft:diamond=80", "umapyoi:jewel=80",
+                        "minecraft:netherite_ingot=320", "minecraft:iron_block=90", "minecraft:gold_block=180", "minecraft:diamond_block=720", "minecraft:netherite_block=2880"),
+                        () -> "minecraft:diamond=80", value -> value instanceof String);
+        RACE_TICKET_JEWEL_PRICE = COMMON_BUILDER.comment("Horse tickets: how many a jewel costs. Below what things are paid in for, tickets would turn one into the other.")
+                .defineInRange("race_ticket_jewel_price", 100, 1, 1000000);
+        RACE_MEETING_RAIN_CHANCE = COMMON_BUILDER.comment("Race meetings: how often it rains.")
+                .defineInRange("race_meeting_rain_chance", 0.2, 0.0, 1.0);
+        RACE_MEETING_STORM_CHANCE = COMMON_BUILDER.comment("Race meetings: how often there's a thunderstorm.")
+                .defineInRange("race_meeting_storm_chance", 0.05, 0.0, 1.0);
+        RACE_JUMP_STAMINA = COMMON_BUILDER.comment("Race stamina: points each jump costs (the same as sprinting this many blocks).")
+                .defineInRange("race_jump_stamina", 10.0, 0.0, 10000.0);
+        RACE_REST_SECONDS = COMMON_BUILDER.comment("Race stamina: standing still this long starts a slow recovery.")
+                .defineInRange("race_rest_seconds", 2, 0, 60);
+        RACE_STAMINA_REGEN_PERCENT = COMMON_BUILDER.comment("Race stamina: percent of the bar recovered per second while resting.")
+                .defineInRange("race_stamina_regen_percent", 0.5, 0.0, 100.0);
+        RACE_ACTION_POINT_REGEN = COMMON_BUILDER.comment("Skill action points in the race world recover at this fraction of the usual rate at the lowest wisdom;",
+                "higher wisdom raises it along the stat curve, up to race_action_point_regen_max.")
+                .defineInRange("race_action_point_regen", 0.5, 0.0, 1.0);
+        RACE_SKILL_SPEED_PER_LEVEL = COMMON_BUILDER.comment("Race speed: each level of the Speed effect (what speed skills give) multiplies the Umamusume bonus by 1 + this.",
+                "It only touches the bonus, never the plain player's speed; vanilla Speed is 0.2 per level of the whole speed.")
+                .defineInRange("race_skill_speed_per_level", 0.2, 0.0, 10.0);
+        RACE_PHASE_MIDDLE_FROM = COMMON_BUILDER.comment("Race phases: the middle part starts at this fraction of the distance (the opening is before it).")
+                .defineInRange("race_phase_middle_from", 1.0 / 6, 0.0, 1.0);
+        RACE_PHASE_FINAL_FROM = COMMON_BUILDER.comment("Race phases: the late part (final leg) starts at this fraction of the distance.")
+                .defineInRange("race_phase_final_from", 2.0 / 3, 0.0, 1.0);
+        RACE_PHASE_SPURT_FROM = COMMON_BUILDER.comment("Race phases: the last spurt starts at this fraction of the distance (the original game splits a race in sixths: 1, 3, 1, 1).")
+                .defineInRange("race_phase_spurt_from", 5.0 / 6, 0.0, 1.0);
+        RACE_ACTION_POINT_REGEN_MAX = COMMON_BUILDER.comment("Skill action points in the race world never recover faster than this fraction of the usual rate.")
+                .defineInRange("race_action_point_regen_max", 0.9, 0.0, 1.0);
+        RACE_ACCEL_BASE = COMMON_BUILDER.comment("Race acceleration, in blocks per second per second, at the lowest power. Sprinting doesn't reach full speed at once:",
+                "it climbs at this rate (plus the power part below).")
+                .defineInRange("race_accel_base", 0.25, 0.0, 100.0);
+        RACE_ACCEL_SCALE = COMMON_BUILDER.comment("Race acceleration: what the power stat adds at most (same curve as speed).")
+                .defineInRange("race_accel_scale", 0.55, 0.0, 100.0);
+        RACE_DECEL = COMMON_BUILDER.comment("Race deceleration, in blocks per second per second, when the target drops (stopped sprinting, stamina fell below the line).")
+                .defineInRange("race_decel", 0.8, 0.01, 100.0);
+        RACE_START_DASH = COMMON_BUILDER.comment("Race start: extra acceleration out of the gates, until cruising speed is first reached, at the lowest power.")
+                .defineInRange("race_start_dash_base", 2.5, 0.0, 100.0);
+        RACE_START_DASH_POWER = COMMON_BUILDER.comment("Race start: what the power stat adds to that at most (same curve as speed), so strong runners get away first.")
+                .defineInRange("race_start_dash_power", 3.0, 0.0, 100.0);
+        RACE_START_SPEED = COMMON_BUILDER.comment("Race start: speed when the gates open, as a fraction of the plain player's sprint.")
+                .defineInRange("race_start_speed", 0.15, 0.0, 2.0);
+        RACE_SPRINT_KICK = COMMON_BUILDER.comment("Race: starting to sprint puts you at once this fraction of the way from cruising to full speed (it never stacks).")
+                .defineInRange("race_sprint_kick", 0.2, 0.0, 1.0);
+        RACE_MOMENTUM_MARGIN = COMMON_BUILDER.comment("Race: after being slowed down (a wall, a stop), speed can't be more than this far above how fast you're really moving,",
+                "as a fraction of the plain player's sprint, so you have to accelerate again.")
+                .defineInRange("race_momentum_margin", 0.25, 0.0, 10.0);
+        RACE_STYLE_STRENGTH = COMMON_BUILDER.comment("Running styles: how strongly the original game's per-phase speed and acceleration coefficients apply (1 = as in the original, 0 = off).")
+                .defineInRange("race_style_strength", 1.0, 0.0, 10.0);
+        RACE_CHARGE_BLOCKS = COMMON_BUILDER.comment("Saving up for the last leg: until the final third, runners save up by their place in the field (nothing in front,",
+                "the most at the very back, times their aptitude for running there). Used while sprinting in the final third, a full one is worth",
+                "this many blocks (0 = off).")
+                .defineInRange("race_charge_blocks", 24.0, 0.0, 1000.0);
+        RACE_CHARGE_SPEED = COMMON_BUILDER.comment("Saving up for the last leg: how much faster the sprint is while it is used, as a fraction.")
+                .defineInRange("race_charge_speed", 0.14, 0.0, 10.0);
+        RACE_CHARGE_GAP = COMMON_BUILDER.comment("Saving up for the last leg: not while further than this many blocks behind the runner just in front.")
+                .defineInRange("race_charge_gap", 10.0, 0.0, 10000.0);
+        RACE_FRONT_STAMINA_SAVE = COMMON_BUILDER.comment("Leading: until the final third, a runner in the front-runner places (the first two of twelve) uses this much less stamina",
+                        "(the first all of it, the one behind half), times their aptitude for running in front; not runaways. What the others get from saving up. 0 = off.")
+                .defineInRange("race_front_stamina_save", 0.08, 0.0, 0.9);
+        RACE_COAST_SECONDS = COMMON_BUILDER.comment("Race: after letting go of all movement keys you keep rolling for this long, slowing gently,",
+                "so you can settle into cruising without losing your speed; after that you stop quickly.")
+                .defineInRange("race_coast_seconds", 1.0, 0.0, 10.0);
+        RACE_COAST_DECEL = COMMON_BUILDER.comment("Race coasting: deceleration while rolling, in blocks per second per second.")
+                .defineInRange("race_coast_decel", 0.8, 0.0, 100.0);
+        RACE_STOP_DECEL = COMMON_BUILDER.comment("Race coasting: deceleration once the rolling is over, in blocks per second per second.")
+                .defineInRange("race_stop_decel", 8.0, 0.0, 1000.0);
+        RACE_MOOD_MULTIPLIERS = COMMON_BUILDER.comment("Race: what the motivation multiplies every stat by, from perfect to bad (the original game's values).",
+                "Survival's multipliers are separate.")
+                .defineList("race_mood_multipliers", java.util.List.of(1.04, 1.02, 1.0, 0.98, 0.96), () -> 1.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10);
+        RACE_GUTS_FLOOR_MAX = COMMON_BUILDER.comment("Race stamina: how much of the Umamusume speed bonus is still there at empty for the highest guts (lowest guts: race_low_bonus_end).")
+                .defineInRange("race_guts_floor_max", 0.4, 0.0, 1.0);
+        RACE_GROUND_ACCEL = COMMON_BUILDER.comment("Race ground: what acceleration is multiplied by on firm, yielding and heavy ground (from the weather: sunny, rain, thunderstorm).")
+                .defineList("race_ground_accel", java.util.List.of(1.0, 0.95, 0.88), () -> 1.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10);
+        RACE_GROUND_DRAIN = COMMON_BUILDER.comment("Race ground: what the stamina drain is multiplied by on firm, yielding and heavy ground.")
+                .defineList("race_ground_drain", java.util.List.of(1.0, 1.03, 1.08), () -> 1.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10);
+        COMMON_BUILDER.pop();
+
         COMMON_CONFIG = COMMON_BUILDER.build();
     }
     static {
@@ -471,10 +737,11 @@ public class UmapyoiConfig {
                 .defineInRange("top_left_skill_x", 102, Integer.MIN_VALUE, Integer.MAX_VALUE);
         TOPLEFT_COORD_SKILL_Y = CLIENT_BUILDER.comment("The y-coordinate of the top-left coordinate of skill overlay. Default: -21")
                 .defineInRange("top_left_skill_y", -21, Integer.MIN_VALUE, Integer.MAX_VALUE);
-        TOPLEFT_COORD_MOTIVATION_X = CLIENT_BUILDER.comment("The x-coordinate of the top-left coordinate of motivation overlay. Default: 102")
+        TOPLEFT_COORD_MOTIVATION_X = CLIENT_BUILDER.comment("The x-coordinate of the top-left coordinate of motivation overlay. Default: 118")
                 .defineInRange("top_left_motivation_x", 118, Integer.MIN_VALUE, Integer.MAX_VALUE);
-        TOPLEFT_COORD_MOTIVATION_Y = CLIENT_BUILDER.comment("The y-coordinate of the top-left coordinate of motivation overlay. Default: -21")
-                .defineInRange("top_left_motivation_y", -37, Integer.MIN_VALUE, Integer.MAX_VALUE);
+        TOPLEFT_COORD_MOTIVATION_Y = CLIENT_BUILDER.comment("The y-coordinate of the top-left coordinate of motivation overlay. Default: -45",
+                "(high enough that a skill in use, whose frame burns, doesn't lick at it)")
+                .defineInRange("top_left_motivation_y", -45, Integer.MIN_VALUE, Integer.MAX_VALUE);
         TOPLEFT_COORD_CAREER_X = CLIENT_BUILDER.comment("The x-coordinate of the career calendar, from the top-left corner of the screen. Default: 4")
                 .defineInRange("top_left_career_x", 4, Integer.MIN_VALUE, Integer.MAX_VALUE);
         TOPLEFT_COORD_CAREER_Y = CLIENT_BUILDER.comment("The y-coordinate of the career calendar, from the top-left corner of the screen. Default: 4")

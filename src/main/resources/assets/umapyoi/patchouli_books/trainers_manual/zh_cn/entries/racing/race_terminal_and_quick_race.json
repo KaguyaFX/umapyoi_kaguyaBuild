@@ -1,0 +1,21 @@
+{
+    "name": "比赛登记终端与快速比赛",
+    "icon": "umapyoi:race_register",
+    "category": "umapyoi:racing",
+    "sortnum": 2,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "「比赛登记终端」连接所有比赛，有三个分页：$(li)$(l)快速比赛$()：放入马娘之魂和比赛券，按属性与适性直接结算奖品。$(li)$(l)比赛会$()：举办或加入实跑的比赛，查看名单、倒计时和结果。$(li)$(l)马票柜台$()：充值马票，或换回萝卜宝石。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "赶时间，或只想让新魂完成出道？快速比赛可以完成$(l)出道战$()，也能拿到一般比赛的奖励。$(p)但$(#f00)Major Match（URA 决赛与十二星座杯）和 EX 自定比赛不能用快速比赛$()；需要「前置获胜」的比赛，也只承认在$(l)实跑比赛会$()里赢下的冠军。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:race_register",
+            "text": "造好终端，带上一张出道赛券，去跑你的第一场比赛吧。"
+        }
+    ]
+}

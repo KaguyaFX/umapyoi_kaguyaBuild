@@ -2,13 +2,16 @@
 modLoader="javafml" 
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
+issueTrackerURL="https://github.com/KaguyaFX/umapyoi_kaguyaBuild/issues"
 [[mods]]
 modId="${mod_id}" #mandatory
 version="${mod_version}"
 displayName="${mod_name}" 
+displayURL="https://github.com/KaguyaFX/umapyoi_kaguyaBuild"
 credits="Japan Umamusume Training Center Academy (aka Tracen Academy)" 
 authors="${mod_authors}" 
 description='''
+NewGen v${newgen_version} ${newgen_stage}: a rework of Umapyoi.
 (On your marks  Get set…  Go!)
 Ooooooooooh  (horsey-buds!) Oooooooh  (horsey-hop! horsey-hop!)
 Horsey horsey meowsy meowsy  3 2 1  Fight!!
@@ -41,7 +44,7 @@ file="META-INF/accesstransformer.cfg"
     modId="mysterious_mountain_lib"
     type="required"
     # This version range declares a minimum of the current minecraft version up to but not including the next major version
-    versionRange="[1.2.14-1.21.1,)"
+    versionRange="[1.3.16-1.21.1,)"
     ordering="NONE"
     side="BOTH"
 [[dependencies.${mod_id}]]

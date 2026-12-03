@@ -9,7 +9,9 @@ public enum RaceRanking {
     OP(ChatFormatting.GOLD, "common"),
     GIII(ChatFormatting.DARK_GREEN, "common"),
     GII(ChatFormatting.LIGHT_PURPLE, "g2"),
-    GI(ChatFormatting.BLUE, "g1");
+    GI(ChatFormatting.BLUE, "g1"),
+    /** Special races: URA Finals, the zodiac cups, custom races. */
+    EX(ChatFormatting.DARK_PURPLE, "champions");
 
     public final ChatFormatting color;
     public final String textureSuffix;

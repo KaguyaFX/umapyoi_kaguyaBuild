@@ -33,7 +33,7 @@ public record RaceTicketRandomLootFunction(RaceRanking least, RaceRanking most, 
         RandomSource rand = lootContext.getRandom();
         ServerLevel level = lootContext.getLevel();
         List<Race> raceListOfPredicate = UmapyoiAPI.getRaceRegistry(level).stream()
-                .filter(i -> least.compareTo(i.ranking()) <= 0 && i.ranking().compareTo(most) <= 0)
+                .filter(i -> least.compareTo(i.ranking()) <= 0 && i.ranking().compareTo(most) <= 0 && !i.custom())
                 .filter(i -> predicate.isEmpty() || (mode == predicate.contains(i.texturePredicateOverride)))
                 .toList();
         if (raceListOfPredicate.isEmpty()) return ItemStack.EMPTY;

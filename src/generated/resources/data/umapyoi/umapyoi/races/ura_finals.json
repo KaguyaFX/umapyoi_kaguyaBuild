@@ -1,9 +1,19 @@
 {
+  "difficulty": {
+    "major": {
+      "above": [
+        1,
+        1
+      ],
+      "floor": 15,
+      "moods": "perfect"
+    }
+  },
   "exclusive": false,
   "field": "umapyoi:adaptive",
   "id": "umapyoi:ura_finals",
   "length": -1,
-  "ranking": "gi",
+  "ranking": "ex",
   "reference_level": 30,
   "surface": "adaptive",
   "tags": [],

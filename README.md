@@ -23,7 +23,7 @@ Older versions are no longer maintained. Only the **1.21** line is maintained, p
 
 | Branch                                          | Minecraft | Loader          | Mod version    | Status                 |
 | :---------------------------------------------- | :-------- | :-------------- | :------------- | :--------------------- |
-| [`1.21`](../../tree/1.21)                       | 1.21.1    | NeoForge 21.1.x | 1.4.12-1.21.1  | ✅ Maintained           |
+| [`1.21`](../../tree/1.21)                       | 1.21.1    | NeoForge 21.1.x | 1.5.0-1.21.1   | ✅ Maintained           |
 | *(future)*                                      | 26.1+     | —               | —              | 🗓️ Planned              |
 | [`1.20.1-outdated`](../../tree/1.20.1-outdated) | 1.20.1    | Forge 47.x      | 1.12.72-1.20.1 | ❌ No longer maintained |
 | [`1.18.2-outdated`](../../tree/1.18.2-outdated) | 1.18.2    | Forge 40.x      | 1.5.28-1.18.2  | ❌ No longer maintained |
@@ -40,7 +40,7 @@ The 1.21 branch will only be updated when a major update is fully completed
 | :---------------------- | :--------------------- | :----------------------------------------------------------- |
 | Minecraft               | 1.21.1                 | required                                                     |
 | NeoForge                | 21.1.0 or newer        | required                                                     |
-| Mysterious Mountain Lib | 1.2.14-1.21.1 or newer | required                                                     |
+| Mysterious Mountain Lib | 1.3.16-1.21.1 or newer | required                                                     |
 | Curios API              | 9.0.5+1.21 or newer    | required                                                     |
 | Patchouli               | 1.21-87-NEOFORGE       | recommended, for the in-game guidebook *Tracen Trainers' Manual* |
 | JEI                     | 19.x                   | optional, for recipe viewing                                 |

@@ -1,0 +1,29 @@
+{
+  "distance_aptitude": [
+    3,
+    6,
+    6,
+    2
+  ],
+  "identifier": "umapyoi:wonder_acute",
+  "position": "pace_chaser",
+  "propertyRate": [
+    0,
+    0,
+    0,
+    15,
+    15
+  ],
+  "ranking": "sr",
+  "style_aptitude": [
+    4,
+    6,
+    4,
+    2
+  ],
+  "surface_aptitude": [
+    0,
+    6,
+    5
+  ]
+}

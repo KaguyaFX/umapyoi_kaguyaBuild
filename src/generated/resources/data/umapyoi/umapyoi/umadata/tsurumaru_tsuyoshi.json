@@ -1,0 +1,29 @@
+{
+  "distance_aptitude": [
+    1,
+    3,
+    6,
+    4
+  ],
+  "identifier": "umapyoi:tsurumaru_tsuyoshi",
+  "position": "pace_chaser",
+  "propertyRate": [
+    0,
+    0,
+    20,
+    10,
+    0
+  ],
+  "ranking": "sr",
+  "style_aptitude": [
+    0,
+    6,
+    6,
+    2
+  ],
+  "surface_aptitude": [
+    6,
+    1,
+    5
+  ]
+}

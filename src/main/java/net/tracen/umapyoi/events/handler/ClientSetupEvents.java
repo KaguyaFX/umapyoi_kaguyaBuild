@@ -13,6 +13,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -20,6 +21,10 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.block.entity.BlockEntityRegistry;
 import net.tracen.umapyoi.client.ActionBarOverlay;
+import net.tracen.umapyoi.client.RaceStart;
+import net.tracen.umapyoi.client.StaminaOverlay;
+import net.tracen.umapyoi.client.race.RacePhoneOverlay;
+import net.tracen.umapyoi.client.race.RacePlate;
 import net.tracen.umapyoi.client.CareerOverlay;
 import net.tracen.umapyoi.client.MotivationOverlay;
 import net.tracen.umapyoi.client.SkillOverlay;
@@ -30,6 +35,7 @@ import net.tracen.umapyoi.client.model.UmaRaceTicketItemModel;
 import net.tracen.umapyoi.client.renderer.*;
 import net.tracen.umapyoi.client.renderer.blockentity.*;
 import net.tracen.umapyoi.item.ItemRegistry;
+import net.tracen.umapyoi.race.RaceEntities;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
 import java.util.Map;
@@ -71,6 +77,11 @@ public class ClientSetupEvents {
                     SilverSupportAlbumPedestalBlockRender::new);
             BlockEntityRenderers.register(BlockEntityRegistry.GATE.get(), GateRender::new);
         });
+    }
+
+    @SubscribeEvent
+    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(RaceEntities.RUNNER.get(), RunnerRenderer::new);
     }
 
     @SubscribeEvent
@@ -141,6 +152,7 @@ public class ClientSetupEvents {
         event.register(SkillKeyMapping.KEY_LATTER_SKILL);
         event.register(SkillKeyMapping.KEY_CONFIGURE_GUI);
         event.register(SkillKeyMapping.KEY_CAREER_EVENTS);
+        event.register(SkillKeyMapping.KEY_RACE_JOIN);
     }
     
     @SubscribeEvent
@@ -148,7 +160,15 @@ public class ClientSetupEvents {
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "skill_overlay"), SkillOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "motivation_overlay"), MotivationOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "action_bar"), ActionBarOverlay.INSTANCE);
+        event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "stamina_bar"), StaminaOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "career_calendar"), CareerOverlay.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_phone"), RacePhoneOverlay.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_start"), RaceStart.READOUT);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_plate"), RacePlate.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_result_card"), net.tracen.umapyoi.client.race.RaceResultCard.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_gate_card"), net.tracen.umapyoi.client.race.RaceGateCard.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "career_banner"), net.tracen.umapyoi.client.race.RaceBanner.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_call_fade"), net.tracen.umapyoi.client.race.RaceCallFade.INSTANCE);
     }
 
 }

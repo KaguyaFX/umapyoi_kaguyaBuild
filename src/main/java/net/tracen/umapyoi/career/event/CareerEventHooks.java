@@ -25,6 +25,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
+import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.career.CareerAttachments;
 import net.tracen.umapyoi.career.CareerManager;
 import net.tracen.umapyoi.data.tag.UmapyoiItemTags;
@@ -88,6 +89,9 @@ public class CareerEventHooks {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0)
             return;
+        // Events wait while the player is in the race world, like the career clock.
+        if (RaceWorld.isRaceWorld(player.level()))
+            return;
         EventProgress progress = player.getData(CareerAttachments.EVENT_PROGRESS);
         ItemStack soul = UmapyoiAPI.getUmaSoul(player);
         CareerEventData data = soul.get(DataComponentsTypeRegistry.CAREER_EVENTS);
@@ -112,7 +116,8 @@ public class CareerEventHooks {
             present.add(type);
             switch (type) {
                 case WANT_TO_RUN -> {
-                    progress.sprintSeconds = player.isSprinting() ? progress.sprintSeconds + 1 : 0;
+                    if (player.isSprinting())
+                        progress.sprintSeconds++;
                     if (progress.sprintSeconds >= UmapyoiConfig.EVENT_RUN_SECONDS.get())
                         done.add(type);
                 }
@@ -172,6 +177,12 @@ public class CareerEventHooks {
                         if (progress.indoorSeconds >= stay)
                             done.add(type);
                     }
+                }
+                case WANT_RACE -> {
+                    // Run in the race world or with the soul in the terminal: counted once she is back on.
+                    long before = parseLong(active.data());
+                    if (before != Long.MIN_VALUE && CareerEventType.racesRun(soul) > before)
+                        done.add(type);
                 }
                 case WANT_LEARN -> {
                     Set<String> before = new HashSet<>(Arrays.asList(active.data().split(";")));

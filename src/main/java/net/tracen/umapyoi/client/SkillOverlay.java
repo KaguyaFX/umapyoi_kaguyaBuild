@@ -1,5 +1,6 @@
 package net.tracen.umapyoi.client;
 
+
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -12,10 +13,13 @@ import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
+import net.tracen.umapyoi.race.RaceClientState;
+import net.tracen.umapyoi.race.RaceSkillPayload;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
@@ -27,7 +31,11 @@ public class SkillOverlay implements LayeredDraw.Layer {
     private SkillOverlay() {
     }
 
+    /** Its empty frame, at (0, 20): no skill. The frames by rarity are {@link SkillTiers}. */
     public static final ResourceLocation HUD = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/gui/skill_hud.png");
+    /** The fire dies down over the last second. */
+    private static final int FADE_TICKS = 20;
+    private static final int TEXT = 0x794016, TEXT_DIM = 0x40342B;
 
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
@@ -41,27 +49,36 @@ public class SkillOverlay implements LayeredDraw.Layer {
             return;
 
         if (!UmapyoiAPI.getUmaSoul(player).isEmpty()) {
-            int xOffset = UmapyoiConfig.TOPLEFT_COORD_SKILL_X.get();
-            int yOffset = UmapyoiConfig.TOPLEFT_COORD_SKILL_Y.get();
-            guiGraphics.blit(HUD, x + xOffset, y + yOffset, 0, 0, 96, 20, 128, 64);
-            renderSkill(UmapyoiAPI.getUmaSoul(player), guiGraphics, x + xOffset, y + yOffset);
+            int fx = x + UmapyoiConfig.TOPLEFT_COORD_SKILL_X.get();
+            int fy = y + UmapyoiConfig.TOPLEFT_COORD_SKILL_Y.get();
+            // In a race: greyed when it can't be used now, burning while it is the one running.
+            RaceSkillPayload race = RaceClientState.skill();
+            boolean dim = race != null && race.status() == RaceSkillPayload.NOT_NOW;
+            boolean burning = race != null && race.status() == RaceSkillPayload.RUNNING;
+            UmaSkill skill = UmaSkillRegistry.REGISTRY.get(UmaSoulUtils.getSelectedSkill(UmapyoiAPI.getUmaSoul(player)));
+            renderFrame(skill, guiGraphics, fx, fy, dim && !burning);
+            // The fire dies down over the last second.
+            if (skill != null && burning)
+                SkillTiers.fire(guiGraphics, skill.getRarity(), fx, fy, Math.min(1F, race.left() / (float) FADE_TICKS));
+            renderSkill(skill, minecraft.font, guiGraphics, fx, fy, dim);
         }
     }
 
-    private void renderSkill(ItemStack soul, GuiGraphics guiGraphics, int x, int y) {
-        UmaSkill skill = UmaSkillRegistry.REGISTRY.get(UmaSoulUtils.getSelectedSkill(soul));
-        renderSkill(skill, minecraft.font, guiGraphics, x, y);
+    /** The frame for a skill's rarity, or the empty frame. */
+    public static void renderFrame(@Nullable UmaSkill skill, GuiGraphics guiGraphics, int x, int y, boolean dim) {
+        if (skill != null)
+            SkillTiers.plate(guiGraphics, skill.getRarity(), x, y, dim);
     }
 
     public static void renderSkill(UmaSkill skill, Font font, GuiGraphics guiGraphics, int x, int y) {
+        renderSkill(skill, font, guiGraphics, x, y, false);
+    }
+
+    /** The skill's icon and name on its frame; greyed if it can't be used now. */
+    public static void renderSkill(@Nullable UmaSkill skill, Font font, GuiGraphics guiGraphics, int x, int y, boolean dim) {
         if (skill != null) {
-            switch (skill.getType()) {
-                case BUFF -> guiGraphics.blit(HUD, x + 3, y + 2, 0, 48, 16, 16, 128, 64);
-                case HINDER -> guiGraphics.blit(HUD, x + 3, y + 2, 16, 48, 16, 16, 128, 64);
-                case HEAL -> guiGraphics.blit(HUD, x + 3, y + 2, 32, 48, 16, 16, 128, 64);
-                case PASSIVE -> guiGraphics.blit(HUD, x + 3, y + 2, 48, 48, 16, 16, 128, 64);
-            }
-            guiGraphics.drawString(font, skill.getDescription(), x + 22, y + 6, 0x794016);
+            SkillTiers.icon(guiGraphics, skill, x + 3, y + 2, 16, dim);
+            guiGraphics.drawString(font, skill.getDescription(), x + 22, y + 6, dim ? TEXT_DIM : TEXT);
         } else {
             guiGraphics.blit(HUD, x, y, 0, 20, 96, 20, 128, 64);
         }

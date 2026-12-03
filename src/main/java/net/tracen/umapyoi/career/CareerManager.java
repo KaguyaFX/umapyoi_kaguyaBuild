@@ -18,6 +18,8 @@ import net.minecraft.world.level.Level;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.blessing.BlessingManager;
+import net.tracen.umapyoi.race.RaceCardPayload;
+import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.blessing.BlessingType;
 import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
@@ -138,7 +140,7 @@ public final class CareerManager {
         int[] cards = new int[5];
         for (int i = 0; i < 5; i++) {
             precise[i] = (int) (start[i] * MILLION);
-            // each level of stat support on the cards: that stat grows +5% faster (design doc 7.4)
+            // each level of stat support on the cards: that stat grows +5% faster
             cards[i] = 1000 + 10 * UmapyoiConfig.CAREER_CARD_PERCENT_PER_LEVEL.get() * cardLevels[i];
         }
 
@@ -158,7 +160,7 @@ public final class CareerManager {
         inventory.setStackInSlot(0, result);
 
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1F, 1F);
-        player.sendSystemMessage(Component.translatable("umapyoi.career.started"));
+        RaceCardPayload.send(player, RaceCardPayload.CAREER_START, Component.translatable("umapyoi.banner.career_start"), Component.translatable("umapyoi.career.started"));
         return true;
     }
 
@@ -264,6 +266,9 @@ public final class CareerManager {
         if (!belongsTo(cache, data) || !cache.isActive(player))
             load(player, cache, soul, data);
         cache.lastActiveTick = player.tickCount;
+        // The career clock stops in the race world: racing doesn't use up career time or earn activity points.
+        if (RaceWorld.isRaceWorld(player.level()))
+            return;
 
         trackActivity(player, cache, soul);
 
@@ -495,12 +500,16 @@ public final class CareerManager {
         cache.clear();
         player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                 SoundSource.PLAYERS, 1F, 1F);
-        player.sendSystemMessage(Component.translatable("umapyoi.career.finished"));
+        RaceCardPayload.send(player, RaceCardPayload.CAREER_END, Component.translatable("umapyoi.banner.career_end"), Component.translatable("umapyoi.career.finished"));
         UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.FINISH_CAREER);
-        // A keepsake of these three years: a small figure of her (design doc ch. 11).
+        // A keepsake of these three years: a small figure of her.
         ItemStack keepsake = new ItemStack(ItemRegistry.CAREER_KEEPSAKE.get());
         keepsake.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(UmaSoulUtils.getName(soul)));
         if (!player.getInventory().add(keepsake))
             player.drop(keepsake, false);
+        // And a strange carrot jewel: it evolves a skill at the skill learning table.
+        ItemStack jewel = new ItemStack(ItemRegistry.STRANGE_JEWEL.get());
+        if (!player.getInventory().add(jewel))
+            player.drop(jewel, false);
     }
 }

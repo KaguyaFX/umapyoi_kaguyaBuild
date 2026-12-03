@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.race.CustomRace;
 import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.registry.races.RaceRegistry;
 import net.tracen.umapyoi.utils.*;
@@ -194,6 +195,11 @@ public class UmaRaceTicketItem extends Item {
         }
     }
 
+    /** A line like the others, named as on the custom race page. */
+    private static Component customLine(String what, Component value) {
+        return Component.translatable("gui.umapyoi.custom_race." + what).append(": ").append(value);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltip, tooltipFlag);
@@ -201,6 +207,8 @@ public class UmaRaceTicketItem extends Item {
         if (raceID == RaceRegistry.DEFAULT.location()) return;
         Race raceObj = getRace(stack);
         if (raceObj == null) return;
+        // A custom race's ticket: the same lines, with what was chosen for it.
+        CustomRace custom = raceObj.custom() ? stack.get(DataComponentsTypeRegistry.CUSTOM_RACE) : null;
         MutableComponent year = raceObj.year.stream().sorted().map(Year::name).map(String::toLowerCase)
                 .map(s -> Component.translatable("tooltip.umapyoi.race.time." + s))
                 .collect(new ComponentCollector());
@@ -212,26 +220,35 @@ public class UmaRaceTicketItem extends Item {
                 Component.translatable("race.umapyoi.tier." + ranking.name().toLowerCase()).withStyle(ranking.color)
         ));
 
-        Surface surface = raceObj.surface;
+        Surface surface = custom != null ? custom.surface() : raceObj.surface;
         tooltip.add(Component.translatable("tooltip.umapyoi.race.surface").append(
                 Component.translatable("race.umapyoi.surface." + surface.name().toLowerCase()).withStyle(surface.color)
         ));
 
+        Distance distance = custom != null ? custom.category() : raceObj.distance;
         MutableComponent baseComponent = Component.translatable("tooltip.umapyoi.race.distance")
-                .append(Component.translatable("tooltip.umapyoi.race.distance." + raceObj.distance.name().toLowerCase()));
+                .append(Component.translatable("tooltip.umapyoi.race.distance." + distance.name().toLowerCase()));
 
-        if (raceObj.distance != Distance.ADAPTIVE) {
+        if (distance != Distance.ADAPTIVE) {
             baseComponent = baseComponent.append(" ")
-                    .append(Component.literal(Integer.toString(raceObj.length))
+                    .append(Component.literal(Integer.toString(custom != null ? custom.meters() : raceObj.length))
                             .append(Component.translatable("tooltip.umapyoi.race.unit")));
         }
 
         tooltip.add(baseComponent);
 
-        ResourceLocation locField = raceObj.field;
+        ResourceLocation locField = custom != null ? custom.field() : raceObj.field;
         tooltip.add(Component.translatable("tooltip.umapyoi.race.field").append(
                 Component.translatable("race." + locField.getNamespace() + ".field." + locField.getPath())
         ));
+
+        if (custom != null) {
+            tooltip.add(customLine("type", CustomRace.typeName(custom.trial())));
+            tooltip.add(customLine("runners", Component.literal(Integer.toString(custom.runners()))));
+            tooltip.add(customLine("level", Component.translatable("umastatus.level." + custom.level())));
+            tooltip.add(customLine("mood", CustomRace.moodName(custom.mood())));
+            tooltip.add(customLine("weather", CustomRace.weatherName(custom.weather())));
+        }
 
         if (!raceObj.tags.isEmpty()) {
             tooltip.add(Component.literal(""));

@@ -1,6 +1,6 @@
 {
-    "name": "序言",
-    "description": "一切从这里开端……$(br2)本模组的致谢名单等也在这里。",
-    "sortnum": 0,
-    "icon": "umapyoi:blank_uma_soul"
+    "name": "序言与快速上手",
+    "description": "一切从这里开端……$(br2)包含新手路线图、快捷键说明，以及本模组的致谢名单。",
+    "icon": "umapyoi:blank_uma_soul",
+    "sortnum": 0
 }

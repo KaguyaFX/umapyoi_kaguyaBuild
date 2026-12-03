@@ -19,7 +19,11 @@ public class UmaSkill{
     private final int level;
     private final SoundEvent sound;
     private final ResourceLocation upperSkill;
+    /** What it can evolve into with a strange carrot jewel, or null. */
+    private final ResourceLocation evolution;
     private final boolean inheritable;
+    private final SkillRarity rarity;
+    private final boolean sold;
     private String descriptionId;
 
     public static final ResourceKey<Registry<UmaSkill>> REGISTRY_KEY = ResourceKey
@@ -32,7 +36,20 @@ public class UmaSkill{
         this.actionPoint = builder.actionPoint;
         this.sound = builder.sound;
         this.upperSkill = builder.upperSkill;
+        this.evolution = builder.evolution;
         this.inheritable = builder.inheritable;
+        this.rarity = builder.rarity != null ? builder.rarity : SkillRarity.ofLevel(builder.level);
+        this.sold = builder.sold;
+    }
+
+    /** Whether trainers sell its book (not the computer runners' own skills, nor ones got some other way). */
+    public boolean isSold() {
+        return sold;
+    }
+
+    /** Which frame and fire it gets: by its level unless it was said. */
+    public SkillRarity getRarity() {
+        return rarity;
     }
 
     public SkillType getType() {
@@ -93,6 +110,10 @@ public class UmaSkill{
     public ResourceLocation getUpperSkill() {
         return upperSkill;
     }
+
+    public ResourceLocation getEvolution() {
+        return evolution;
+    }
     
     public boolean isInheritable() {
 		return inheritable;
@@ -105,7 +126,10 @@ public class UmaSkill{
         private int level = 1;
         private SoundEvent sound = SoundEvents.PLAYER_ATTACK_SWEEP;
         private ResourceLocation upperSkill;
+        private ResourceLocation evolution;
         private boolean inheritable = true;
+        private SkillRarity rarity;
+        private boolean sold = true;
         public Builder type(SkillType type) {
             this.type = type;
             return this;
@@ -131,6 +155,18 @@ public class UmaSkill{
             return this;
         }
         
+        /** A rarity other than its level's (an evolved skill). */
+        public Builder rarity(SkillRarity rarity) {
+            this.rarity = rarity;
+            return this;
+        }
+
+        /** Trainers don't sell its book. */
+        public Builder notSold() {
+            this.sold = false;
+            return this;
+        }
+
         public Builder nonInheritable() {
             this.inheritable = false;
             return this;
@@ -138,6 +174,11 @@ public class UmaSkill{
 
         public Builder upperSkill(ResourceLocation upperSkill) {
             this.upperSkill = upperSkill;
+            return this;
+        }
+
+        public Builder evolution(ResourceLocation evolution) {
+            this.evolution = evolution;
             return this;
         }
     }

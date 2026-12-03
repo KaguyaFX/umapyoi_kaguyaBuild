@@ -1,0 +1,6 @@
+{
+    "name": "技能与进化",
+    "description": "技能的分类、稀有度、新版技能学习台，以及突破极限的技能进化。",
+    "icon": "umapyoi:skill_learning_table",
+    "sortnum": 4
+}

@@ -75,6 +75,17 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
                 .pattern("ALA").pattern("AAA").define('A', Tags.Items.INGOTS_IRON).define('L', Items.BLAST_FURNACE)
                 .define('J', ItemRegistry.BLANK_TICKET.get())
                 .unlockedBy("has_item", has(ItemRegistry.BLANK_TICKET.get())).save(consumer);
+        // Weapons (from upstream e1392f3)
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.NAGINATA.get())
+                .pattern("  J").pattern(" L ").pattern("A  ")
+                .define('A', Tags.Items.RODS_WOODEN).define('L', Items.LIGHTNING_ROD)
+                .define('J', ItemRegistry.HORSESHOE_RAINBOW.get())
+                .unlockedBy("has_item", has(ItemRegistry.HORSESHOE_RAINBOW.get())).save(consumer);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.BASEBALL_BAT.get())
+                .pattern("  A").pattern("JA ").pattern("L  ")
+                .define('A', Tags.Items.STORAGE_BLOCKS_IRON).define('L', Tags.Items.INGOTS_IRON)
+                .define('J', ItemRegistry.HORSESHOE_SILVER.get())
+                .unlockedBy("has_item", has(ItemRegistry.HORSESHOE_SILVER.get())).save(consumer);
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BlockRegistry.UMA_SELECT_BLOCK.get()).pattern(" J ").pattern("BLB").pattern("AAA")
         .define('A', Tags.Items.GEMS_DIAMOND)
         .define('B', Items.NETHER_STAR).define('L', Items.LECTERN)

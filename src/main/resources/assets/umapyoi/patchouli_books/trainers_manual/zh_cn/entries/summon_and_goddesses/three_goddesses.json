@@ -1,0 +1,26 @@
+{
+    "name": "三女神像：激活与继承",
+    "icon": "umapyoi:three_goddess",
+    "category": "umapyoi:summon_and_goddesses",
+    "sortnum": 4,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "“三女神”是最初的三位马娘，掌管马娘的神明。她们赐予马娘灵魂、力量以及知识，为马娘指明方向……$(p)对于训练员而言，三女神像最大的意义是激活褪色的马娘之魂。同时，“因子继承”的场合也是三女神像，与激活马娘之魂同时进行。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "把「褪色的马娘之魂」放进上方的格子，约 10 秒后便会重新焕发光芒。$(p)如果下方两格放着$(l)两位不同马娘的「马娘的意志」$()（也不能与这枚魂相同），激活的同时就会进行$(l:inherit/uma_will_and_inheritance)因子继承$(/l)。两份意志不会被用掉，可以一再使用。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "每枚在三女神像激活的魂，都会得到自己的先天印记：$(li)2 个随机的$(l:training_and_career/traits)马娘特质$(/l)$(li)1 个随机的负面性格（只在三年自主育成中生效）$(li)2 种喜欢与 1 种讨厌的$(l:being_umamusume/foods_and_drinks)食物$(/l)$(p)刚激活的魂还$(#f00)不能佩戴$()，要先带去训练终端选好育成路线。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:three_goddess",
+            "text": "神像的界面还有第二页，可以向三女神供奉，祈求$(l:summon_and_goddesses/blessings)三女神的祝福$(/l)。",
+            "title": "三女神真的来过吗？如来！"
+        }
+    ]
+}

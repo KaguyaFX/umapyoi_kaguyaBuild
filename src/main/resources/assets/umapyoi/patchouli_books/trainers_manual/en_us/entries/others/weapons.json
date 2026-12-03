@@ -1,0 +1,21 @@
+{
+    "name": "特色武器",
+    "icon": "umapyoi:naginata",
+    "category": "umapyoi:others",
+    "sortnum": 1,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "模组里有两件特别的武器。$(p)$(l)薙刀$()：攻击和交互距离更远，攻击力不俗，损坏后可以用彩色蹄铁水晶修复。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(l)金属球棒$()：击退效果很强，耐久很高，可以用铁块在铁砧修复。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:naginata",
+            "recipe2": "umapyoi:baseball_bat"
+        }
+    ]
+}

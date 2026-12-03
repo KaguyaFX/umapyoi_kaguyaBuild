@@ -1,0 +1,29 @@
+{
+  "distance_aptitude": [
+    6,
+    6,
+    4,
+    0
+  ],
+  "identifier": "umapyoi:gran_alegria",
+  "position": "late_surger",
+  "propertyRate": [
+    0,
+    0,
+    10,
+    20,
+    0
+  ],
+  "ranking": "sr",
+  "style_aptitude": [
+    1,
+    6,
+    6,
+    5
+  ],
+  "surface_aptitude": [
+    6,
+    0,
+    5
+  ]
+}

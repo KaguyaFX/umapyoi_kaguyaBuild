@@ -20,6 +20,7 @@ import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.career.CareerManager;
 import net.tracen.umapyoi.effect.MobEffectRegistry;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.race.RaceCardPayload;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.umadata.UmaDataBasicStatus;
 import net.tracen.umapyoi.trait.PersonalityEffects;
@@ -29,7 +30,7 @@ import net.tracen.umapyoi.utils.UmaStatusUtils;
 import net.tracen.umapyoi.advancements.trigger.UmapyoiActionTrigger;
 
 /**
- * The per-turn event system (design doc ch. 9). When a career starts it gets an event table. At the
+ * The per-turn event system. When a career starts it gets an event table. At the
  * start of every turn, events past their deadline are settled, then one event may come up: the one
  * fixed to this turn, otherwise a roll draws one from the table. Several can be in progress at once.
  * Support card skills are rolled every turn on their own, apart from that one event.
@@ -276,7 +277,7 @@ public final class CareerEventManager {
             return;
         }
         UmaStatusUtils.changeMotivation(player, 1);
-        player.displayClientMessage(Component.translatable("umapyoi.career.event.completed", name), true);
+        RaceCardPayload.send(player, RaceCardPayload.WHIM_DONE, Component.translatable("umapyoi.notice.whim_done"), Component.translatable("umapyoi.notice.whim", name));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.7F, 1.2F);
     }
 
@@ -308,7 +309,8 @@ public final class CareerEventManager {
         int steps = PersonalityEffects.has(soul, PersonalityTrait.IMPATIENT) ? UmapyoiConfig.IMPATIENT_FAIL_MOOD_STEPS.get() : 1;
         UmaStatusUtils.changeMotivation(player, -steps);
         CareerManager.penalize(player, soul, UmapyoiConfig.EVENT_FAIL_KEEP_PERMILLE.get());
-        player.displayClientMessage(Component.translatable("umapyoi.career.event.failed", type.displayName(event.data())), true);
+        RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.whim_failed"),
+                Component.translatable("umapyoi.notice.whim", type.displayName(event.data())));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
     }
 }
