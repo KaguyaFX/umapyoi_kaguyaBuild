@@ -120,7 +120,7 @@ final class RaceAiSkills {
             case SPEED -> runner.heldTicks() == 0 && runner.boosts().speedLevel() == 0 && !runner.exhausted()
                     && (late || skill.active().when() != RaceSkills.When.ANY);
             case REST -> runner.staminaFraction() < 0.5;
-            case HINDER -> late && user.near(RaceSkills.REACH) > 0;
+            case HINDER -> late && user.near(skill.id().getPath().equals("requiem") ? RaceSkills.REQUIEM_REACH : RaceSkills.REACH) > 0;
             case CHARGE -> late ? runner.releasing()
                     : runner.phase() == RacePhase.MIDDLE && runner.layout().finalFrom() - runner.progress() <= runner.speed() * CHARGE_BEFORE;
             case SURGE -> late && runner.sprinting() && runner.heldTicks() == 0
@@ -151,19 +151,35 @@ final class RaceAiSkills {
      * races, up to two or three in GI, where more of them are the upper level. Ground skills only for their ground.
      *
      * @param level what the field's stats are around
+     * @param rare  drawn alongside the ordinary ones, at most one of them
      */
-    static void handOut(ItemStack soul, int level, Surface surface, RandomSource random) {
+    static void handOut(ItemStack soul, int level, Surface surface, List<ResourceLocation> rare, RandomSource random) {
         int count = level <= 4 ? random.nextInt(2) : level <= 9 ? 1 : level <= 11 ? 2 : 2 + random.nextInt(2);
         double upper = Mth.clamp((level - 6) / 10.0, 0, 0.8);
-        List<String> pool = new ArrayList<>(COMMON);
-        pool.removeIf(name -> name.equals("turf_runner") && surface != Surface.TURF || name.equals("dirt_runner") && surface != Surface.DIRT);
+        List<ResourceLocation> pool = new ArrayList<>();
+        for (String name : COMMON)
+            if (!(name.equals("turf_runner") && surface != Surface.TURF || name.equals("dirt_runner") && surface != Surface.DIRT))
+                pool.add(id(name));
+        pool.addAll(rare);
         for (int i = 0; i < count && !pool.isEmpty(); i++) {
-            String name = pool.remove(random.nextInt(pool.size()));
-            if (UPPER.containsKey(name) && random.nextDouble() < upper)
-                name = UPPER.get(name);
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, name);
+            ResourceLocation id = pool.remove(random.nextInt(pool.size()));
+            if (rare.contains(id))
+                pool.removeAll(rare);
+            else if (UPPER.containsKey(id.getPath()) && random.nextDouble() < upper)
+                id = id(UPPER.get(id.getPath()));
             if (!UmaSoulUtils.hasSkill(soul, id))
                 UmaSoulUtils.addSkill(soul, id);
         }
+    }
+
+    /** One of {@code rare} she hasn't got yet, on top of the rest. */
+    static void giveRare(ItemStack soul, List<ResourceLocation> rare, RandomSource random) {
+        List<ResourceLocation> left = rare.stream().filter(id -> !UmaSoulUtils.hasSkill(soul, id)).toList();
+        if (!left.isEmpty())
+            UmaSoulUtils.addSkill(soul, left.get(random.nextInt(left.size())));
+    }
+
+    private static ResourceLocation id(String name) {
+        return ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, name);
     }
 }

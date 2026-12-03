@@ -154,6 +154,21 @@ public class UmaDataRegistry {
     public static final ResourceKey<UmaData> VICTOIRE_PISA = register("victoire_pisa");
     public static final ResourceKey<UmaData> WONDER_ACUTE = register("wonder_acute");
 
+    // From upstream (bc3ee46)
+    public static final ResourceKey<UmaData> DARING_TACT = register("daring_tact");
+    public static final ResourceKey<UmaData> FOREVER_YOUNG = register("forever_young");
+    public static final ResourceKey<UmaData> GRAN_ALEGRIA = register("gran_alegria");
+    public static final ResourceKey<UmaData> IKUNO_DICTUS = register("ikuno_dictus");
+    public static final ResourceKey<UmaData> LOVES_ONLY_YOU = register("loves_only_you");
+    public static final ResourceKey<UmaData> MEJIRO_DOBER = register("mejiro_dober");
+    public static final ResourceKey<UmaData> PHALAENOPSIS = register("phalaenopsis");
+    public static final ResourceKey<UmaData> TOSEN_JORDAN = register("tosen_jordan");
+    public static final ResourceKey<UmaData> TSURUMARU_TSUYOSHI = register("tsurumaru_tsuyoshi");
+    public static final ResourceKey<UmaData> WINNING_TICKET = register("winning_ticket");
+    public static final ResourceKey<UmaData> EISHIN_FLASH_SWIM = register("eishin_flash_swim");
+    public static final ResourceKey<UmaData> FUSAICHI_PANDORA_SWIM = register("fusaichi_pandora_swim");
+    public static final ResourceKey<UmaData> SEIUN_SKY_SWIM = register("seiun_sky_swim");
+
     public static void registerAll(BootstrapContext<UmaData> bootstrap) {
 
         bootstrap.register(AGNES_DIGITAL, UmaData.createNewUmamusume("agnes_digital", GachaRanking.SR, new int[] {8, 8, 7, 0, 7}, new Aptitude[]{Aptitude.A, Aptitude.A, Aptitude.F, Aptitude.A, Aptitude.A, Aptitude.G}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.B}, Position.LATE_SURGER));
@@ -302,6 +317,21 @@ public class UmaDataRegistry {
         bootstrap.register(CHRONO_GENESIS, UmaData.createNewUmamusume("chrono_genesis", GachaRanking.SR, new int[] {10, 10, 0, 10, 0}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.G, Aptitude.B, Aptitude.A, Aptitude.A}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.C, Aptitude.E}, Position.PACE_CHASER));
         bootstrap.register(VICTOIRE_PISA, UmaData.createNewUmamusume("victoire_pisa", GachaRanking.SR, new int[] {0, 10, 0, 10, 10}, new Aptitude[]{Aptitude.A, Aptitude.A, Aptitude.G, Aptitude.B, Aptitude.A, Aptitude.B}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.E}, Position.LATE_SURGER)); // Pace Chaser (A) / Late Surger (A)
         bootstrap.register(WONDER_ACUTE, UmaData.createNewUmamusume("wonder_acute", GachaRanking.SR, new int[] {0, 0, 0, 15, 15}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.E}, new Aptitude[]{Aptitude.C, Aptitude.A, Aptitude.C, Aptitude.E}, Position.PACE_CHASER));
+
+        // From upstream (bc3ee46), aptitude order put right; growth and style aptitudes reviewed 2026-12-02
+        bootstrap.register(DARING_TACT, UmaData.createNewUmamusume("daring_tact", GachaRanking.SR, new int[] {0, 0, 10, 10, 10}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.F, Aptitude.A, Aptitude.A, Aptitude.F}, new Aptitude[]{Aptitude.G, Aptitude.D, Aptitude.A, Aptitude.F}, Position.LATE_SURGER));
+        bootstrap.register(FOREVER_YOUNG, UmaData.createNewUmamusume("forever_young", GachaRanking.SR, new int[] {6, 6, 6, 6, 6}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.G}, new Aptitude[]{Aptitude.C, Aptitude.A, Aptitude.B, Aptitude.D}, Position.PACE_CHASER));
+        bootstrap.register(GRAN_ALEGRIA, UmaData.createNewUmamusume("gran_alegria", GachaRanking.SR, new int[] {0, 0, 10, 20, 0}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.C, Aptitude.G}, new Aptitude[]{Aptitude.F, Aptitude.A, Aptitude.A, Aptitude.B}, Position.LATE_SURGER));
+        bootstrap.register(IKUNO_DICTUS, UmaData.createNewUmamusume("ikuno_dictus", GachaRanking.SR, new int[] {0, 0, 0, 20, 10}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.D}, new Aptitude[]{Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.D}, Position.PACE_CHASER));
+        bootstrap.register(LOVES_ONLY_YOU, UmaData.createNewUmamusume("loves_only_you", GachaRanking.SR, new int[] {10, 10, 0, 10, 0}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.G, Aptitude.C, Aptitude.A, Aptitude.F}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.G}, Position.LATE_SURGER));
+        bootstrap.register(MEJIRO_DOBER, UmaData.createNewUmamusume("mejiro_dober", GachaRanking.SR, new int[] {10, 0, 0, 0, 20}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.E, Aptitude.A, Aptitude.A, Aptitude.F}, new Aptitude[]{Aptitude.C, Aptitude.B, Aptitude.A, Aptitude.G}, Position.LATE_SURGER));
+        bootstrap.register(PHALAENOPSIS, UmaData.createNewUmamusume("phalaenopsis", GachaRanking.SR, new int[] {0, 10, 10, 10, 0}, new Aptitude[]{Aptitude.A, Aptitude.F, Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.F}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.C}, Position.PACE_CHASER));
+        bootstrap.register(TOSEN_JORDAN, UmaData.createNewUmamusume("tosen_jordan", GachaRanking.SR, new int[] {10, 0, 10, 10, 0}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.G, Aptitude.F, Aptitude.A, Aptitude.B}, new Aptitude[]{Aptitude.C, Aptitude.A, Aptitude.B, Aptitude.G}, Position.PACE_CHASER));
+        bootstrap.register(TSURUMARU_TSUYOSHI, UmaData.createNewUmamusume("tsurumaru_tsuyoshi", GachaRanking.SR, new int[] {0, 0, 20, 10, 0}, new Aptitude[]{Aptitude.A, Aptitude.F, Aptitude.F, Aptitude.D, Aptitude.A, Aptitude.C}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.E}, Position.PACE_CHASER));
+        bootstrap.register(WINNING_TICKET, UmaData.createNewUmamusume("winning_ticket", GachaRanking.SR, new int[] {0, 10, 20, 0, 0}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.G, Aptitude.F, Aptitude.A, Aptitude.B}, new Aptitude[]{Aptitude.G, Aptitude.B, Aptitude.A, Aptitude.G}, Position.LATE_SURGER));
+        bootstrap.register(EISHIN_FLASH_SWIM, UmaData.createNewUmamusume("eishin_flash", GachaRanking.SSR, new int[] {0, 20, 0, 10, 10}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.G, Aptitude.F, Aptitude.A, Aptitude.A}, new Aptitude[]{Aptitude.G, Aptitude.B, Aptitude.A, Aptitude.C}, Position.LATE_SURGER));
+        bootstrap.register(FUSAICHI_PANDORA_SWIM, UmaData.createNewUmamusume("fusaichi_pandora", GachaRanking.SSR, new int[] {10, 0, 14, 8, 8}, new Aptitude[]{Aptitude.A, Aptitude.E, Aptitude.G, Aptitude.B, Aptitude.A, Aptitude.G}, new Aptitude[]{Aptitude.C, Aptitude.A, Aptitude.B, Aptitude.F}, Position.PACE_CHASER));
+        bootstrap.register(SEIUN_SKY_SWIM, UmaData.createNewUmamusume("seiun_sky", GachaRanking.SSR, new int[] {10, 0, 5, 10, 15}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.G, Aptitude.C, Aptitude.A, Aptitude.A}, new Aptitude[]{Aptitude.A, Aptitude.B, Aptitude.D, Aptitude.E}, Position.FRONT_RUNNER));
 
     }
 

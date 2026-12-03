@@ -36,6 +36,8 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 public record RaceStats(Position style, double bonusRatio, double stamina, double accel, double apRegen, double emptyFloor,
         double distanceFactor, double surfaceFactor, double mood, double startDash) {
     private static final int SPEED = 0, STAMINA = 1, POWER = 2, GUTS = 3, WISDOM = 4;
+    /** Races count half of a soul's growth rate. */
+    private static final double RACE_GROWTH_SHARE = 0.5;
 
     public static RaceStats of(ItemStack soul, Position style, Surface surface, Distance distance) {
         return of(soul, style, surface, distance, 1);
@@ -85,7 +87,7 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
     private static double curve(ItemStack soul, int stat) {
         int level = UmaSoulUtils.getProperty(soul).toArray()[stat];
         int rate = UmaSoulUtils.getPropertyRate(soul).toArray()[stat];
-        return mood(soul) * (1 + rate / 100.0) * UmaSoulCuriosWrapper.propertyPercentageByValue(level);
+        return mood(soul) * (1 + RACE_GROWTH_SHARE * rate / 100.0) * UmaSoulCuriosWrapper.propertyPercentageByValue(level);
     }
 
     /**

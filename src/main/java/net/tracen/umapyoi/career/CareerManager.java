@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.blessing.BlessingManager;
+import net.tracen.umapyoi.race.RaceCardPayload;
 import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.blessing.BlessingType;
 import net.tracen.umapyoi.item.ItemRegistry;
@@ -159,7 +160,7 @@ public final class CareerManager {
         inventory.setStackInSlot(0, result);
 
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1F, 1F);
-        player.sendSystemMessage(Component.translatable("umapyoi.career.started"));
+        RaceCardPayload.send(player, RaceCardPayload.CAREER_START, Component.translatable("umapyoi.banner.career_start"), Component.translatable("umapyoi.career.started"));
         return true;
     }
 
@@ -499,7 +500,7 @@ public final class CareerManager {
         cache.clear();
         player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                 SoundSource.PLAYERS, 1F, 1F);
-        player.sendSystemMessage(Component.translatable("umapyoi.career.finished"));
+        RaceCardPayload.send(player, RaceCardPayload.CAREER_END, Component.translatable("umapyoi.banner.career_end"), Component.translatable("umapyoi.career.finished"));
         UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.FINISH_CAREER);
         // A keepsake of these three years: a small figure of her.
         ItemStack keepsake = new ItemStack(ItemRegistry.CAREER_KEEPSAKE.get());

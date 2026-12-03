@@ -14,9 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -299,6 +296,31 @@ final class RaceSession {
     }
 
     /** A player's stamina left at the line, as a fraction; below zero if they haven't finished. */
+    /** Ticks the winner's result card waits for the second to cross, to show the margin. */
+    private static final int WINNER_WAITS = 40;
+
+    private void sendFinishCards() {
+        for (Racer racer : racers) {
+            if (racer.cardDue < 0)
+                continue;
+            List<Place> places = places();
+            boolean secondIn = places.size() > 1 && places.get(1).time() >= 0;
+            if (ticks < racer.cardDue && !(racer.place == 1 && secondIn))
+                continue;
+            racer.cardDue = -1;
+            double margin = -1;
+            for (int i = 0; i < places.size(); i++)
+                if (places.get(i).player() == racer.player) {
+                    if (i > 0 && places.get(i - 1).time() >= 0)
+                        margin = racer.time - places.get(i - 1).time();
+                    else if (i == 0 && secondIn)
+                        margin = places.get(1).time() - racer.time;
+                }
+            PacketDistributor.sendToPlayer(racer.player, new RaceFinishPayload(racer.place, fieldSize(), (float) racer.time, (float) margin,
+                    fieldSize() == 1, (float) racer.top, (float) Math.max(0, racer.staminaAtLine)));
+        }
+    }
+
     double staminaAtLine(ServerPlayer player) {
         for (Racer racer : racers)
             if (racer.player == player)
@@ -409,14 +431,17 @@ final class RaceSession {
         for (RaceOpponent opponent : opponents)
             opponent.tick(track, distance, sinceOpen, START, everyone);
         for (Racer racer : racers)
-            if (racer.running())
+            if (racer.running()) {
                 racer.tick(sinceOpen, everyone);
+                racer.top = Math.max(racer.top, racer.runner.speed());
+            }
         for (RaceRunner runner : runners())
             runner.boosts().tick();
         // Only now is it known who of those who crossed the line this tick was first.
         for (Racer racer : racers)
             if (racer.time >= 0 && !racer.told)
                 racer.finish();
+        sendFinishCards();
 
         boolean all = racers.stream().noneMatch(Racer::running) && opponents.stream().allMatch(RaceOpponent::finished);
         if (firstTick < 0 && (anyFinished() || opponents.stream().anyMatch(RaceOpponent::finished)))
@@ -486,17 +511,9 @@ final class RaceSession {
         int late = (int) Math.round(UmapyoiConfig.RACE_START_LATE_SECONDS.get() * 20);
         for (ServerPlayer player : level.players()) {
             Racer racer = racer(player);
-            title(player, Component.translatable("umapyoi.race.start.settled"),
-                    racer == null ? Component.empty() : Component.translatable("umapyoi.race.start.still"));
             if (racer != null)
                 PacketDistributor.sendToPlayer(player, new RaceGatePayload(racer.door(), allowed, late));
         }
-    }
-
-    private static void title(ServerPlayer player, Component title, Component subtitle) {
-        player.connection.send(new ClientboundSetTitlesAnimationPacket(0, 25, 5));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
-        player.connection.send(new ClientboundSetTitleTextPacket(title));
     }
 
     private void keepCourseLoaded() {
@@ -593,6 +610,10 @@ final class RaceSession {
         private boolean told;
         private boolean out;
         private boolean released;
+        /** The best speed reached, blocks a second; and the tick the result card is due (below zero: sent or not yet). */
+        private double top;
+        private int cardDue = -1;
+        private int place;
         /** When each skill they used may be used again, in session ticks; and how long it ran (0 = all at once). */
         private final Map<ResourceLocation, Integer> readyAt = new HashMap<>();
         private final Map<ResourceLocation, Integer> ran = new HashMap<>();
@@ -833,13 +854,10 @@ final class RaceSession {
         void finish() {
             told = true;
             int rank = rank();
-            String clock = formatTime(time);
-            String meters = String.format("%.0f", setup.distanceMeters());
             boolean alone = fieldSize() == 1;
-            title(player, alone ? Component.literal(clock) : Component.translatable("umapyoi.race.rank", rank, fieldSize()).append("  " + clock),
-                    Component.translatable(alone ? "umapyoi.race.trial.finish_subtitle" : "umapyoi.race.result.header", meters));
-            if (alone)
-                player.sendSystemMessage(Component.translatable("umapyoi.race.trial.result", meters, clock));
+            // The result card: at once, but the winner's waits a moment for the second, to show the margin.
+            place = rank;
+            cardDue = ticks + (rank == 1 && !alone ? WINNER_WAITS : 0);
             player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.0F);
             PacketDistributor.sendToPlayer(player, RaceStatePayload.INACTIVE);
             if (!alone)

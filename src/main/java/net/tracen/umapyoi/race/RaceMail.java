@@ -53,7 +53,7 @@ final class RaceMail extends SavedData {
             return;
         mail.setDirty();
         for (Parcel parcel : waiting) {
-            player.sendSystemMessage(parcel.note());
+            RaceCardPayload.send(player, RaceCardPayload.MAIL, Component.translatable("umapyoi.notice.mail"), parcel.note());
             for (ItemStack stack : parcel.items())
                 player.getInventory().placeItemBackInInventory(stack.copy());
         }

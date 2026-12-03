@@ -24,6 +24,7 @@ import net.tracen.umapyoi.client.ActionBarOverlay;
 import net.tracen.umapyoi.client.RaceStart;
 import net.tracen.umapyoi.client.StaminaOverlay;
 import net.tracen.umapyoi.client.race.RacePhoneOverlay;
+import net.tracen.umapyoi.client.race.RacePlate;
 import net.tracen.umapyoi.client.CareerOverlay;
 import net.tracen.umapyoi.client.MotivationOverlay;
 import net.tracen.umapyoi.client.SkillOverlay;
@@ -151,6 +152,7 @@ public class ClientSetupEvents {
         event.register(SkillKeyMapping.KEY_LATTER_SKILL);
         event.register(SkillKeyMapping.KEY_CONFIGURE_GUI);
         event.register(SkillKeyMapping.KEY_CAREER_EVENTS);
+        event.register(SkillKeyMapping.KEY_RACE_JOIN);
     }
     
     @SubscribeEvent
@@ -162,6 +164,11 @@ public class ClientSetupEvents {
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "career_calendar"), CareerOverlay.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_phone"), RacePhoneOverlay.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_start"), RaceStart.READOUT);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_plate"), RacePlate.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_result_card"), net.tracen.umapyoi.client.race.RaceResultCard.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_gate_card"), net.tracen.umapyoi.client.race.RaceGateCard.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "career_banner"), net.tracen.umapyoi.client.race.RaceBanner.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_call_fade"), net.tracen.umapyoi.client.race.RaceCallFade.INSTANCE);
     }
 
 }

@@ -1,0 +1,28 @@
+{
+  "distance_aptitude": [
+    0,
+    4,
+    6,
+    6
+  ],
+  "identifier": "umapyoi:seiun_sky",
+  "propertyRate": [
+    10,
+    0,
+    5,
+    10,
+    15
+  ],
+  "ranking": "ssr",
+  "style_aptitude": [
+    6,
+    5,
+    3,
+    2
+  ],
+  "surface_aptitude": [
+    6,
+    0,
+    5
+  ]
+}

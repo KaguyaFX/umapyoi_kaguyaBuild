@@ -14,13 +14,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -94,6 +89,8 @@ public final class RaceMeeting {
     static final int LIVE_EVERY = 2;
     /** Computer runners start walking up to the stalls this long before the players are put in. */
     private static final int WALK_IN_SECONDS = 15;
+    /** How long the runners' screens take to go dark before the call (the fade on the client is as long). */
+    private static final int CALL_FADE_TICKS = 7;
     /** Runners arrive this many blocks before the line. */
     private static final double ARRIVE_BEFORE_LINE = 14;
 
@@ -165,6 +162,9 @@ public final class RaceMeeting {
     int age;
     /** The runners are on their way to the stalls; the players are in them. */
     private boolean called;
+    private boolean faded;
+    /** When the call's fade was sent ({@link #age}): the call waits for the screens to be dark, even after a skip. */
+    private int fadedAt;
     private final RaceParade paddock;
     private boolean loaded;
     private boolean awarded;
@@ -390,41 +390,46 @@ public final class RaceMeeting {
         if (applicantRuns && player != null && player.isAlive()) {
             Component problem = enterThis(player);
             if (problem != null)
-                player.sendSystemMessage(problem.copy().withStyle(ChatFormatting.RED));
+                card(player, RaceCardPayload.BAD, problem);
         }
         sync();
     }
 
     private void announceOpening() {
-        MutableComponent message = Component.translatable("umapyoi.meeting.opened", name(), description(), clock(left))
-                .append(" ").append(link("umapyoi.meeting.action.enter", "/umapyoi meeting enter", ChatFormatting.GREEN))
-                .append(" ").append(link("umapyoi.meeting.action.watch", "/umapyoi meeting watch", ChatFormatting.AQUA));
+        // A card for everyone (the join key opens the window), and one grey line in chat to look back on.
         boolean major = race.difficulty().major().map(RaceDifficulty.Major::announce).orElse(false);
-        if (!major) {
-            server.getPlayerList().broadcastSystemMessage(message, false);
-            return;
+        Component log = Component.translatable("umapyoi.meeting.opened", name(), description(), clock(left)).withStyle(ChatFormatting.GRAY);
+        Component sub = Component.translatable(major ? "umapyoi.notice.major.sub" : "umapyoi.notice.open.sub", course(), clock(left));
+        RaceCardPayload card = new RaceCardPayload(major ? RaceCardPayload.MAJOR : RaceCardPayload.RACE, race.ranking().ordinal(), name().plainCopy(), sub);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            player.sendSystemMessage(log);
+            PacketDistributor.sendToPlayer(player, card);
+            // A Major Match: a fanfare too.
+            if (major)
+                player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.8F, 1.0F);
         }
-        // A Major Match: a banner round it, a call to come and watch, and a fanfare for everyone.
-        Component banner = Component.translatable("umapyoi.meeting.major_banner").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
-        server.getPlayerList().broadcastSystemMessage(banner, false);
-        server.getPlayerList().broadcastSystemMessage(message, false);
-        server.getPlayerList().broadcastSystemMessage(Component.translatable("umapyoi.meeting.major_call", name())
-                .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC), false);
-        server.getPlayerList().broadcastSystemMessage(banner, false);
-        for (ServerPlayer player : server.getPlayerList().getPlayers())
-            player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.8F, 1.0F);
-    }
-
-    private static Component link(String key, String command, ChatFormatting color) {
-        return Component.literal("[").append(Component.translatable(key)).append("]").withStyle(style -> style.withColor(color)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(command))));
     }
 
     // ---- coming and going
 
     private static Component none() {
         return Component.translatable("umapyoi.meeting.problem.none");
+    }
+
+    /** For the join window: why this player can't enter now, or null if they can (or are entered already). */
+    @Nullable
+    public static Component joinProblem(ServerPlayer player) {
+        if (current == null)
+            return none();
+        if (current.slot(player.getUUID()) != null)
+            return null;
+        if (current.stage != Stage.OPEN)
+            return Component.translatable("umapyoi.meeting.problem.closed");
+        return problem(current.race, UmapyoiAPI.getUmaSoul(player));
+    }
+
+    public static boolean entered(ServerPlayer player) {
+        return current != null && current.slot(player.getUUID()) != null;
     }
 
     /** Enters a player as a runner, or brings an entered one back to the course. @return why not, or null */
@@ -451,8 +456,11 @@ public final class RaceMeeting {
             slot.playerName = player.getScoreboardName();
             slot.soul = soul.copy();
             session.remove(slot.opponent);
-            tell(Component.translatable("umapyoi.meeting.entered", player.getDisplayName(), UmaSoulUtils.getTranslatedUmaName(slot.soul), slot.lane + 1));
-            player.sendSystemMessage(Component.translatable("umapyoi.meeting.entered_self", slot.lane + 1, clock(closeTicks())).withStyle(ChatFormatting.GREEN));
+            Component entered = Component.translatable("umapyoi.meeting.entered", player.getDisplayName(), UmaSoulUtils.getTranslatedUmaName(slot.soul), slot.lane + 1);
+            for (ServerPlayer other : level.players())
+                if (other != player)
+                    card(other, RaceCardPayload.MEETING, entered);
+            card(player, RaceCardPayload.MEETING, Component.translatable("umapyoi.notice.entered_self", slot.lane + 1, clock(closeTicks())));
             bets.field(entries());
             sync();
         }
@@ -470,8 +478,12 @@ public final class RaceMeeting {
         List<Slot> free = computers.isEmpty() ? slots.stream().filter(slot -> slot.player == null).limit(1).toList() : computers;
         if (free.isEmpty())
             return null;
+        // Otherwise one without a Major Match's rare skills, so those stay in the field.
+        List<ResourceLocation> rare = race.difficulty().major().map(RaceDifficulty.Major::rareSkills).orElse(List.of());
+        List<Slot> plain = free.stream().filter(slot -> UmaSoulUtils.getSkills(slot.opponent.soul()).stream().noneMatch(rare::contains)).toList();
+        List<Slot> pick = plain.isEmpty() ? free : plain;
         return free.stream().filter(slot -> RaceOpponent.identifier(registry, slot.opponent.soul()).equals(identifier)).findFirst()
-                .orElseGet(() -> free.get(level.getRandom().nextInt(free.size())));
+                .orElseGet(() -> pick.get(level.getRandom().nextInt(pick.size())));
     }
 
     /** Takes an entry back while entries are open. @return why not, or null */
@@ -488,7 +500,7 @@ public final class RaceMeeting {
         current.bets.field(current.entries());
         if (RaceWorld.isRaceWorld(player.level()))
             current.sendToStand(player);
-        player.sendSystemMessage(Component.translatable("umapyoi.meeting.withdrawn"));
+        current.card(player, RaceCardPayload.MEETING, Component.translatable("umapyoi.meeting.withdrawn"));
         current.sync();
         return null;
     }
@@ -682,14 +694,14 @@ public final class RaceMeeting {
         if (slot == null || slot.scratched)
             return;
         if (stage == Stage.OPEN) {
-            player.sendSystemMessage(Component.translatable("umapyoi.meeting.keeps_entry", clock(closeTicks())).withStyle(ChatFormatting.YELLOW));
+            card(player, RaceCardPayload.MEETING, Component.translatable("umapyoi.meeting.keeps_entry", clock(closeTicks())));
         } else if (stage == Stage.CLOSED || stage == Stage.RUNNING) {
             if (!session.giveUp(player)) {
                 if (session.finished(player))
                     return;
                 scratch(slot);
             }
-            tell(Component.translatable("umapyoi.meeting.gave_up", player.getDisplayName()));
+            tell(RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.gave_up", player.getDisplayName()));
             sync();
         }
     }
@@ -732,18 +744,32 @@ public final class RaceMeeting {
                 left--;
                 takeBets();
                 int gate = UmapyoiConfig.RACE_MEETING_GATE_SECONDS.get();
-                if (!called && left <= (gate + WALK_IN_SECONDS) * 20) {
+                // The runners' screens go dark a moment before they're moved, and light again at the gates.
+                if (!faded && left <= (gate + WALK_IN_SECONDS) * 20 + CALL_FADE_TICKS) {
+                    faded = true;
+                    fadedAt = age;
+                    RaceCardPayload call = new RaceCardPayload(RaceCardPayload.CALL, race.ranking().ordinal(), name().plainCopy(), course());
+                    for (Slot slot : slots) {
+                        ServerPlayer player = slot.player == null || slot.scratched ? null : server.getPlayerList().getPlayer(slot.player);
+                        if (player != null && player.level() == level)
+                            PacketDistributor.sendToPlayer(player, call);
+                    }
+                }
+                if (!called && left <= (gate + WALK_IN_SECONDS) * 20 && faded && age >= fadedAt + CALL_FADE_TICKS) {
                     called = true;
                     paddock.end();
                     toTheTrack();
                     for (ServerPlayer player : level.players())
                         RaceKit.takeHurry(player);
                     session.gather(true);
-                    tell(Component.translatable("umapyoi.meeting.loading"));
+                    // Runners see the call's fade; the rest a card.
+                    for (ServerPlayer player : level.players())
+                        if (!bound.contains(player.getUUID()))
+                            card(player, RaceCardPayload.MEETING, Component.translatable("umapyoi.meeting.loading"));
                 }
                 if (!called)
                     parade();
-                if (!loaded && left <= gate * 20 && !load())
+                if (!loaded && called && left <= gate * 20 && !load())
                     return;
                 session.tick(); // opens the gates and moves on to RUNNING
             }
@@ -782,8 +808,6 @@ public final class RaceMeeting {
             }
         }
         if (age % 10 == 0) {
-            for (ServerPlayer player : level.players())
-                view.showBar(player);
             keepInPlace();
             view.updateBar();
         }
@@ -813,9 +837,9 @@ public final class RaceMeeting {
             boolean there = player != null && player.level() == level;
             if (there && problem(race, UmapyoiAPI.getUmaSoul(player)) == null)
                 continue;
-            tell(Component.translatable("umapyoi.meeting.missed", slot.playerName));
+            tell(RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.missed", slot.playerName));
             if (player != null && !there)
-                player.sendSystemMessage(Component.translatable("umapyoi.meeting.missed_self").withStyle(ChatFormatting.RED));
+                card(player, RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.missed_self"));
             free(slot);
             different = true;
             if (there)
@@ -823,7 +847,7 @@ public final class RaceMeeting {
         }
         if (different)
             bets.field(entries());
-        tell(Component.translatable("umapyoi.meeting.entries_closed", clock(left)));
+        tell(RaceCardPayload.MEETING, Component.translatable("umapyoi.meeting.entries_closed", clock(left)));
         sync();
     }
 
@@ -867,13 +891,16 @@ public final class RaceMeeting {
         MutableComponent top = Component.empty();
         for (int i = 0; i < Math.min(3, places.size()) && places.get(i).time() >= 0; i++)
             top.append(i == 0 ? "" : "  ").append(Component.translatable("umapyoi.meeting.place", i + 1)).append(" ").append(places.get(i).name());
-        server.getPlayerList().broadcastSystemMessage(Component.translatable("umapyoi.meeting.result", name(), top).withStyle(ChatFormatting.GOLD), false);
+        // A grey line to look back on; those away from the course also get a card with the winner.
+        server.getPlayerList().broadcastSystemMessage(Component.translatable("umapyoi.meeting.result", name(), top).withStyle(ChatFormatting.GRAY), false);
+        if (!places.isEmpty() && places.getFirst().time() >= 0)
+            for (ServerPlayer player : server.getPlayerList().getPlayers())
+                if (player.level() != level)
+                    card(player, RaceCardPayload.MEETING, Component.translatable("umapyoi.meeting.winner", places.getFirst().name()));
         for (ServerPlayer player : level.players()) {
-            TimeTrial.sendResult(player, session);
+            TimeTrial.wonUntired(player, session);
+            // The result card shows the winner (RaceResultCard, from the meeting's rows).
             if (!places.isEmpty() && places.getFirst().time() >= 0) {
-                player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
-                player.connection.send(new ClientboundSetSubtitleTextPacket(name()));
-                player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("umapyoi.meeting.winner", places.getFirst().name()).withStyle(ChatFormatting.GOLD)));
                 if (!bound.contains(player.getUUID()) && custom == null)
                     UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.WATCH_RACE);
             }
@@ -1024,7 +1051,7 @@ public final class RaceMeeting {
         left = Math.min(left, (UmapyoiConfig.RACE_MEETING_GATE_SECONDS.get() + HURRY_SECONDS) * 20);
         if (bets != null)
             bets.close();
-        tell(Component.translatable("umapyoi.meeting.hurried", player.getDisplayName(), HURRY_SECONDS).withStyle(ChatFormatting.YELLOW));
+        tell(RaceCardPayload.MEETING, Component.translatable("umapyoi.meeting.hurried", player.getDisplayName(), HURRY_SECONDS));
         for (ServerPlayer someone : level.players())
             RaceKit.takeHurry(someone);
         sync();
@@ -1110,10 +1137,21 @@ public final class RaceMeeting {
         }
     }
 
-    /** To everyone in the race world. */
-    private void tell(Component message) {
+    /** A card to everyone in the race world. */
+    private void tell(int kind, Component message) {
         for (ServerPlayer player : level.players())
-            player.sendSystemMessage(message);
+            card(player, kind, message);
+    }
+
+    /** The ground and the length, as on the cards. */
+    private Component course() {
+        return Component.translatable("umapyoi.race.surface." + setup.surface().name().toLowerCase(java.util.Locale.ROOT))
+                .append(String.format(" %.0fm", setup.distanceMeters()));
+    }
+
+    /** A card with this race's name over the message. */
+    private void card(ServerPlayer player, int kind, Component message) {
+        PacketDistributor.sendToPlayer(player, new RaceCardPayload(kind, race.ranking().ordinal(), name().plainCopy(), message));
     }
 
     Component name() {

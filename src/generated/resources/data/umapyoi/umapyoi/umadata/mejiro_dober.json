@@ -1,0 +1,29 @@
+{
+  "distance_aptitude": [
+    2,
+    6,
+    6,
+    1
+  ],
+  "identifier": "umapyoi:mejiro_dober",
+  "position": "late_surger",
+  "propertyRate": [
+    10,
+    0,
+    0,
+    0,
+    20
+  ],
+  "ranking": "sr",
+  "style_aptitude": [
+    4,
+    5,
+    6,
+    0
+  ],
+  "surface_aptitude": [
+    6,
+    0,
+    5
+  ]
+}

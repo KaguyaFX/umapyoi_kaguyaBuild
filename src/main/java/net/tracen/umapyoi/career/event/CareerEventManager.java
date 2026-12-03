@@ -20,6 +20,7 @@ import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.career.CareerManager;
 import net.tracen.umapyoi.effect.MobEffectRegistry;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.race.RaceCardPayload;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.umadata.UmaDataBasicStatus;
 import net.tracen.umapyoi.trait.PersonalityEffects;
@@ -276,7 +277,7 @@ public final class CareerEventManager {
             return;
         }
         UmaStatusUtils.changeMotivation(player, 1);
-        player.displayClientMessage(Component.translatable("umapyoi.career.event.completed", name), true);
+        RaceCardPayload.send(player, RaceCardPayload.WHIM_DONE, Component.translatable("umapyoi.notice.whim_done"), Component.translatable("umapyoi.notice.whim", name));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.7F, 1.2F);
     }
 
@@ -308,7 +309,8 @@ public final class CareerEventManager {
         int steps = PersonalityEffects.has(soul, PersonalityTrait.IMPATIENT) ? UmapyoiConfig.IMPATIENT_FAIL_MOOD_STEPS.get() : 1;
         UmaStatusUtils.changeMotivation(player, -steps);
         CareerManager.penalize(player, soul, UmapyoiConfig.EVENT_FAIL_KEEP_PERMILLE.get());
-        player.displayClientMessage(Component.translatable("umapyoi.career.event.failed", type.displayName(event.data())), true);
+        RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.whim_failed"),
+                Component.translatable("umapyoi.notice.whim", type.displayName(event.data())));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
     }
 }

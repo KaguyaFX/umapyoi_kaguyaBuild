@@ -24,6 +24,13 @@ public class RaceRegistry {
     private static final List<ResourceLocation> ZODIAC_SKILLS = List.of(
             ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "conqueror_of_stars"),
             ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "galaxy_destroyer"));
+    /** Two of the zodiac cups' computer runners carry one of these on top; the others may draw one. */
+    private static final List<ResourceLocation> ZODIAC_RARE = List.of(
+            ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "inquisitive_mind"),
+            ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "requiem"),
+            ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "trinitas"),
+            ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "determination"),
+            ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "havent_lost_yet"));
 
     public static final ResourceKey<Race> DEFAULT = simpleRegister("undetermined_race",
            new RaceBuilder()::create
@@ -3287,6 +3294,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3305,6 +3313,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3323,6 +3332,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3341,6 +3351,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3360,6 +3371,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3378,6 +3390,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3396,6 +3409,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3414,6 +3428,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3432,6 +3447,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3450,6 +3466,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3468,6 +3485,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );
@@ -3486,6 +3504,7 @@ public class RaceRegistry {
                     .setTexture(PREDICATE_CHAMPIONS)
                     .setMajor(25, new RaceDifficulty.Range(2, 3), new RaceDifficulty.Range(2, 6), RaceDifficulty.Moods.NO_BAD, true)
                     .setMajorSkills(ZODIAC_SKILLS)
+                    .setMajorRare(ZODIAC_RARE, 2)
                     .setRunners(9)
                     ::create
     );

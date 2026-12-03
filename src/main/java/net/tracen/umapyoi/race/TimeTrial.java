@@ -198,12 +198,18 @@ public final class TimeTrial {
         }
     }
 
-    /** Everyone's places, in chat; and an achievement for winning with all the stamina left. */
+    /** An achievement for winning with all the stamina left. */
+    static void wonUntired(ServerPlayer player, RaceSession session) {
+        List<RaceSession.Place> places = session.places();
+        if (places.size() > 1 && places.getFirst().player() == player && places.getFirst().time() >= 0 && session.staminaAtLine(player) >= 0.999)
+            UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.WON_UNTIRED);
+    }
+
+    /** Everyone's places, in chat (time trials from the command; meetings have the result card and the phone). */
     static void sendResult(ServerPlayer player, RaceSession session) {
         List<RaceSession.Place> places = session.places();
         double best = places.getFirst().time();
-        if (places.size() > 1 && places.getFirst().player() == player && best >= 0 && session.staminaAtLine(player) >= 0.999)
-            UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.WON_UNTIRED);
+        wonUntired(player, session);
         player.sendSystemMessage(Component.translatable("umapyoi.race.result.header", String.format("%.0f", session.setup().distanceMeters()))
                 .withStyle(ChatFormatting.GOLD));
         for (int i = 0; i < places.size(); i++) {

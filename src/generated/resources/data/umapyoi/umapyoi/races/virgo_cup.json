@@ -14,6 +14,14 @@
       "announce": true,
       "floor": 25,
       "moods": "no_bad",
+      "rare_runners": 2,
+      "rare_skills": [
+        "umapyoi:inquisitive_mind",
+        "umapyoi:requiem",
+        "umapyoi:trinitas",
+        "umapyoi:determination",
+        "umapyoi:havent_lost_yet"
+      ],
       "rise": [
         2,
         6

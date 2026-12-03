@@ -63,8 +63,10 @@ public record RaceDifficulty(int strength, Optional<Major> major) {
     /**
      * @param skills  what every computer runner gets on top, of those that suit the race's length
      * @param runners how many run, players included; 0 = as configured
+     * @param rareSkills  {@code rareRunners} computer runners carry one of these on top; the rest may draw one in their ordinary roll
      */
-    public record Major(int floor, Range above, Range rise, Moods moods, boolean announce, List<ResourceLocation> skills, int runners) {
+    public record Major(int floor, Range above, Range rise, Moods moods, boolean announce, List<ResourceLocation> skills, int runners,
+            List<ResourceLocation> rareSkills, int rareRunners) {
         public static final Codec<Major> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(1, 39).optionalFieldOf("floor", 1).forGetter(Major::floor),
                 Range.CODEC.optionalFieldOf("above", Range.ZERO).forGetter(Major::above),
@@ -72,19 +74,25 @@ public record RaceDifficulty(int strength, Optional<Major> major) {
                 Moods.CODEC.optionalFieldOf("moods", Moods.USUAL).forGetter(Major::moods),
                 Codec.BOOL.optionalFieldOf("announce", false).forGetter(Major::announce),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("skills", List.of()).forGetter(Major::skills),
-                Codec.intRange(0, 18).optionalFieldOf("runners", 0).forGetter(Major::runners)
+                Codec.intRange(0, 18).optionalFieldOf("runners", 0).forGetter(Major::runners),
+                ResourceLocation.CODEC.listOf().optionalFieldOf("rare_skills", List.of()).forGetter(Major::rareSkills),
+                Codec.intRange(0, 18).optionalFieldOf("rare_runners", 0).forGetter(Major::rareRunners)
         ).apply(instance, Major::new));
 
         public Major(int floor, Range above, Range rise, Moods moods, boolean announce) {
-            this(floor, above, rise, moods, announce, List.of(), 0);
+            this(floor, above, rise, moods, announce, List.of(), 0, List.of(), 0);
         }
 
         public Major withSkills(List<ResourceLocation> skills) {
-            return new Major(floor, above, rise, moods, announce, List.copyOf(skills), runners);
+            return new Major(floor, above, rise, moods, announce, List.copyOf(skills), runners, rareSkills, rareRunners);
         }
 
         public Major withRunners(int runners) {
-            return new Major(floor, above, rise, moods, announce, skills, runners);
+            return new Major(floor, above, rise, moods, announce, skills, runners, rareSkills, rareRunners);
+        }
+
+        public Major withRare(List<ResourceLocation> rareSkills, int rareRunners) {
+            return new Major(floor, above, rise, moods, announce, skills, runners, List.copyOf(rareSkills), rareRunners);
         }
     }
 

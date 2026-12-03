@@ -62,6 +62,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addCostume(CostumeDataRegistry.STARTING_FUTURE, "Starting Future Costume");
         addCostume(CostumeDataRegistry.KINDERGARTEN_UNIFORM, "Kindergarten Uniform");
         addCostume(CostumeDataRegistry.KASAMATSU_TRAINING_UNIFORM, "Kasamatsu Tracen Training Uniform");
+        addCostume(CostumeDataRegistry.MENI_SHUKI_RUSH_SSHU_BLACK, "Super Suki♡Shuki Rush!");
+        addCostume(CostumeDataRegistry.MENI_SHUKI_RUSH_SSHU_PINK, "Super Suki♡Shuki Rush!");
 
         add(ItemRegistry.SPEED_LOW_ITEM.get(), "Speed Notepad");
         add(ItemRegistry.SPEED_MID_ITEM.get(), "Speed Writings");
@@ -179,12 +181,12 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.career.event.kind.notice", "Notice");
         add("umapyoi.career.event.want_to_run", "Want to exercise");
         add("umapyoi.career.event.want_to_run.hint", "Sprint for 60 seconds in all");
+        add("umapyoi.career.event.want_race", "Want to race");
+        add("umapyoi.career.event.want_race.hint", "Run a race at a meeting or the Race Registration Terminal (custom races don't count)");
         add("umapyoi.career.event.hungry", "Hungry");
         add("umapyoi.career.event.hungry.hint", "Eat anything");
         add("umapyoi.career.event.want_carrot", "Want a carrot");
         add("umapyoi.career.event.want_carrot.hint", "Eat a carrot or a carrot dish");
-        add("umapyoi.career.event.completed", "Done: %s");
-        add("umapyoi.career.event.failed", "Couldn't do \"%s\"... motivation and stats dropped");
         add("umapyoi.career.event.want_hachimi", "Want a Hachimi drink");
         add("umapyoi.career.event.want_hachimi.hint", "Drink a Hachimi Drink or Hachimi Extreme");
         add("umapyoi.career.event.change_outfit", "Want to change clothes");
@@ -246,7 +248,6 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.command.race.no_trial", "You have no time trial running.");
         add("umapyoi.command.race.trial_busy", "A time trial is already running.");
         add("umapyoi.race.trial.cancelled", "Time trial cancelled.");
-        add("umapyoi.race.trial.finish_subtitle", "%s m time trial");
         add("umapyoi.race.start.settled", "All in the stalls");
         add("umapyoi.race.start.still", "Keep still until the gates open, or you'll be late out");
         add("umapyoi.race.start.fidget", "Keep still! %s more allowed");
@@ -289,10 +290,9 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.race.skill.when.sprint_mile", "%s: only in a sprint or mile race");
         add("umapyoi.race.skill.when.guts_above_a", "%s: only with guts above A");
         add("umapyoi.race.skill.when.stamina_above_a", "%s: only with stamina above A, after the opening");
-        add("umapyoi.race.skill.when.final_speed_above_s", "%s: only with speed above S, in the final leg of a race that isn't long");
+        add("umapyoi.race.skill.when.final_speed_stamina_above_s", "%s: only with speed and stamina both above S, in the final leg of a race that isn't long");
         add("umapyoi.skill.race_only", "%s: only works in a race");
         add("umapyoi.race.trial.hud", "%s m to go   %s");
-        add("umapyoi.race.trial.result", "Time trial, %s m: %s");
         add("umapyoi.race.surface.dirt", "dirt");
         add("umapyoi.race.surface.synthetic", "synthetic");
         add("umapyoi.race.surface.turf", "turf");
@@ -449,8 +449,6 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.meeting.stage.results", "Working out the result");
         add("umapyoi.meeting.stage.leaving", "Race over");
         add("umapyoi.meeting.opened", "[Race] The racecourse is open for %s (%s). It starts in %s.");
-        add("umapyoi.meeting.major_banner", "━━━━━━ ★ MAJOR MATCH ★ ━━━━━━");
-        add("umapyoi.meeting.major_call", "%s: a true challenge has been declared!");
         add("umapyoi.meeting.action.enter", "Run");
         add("umapyoi.meeting.action.watch", "Watch");
         add("umapyoi.meeting.description", "%s, %s, %s m");
@@ -469,13 +467,46 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.meeting.off_the_paddock", "Spectators stay out of the paddock ring.");
         add("umapyoi.meeting.off_the_grounds", "That's outside the racecourse.");
         add("umapyoi.meeting.exit.racing", "You can't leave during the race. You can once the result is announced.");
-        add("umapyoi.meeting.bar.open", "%s - entries open, starts in %s");
-        add("umapyoi.meeting.bar.closed", "%s - entries closed, starts in %s");
-        add("umapyoi.meeting.bar.gate", "%s - the gates open any moment");
-        add("umapyoi.meeting.bar.running", "%s - %s leads, %s m to go");
-        add("umapyoi.meeting.bar.stragglers", "%s - %s left to finish");
-        add("umapyoi.meeting.bar.results", "%s - working out the result%s");
-        add("umapyoi.meeting.bar.leaving", "%s - closes in %s");
+        add("umapyoi.meeting.bar.open", "entries open, starts in %s");
+        add("umapyoi.meeting.bar.closed", "entries closed, starts in %s");
+        add("umapyoi.meeting.bar.gate", "the gates open any moment");
+        add("umapyoi.meeting.bar.running", "%s leads, %s m to go");
+        add("umapyoi.meeting.bar.stragglers", "%s left to finish");
+        add("umapyoi.meeting.bar.results", "working out the result%s");
+        add("umapyoi.meeting.bar.leaving", "closes in %s");
+        add("umapyoi.call.title", "To the track");
+        add("umapyoi.banner.career_start", "Your career begins");
+        add("umapyoi.banner.career_end", "Three years complete");
+        add("umapyoi.notice.entered_self", "Entered, gate %s: if you leave, be back within %s");
+        add("umapyoi.notice.stash", "Your things");
+        add("gui.umapyoi.result_card.trial_stats", "Top speed %s b/s, %s%% stamina left");
+        add("key.umapyoi.race_join", "Race enter / watch window");
+        add("umapyoi.notice.open", "%s is open");
+        add("umapyoi.notice.open.sub", "%s - starts in %s");
+        add("umapyoi.notice.major", "★ MAJOR MATCH %s");
+        add("umapyoi.notice.major.sub", "A true challenge has been declared! Starts in %2$s");
+        add("umapyoi.notice.join", "Enter / Watch");
+        add("umapyoi.notice.bet", "Bets settled");
+        add("umapyoi.notice.mail", "Mail arrived");
+        add("umapyoi.notice.whim_done", "Whim done, feeling better");
+        add("umapyoi.notice.whim_failed", "Whim missed: mood and stats down");
+        add("umapyoi.notice.whim", "\"%s\"");
+        add("gui.umapyoi.join.left", "%s left");
+        add("gui.umapyoi.join.field", "Course: %s");
+        add("gui.umapyoi.join.weather", "Weather: %s");
+        add("gui.umapyoi.join.distance", "Distance: %s");
+        add("gui.umapyoi.join.entries", "Players: %s / %s");
+        add("gui.umapyoi.join.entered", "Entered: you can go back to the course");
+        add("gui.umapyoi.join.can", "Can run: %s");
+        add("gui.umapyoi.join.back", "Go back");
+        add("gui.umapyoi.join.close", "Close");
+        add("gui.umapyoi.result_card.own", "Your result");
+        add("gui.umapyoi.result_card.watched", "Result");
+        add("gui.umapyoi.result_card.trial", "Time trial");
+        add("gui.umapyoi.result_card.time", "Time %s");
+        add("gui.umapyoi.result_card.ahead", "Won by %s");
+        add("gui.umapyoi.result_card.behind", "Behind by %s");
+        add("gui.umapyoi.result_card.lengths", "%s lengths");
         add("umapyoi.meeting.place", "%s.");
         add("umapyoi.meeting.result", "[Race] %s: %s");
         add("umapyoi.meeting.winner", "%s wins!");
@@ -498,8 +529,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("item.umapyoi.career_keepsake.named", "%s's Memories");
         add("item.umapyoi.career_keepsake.desc", "What an unforgettable time it was.");
         add("block.umapyoi.career_keepsake", "Memories");
-        add("umapyoi.career.started", "Your career has begun! The turn countdown only runs while you wear the soul.");
-        add("umapyoi.career.finished", "Three years complete! Take her soul to the Retire Register Lectern.");
+        add("umapyoi.career.started", "The turn countdown only runs while you wear the soul.");
+        add("umapyoi.career.finished", "Take her soul to the Retire Register Lectern.");
         add("umapyoi.career.death", "A setback in her career: stats lowered, motivation at its lowest.");
 
         // Self-training terminal and traits
@@ -931,6 +962,11 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("gui.umapyoi.custom_race.category.mile", "Mile");
         add("gui.umapyoi.custom_race.category.medium", "Medium");
         add("gui.umapyoi.custom_race.category.long", "Long");
+        add("gui.umapyoi.custom_race.category.hyper", "Hyper");
+        add("gui.umapyoi.custom_race.race.short", "Race");
+        add("gui.umapyoi.custom_race.trial.short", "Trial");
+        add("umapyoi.race.direction.left.short", "L");
+        add("umapyoi.race.direction.right.short", "R");
         add("tooltip.umapyoi.race.unavailable.meeting_only", "A custom race can only be run as a race meeting.");
         add("umapyoi.ticket.for_fun", "Horse tickets (custom race, not for real): staked %s HT, would have got %s HT. Your stake is back.");
 
@@ -1220,6 +1256,19 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addUma(UmaDataRegistry.CHRONO_GENESIS, "Chrono Genesis");
         addUma(UmaDataRegistry.VICTOIRE_PISA, "Victoire Pisa");
         addUma(UmaDataRegistry.WONDER_ACUTE, "Wonder Acute");
+        addUma(UmaDataRegistry.DARING_TACT, "Daring Tact");
+        addUma(UmaDataRegistry.FOREVER_YOUNG, "Forever Young");
+        addUma(UmaDataRegistry.GRAN_ALEGRIA, "Gran Alegria");
+        addUma(UmaDataRegistry.IKUNO_DICTUS, "Ikuno Dictus");
+        addUma(UmaDataRegistry.LOVES_ONLY_YOU, "Loves Only You");
+        addUma(UmaDataRegistry.MEJIRO_DOBER, "Mejiro Dober");
+        addUma(UmaDataRegistry.PHALAENOPSIS, "Phalaenopsis");
+        addUma(UmaDataRegistry.TOSEN_JORDAN, "Tosen Jordan");
+        addUma(UmaDataRegistry.TSURUMARU_TSUYOSHI, "Tsurumaru Tsuyoshi");
+        addUma(UmaDataRegistry.WINNING_TICKET, "Winning Ticket");
+        addUma(UmaDataRegistry.EISHIN_FLASH_SWIM, "[Reines Plätschern] Eishin Flash");
+        addUma(UmaDataRegistry.FUSAICHI_PANDORA_SWIM, "[Snatchin' Hearts ♡] Fusaichi Pandora");
+        addUma(UmaDataRegistry.SEIUN_SKY_SWIM, "[Whimsical Orange of the Shore] Seiun Sky");
         addUma(UmaDataRegistry.STARDUST, "Stardust");
         addUma(UmaDataRegistry.KING_HALO_CHEER, "[Cheerleader in Nobel White] King Halo");
         addUma(UmaDataRegistry.SAKURA_BAKUSHIN_O_SPORTS, "[Red Hot☆Leader] Sakura Bakushin O");
@@ -1228,7 +1277,6 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
 
         add(Util.makeDescriptionId("umadata", ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "super_creek")), "Super Creek");
 
-        add(Util.makeDescriptionId("umadata", ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "winning_ticket")), "Winning Ticket");
         add(Util.makeDescriptionId("umadata", ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "orfevre")), "Orfevre");
 
         add(Util.makeDescriptionId("umadata", ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "kiryuuin_aoi")), "Kiryuuin Aoi");

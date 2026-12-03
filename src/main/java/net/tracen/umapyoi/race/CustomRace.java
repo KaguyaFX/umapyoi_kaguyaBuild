@@ -114,12 +114,17 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
 
     /** The racecourse, and which way round it is run when that's known. */
     public static MutableComponent fieldName(ResourceLocation field, @Nullable HolderLookup.Provider registries) {
+        return fieldName(field, registries, false);
+    }
+
+    /** @param brief "Tokyo·L" rather than "Tokyo · left-handed", for narrow places */
+    public static MutableComponent fieldName(ResourceLocation field, @Nullable HolderLookup.Provider registries, boolean brief) {
         MutableComponent name = Component.translatable("race." + field.getNamespace() + ".field." + field.getPath());
         Boolean left = registries == null ? null : registries.lookup(RaceField.REGISTRY_KEY)
                 .flatMap(lookup -> lookup.get(ResourceKey.create(RaceField.REGISTRY_KEY, field)))
                 .map(holder -> holder.value().leftHanded()).orElse(null);
         if (left != null)
-            name.append(" · ").append(Component.translatable(left ? "umapyoi.race.direction.left" : "umapyoi.race.direction.right"));
+            name.append(brief ? "·" : " · ").append(Component.translatable((left ? "umapyoi.race.direction.left" : "umapyoi.race.direction.right") + (brief ? ".short" : "")));
         return name;
     }
 

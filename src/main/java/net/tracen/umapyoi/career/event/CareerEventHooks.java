@@ -178,6 +178,12 @@ public class CareerEventHooks {
                             done.add(type);
                     }
                 }
+                case WANT_RACE -> {
+                    // Run in the race world or with the soul in the terminal: counted once she is back on.
+                    long before = parseLong(active.data());
+                    if (before != Long.MIN_VALUE && CareerEventType.racesRun(soul) > before)
+                        done.add(type);
+                }
                 case WANT_LEARN -> {
                     Set<String> before = new HashSet<>(Arrays.asList(active.data().split(";")));
                     boolean newSkill = UmaSoulUtils.getSkills(soul).stream()

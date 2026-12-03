@@ -37,6 +37,8 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 public final class RaceSkills {
     /** Blocks around the user that a hindering skill reaches. */
     static final double REACH = 2.5;
+    /** Requiem reaches a little further. */
+    static final double REQUIEM_REACH = 3;
     /** Stat levels: C+, B and A. */
     private static final int C_PLUS = 10, B = 11, A = 13, S = 15;
     private static final int SPEED = 0, STAMINA = 1, POWER = 2, GUTS = 3, WISDOM = 4;
@@ -93,7 +95,7 @@ public final class RaceSkills {
     /** When an active skill may be used. */
     enum When {
         ANY, MIDDLE, FINAL, FINAL_MIDDLE_RANKS, FINAL_CORNER, FINAL_MIDDLE_DISTANCE, MEDIUM_LONG, SPRINT_MILE, GUTS_ABOVE_A,
-        STAMINA_ABOVE_A, FINAL_SPEED_ABOVE_S, CLOSER_LAST_40, FRONT_MIDDLE;
+        STAMINA_ABOVE_A, FINAL_SPEED_STAMINA_ABOVE_S, CLOSER_LAST_40, FRONT_MIDDLE;
 
         boolean holds(User user) {
             RaceRunner runner = user.runner();
@@ -110,7 +112,7 @@ public final class RaceSkills {
                 case MEDIUM_LONG, SPRINT_MILE -> fits(category);
                 case GUTS_ABOVE_A -> stat(user, GUTS) > A;
                 case STAMINA_ABOVE_A -> stat(user, STAMINA) > A && phase != RacePhase.OPENING;
-                case FINAL_SPEED_ABOVE_S -> last && stat(user, SPEED) > S && category != Distance.LONG;
+                case FINAL_SPEED_STAMINA_ABOVE_S -> last && stat(user, SPEED) > S && stat(user, STAMINA) > S && category != Distance.LONG;
                 case CLOSER_LAST_40 -> closer(runner.stats().style()) && runner.progress() >= runner.layout().distance() * 0.6;
                 case FRONT_MIDDLE -> !closer(runner.stats().style()) && phase == RacePhase.MIDDLE;
             };
@@ -125,7 +127,7 @@ public final class RaceSkills {
             return switch (this) {
                 case MEDIUM_LONG -> category == Distance.MEDIUM || category == Distance.LONG;
                 case SPRINT_MILE -> category == Distance.SPRINT || category == Distance.MILE;
-                case FINAL_SPEED_ABOVE_S -> category != Distance.LONG;
+                case FINAL_SPEED_STAMINA_ABOVE_S -> category != Distance.LONG;
                 default -> true;
             };
         }
@@ -155,7 +157,7 @@ public final class RaceSkills {
     private static final Set<String> PASSIVE = Set.of("serene", "steel_will", "turf_runner", "dirt_runner", "inquisitive_mind", "havent_lost_yet");
 
     static {
-        active("basic_pace", When.MIDDLE, user -> speed(user, stat(user, POWER) >= C_PLUS ? 2 : 1, stat(user, WISDOM) >= C_PLUS ? 12 : 10));
+        active("basic_pace", When.MIDDLE, user -> speed(user, 1, stat(user, WISDOM) >= C_PLUS ? 12 : 10));
         active("last_leg", When.FINAL, user -> speed(user, 1 + byPower(user), 5));
         active("heart_and_soul", When.FINAL, user -> speed(user, 2 + byPower(user), 5));
         active("rapid", When.ANY, user -> {
@@ -170,7 +172,7 @@ public final class RaceSkills {
         active("adv_low_health_buff", When.FINAL_MIDDLE_RANKS, user -> speed(user, 2, 10));
         active("top_umamusme", When.FINAL_CORNER, user -> {
             user.runner().boosts().accel(1.5, 5 * 20);
-            return speed(user, 3, 5);
+            return speed(user, 5, 5);
         });
         active("deep_breaths", When.MIDDLE, user -> rest(user, 0.05));
         active("cooldown", When.MIDDLE, user -> rest(user, 0.10));
@@ -197,9 +199,9 @@ public final class RaceSkills {
         active("conqueror_of_stars", When.MEDIUM_LONG, user -> {
             RaceRunner runner = user.runner();
             if (runner.staminaFraction() < 0.5)
-                rest(user, 0.10);
-            runner.boosts().charge(1.1, 15 * 20);
-            runner.boosts().release(0.3, 15 * 20);
+                rest(user, 0.15);
+            runner.boosts().charge(1.25, 15 * 20);
+            runner.boosts().release(0.35, 15 * 20);
             return 15 * 20;
         });
         // A quarter of the stamina at once, though never below half (where the speed bonus starts to fall), then six
@@ -219,14 +221,14 @@ public final class RaceSkills {
             return speed(user, 2, 6);
         });
         // Prepared to Die evolved: speed V at 1.55 times the stamina, over at once if she runs out.
-        active("determination", When.FINAL_SPEED_ABOVE_S, user -> {
-            user.runner().boosts().drainUntilSpent(1.55, 7 * 20);
+        active("determination", When.FINAL_SPEED_STAMINA_ABOVE_S, user -> {
+            user.runner().boosts().drainUntilSpent(1.70, 7 * 20);
             user.runner().boosts().speedUntilSpent(5, 7 * 20);
             return 7 * 20;
         });
         // Dominator evolved: further, harder, and it wears them out; anyone just cruising loses touch.
         active("requiem", When.GUTS_ABOVE_A, user -> {
-            user.hinder(new Hindrance(2, 5 * 20, 0, 3, 1.10, Touch.IF_CRUISING, 0), Component.translatable("uma_skill.umapyoi.requiem"));
+            user.hinder(new Hindrance(2, 5 * 20, 0, REQUIEM_REACH, 1.10, Touch.IF_CRUISING, 0), Component.translatable("uma_skill.umapyoi.requiem"));
             return 5 * 20;
         });
         // For late surgers and end closers, from 40% to go: every action point left gone; full speed rises
@@ -352,15 +354,15 @@ public final class RaceSkills {
             switch (skill.getPath()) {
                 case "turf_runner" -> {
                     if (setup.surface() == Surface.TURF)
-                        runner.passive(0, 1.05);
+                        runner.passive(0.05, 1);
                 }
                 case "dirt_runner" -> {
                     if (setup.surface() == Surface.DIRT)
-                        runner.passive(0, 1.05);
+                        runner.passive(0.05, 1);
                 }
                 case "inquisitive_mind" -> {
-                    if (stats[SPEED] >= A)
-                        runner.passive(stats[WISDOM] >= A ? 0.35 : 0.25, 1);
+                    if (stats[SPEED] >= S)
+                        runner.passive(stats[WISDOM] >= S ? 0.3 : 0.2, 1);
                 }
                 case "havent_lost_yet" -> {
                     if (neverLost(stats))
@@ -373,12 +375,12 @@ public final class RaceSkills {
     }
 
     /**
-     * Every tick: an end closer (aptitude A or better) held up at the back of the field for five seconds in a
-     * row saves up faster while that lasts, with Serene or Iron Will.
+     * Every tick: an end closer (aptitude A or better) held up at the back of the field saves up faster
+     * while that lasts, with Serene or Iron Will.
      */
     static void charge(RaceRunner runner, ItemStack soul) {
         double times = 1;
-        if (runner.heldTicks() >= 5 * 20 && runner.rank() >= order(runner.field(), 70)
+        if (runner.heldTicks() > 0 && runner.rank() >= order(runner.field(), 70)
                 && runner.styles()[Position.END_CLOSER.ordinal()].ordinal() >= Aptitude.A.ordinal())
             for (ResourceLocation skill : UmaSoulUtils.getSkills(soul))
                 if (Umapyoi.MODID.equals(skill.getNamespace()))

@@ -1,6 +1,6 @@
 {
-    "name": "因子与继承",
-    "description": "这里主要记载着“什么是因子？什么是因子继承？”等相关问题。",
-    "sortnum": 3,
-    "icon": "umapyoi:uma_factor_item"
+    "name": "退役与因子研究",
+    "description": "完成本格化退役、收获马娘的意志，并通过因子拆解与研究亲手打磨理想的下一代。",
+    "icon": "umapyoi:uma_factor_item",
+    "sortnum": 6
 }

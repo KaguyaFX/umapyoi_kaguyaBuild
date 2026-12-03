@@ -8,6 +8,9 @@ import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.race.RaceAccountPayload;
 import net.tracen.umapyoi.race.RaceBetPayload;
 import net.tracen.umapyoi.race.RaceLivePayload;
+import net.tracen.umapyoi.race.RacePlatePayload;
+import net.tracen.umapyoi.race.RaceCardPayload;
+import net.tracen.umapyoi.race.RaceJoinPayload;
 import net.tracen.umapyoi.race.RaceMeetingPayload;
 import net.tracen.umapyoi.race.RaceOddsPayload;
 import net.tracen.umapyoi.race.RaceGatePayload;
@@ -77,6 +80,26 @@ public class NetPacketHandler {
                          RaceMeetingPayload.TYPE,
                          RaceMeetingPayload.STREAM_CODEC,
                          RaceMeetingPayload::handle
+                 )
+                 .playToClient(
+                         net.tracen.umapyoi.race.RaceFinishPayload.TYPE,
+                         net.tracen.umapyoi.race.RaceFinishPayload.STREAM_CODEC,
+                         net.tracen.umapyoi.race.RaceFinishPayload::handle
+                 )
+                 .playToClient(
+                         RaceCardPayload.TYPE,
+                         RaceCardPayload.STREAM_CODEC,
+                         RaceCardPayload::handle
+                 )
+                 .playBidirectional(
+                         RaceJoinPayload.TYPE,
+                         RaceJoinPayload.STREAM_CODEC,
+                         new net.neoforged.neoforge.network.handling.DirectionalPayloadHandler<>(RaceJoinPayload::handleClient, RaceJoinPayload::handleServer)
+                 )
+                 .playToClient(
+                         RacePlatePayload.TYPE,
+                         RacePlatePayload.STREAM_CODEC,
+                         RacePlatePayload::handle
                  )
                  .playToClient(
                          RaceLivePayload.TYPE,

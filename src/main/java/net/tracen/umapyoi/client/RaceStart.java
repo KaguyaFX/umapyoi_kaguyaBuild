@@ -1,8 +1,9 @@
 package net.tracen.umapyoi.client;
 
+import net.tracen.umapyoi.client.race.RaceGateCard;
+
 import org.lwjgl.glfw.GLFW;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -95,6 +96,19 @@ public final class RaceStart {
         phase = Phase.NONE;
     }
 
+    /** Keeping still in the stall: the gate card shows. */
+    public static boolean waiting() {
+        return phase == Phase.STILL;
+    }
+
+    public static int allowedFidgets() {
+        return allowed;
+    }
+
+    public static int fidgets() {
+        return fidgets;
+    }
+
     /** Forgets everything, the readout too: when leaving a world. */
     public static void forget() {
         reset();
@@ -173,6 +187,7 @@ public final class RaceStart {
 
     private static void still(Minecraft minecraft, RaceGatePayload call) {
         phase = Phase.STILL;
+        RaceGateCard.still();
         door = call.door();
         allowed = call.allowed();
         late = call.late();
@@ -194,14 +209,8 @@ public final class RaceStart {
     }
 
     private static void fidget() {
+        // The gate card shows the warning (RaceGateCard).
         fidgets++;
-        int left = allowed - fidgets;
-        if (left > 0)
-            say(Component.translatable("umapyoi.race.start.fidget", left).withStyle(ChatFormatting.YELLOW));
-        else if (left == 0)
-            say(Component.translatable("umapyoi.race.start.fidget_last").withStyle(ChatFormatting.GOLD));
-        else
-            say(Component.translatable("umapyoi.race.start.fidget_late").withStyle(ChatFormatting.RED));
     }
 
     /** Off and away: how long did it take? */
@@ -211,8 +220,7 @@ public final class RaceStart {
         if (lateOut)
             went = Math.max(went, openNanos + late * 50_000_000L);
         String seconds = String.format("%.2f", (went - openNanos) / 1e9);
-        show(lateOut ? Component.translatable("umapyoi.race.start.late_out", seconds).withStyle(ChatFormatting.RED)
-                : Component.translatable("umapyoi.race.start.out", seconds).withStyle(ChatFormatting.WHITE));
+        RaceGateCard.out(Component.translatable(lateOut ? "umapyoi.race.start.late_out" : "umapyoi.race.start.out", seconds), lateOut);
         reset();
     }
 
@@ -222,9 +230,6 @@ public final class RaceStart {
         readoutAt = Util.getMillis();
     }
 
-    private static void say(Component message) {
-        Minecraft.getInstance().gui.setOverlayMessage(message, false);
-    }
 
     private static void stop(Input input) {
         input.forwardImpulse = 0;

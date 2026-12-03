@@ -1,0 +1,17 @@
+{
+    "name": "马娘自选登记台",
+    "icon": "umapyoi:uma_select_block",
+    "category": "umapyoi:summon_and_goddesses",
+    "sortnum": 2,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "眼看推的角色死活抽不到？造一台「马娘自选登记台」吧。它造价不菲（需要两颗下界之星），但能把一张随机票券精准改写为你想要的指定目标。$(p)在界面左侧分别放入一张$(l)非普通票券$()（马娘券 / 支援卡券 / SR / SSR 券，空白券和萝卜宝石不行）与一颗青金石，就能在右侧列表里挑选目标并取出定向券。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:uma_select_block",
+            "text": "把写好名字的定向券放到对应的召唤基座上，就能拿到想要的马娘之魂——记得仍要匹配基座与票券的稀有度。"
+        }
+    ]
+}

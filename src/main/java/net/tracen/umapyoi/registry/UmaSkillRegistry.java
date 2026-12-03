@@ -20,7 +20,7 @@ public class UmaSkillRegistry {
     });
 
     public static final DeferredHolder<UmaSkill, UmaSkill> BASIC_PACE = SKILLS.register("basic_pace",
-            () -> new SpeedSkill(new UmaSkill.Builder().level(1).type(SkillType.BUFF).actionPoint(500), 400));
+            () -> new SpeedSkill(new UmaSkill.Builder().level(1).type(SkillType.BUFF).actionPoint(400), 400));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> LAST_LEG = SKILLS.register("last_leg",
             () -> new LastLegSkill(new UmaSkill.Builder().level(1).upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "heart_and_soul")).type(SkillType.BUFF).actionPoint(350).requiredWisdom(2),
@@ -90,9 +90,9 @@ public class UmaSkillRegistry {
 
     /** The zodiac cups' computer runners' skills, for races only; players get them by command or in creative. */
     public static final DeferredHolder<UmaSkill, UmaSkill> CONQUEROR_OF_STARS = SKILLS.register("conqueror_of_stars",
-            () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(2500).requiredWisdom(15).nonInheritable().notSold()));
+            () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(1600).requiredWisdom(15).nonInheritable().notSold()));
     public static final DeferredHolder<UmaSkill, UmaSkill> GALAXY_DESTROYER = SKILLS.register("galaxy_destroyer",
-            () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(3000).requiredWisdom(15).nonInheritable().notSold()));
+            () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(1400).requiredWisdom(15).nonInheritable().notSold()));
     /** From a zodiac cup won by whoever held it (a skill book, now and then); for races only. */
     public static final DeferredHolder<UmaSkill, UmaSkill> BLUESHIFT = SKILLS.register("blueshift",
             () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(1000).requiredWisdom(15).nonInheritable().notSold()));

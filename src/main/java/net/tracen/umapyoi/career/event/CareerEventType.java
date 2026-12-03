@@ -21,6 +21,9 @@ import net.minecraft.world.level.biome.Biome;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.data.tag.UmapyoiItemTags;
+import net.tracen.umapyoi.item.ItemRegistry;
+import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.registry.races.UmaRaceHistory;
 import net.tracen.umapyoi.registry.umadata.Motivations;
 import net.tracen.umapyoi.trait.PersonalityEffects;
 import net.tracen.umapyoi.trait.PersonalityTrait;
@@ -37,6 +40,8 @@ public enum CareerEventType {
     // ---------------------------------------------------------------- general
     /** 想跑一跑: sprint for a while without stopping. 坐不住 makes it come up more. */
     WANT_TO_RUN("want_to_run", Kind.OPTIONAL, 3, 10),
+    /** 想參加比賽: run a race, at a meeting or the terminal's quick race. Only comes up with a ticket on hand. */
+    WANT_RACE("want_race", Kind.OPTIONAL, 2, 10),
     /** 肚子餓了: eat anything. Only appears when not full, so it can always be done. */
     HUNGRY("hungry", Kind.MANDATORY, 3, 10),
     /** 想吃胡蘿蔔: eat a carrot or something made from one. */
@@ -228,6 +233,7 @@ public enum CareerEventType {
                     && SkyWindow.timeOfDay(level) >= SkyWindow.NIGHT.start - SkyWindow.LEAD
                     && SkyWindow.timeOfDay(level) < SkyWindow.NIGHT.end - 600;
             case WANT_INDOORS -> rainsHere(player);
+            case WANT_RACE -> player.getInventory().hasAnyMatching(stack -> stack.is(ItemRegistry.UMA_RACE_TICKET.get()));
             case LAZY_PERIOD -> PersonalityEffects.has(soul, PersonalityTrait.LAZY)
                     || UmaSoulUtils.getMotivation(soul) == Motivations.BAD;
             default -> true;
@@ -242,6 +248,7 @@ public enum CareerEventType {
             case WATCH_SUNRISE -> String.valueOf(SkyWindow.SUNRISE.endAfter(player.level()));
             case WATCH_SUNSET -> String.valueOf(SkyWindow.SUNSET.endAfter(player.level()));
             case WANT_FOOD -> pickFood(player, soul);
+            case WANT_RACE -> String.valueOf(racesRun(soul));
             case WANT_LEARN -> UmaSoulUtils.getSkills(soul).stream().map(ResourceLocation::toString)
                     .collect(Collectors.joining(";"));
             default -> "";
@@ -252,6 +259,12 @@ public enum CareerEventType {
 
     static boolean hasUmaTrait(ItemStack soul, UmaTrait trait) {
         return UmaTraits.of(soul).umaEntries().stream().anyMatch(entry -> entry.trait() == trait);
+    }
+
+    /** Races the soul has run, reruns included; custom races leave nothing. */
+    static int racesRun(ItemStack soul) {
+        return soul.getOrDefault(DataComponentsTypeRegistry.UMA_RACE_HISTORY, UmaRaceHistory.DEFAULT).attended().values().stream()
+                .mapToInt(Integer::intValue).sum();
     }
 
     static boolean notFull(ServerPlayer player) {

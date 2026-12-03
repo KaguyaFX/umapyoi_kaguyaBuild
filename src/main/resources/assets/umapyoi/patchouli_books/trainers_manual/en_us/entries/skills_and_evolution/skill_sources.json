@@ -1,0 +1,16 @@
+{
+    "name": "技能来源",
+    "icon": "umapyoi:skill_book",
+    "category": "umapyoi:skills_and_evolution",
+    "sortnum": 3,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "技能书和技能可以从这些地方得到：$(li)地牢、神殿、沉船、要塞图书馆等地的宝箱；$(li)村庄里 2～5 级的$(l:others/villagers_and_loot)训练员$(/l)，用萝卜宝石购买；$(li)支援卡训练，或三年育成中每回合的技能判定（不看智力）；$(li)因子继承，或开始三年育成时免费 6 选 1。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "有几种最强的技能不能继承，训练员也不卖，只能去$(l:racing/calendar_and_major_matches)十二星座杯$(/l)。$(p)当你$(l)主办$()一场星座杯并亲自赢下时，有$(#EB4573)小概率$()通过邮件得到一本技能书：$(#EB4573)大概率$()会是一些非常独特的神秘技能，否则是上级技能书之一。"
+        }
+    ]
+}

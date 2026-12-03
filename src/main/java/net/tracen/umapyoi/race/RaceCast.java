@@ -1,7 +1,9 @@
 package net.tracen.umapyoi.race;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -126,9 +128,19 @@ final class RaceCast {
         if (major != null)
             for (Part part : parts)
                 set(part.soul(), raised(UmaSoulUtils.getProperty(part.soul()).toArray(), major, random));
-        for (Part part : parts) {
+        // A Major Match's rare skills: a few carry one on top, the rest may draw one.
+        List<ResourceLocation> rare = major == null ? List.of()
+                : major.rareSkills().stream().filter(skill -> RaceSkills.fits(skill, setup.category())).toList();
+        Set<Integer> carriers = new HashSet<>();
+        int carrying = rare.isEmpty() ? 0 : Math.min(major.rareRunners(), parts.size());
+        while (carriers.size() < carrying)
+            carriers.add(random.nextInt(parts.size()));
+        for (int i = 0; i < parts.size(); i++) {
+            Part part = parts.get(i);
             UmaSoulUtils.setMotivation(part.soul(), mood != null ? mood : major == null ? mood(random) : mood(major.moods(), random));
-            RaceAiSkills.handOut(part.soul(), level, setup.surface(), random);
+            RaceAiSkills.handOut(part.soul(), level, setup.surface(), carriers.contains(i) ? List.of() : rare, random);
+            if (carriers.contains(i))
+                RaceAiSkills.giveRare(part.soul(), rare, random);
             if (major != null)
                 for (ResourceLocation skill : major.skills())
                     if (RaceSkills.fits(skill, setup.category()) && !UmaSoulUtils.hasSkill(part.soul(), skill))

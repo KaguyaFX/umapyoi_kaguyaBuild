@@ -34,9 +34,17 @@ public class SkillKeyMapping {
     public static final KeyMapping KEY_CONFIGURE_GUI = new KeyMapping("key.umapyoi.configure",
             KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_F10, "key.category.umapyoi");
+    /** The race join window, from anywhere while a meeting is on. */
+    public static final KeyMapping KEY_RACE_JOIN = new KeyMapping("key.umapyoi.race_join",
+            KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I,
+            "key.category.umapyoi");
 
     @SubscribeEvent
     public static void onKeyboardInput(InputEvent.Key event) {
+        while (KEY_RACE_JOIN.consumeClick()) {
+            if (Minecraft.getInstance().screen == null && Minecraft.getInstance().getConnection() != null)
+                PacketDistributor.sendToServer(net.tracen.umapyoi.race.RaceJoinPayload.ask(net.tracen.umapyoi.race.RaceJoinPayload.ASK));
+        }
         while (KEY_CAREER_EVENTS.consumeClick()) {
             if (CareerEventsClient.hasCareer())
                 CareerEventsClient.toggle();

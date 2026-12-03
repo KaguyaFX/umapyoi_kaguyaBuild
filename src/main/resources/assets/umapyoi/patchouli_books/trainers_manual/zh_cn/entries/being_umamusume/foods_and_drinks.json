@@ -1,0 +1,56 @@
+{
+    "name": "饮食喜好与特制饮品",
+    "icon": "umapyoi:hachimi_mid",
+    "category": "umapyoi:being_umamusume",
+    "sortnum": 4,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "过去存在于这个世界上的马娘们相当喜爱胡萝卜，甚至她们为村民带来了胡萝卜的种植方法。但这一说法只是传说，并没有太多证据支持。$(p)但是有一件事是确定的：变成马娘之后味道的偏好会被改变。根据现在的训练员们所说：变成马娘之后对胡萝卜料理的喜爱增进了不少；同时对甜味也开始变得喜爱起来，且讨厌苦涩的味道。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "三女神唤醒马娘之魂时，会从 18 种常见食物里为这枚魂随机定下 $(#0a0)2 种喜欢的食物$()和 $(#f00)1 种讨厌的食物$()（按住 Shift 查看）。$(p)吃到喜欢的食物心情必定 +1，还能提前结束「懒散期」；吃到讨厌的食物有一半几率心情下降（挑食必定下降）。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)胡萝卜：小概率心情增加。$(li)金胡萝卜、蜂蜜特饮、纸杯蛋糕：必定 +1。$(li)究极蜂蜜特饮、甜纸杯蛋糕：必定 +2（不过极小概率会吃胖）。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)讨厌生肉：有一半几率减少心情。$(li)讨厌苦味：蜘蛛眼、腐肉、毒马铃薯、皇家青汁必定减少。$(li)肠胃敏感：食物本身带的中毒、饥饿等负面效果，持续时间翻倍。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "食用马娘们喜爱的食物，例如蛋糕和蜂蜜特饮等，会使得马娘之魂的状态得到提升；反之则会下降。$(p)训练员们为了快速恢复行动力，研发出了“活力”系列饮料。这种饮料可以直接恢复大量的行动力，且可以在焦躁状态下恢复行动力。这一系列饮料可以在流浪商人处买到，也可以自己制作。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "流浪商人会提供一种名为“皇家青汁”的饮料。$(p)虽然能使行动力立刻恢复到最佳状态，但一定会使状态下降。$(p)$(#f00)$(l)没有心理准备请不要尝试，真的很苦。$()"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:hachimi_mid",
+            "recipe2": "umapyoi:hachimi_big",
+            "title": "《我不是猫》"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:cupcake",
+            "recipe2": "umapyoi:sweet_cupcake",
+            "title": "蛋糕是个谎言！"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:small_energy_drink",
+            "recipe2": "umapyoi:medium_energy_drink",
+            "title": "其实这就是力〇健吧？"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:large_energy_drink",
+            "recipe2": "umapyoi:royal_bitter",
+            "title": "不好喝，再来一杯！"
+        }
+    ]
+}

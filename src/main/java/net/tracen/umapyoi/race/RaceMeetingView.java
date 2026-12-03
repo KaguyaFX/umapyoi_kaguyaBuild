@@ -5,11 +5,9 @@ import java.util.List;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -26,71 +24,79 @@ import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 /**
- * What a {@link RaceMeeting} shows: its boss bar, where everyone is for those who watch, the roster for the
+ * What a {@link RaceMeeting} shows: the plate at the top, where everyone is for those who watch, the roster for the
  * terminal and the phone, and the fireworks. It only reads the meeting.
  */
 final class RaceMeetingView {
     private final RaceMeeting meeting;
-    private final ServerBossEvent bar;
+    private RacePlatePayload plate = RacePlatePayload.NONE;
 
     RaceMeetingView(RaceMeeting meeting) {
         this.meeting = meeting;
-        this.bar = new ServerBossEvent(meeting.name(), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
     }
 
-    // ---- the boss bar
+    // ---- the plate at the top of the screen
 
-    void showBar(ServerPlayer player) {
-        bar.addPlayer(player);
-    }
-
+    /** Someone left the race world. */
     void hideBar(ServerPlayer player) {
-        bar.removePlayer(player);
+        PacketDistributor.sendToPlayer(player, RacePlatePayload.NONE);
     }
 
     void hideBar() {
-        bar.removeAllPlayers();
+        for (ServerPlayer player : meeting.level.players())
+            hideBar(player);
     }
 
+    /** What the plate says now, to everyone in the race world. */
     void updateBar() {
         Stage stage = meeting.stage;
         int left = meeting.left;
-        Component name = meeting.name();
+        Component status = null;
+        int color = 0;
+        float progress = 1;
         switch (stage) {
             case OPEN, CLOSED -> {
                 // Once the clock is out the runners are told to keep still; when the gates open nobody knows.
-                if (stage == Stage.CLOSED && left <= 0)
-                    bar.setName(Component.translatable("umapyoi.meeting.bar.gate", name));
-                else
-                    bar.setName(Component.translatable(stage == Stage.OPEN ? "umapyoi.meeting.bar.open" : "umapyoi.meeting.bar.closed", name, RaceMeeting.clock(left)));
-                bar.setProgress(Mth.clamp(left / (float) (UmapyoiConfig.RACE_MEETING_OPEN_SECONDS.get() * 20), 0, 1));
+                if (stage == Stage.CLOSED && left <= 0) {
+                    status = Component.translatable("umapyoi.meeting.bar.gate");
+                    color = 2;
+                } else {
+                    status = Component.translatable(stage == Stage.OPEN ? "umapyoi.meeting.bar.open" : "umapyoi.meeting.bar.closed", RaceMeeting.clock(left));
+                    color = stage == Stage.OPEN ? 0 : 1;
+                    progress = Mth.clamp(left / (float) (UmapyoiConfig.RACE_MEETING_OPEN_SECONDS.get() * 20), 0, 1);
+                }
             }
             case RUNNING -> {
                 RaceSession session = meeting.session;
                 int late = session.stragglerTicksLeft();
                 List<RaceSession.Place> places = session.places();
                 if (late >= 0) {
-                    bar.setName(Component.translatable("umapyoi.meeting.bar.stragglers", name, RaceMeeting.clock(late)));
-                    bar.setProgress(Mth.clamp(late / (float) Math.max(1, UmapyoiConfig.RACE_MEETING_STRAGGLER_SECONDS.get() * 20), 0, 1));
+                    status = Component.translatable("umapyoi.meeting.bar.stragglers", RaceMeeting.clock(late));
+                    color = 1;
+                    progress = Mth.clamp(late / (float) Math.max(1, UmapyoiConfig.RACE_MEETING_STRAGGLER_SECONDS.get() * 20), 0, 1);
                 } else if (!places.isEmpty() && places.getFirst().time() < 0) {
                     RaceSession.Place lead = places.getFirst();
                     double run = Mth.clamp(lead.progress() / session.distance(), 0, 1);
-                    bar.setName(Component.translatable("umapyoi.meeting.bar.running", name, lead.name(),
-                            String.format("%.0f", (1 - run) * meeting.setup.distanceMeters())));
-                    bar.setProgress((float) run);
+                    status = Component.translatable("umapyoi.meeting.bar.running", lead.name(), String.format("%.0f", (1 - run) * meeting.setup.distanceMeters()));
+                    progress = (float) run;
                 }
             }
             case RESULTS -> {
-                bar.setName(Component.translatable("umapyoi.meeting.bar.results", name, ".".repeat(1 + meeting.age / 10 % 3)));
-                bar.setProgress(1);
+                status = Component.translatable("umapyoi.meeting.bar.results", ".".repeat(1 + meeting.age / 10 % 3));
+                color = 3;
             }
             case LEAVING -> {
-                bar.setName(Component.translatable("umapyoi.meeting.bar.leaving", name, RaceMeeting.clock(left)));
-                bar.setProgress(Mth.clamp(left / (float) Math.max(1, UmapyoiConfig.RACE_MEETING_LEAVE_SECONDS.get() * 20), 0, 1));
+                status = Component.translatable("umapyoi.meeting.bar.leaving", RaceMeeting.clock(left));
+                color = 3;
+                progress = Mth.clamp(left / (float) Math.max(1, UmapyoiConfig.RACE_MEETING_LEAVE_SECONDS.get() * 20), 0, 1);
             }
             default -> {
             }
         }
+        if (status != null)
+            plate = new RacePlatePayload(true, meeting.name().plainCopy(), meeting.race.ranking().ordinal(), status, color, progress);
+        for (ServerPlayer player : meeting.level.players())
+            PacketDistributor.sendToPlayer(player, plate);
     }
 
     // ---- the race

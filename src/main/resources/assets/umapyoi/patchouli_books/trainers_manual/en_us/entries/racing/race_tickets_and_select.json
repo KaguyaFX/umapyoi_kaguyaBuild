@@ -1,0 +1,25 @@
+{
+    "name": "比赛券与比赛自选登记台",
+    "icon": "umapyoi:race_ticket",
+    "category": "umapyoi:racing",
+    "sortnum": 0,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "不论是在终端跑快速比赛，还是举办实跑的比赛会，都需要一张对应比赛的「比赛券」。$(p)最基础的$(l)出道赛券$()可以直接合成；地牢、神殿、沉船乃至末地城的宝箱里，也能找到各级的比赛券。想跑指定的某一场比赛，就要用「比赛自选登记台」。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "在比赛自选登记台放入一张$(l)出道赛券$()和对应的材料，就能从 312 场正式比赛中任选一场制券：$(li)Pre-OP：铜锭$(li)OP：铁锭$(li)GIII：金锭$(li)GII：绿宝石"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)GI 与 URA 决赛（EX）：钻石$(li)十二星座杯（EX）：末影之眼$(p)点左侧的页签可以切换到「$(l:racing/custom_races)自定比赛$(/l)」页，不用材料就能定制一场比赛。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:race_ticket",
+            "recipe2": "umapyoi:race_select_block"
+        }
+    ]
+}

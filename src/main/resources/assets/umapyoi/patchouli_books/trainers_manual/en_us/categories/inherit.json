@@ -1,6 +1,6 @@
 {
-    "name": "Factor & Inherit",
-    "description": "\"What is Factor? What is Inheritance?\" and other related questions are mainly documented here.",
-    "sortnum": 3,
-    "icon": "umapyoi:uma_factor_item"
+    "name": "退役与因子研究",
+    "description": "完成本格化退役、收获马娘的意志，并通过因子拆解与研究亲手打磨理想的下一代。",
+    "icon": "umapyoi:uma_factor_item",
+    "sortnum": 6
 }

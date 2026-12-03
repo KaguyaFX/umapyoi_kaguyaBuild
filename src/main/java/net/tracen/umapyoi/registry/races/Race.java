@@ -544,6 +544,12 @@ public class Race {
             return this;
         }
 
+        /** {@code runners} computer runners carry one of {@code skills} on top; the rest may draw one in their ordinary roll. */
+        public RaceBuilder setMajorRare(List<ResourceLocation> skills, int runners) {
+            this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withRare(skills, runners)));
+            return this;
+        }
+
         /** How many run in this Major Match, players included. */
         public RaceBuilder setRunners(int runners) {
             this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withRunners(runners)));

@@ -44,9 +44,9 @@ final class RaceSelectTabs {
         for (int tab = 0; tab < Y.length; tab++) {
             int x = left + X, y = top + Y[tab];
             if (tab == open)
-                graphics.blit(TEXTURE, x, y, 180, 0, SELECTED_W, H, 256, 272);
+                graphics.blit(TEXTURE, x, y, 180, 0, SELECTED_W, H, RaceCustomScreen.TEX, RaceCustomScreen.TEX);
             else
-                graphics.blit(TEXTURE, x, y, hover == tab ? 208 : 180, 28, W, H, 256, 272);
+                graphics.blit(TEXTURE, x, y, hover == tab ? 208 : 180, 28, W, H, RaceCustomScreen.TEX, RaceCustomScreen.TEX);
             graphics.renderItem(icon(tab), x + 4, y + 4);
         }
     }

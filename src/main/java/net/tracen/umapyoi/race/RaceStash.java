@@ -193,7 +193,7 @@ public final class RaceStash {
             write(file(player), snapshot(player));
         } catch (IOException | RuntimeException e) {
             LOGGER.error("Couldn't put {}'s things in keeping for the race world; they keep them", player.getScoreboardName(), e);
-            player.sendSystemMessage(Component.translatable("umapyoi.race.stash.take_failed"));
+            RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.take_failed"));
             return false;
         }
         DELETE_AFTER_SAVE.remove(file(player));
@@ -207,7 +207,7 @@ public final class RaceStash {
             if (RaceWorld.isRaceWorld(player.level()))
                 player.setHealth(player.getMaxHealth());
         });
-        player.sendSystemMessage(Component.translatable("umapyoi.race.stash.taken"));
+        RaceCardPayload.send(player, RaceCardPayload.MAIL, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.taken"));
         return true;
     }
 
@@ -218,14 +218,14 @@ public final class RaceStash {
             if (!Files.exists(file)) {
                 LOGGER.error("{} should get things back from the race world, but {} is missing", player.getScoreboardName(), file);
                 mark(player, false);
-                player.sendSystemMessage(Component.translatable("umapyoi.race.stash.give_failed"));
+                RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.give_failed"));
                 return;
             }
             stash = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
         } catch (IOException | RuntimeException e) {
             // Keep the mark and the file: the next login tries again.
             LOGGER.error("Couldn't give {} their things back from {}; they stay in keeping", player.getScoreboardName(), file, e);
-            player.sendSystemMessage(Component.translatable("umapyoi.race.stash.give_failed"));
+            RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.give_failed"));
             return;
         }
         List<ItemStack> souls = looseSouls(player);
@@ -235,7 +235,7 @@ public final class RaceStash {
         mark(player, false);
         saveDue = true;
         DELETE_AFTER_SAVE.add(file);
-        player.sendSystemMessage(Component.translatable("umapyoi.race.stash.given"));
+        RaceCardPayload.send(player, RaceCardPayload.MAIL, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.given"));
         if (!RaceWorld.isRaceWorld(player.level()))
             RaceMail.deliver(player);
     }

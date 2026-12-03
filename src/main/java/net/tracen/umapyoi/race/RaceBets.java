@@ -10,7 +10,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -236,7 +235,7 @@ final class RaceBets {
         RaceAccounts.get(server).settle(server, bet.player, bet.amount, bet.amount);
         ServerPlayer player = server.getPlayerList().getPlayer(bet.player);
         if (player != null)
-            player.sendSystemMessage(Component.translatable("umapyoi.ticket.back", bet.amount, bet.lane + 1).withStyle(ChatFormatting.YELLOW));
+            RaceCardPayload.send(player, RaceCardPayload.BET, Component.translatable("umapyoi.notice.bet"), Component.translatable("umapyoi.ticket.back", bet.amount, bet.lane + 1));
         tell = true;
     }
 
@@ -315,7 +314,7 @@ final class RaceBets {
             sums.forEach((id, sum) -> {
                 ServerPlayer player = server.getPlayerList().getPlayer(id);
                 if (player != null)
-                    player.sendSystemMessage(Component.translatable("umapyoi.ticket.for_fun", sum[0], sum[1]).withStyle(ChatFormatting.GRAY));
+                    RaceCardPayload.send(player, RaceCardPayload.BET, Component.translatable("umapyoi.notice.bet"), Component.translatable("umapyoi.ticket.for_fun", sum[0], sum[1]));
             });
             tell = true;
             return;
@@ -324,7 +323,7 @@ final class RaceBets {
             RaceAccounts.get(server).result(server, id, sum[1] - sum[0]);
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player != null) {
-                player.sendSystemMessage(Component.translatable("umapyoi.ticket.result", sum[0], sum[1]).withStyle(sum[1] > sum[0] ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+                RaceCardPayload.send(player, RaceCardPayload.BET, Component.translatable("umapyoi.notice.bet"), Component.translatable("umapyoi.ticket.result", sum[0], sum[1]));
                 if (sum[1] > sum[0])
                     UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.BET_PROFIT);
                 if (sum[1] == 0 && sum[0] > ALL_IN)

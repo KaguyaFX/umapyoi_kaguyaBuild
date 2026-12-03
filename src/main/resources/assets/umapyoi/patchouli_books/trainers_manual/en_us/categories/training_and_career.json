@@ -1,0 +1,6 @@
+{
+    "name": "育成双路线",
+    "description": "机器自动训练，还是亲自训练？",
+    "icon": "umapyoi:self_training_terminal",
+    "sortnum": 3
+}
