@@ -282,12 +282,14 @@ final class RaceCast {
         double full = plainSprint * style * (1 + stats.bonusRatio());
         double cruise = UmapyoiConfig.RACE_CRUISE_RATIO.get();
         // Below the low line the bonus goes: seconds per block, on average.
+        double line = stats.lowLine();
         double tired = 0;
         for (int i = 0; i < 10; i++)
-            tired += 1 / (plainSprint * style * (1 + stats.bonusRatio() * RaceStats.bonusLeft(0.5 * (i + 0.5) / 10 - 1e-6, stats.emptyFloor()))) / 10;
-        double blocks = stats.stamina() / setup.ground().drain();
+            tired += 1 / (plainSprint * style * (1 + stats.bonusRatio() * RaceStats.bonusLeft(line * (i + 0.5) / 10 - 1e-6, stats.emptyFloor(), line))) / 10;
+        // Most of the sprinting comes late: count it at the final leg's price.
+        double blocks = stats.stamina() / (setup.ground().drain() * RaceRunner.phaseCost(RacePhase.FINAL));
         double sprinted = Math.min(distance, blocks);
-        double fresh = Math.min(sprinted, blocks / 2);
+        double fresh = Math.min(sprinted, blocks * (1 - line));
         double gain = full * (1 - cruise);
         return (distance - sprinted) / (full * cruise) + fresh / full + (sprinted - fresh) * tired + gain * gain / (2 * stats.accel() * full);
     }

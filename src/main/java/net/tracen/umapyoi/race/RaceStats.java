@@ -19,7 +19,7 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  * <li>Stamina: blocks of sprinting, from the stamina stat.</li>
  * <li>Power: acceleration, in blocks per second per second, times the aptitude for the surface; and how fast
  * they get away from the gates.</li>
- * <li>Guts: how much of the speed bonus is left when stamina runs out.</li>
+ * <li>Guts: how low the stamina line is (below it the speed bonus drops), and how much of the bonus is left when stamina runs out.</li>
  * <li>Wisdom: how fast skill action points come back in the race world.</li>
  * </ul>
  *
@@ -32,9 +32,11 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  * @param surfaceFactor  aptitude for the surface
  * @param mood           the race mood multiplier
  * @param startDash      extra acceleration out of the gates, more with power, in blocks per second per second
+ * @param lowLine        below this fraction of the bar the speed bonus drops: lower with more guts
+ * @param guts           guts, 0 to 1 (the highest): how much fights for position and duels give
  */
 public record RaceStats(Position style, double bonusRatio, double stamina, double accel, double apRegen, double emptyFloor,
-        double distanceFactor, double surfaceFactor, double mood, double startDash) {
+        double distanceFactor, double surfaceFactor, double mood, double startDash, double lowLine, double guts) {
     private static final int SPEED = 0, STAMINA = 1, POWER = 2, GUTS = 3, WISDOM = 4;
     /** Races count half of a soul's growth rate. */
     private static final double RACE_GROWTH_SHARE = 0.5;
@@ -49,7 +51,8 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         double apMin = UmapyoiConfig.RACE_ACTION_POINT_REGEN.get();
         if (!UmaSoulUtils.hasSoulData(soul))
             return new RaceStats(style, 0, UmapyoiConfig.RACE_STAMINA_BASE.get(),
-                    UmapyoiConfig.RACE_ACCEL_BASE.get(), apMin, lowBonus, 1, 1, 1, UmapyoiConfig.RACE_START_DASH.get());
+                    UmapyoiConfig.RACE_ACCEL_BASE.get(), apMin, lowBonus, 1, 1, 1, UmapyoiConfig.RACE_START_DASH.get(),
+                    UmapyoiConfig.RACE_LOW_STAMINA.get(), 0);
         double distanceFactor = distance == null ? 1 : distance.GetMultiplier(soul);
         double surfaceFactor = surface.GetMultiplier(soul);
         double mood = mood(soul);
@@ -58,9 +61,11 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         double stamina = UmapyoiConfig.RACE_STAMINA_BASE.get() + UmapyoiConfig.RACE_STAMINA_SCALE.get() * boost * curve(soul, STAMINA);
         double accel = (UmapyoiConfig.RACE_ACCEL_BASE.get() + UmapyoiConfig.RACE_ACCEL_SCALE.get() * boost * curve(soul, POWER)) * surfaceFactor;
         double floorMax = UmapyoiConfig.RACE_GUTS_FLOOR_MAX.get();
-        double emptyFloor = lowBonus + (floorMax - lowBonus) * Math.min(1, boost * curve(soul, GUTS) / curveMax());
+        double guts = Math.min(1, boost * curve(soul, GUTS) / curveMax());
+        double emptyFloor = lowBonus + (floorMax - lowBonus) * guts;
+        double lowLine = Math.max(0, UmapyoiConfig.RACE_LOW_STAMINA.get() - UmapyoiConfig.RACE_GUTS_LOW_LINE.get() * guts);
         double startDash = UmapyoiConfig.RACE_START_DASH.get() + UmapyoiConfig.RACE_START_DASH_POWER.get() * boost * curve(soul, POWER);
-        return new RaceStats(style, bonus, stamina, accel, apRegen(soul), emptyFloor, distanceFactor, surfaceFactor, mood, startDash);
+        return new RaceStats(style, bonus, stamina, accel, apRegen(soul), emptyFloor, distanceFactor, surfaceFactor, mood, startDash, lowLine, guts);
     }
 
     /** Wisdom's action point rate for a soul, without needing its style. */
@@ -91,11 +96,10 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
     }
 
     /**
-     * How much of the bonus is left at a stamina level (0 to 1): all of it down to the low line,
+     * How much of the bonus is left at a stamina level (0 to 1): all of it down to the low line ({@code low}),
      * then a sudden drop, falling further to {@code floor} at empty.
      */
-    public static double bonusLeft(double staminaFraction, double floor) {
-        double low = UmapyoiConfig.RACE_LOW_STAMINA.get();
+    public static double bonusLeft(double staminaFraction, double floor, double low) {
         if (staminaFraction >= low || low <= 0)
             return 1;
         double start = UmapyoiConfig.RACE_LOW_BONUS_START.get();

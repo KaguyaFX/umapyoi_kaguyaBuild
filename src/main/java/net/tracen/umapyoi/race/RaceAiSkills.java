@@ -24,7 +24,7 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  * what is hers is the judgement:
  * <ul>
  * <li>A good moment: a speed skill when nobody holds her up and no speed skill is running yet, one that
- * gives stamina back when she is below half, a hindering one in the final leg when someone is within reach
+ * gives stamina back when she is near her low line (a little above it), a hindering one in the final leg when someone is within reach
  * (earlier the field is bunched up and it would go off at every turn). A speed skill that may be used at
  * any time is kept for the final leg, where races are won (used early it only burns her points).</li>
  * <li>Before the final leg she keeps enough points for the dearest speed skill she can use in it.</li>
@@ -43,6 +43,8 @@ final class RaceAiSkills {
     private record Usable(ResourceLocation id, RaceSkills.Active active, int cost, Kind kind) {
     }
 
+    /** A skill that gives stamina back is used this far above her low line or below. */
+    private static final double REST_ABOVE_LINE = 0.15;
     private static final Set<String> REST = Set.of("deep_breaths", "cooldown", "nutritional_supplements", "big_eater");
     private static final Set<String> HINDER = Set.of("tether", "dominator", "requiem");
     private static final Set<String> CHARGE = Set.of("conqueror_of_stars");
@@ -119,7 +121,7 @@ final class RaceAiSkills {
         return switch (skill.kind()) {
             case SPEED -> runner.heldTicks() == 0 && runner.boosts().speedLevel() == 0 && !runner.exhausted()
                     && (late || skill.active().when() != RaceSkills.When.ANY);
-            case REST -> runner.staminaFraction() < 0.5;
+            case REST -> runner.staminaFraction() < runner.stats().lowLine() + REST_ABOVE_LINE;
             case HINDER -> late && user.near(skill.id().getPath().equals("requiem") ? RaceSkills.REQUIEM_REACH : RaceSkills.REACH) > 0;
             case CHARGE -> late ? runner.releasing()
                     : runner.phase() == RacePhase.MIDDLE && runner.layout().finalFrom() - runner.progress() <= runner.speed() * CHARGE_BEFORE;

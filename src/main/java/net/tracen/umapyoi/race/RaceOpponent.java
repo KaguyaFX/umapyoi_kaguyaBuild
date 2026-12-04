@@ -27,6 +27,7 @@ import net.tracen.umapyoi.race.track.TrackGeometry;
 import net.tracen.umapyoi.registry.umadata.Motivations;
 import net.tracen.umapyoi.registry.umadata.UmaData;
 import net.tracen.umapyoi.utils.GachaRanking;
+import net.tracen.umapyoi.utils.Position;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 /**
@@ -67,6 +68,12 @@ final class RaceOpponent implements RaceSkills.User {
     private static final double BUNCH_WIDTH = 1.7;
     /** She keeps to the lane she passes in for this many ticks after there's nobody left to pass. */
     private static final int LINGER = 30;
+    /** From the last corner on: how much further out than she is now she spreads (a share of how far she's off the inside)... */
+    private static final double SPREAD = 0.5;
+    /** ...how far ahead she still looks for a way past, how much quicker she moves across, and lanes she tries either side. */
+    private static final double LATE_CATCH_UP_SECONDS = 60;
+    private static final double LATE_SIDESTEP = 0.12;
+    private static final int LATE_LANES = 6;
     /** What a block outward counts for against a block inward, early and later on. */
     private static final double OUTWARD_EARLY = 4;
     private static final double OUTWARD = 1.15;
@@ -79,6 +86,12 @@ final class RaceOpponent implements RaceSkills.User {
     private final double stallOffset;
     private final int delay;
     private double offset;
+    /** Where across the course she's heading, and who holds her up (for the debug overlay). */
+    private double aim;
+    @Nullable
+    private Object blocker;
+    /** Where she spreads to from the last corner on; NaN until she gets there. */
+    private double spreadTo = Double.NaN;
     /** The lane she passes someone in, and until when. */
     private double passing;
     private int passingUntil = -1;
@@ -108,6 +121,7 @@ final class RaceOpponent implements RaceSkills.User {
         this.stallOffset = stallOffset;
         this.offset = stallOffset;
         this.passing = stallOffset;
+        this.aim = stallOffset;
         this.delay = delay;
     }
 
@@ -201,9 +215,36 @@ final class RaceOpponent implements RaceSkills.User {
             Collections.swap(list, i, random.nextInt(i + 1));
     }
 
-    /** Works out her pacing, if that wasn't done yet. */
+    /** Her running style, as her pacing goes by it. */
+    Position style() {
+        return ai.style();
+    }
+
+    /** Her pacing, for the debug overlay. */
+    RaceAi ai() {
+        return ai;
+    }
+
+    /** Where across the course she's heading. */
+    double aim() {
+        return aim;
+    }
+
+    /** Who holds her up right now: a computer runner or a player; null for nobody. */
+    @Nullable
+    Object blocker() {
+        return blocker;
+    }
+
+    /** Her figure, if it's out. */
+    @Nullable
+    RunnerEntity entity() {
+        return entity;
+    }
+
+    /** Works out her pacing, if that wasn't done yet (pacing on a pacemaker needs nothing worked out in advance). */
     boolean plan(RaceSetup setup, double plainSprint, TrackGeometry track) {
-        if (ai.planned())
+        if (ai.planned() || ai.pacing())
             return false;
         ai.plan(() -> new RaceRunner(setup, runner.stats(), runner.layout(), plainSprint, runner.styles()), track, lane);
         return true;
@@ -321,6 +362,11 @@ final class RaceOpponent implements RaceSkills.User {
      * @param all       everyone still running (herself included)
      */
     void tick(TrackGeometry track, double distance, int sinceOpen, double start, List<RaceTraffic.Body> all) {
+        tick(track, distance, sinceOpen, start, all, null);
+    }
+
+    /** @param pace whom the field paces on ({@code race_ai_pacing}); null: nobody, she runs alone */
+    void tick(TrackGeometry track, double distance, int sinceOpen, double start, List<RaceTraffic.Body> all, @Nullable RacePacemaker pace) {
         if (sinceOpen < delay)
             return;
         if (!runner.started()) {
@@ -336,11 +382,22 @@ final class RaceOpponent implements RaceSkills.User {
                 entity.showSkill(used);
             RaceSkills.charge(runner, soul);
         }
-        boolean sprint = ai.sprint(runner);
-        double limit = finished() ? RaceTraffic.FREE : RaceTraffic.limit(me, all);
-        RaceStatePayload state = RaceAi.step(runner, track, offset, sprint, limit);
-        double wanted = runner.wanted(state, sprint);
+        boolean sprint;
+        double cap = RaceTraffic.FREE;
+        if (ai.pacing()) {
+            RaceAi.Move move = ai.move(runner, me, all, pace, random);
+            sprint = move.sprint();
+            cap = move.cap();
+        } else {
+            sprint = ai.sprint(runner);
+        }
+        RaceTraffic.Body ahead = finished() ? null : RaceTraffic.blocker(me, all);
+        double limit = RaceTraffic.limitBy(me, ahead);
+        RaceStatePayload state = RaceAi.step(runner, track, offset, sprint, limit, cap);
+        // What she means to go at: holding back behind the pacemaker isn't being held up, nor a reason to go round.
+        double wanted = Math.min(runner.wanted(state, sprint), cap);
         runner.held(limit < wanted);
+        blocker = ahead != null && limit < wanted ? ahead.who() : null;
         double step = runner.progress() - before;
         if (!finished() && runner.progress() >= distance && step > 0)
             time = (sinceOpen - 1 + (distance - before) / step) / 20.0;
@@ -355,23 +412,31 @@ final class RaceOpponent implements RaceSkills.User {
         double outer = track.outer() - 0.5;
         List<RaceTraffic.Body> others = all.stream().filter(other -> other.who() != this).toList();
 
+        boolean late = UmapyoiConfig.RACE_AI_FINAL_LANES.get() && me.progress() >= runner.layout().finalCornerFrom();
+        if (late && Double.isNaN(spreadTo))
+            spreadTo = Mth.clamp(offset + SPREAD * (offset - inner), inner, outer);
         double want;
-        RaceTraffic.Body slower = me.progress() < KEEP_LANE ? null : inTheWay(me, wanted, others);
+        RaceTraffic.Body slower = me.progress() < KEEP_LANE ? null : inTheWay(me, wanted, others, late);
         if (me.progress() < KEEP_LANE) {
             want = stallOffset;
         } else if (slower != null) {
             boolean arrived = Math.abs(passing - offset) < 0.3 || tick > passingUntil;
             if (arrived || blockedSide(me, Math.signum(passing - offset), others))
-                passing = passingLane(me, slower, others, inner, outer);
+                passing = passingLane(me, slower, others, inner, outer, late);
             passingUntil = tick + LINGER;
             want = passing;
         } else if (tick <= passingUntil) {
             want = passing;
+        } else if (late) {
+            // Spread out, and don't go back in to get stuck again.
+            want = Math.max(offset, spreadTo);
         } else {
             want = lane < offset && !worthMovingIn(me, wanted, others) ? offset : lane;
         }
 
-        double step = Mth.clamp(Mth.clamp(want, inner, outer) - offset, -SIDESTEP, SIDESTEP);
+        aim = Mth.clamp(want, inner, outer);
+        double sidestep = late ? LATE_SIDESTEP : SIDESTEP;
+        double step = Mth.clamp(aim - offset, -sidestep, sidestep);
         if (step != 0 && !blockedSide(me, Math.signum(step), others))
             offset += step;
         // Never two in one place: the outer one is moved off.
@@ -381,14 +446,15 @@ final class RaceOpponent implements RaceSkills.User {
                 offset = Math.min(outer, offset + SIDESTEP);
     }
 
-    /** The nearest runner ahead in her lane whom she would catch. */
+    /** The nearest runner ahead in her lane whom she would catch (from the last corner on, even slowly). */
     @Nullable
-    private RaceTraffic.Body inTheWay(RaceTraffic.Body me, double wanted, List<RaceTraffic.Body> others) {
+    private RaceTraffic.Body inTheWay(RaceTraffic.Body me, double wanted, List<RaceTraffic.Body> others, boolean late) {
         RaceTraffic.Body nearest = null;
+        double catchUp = late ? LATE_CATCH_UP_SECONDS : CATCH_UP_SECONDS;
         for (RaceTraffic.Body other : others) {
             double gap = other.progress() - me.progress();
             double faster = wanted - other.speed();
-            if (gap <= 0 || gap > LOOK_AHEAD || faster < 0.05 || gap / faster > CATCH_UP_SECONDS
+            if (gap <= 0 || gap > LOOK_AHEAD || faster < (late ? 0.02 : 0.05) || gap / faster > catchUp
                     || Math.abs(other.offset() - offset) >= ACROSS)
                 continue;
             if (nearest == null || other.progress() < nearest.progress())
@@ -397,8 +463,12 @@ final class RaceOpponent implements RaceSkills.User {
         return nearest;
     }
 
-    /** The free lane to pass {@code slower} in that costs least; her own if there is none. */
-    private double passingLane(RaceTraffic.Body me, RaceTraffic.Body slower, List<RaceTraffic.Body> others, double inner, double outer) {
+    /**
+     * The free lane to pass {@code slower} in that costs least; her own if there is none. Just inside or outside the
+     * bunch they're in; from the last corner on also any lane a few either side, and outward costs no more than inward.
+     */
+    private double passingLane(RaceTraffic.Body me, RaceTraffic.Body slower, List<RaceTraffic.Body> others, double inner, double outer,
+            boolean late) {
         // The bunch: everyone about level with them, side by side without a gap to slip through.
         double innermost = slower.offset();
         double outermost = slower.offset();
@@ -419,8 +489,14 @@ final class RaceOpponent implements RaceSkills.User {
         }
         double best = offset;
         double cost = Double.MAX_VALUE;
-        double outward = runner.phase() == RacePhase.OPENING ? OUTWARD_EARLY : OUTWARD;
-        for (double candidate : new double[] { innermost - 1, outermost + 1 }) {
+        double outward = late ? 1 : runner.phase() == RacePhase.OPENING ? OUTWARD_EARLY : OUTWARD;
+        List<Double> candidates = new ArrayList<>(List.of(innermost - 1, outermost + 1));
+        if (late)
+            for (int k = 1; k <= LATE_LANES; k++) {
+                candidates.add(offset + k * ACROSS);
+                candidates.add(offset - k * ACROSS);
+            }
+        for (double candidate : candidates) {
             if (candidate < inner - 0.01 || candidate > outer || !free(me, candidate, slower.progress() + 1, others))
                 continue;
             double price = Math.abs(candidate - offset) * (candidate > offset ? outward : 1);

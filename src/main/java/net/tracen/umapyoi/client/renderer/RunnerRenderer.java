@@ -62,6 +62,7 @@ public class RunnerRenderer extends LivingEntityRenderer<RunnerEntity, PlayerMod
         if (skill != null)
             RaceHeads.skill(poseStack, buffer, getFont(), this.entityRenderDispatcher.cameraOrientation(), entity.getBbHeight() + RaceHeads.SKILL_ABOVE,
                     skill, entity.skillTicksLeft());
+        net.tracen.umapyoi.client.race.RaceDebugDraw.runner(entity, partialTick, poseStack, buffer, getFont(), this.entityRenderDispatcher.cameraOrientation());
     }
 
     /** Seated, the figure takes the pose of one riding, which the Umamusume's model copies. */

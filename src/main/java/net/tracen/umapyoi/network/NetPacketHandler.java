@@ -57,6 +57,11 @@ public class NetPacketHandler {
                          RaceStatePayload::handle
                  )
                  .playToClient(
+                         net.tracen.umapyoi.race.RaceDebugPayload.TYPE,
+                         net.tracen.umapyoi.race.RaceDebugPayload.STREAM_CODEC,
+                         net.tracen.umapyoi.race.RaceDebugPayload::handle
+                 )
+                 .playToClient(
                          RaceGatePayload.TYPE,
                          RaceGatePayload.STREAM_CODEC,
                          RaceGatePayload::handle

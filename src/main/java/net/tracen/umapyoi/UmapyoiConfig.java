@@ -3,6 +3,29 @@ package net.tracen.umapyoi;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class UmapyoiConfig {
+
+    /**
+     * An entry of a list option, as a number: whole numbers in the file read as integers, not doubles. {@code otherwise}
+     * if the list is too short.
+     */
+    public static double entry(java.util.List<?> values, int index, double otherwise) {
+        return index >= 0 && index < values.size() && values.get(index) instanceof Number number ? number.doubleValue() : otherwise;
+    }
+
+    /**
+     * Moves a value an operator set under an old option name to the new one, once: {@code race_low_stamina} became
+     * {@code race_low_line}. On the mod bus, for loading and reloading.
+     */
+    public static void migrate(net.neoforged.fml.event.config.ModConfigEvent event) {
+        if (event instanceof net.neoforged.fml.event.config.ModConfigEvent.Unloading || event.getConfig().getSpec() != COMMON_CONFIG)
+            return;
+        double old = RACE_LOW_STAMINA_OLD.get();
+        if (old == RACE_LOW_STAMINA_OLD_DEFAULT)
+            return;
+        RACE_LOW_STAMINA.set(old);
+        RACE_LOW_STAMINA_OLD.set(RACE_LOW_STAMINA_OLD_DEFAULT);
+        COMMON_CONFIG.save();
+    }
     
     public static final int DEFAULT_GACHA_PROBABILITY_SUM = 100;
     public static final int DEFAULT_GACHA_PROBABILITY_R = 70;
@@ -165,6 +188,27 @@ public class UmapyoiConfig {
     public static ModConfigSpec.DoubleValue RACE_STAMINA_BASE;
     public static ModConfigSpec.DoubleValue RACE_STAMINA_SCALE;
     public static ModConfigSpec.DoubleValue RACE_LOW_STAMINA;
+    /** The old name of {@link #RACE_LOW_STAMINA}, kept so a value set there can be moved over ({@link #migrate}). */
+    public static ModConfigSpec.DoubleValue RACE_LOW_STAMINA_OLD;
+    /** What {@link #RACE_LOW_STAMINA_OLD} was by default: anything else there was set by hand. */
+    private static final double RACE_LOW_STAMINA_OLD_DEFAULT = 0.5;
+    public static ModConfigSpec.DoubleValue RACE_GUTS_LOW_LINE;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_PHASE_SPRINT_GAIN;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_PHASE_SPRINT_COST;
+    public static ModConfigSpec.BooleanValue RACE_AI_PACING;
+    public static ModConfigSpec.BooleanValue RACE_AI_DEBUG;
+    public static ModConfigSpec.BooleanValue RACE_AI_FINAL_LANES;
+    public static ModConfigSpec.BooleanValue RACE_CONTESTS;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_PLAYER_SIDESTEP;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_POSITION_FIGHT;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_DUEL;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_AI_BANDS;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_AI_KEEP;
+    public static ModConfigSpec.DoubleValue RACE_AI_BAND_UNTIL;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_AI_LEAD;
+    public static ModConfigSpec.DoubleValue RACE_AI_PACEMAKER_TEMPO;
+    public static ModConfigSpec.DoubleValue RACE_AI_END_TARGET;
+    public static ModConfigSpec.DoubleValue RACE_PACEMAKER_DROP;
     public static ModConfigSpec.DoubleValue RACE_LOW_BONUS_START;
     public static ModConfigSpec.DoubleValue RACE_LOW_BONUS_END;
     public static ModConfigSpec.DoubleValue RACE_EXHAUSTED_SPEED;
@@ -552,8 +596,20 @@ public class UmapyoiConfig {
                 .defineInRange("race_stamina_base", 250.0, 1.0, 100000.0);
         RACE_STAMINA_SCALE = COMMON_BUILDER.comment("Race stamina: blocks the stamina stat adds at most (same curve as speed).")
                 .defineInRange("race_stamina_scale", 500.0, 0.0, 100000.0);
-        RACE_LOW_STAMINA = COMMON_BUILDER.comment("Race stamina: below this fraction of the bar, the Umamusume speed bonus drops.")
-                .defineInRange("race_low_stamina", 0.5, 0.0, 1.0);
+        RACE_LOW_STAMINA = COMMON_BUILDER.comment("Race stamina: below this fraction of the bar, the Umamusume speed bonus drops (at the lowest guts).")
+                .defineInRange("race_low_line", 0.35, 0.0, 1.0);
+        RACE_LOW_STAMINA_OLD = COMMON_BUILDER.comment("Race stamina: the old name of race_low_line, from before guts moved the line. Anything but 0.5 here is",
+                "moved to race_low_line when the config loads, and this goes back to 0.5.")
+                .defineInRange("race_low_stamina", RACE_LOW_STAMINA_OLD_DEFAULT, 0.0, 1.0);
+        RACE_GUTS_LOW_LINE = COMMON_BUILDER.comment("Race stamina: the highest guts puts that line this much lower (0 = guts doesn't move it).")
+                .defineInRange("race_guts_low_line", 0.08, 0.0, 1.0);
+        RACE_PHASE_SPRINT_GAIN = COMMON_BUILDER.comment("Race stamina: what sprinting adds over cruising is multiplied by these in the opening, the middle and the final leg",
+                "(cruising itself stays the same).")
+                .defineList("race_phase_sprint_gain", java.util.List.of(1.0, 0.8, 1.15), () -> 1.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10);
+        RACE_PHASE_SPRINT_COST = COMMON_BUILDER.comment("Race stamina: what sprinting costs is multiplied by these in the opening, the middle and the final leg.")
+                .defineList("race_phase_sprint_cost", java.util.List.of(1.0, 0.85, 1.3), () -> 1.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10);
         RACE_LOW_BONUS_START = COMMON_BUILDER.comment("Race stamina: the bonus drops at once to this fraction when stamina falls below the line above...")
                 .defineInRange("race_low_bonus_start", 0.8, 0.0, 1.0);
         RACE_LOW_BONUS_END = COMMON_BUILDER.comment("...and keeps falling to this fraction at empty.")
@@ -577,6 +633,54 @@ public class UmapyoiConfig {
         RACE_AI_ERROR = COMMON_BUILDER.comment("Computer runners: how badly they time their last sprint, as a fraction of the race's distance (standard deviation;",
                 "0 = always perfect).")
                 .defineInRange("race_ai_error", 0.04, 0.0, 0.5);
+        RACE_AI_PACING = COMMON_BUILDER.comment("Computer runners: pace on a pacemaker (true), or the old way: one plan worked out alone before the race (false).")
+                .define("race_ai_pacing", true);
+        RACE_AI_DEBUG = COMMON_BUILDER.comment("Computer runners: operators may turn on the race debug overlay (/umapyoi race debug): what each runner is doing,",
+                "her stamina, where she's heading and who holds her up.")
+                .define("race_ai_debug", false);
+        RACE_AI_FINAL_LANES = COMMON_BUILDER.comment("Computer runners: from the race's last corner on they spread out (the further out, the further) and,",
+                "held up, look for any free lane, moving over quicker and not back in; false: they keep to their lanes as before.")
+                .define("race_ai_final_lanes", true);
+        RACE_PLAYER_SIDESTEP = COMMON_BUILDER.comment("Race: a player moving across the course faster than the first number (blocks per second; computer runners move",
+                "at 1.2, 2.4 from the last corner) is slowed by the second for each block per second more, at most by the third (fractions of",
+                "full speed and cruise): changing lanes in a hurry costs speed.")
+                .defineList("race_player_sidestep", java.util.List.of(1.5, 0.08, 0.3), () -> 0.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
+        RACE_CONTESTS = COMMON_BUILDER.comment("Race: fights for position and duels (the original game's) for everyone, players too; false: neither.",
+                "Fight for position: early on (150 m to a quarter of the race), front runners (or runaways) close together go faster and spend",
+                "more stamina for a while. Duel: on the final straight, runners in the front half side by side for two seconds go faster",
+                "and accelerate quicker until one of them drops away. Guts decides how much.")
+                .define("race_contests", true);
+        RACE_POSITION_FIGHT = COMMON_BUILDER.comment("Race fights for position: extra full speed at the highest guts (a fraction), seconds it lasts, seconds more at the highest",
+                "guts, and what stamina costs meanwhile for front runners and for runaways (times).")
+                .defineList("race_position_fight", java.util.List.of(0.02, 6.0, 6.0, 1.4, 2.5), () -> 1.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
+        RACE_DUEL = COMMON_BUILDER.comment("Race duels: extra full speed and acceleration at the highest guts (fractions).")
+                .defineList("race_duel", java.util.List.of(0.04, 0.3), () -> 0.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10);
+        RACE_AI_BANDS = COMMON_BUILDER.comment("Computer runners: how many blocks behind the pacemaker pace chasers, late surgers and end closers keep until the bands",
+                "end, nearest and furthest, at 2400 m (other distances in proportion). Runaways and front runners keep no band: they go for the lead.")
+                .defineList("race_ai_style_bands", java.util.List.of(3.0, 6.5, 7.0, 12.0, 12.0, 18.0), () -> 1.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 1000);
+        RACE_AI_KEEP = COMMON_BUILDER.comment("Computer runners: until the final leg they keep the stamina a sprint through it takes, times this, for runaways, front runners,",
+                "pace chasers, late surgers and end closers (each one a little more or less); the rest they may spend getting where they want to be.")
+                .defineList("race_ai_keep_margin", java.util.List.of(1.04, 1.06, 1.1, 1.15, 1.2), () -> 1.1,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10);
+        RACE_AI_BAND_UNTIL = COMMON_BUILDER.comment("Computer runners: the bands end at this fraction of the distance (the original game: 10 of 24 sections). From there to",
+                "the final leg whoever has stamina to spare moves up or keeps the lead, a couple of seconds at a time.")
+                .defineInRange("race_ai_bands_until", 0.42, 0.0, 1.0);
+        RACE_AI_LEAD = COMMON_BUILDER.comment("Computer runners: the lead a pacemaker keeps (blocks at 2400 m) when she is the only front runner, when she is a runaway,",
+                "and when there are several front runners; closer than two thirds of it, she sprints.")
+                .defineList("race_ai_lead", java.util.List.of(4.0, 6.5, 2.0), () -> 2.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 1000);
+        RACE_AI_PACEMAKER_TEMPO = COMMON_BUILDER.comment("Computer runners: a pacemaker with nobody close goes at this much of her cruise, paying stamina for it (1 = just cruises).")
+                .defineInRange("race_ai_pacemaker_tempo", 1.08, 1.0, 2.0);
+        RACE_AI_END_TARGET = COMMON_BUILDER.comment("Computer runners: they time their last sprint to reach the line with this much of their stamina left; what's below it is for",
+                "emergencies (a timing error, somebody going for it, not easing off once going).")
+                .defineInRange("race_ai_end_target", 0.10, 0.0, 1.0);
+        RACE_PACEMAKER_DROP = COMMON_BUILDER.comment("Computer runners: a pacemaker this many blocks clear of the rest (at 2400 m) gets chased by the front runners and the",
+                "best of the rest, as long as they are getting closer; once they aren't, she's let go until the gap is back to half that.")
+                .defineInRange("race_pacemaker_drop", 10.0, 0.0, 1000.0);
         RACE_AI_FORM = COMMON_BUILDER.comment("Computer runners: how they feel on the day, which nobody knows: all their stats are multiplied by 1 plus or minus",
                 "about this (standard deviation; 0 = always the same).")
                 .defineInRange("race_ai_form", 0.04, 0.0, 0.5);

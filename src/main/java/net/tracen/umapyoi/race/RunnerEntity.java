@@ -119,6 +119,20 @@ public class RunnerEntity extends LivingEntity {
         entityData.set(GATE, gate);
     }
 
+    /** For the debug overlay: where the point this far ahead of her and this far off the reference line is; null before she's placed. */
+    @Nullable
+    public net.minecraft.world.phys.Vec3 courseAhead(double ahead, double offset) {
+        if (track == null || Double.isNaN(shownProgress))
+            return null;
+        TrackGeometry.Point point = track.pointAt(track.wrap(shownProgress + ahead), offset);
+        return new net.minecraft.world.phys.Vec3(origin.getX() + point.x(), origin.getY() + 1, origin.getZ() + point.z());
+    }
+
+    /** How far off the reference line the server last put her. */
+    public double courseOffset() {
+        return entityData.get(OFFSET);
+    }
+
     /** Her stall's number, shown over her head before the race; 0 for none. */
     public int gate() {
         return entityData.get(GATE);

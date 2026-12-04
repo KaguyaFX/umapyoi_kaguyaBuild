@@ -25,10 +25,11 @@ import net.tracen.umapyoi.Umapyoi;
  * @param charge      saved up for the last leg, 0 to 1
  * @param releasing   it is being used (the speeds here already allow for it)
  * @param lostTouch   too far behind to save anything up
+ * @param lowLine     below this fraction of the bar the speed bonus drops (lower with more guts)
  */
 public record RaceStatePayload(boolean active, float stamina, float maxStamina, float sprintSpeed, float cruiseSpeed,
         float accel, float decel, float dash, float kick, float startSpeed, boolean exhausted,
-        float limit, float limitDecel, float charge, boolean releasing, boolean lostTouch) implements CustomPacketPayload {
+        float limit, float limitDecel, float charge, boolean releasing, boolean lostTouch, float lowLine) implements CustomPacketPayload {
     public static final Type<RaceStatePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_state"));
     public static final StreamCodec<ByteBuf, RaceStatePayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {
@@ -48,12 +49,25 @@ public record RaceStatePayload(boolean active, float stamina, float maxStamina, 
                 buf.writeFloat(p.charge);
                 buf.writeBoolean(p.releasing);
                 buf.writeBoolean(p.lostTouch);
+                buf.writeFloat(p.lowLine);
             },
             buf -> new RaceStatePayload(buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
                     buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readBoolean(),
-                    buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readBoolean()));
+                    buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readBoolean(), buf.readFloat()));
 
-    public static final RaceStatePayload INACTIVE = new RaceStatePayload(false, 0, 0, 1, 1, 0, 0, 0, 0, 0, false, 1000, 0, 0, false, false);
+    /** The same, but going no faster than {@code top} (a fraction of the plain sprint), slowing to it as quickly as when held up. */
+    public RaceStatePayload limitedTo(float top) {
+        return new RaceStatePayload(active, stamina, maxStamina, sprintSpeed, cruiseSpeed, accel, decel, dash,
+                kick, startSpeed, exhausted, Math.min(limit, top), limitDecel, charge, releasing, lostTouch, lowLine);
+    }
+
+    /** The same with full speed and cruise both this many times as fast (a player changing lanes in a hurry). */
+    public RaceStatePayload slower(float factor) {
+        return new RaceStatePayload(active, stamina, maxStamina, sprintSpeed * factor, cruiseSpeed * factor, accel, decel, dash,
+                kick, startSpeed, exhausted, limit, limitDecel, charge, releasing, lostTouch, lowLine);
+    }
+
+    public static final RaceStatePayload INACTIVE = new RaceStatePayload(false, 0, 0, 1, 1, 0, 0, 0, 0, 0, false, 1000, 0, 0, false, false, 0.5F);
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

@@ -2,13 +2,16 @@
 modLoader="javafml" 
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
+issueTrackerURL="https://github.com/KaguyaFX/umapyoi_kaguyaBuild/issues"
 [[mods]]
 modId="${mod_id}" #mandatory
 version="${mod_version}"
 displayName="${mod_name}" 
+displayURL="https://github.com/KaguyaFX/umapyoi_kaguyaBuild"
 credits="Japan Umamusume Training Center Academy (aka Tracen Academy)" 
 authors="${mod_authors}" 
 description='''
+NewGen v${newgen_version} ${newgen_stage}: a rework of Umapyoi.
 (On your marks  Get set…  Go!)
 Ooooooooooh  (horsey-buds!) Oooooooh  (horsey-hop! horsey-hop!)
 Horsey horsey meowsy meowsy  3 2 1  Fight!!

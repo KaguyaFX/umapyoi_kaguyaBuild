@@ -125,6 +125,8 @@ final class RaceOdds {
         }
         for (RaceOpponent runner : field)
             runner.plan(setup, RaceSession.PLAIN_SPRINT, track);
+        RacePacemaker pacemaker = RacePacemaker.pick(field, setup.distanceMeters(), random);
+        RaceContests contests = new RaceContests(layout);
         for (int tick = 1; tick < TIME_LIMIT_TICKS && !field.stream().allMatch(RaceOpponent::finished); tick++) {
             List<RaceTraffic.Body> all = new ArrayList<>();
             List<RaceRunner> running = new ArrayList<>();
@@ -135,8 +137,13 @@ final class RaceOdds {
                         running.add(runner.runner());
                 }
             RaceSession.chargeUp(running);
+            pacemaker.update(all);
+            contests.update(all);
             for (RaceOpponent runner : field)
-                runner.tick(track, distance, tick, RaceSession.START, all);
+                runner.tick(track, distance, tick, RaceSession.START, all, pacemaker);
+            // Skill effects wear off as in the race (RaceSession): otherwise whoever used one early keeps it all race.
+            for (RaceRunner runner : running)
+                runner.boosts().tick();
         }
         return field.stream().mapToDouble(runner -> runner.finished() ? runner.time() : TIME_LIMIT_TICKS / 20.0).toArray();
     }

@@ -28,6 +28,7 @@ public final class RaceLayout {
     private final int lastCorner;
     private final double finalStraightFrom;
     private final double finalStraightTo;
+    private final double finalCornerFrom;
 
     public RaceLayout(TrackGeometry track, double distance) {
         this.track = track;
@@ -44,6 +45,24 @@ public final class RaceLayout {
         }
         this.finalStraightFrom = best;
         this.finalStraightTo = Math.min(best + track.straight(), distance);
+        // The last corner before it: the original game's final corner.
+        double corner = Double.NEGATIVE_INFINITY;
+        for (Section turn : CORNERS) {
+            double start = track.sectionStart(turn);
+            for (int laps = -1; start + laps * lap < finalStraightFrom; laps++)
+                corner = Math.max(corner, start + laps * lap);
+        }
+        this.finalCornerFrom = Math.max(0, corner == Double.NEGATIVE_INFINITY ? finalStraightFrom : corner);
+    }
+
+    /** Where the final straight starts. */
+    public double finalStraightFrom() {
+        return finalStraightFrom;
+    }
+
+    /** Where the race's last corner starts (the original game's final corner); the final straight's start if there is none. */
+    public double finalCornerFrom() {
+        return finalCornerFrom;
     }
 
     /** The race's length, in blocks along the course. */

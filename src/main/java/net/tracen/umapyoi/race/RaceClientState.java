@@ -165,4 +165,9 @@ public final class RaceClientState {
     public static float maxStamina() {
         return state == null ? 0 : state.maxStamina();
     }
+
+    /** Below this fraction of the bar the speed bonus drops (their own: lower with more guts). */
+    public static float lowLine() {
+        return state == null ? 0.5F : state.lowLine();
+    }
 }

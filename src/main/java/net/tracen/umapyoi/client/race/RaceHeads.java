@@ -137,6 +137,7 @@ public final class RaceHeads {
             if (row != null)
                 tag(pose, event.getMultiBufferSource(), font, camera, player.getBbHeight() + TAG_ABOVE, row.gate(), field(), row.form().motivation());
         }
+        RaceDebugDraw.player(player, pose, event.getMultiBufferSource(), font, camera);
         if (player == minecraft.player)
             return;
         ResourceLocation used = RacePlayerSkillPayload.shown(player.getUUID());
