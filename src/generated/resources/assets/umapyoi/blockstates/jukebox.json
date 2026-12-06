@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,has_record=false,lit=false": {
+      "model": "umapyoi:block/jukebox_empty",
+      "y": 90
+    },
+    "facing=east,has_record=false,lit=true": {
+      "model": "umapyoi:block/jukebox_empty",
+      "y": 90
+    },
+    "facing=east,has_record=true,lit=false": {
+      "model": "umapyoi:block/jukebox_loaded",
+      "y": 90
+    },
+    "facing=east,has_record=true,lit=true": {
+      "model": "umapyoi:block/jukebox",
+      "y": 90
+    },
+    "facing=north,has_record=false,lit=false": {
+      "model": "umapyoi:block/jukebox_empty"
+    },
+    "facing=north,has_record=false,lit=true": {
+      "model": "umapyoi:block/jukebox_empty"
+    },
+    "facing=north,has_record=true,lit=false": {
+      "model": "umapyoi:block/jukebox_loaded"
+    },
+    "facing=north,has_record=true,lit=true": {
+      "model": "umapyoi:block/jukebox"
+    },
+    "facing=south,has_record=false,lit=false": {
+      "model": "umapyoi:block/jukebox_empty",
+      "y": 180
+    },
+    "facing=south,has_record=false,lit=true": {
+      "model": "umapyoi:block/jukebox_empty",
+      "y": 180
+    },
+    "facing=south,has_record=true,lit=false": {
+      "model": "umapyoi:block/jukebox_loaded",
+      "y": 180
+    },
+    "facing=south,has_record=true,lit=true": {
+      "model": "umapyoi:block/jukebox",
+      "y": 180
+    },
+    "facing=west,has_record=false,lit=false": {
+      "model": "umapyoi:block/jukebox_empty",
+      "y": 270
+    },
+    "facing=west,has_record=false,lit=true": {
+      "model": "umapyoi:block/jukebox_empty",
+      "y": 270
+    },
+    "facing=west,has_record=true,lit=false": {
+      "model": "umapyoi:block/jukebox_loaded",
+      "y": 270
+    },
+    "facing=west,has_record=true,lit=true": {
+      "model": "umapyoi:block/jukebox",
+      "y": 270
+    }
+  }
+}

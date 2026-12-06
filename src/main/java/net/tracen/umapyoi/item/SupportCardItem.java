@@ -43,6 +43,10 @@ public class SupportCardItem extends Item implements SupportContainer {
 		return UmapyoiAPI.getSupportCardRegistry(provider).listElements().sorted(SupportCardItem.COMPARATOR);
 	}
 
+	public static Stream<Reference<SupportCard>> sortedCardDataList(net.minecraft.core.HolderLookup<SupportCard> lookup) {
+		return lookup.listElements().sorted(SupportCardItem.COMPARATOR);
+	}
+
 	@Override
 	public ItemStack getDefaultInstance() {
 		return SupportCard.init(SupportCard.EMPTY_ID, SupportCard.EMPTY);

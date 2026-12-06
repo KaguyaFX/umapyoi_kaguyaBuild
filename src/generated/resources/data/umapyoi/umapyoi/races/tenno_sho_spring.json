@@ -1,4 +1,8 @@
 {
+  "attribute_correction": [
+    1,
+    2
+  ],
   "difficulty": 1,
   "field": "umapyoi:kyoto",
   "id": "umapyoi:tenno_sho_spring",

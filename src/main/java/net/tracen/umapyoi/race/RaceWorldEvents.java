@@ -107,7 +107,8 @@ public final class RaceWorldEvents {
             event.setCanceled(true);
             return;
         }
-        double rate = RaceStats.apRegen(event.getUmaSoul());
+        double rate = entity instanceof ServerPlayer player ? RaceSession.apRegen(player, event.getUmaSoul())
+                : RaceStats.apRegen(event.getUmaSoul());
         int tick = entity.tickCount;
         if (Math.floor(tick * rate) == Math.floor((tick - 1) * rate))
             event.setCanceled(true);

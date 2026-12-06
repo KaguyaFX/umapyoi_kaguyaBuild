@@ -1,5 +1,8 @@
 package net.tracen.umapyoi.race;
 
+import java.util.List;
+import java.util.Set;
+
 import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.curios.UmaSoulCuriosWrapper;
@@ -45,8 +48,18 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         return of(soul, style, surface, distance, 1);
     }
 
+    /** In a race: its surface, distance and the stats it corrects. */
+    public static RaceStats of(ItemStack soul, Position style, RaceSetup setup, double boost) {
+        return of(soul, style, setup.surface(), setup.category(), boost, setup.corrected());
+    }
+
     /** @param boost multiplies every stat, like the mood does (computer runners get a little) */
     public static RaceStats of(ItemStack soul, Position style, Surface surface, Distance distance, double boost) {
+        return of(soul, style, surface, distance, boost, Set.of());
+    }
+
+    /** @param corrected the stats the race counts a little higher ({@code race_stat_correction}) */
+    public static RaceStats of(ItemStack soul, Position style, Surface surface, Distance distance, double boost, Set<Integer> corrected) {
         double lowBonus = UmapyoiConfig.RACE_LOW_BONUS_END.get();
         double apMin = UmapyoiConfig.RACE_ACTION_POINT_REGEN.get();
         if (!UmaSoulUtils.hasSoulData(soul))
@@ -57,23 +70,27 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         double surfaceFactor = surface.GetMultiplier(soul);
         double mood = mood(soul);
         double bonus = ((1 + UmapyoiConfig.UMA_BASE_SPEED.get())
-                * (1 + UmapyoiConfig.RACE_SPEED_MAX_BONUS.get() * boost * curve(soul, SPEED)) - 1) * distanceFactor;
-        double stamina = UmapyoiConfig.RACE_STAMINA_BASE.get() + UmapyoiConfig.RACE_STAMINA_SCALE.get() * boost * curve(soul, STAMINA);
-        double accel = (UmapyoiConfig.RACE_ACCEL_BASE.get() + UmapyoiConfig.RACE_ACCEL_SCALE.get() * boost * curve(soul, POWER)) * surfaceFactor;
+                * (1 + UmapyoiConfig.RACE_SPEED_MAX_BONUS.get() * boost * curve(soul, SPEED, corrected)) - 1) * distanceFactor;
+        double stamina = UmapyoiConfig.RACE_STAMINA_BASE.get() + UmapyoiConfig.RACE_STAMINA_SCALE.get() * boost * curve(soul, STAMINA, corrected);
+        double accel = (UmapyoiConfig.RACE_ACCEL_BASE.get() + UmapyoiConfig.RACE_ACCEL_SCALE.get() * boost * curve(soul, POWER, corrected)) * surfaceFactor;
         double floorMax = UmapyoiConfig.RACE_GUTS_FLOOR_MAX.get();
-        double guts = Math.min(1, boost * curve(soul, GUTS) / curveMax());
+        double guts = Math.min(1, boost * curve(soul, GUTS, corrected) / curveMax());
         double emptyFloor = lowBonus + (floorMax - lowBonus) * guts;
         double lowLine = Math.max(0, UmapyoiConfig.RACE_LOW_STAMINA.get() - UmapyoiConfig.RACE_GUTS_LOW_LINE.get() * guts);
-        double startDash = UmapyoiConfig.RACE_START_DASH.get() + UmapyoiConfig.RACE_START_DASH_POWER.get() * boost * curve(soul, POWER);
-        return new RaceStats(style, bonus, stamina, accel, apRegen(soul), emptyFloor, distanceFactor, surfaceFactor, mood, startDash, lowLine, guts);
+        double startDash = UmapyoiConfig.RACE_START_DASH.get() + UmapyoiConfig.RACE_START_DASH_POWER.get() * boost * curve(soul, POWER, corrected);
+        return new RaceStats(style, bonus, stamina, accel, apRegen(soul, corrected), emptyFloor, distanceFactor, surfaceFactor, mood, startDash, lowLine, guts);
     }
 
     /** Wisdom's action point rate for a soul, without needing its style. */
     public static double apRegen(ItemStack soul) {
+        return apRegen(soul, Set.of());
+    }
+
+    private static double apRegen(ItemStack soul, Set<Integer> corrected) {
         double apMin = UmapyoiConfig.RACE_ACTION_POINT_REGEN.get();
         if (!UmaSoulUtils.hasSoulData(soul))
             return apMin;
-        return Math.min(UmapyoiConfig.RACE_ACTION_POINT_REGEN_MAX.get(), apMin + (1 - apMin) * curve(soul, WISDOM));
+        return Math.min(UmapyoiConfig.RACE_ACTION_POINT_REGEN_MAX.get(), apMin + (1 - apMin) * curve(soul, WISDOM, corrected));
     }
 
     /** The race mood multiplier: a much narrower range than survival's. */
@@ -83,14 +100,23 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         return index < multipliers.size() && multipliers.get(index) instanceof Number number ? number.doubleValue() : 1;
     }
 
+    /** A level the race corrects: a couple higher, one from UG- up, never past MAX ({@code race_stat_correction}). */
+    public static int corrected(int level) {
+        List<? extends Integer> rule = UmapyoiConfig.RACE_STAT_CORRECTION.get();
+        int below = rule.size() > 0 ? rule.get(0) : 2, above = rule.size() > 1 ? rule.get(1) : 1, from = rule.size() > 2 ? rule.get(2) : 19;
+        return Math.min(39, level + (level >= from ? above : below));
+    }
+
     /** The best any stat reaches on the survival curve (level 39). */
     private static double curveMax() {
         return UmaSoulCuriosWrapper.propertyPercentageByValue(39);
     }
 
     /** A stat through the survival curve, with mood and growth rate. */
-    private static double curve(ItemStack soul, int stat) {
+    private static double curve(ItemStack soul, int stat, Set<Integer> corrected) {
         int level = UmaSoulUtils.getProperty(soul).toArray()[stat];
+        if (corrected.contains(stat))
+            level = corrected(level);
         int rate = UmaSoulUtils.getPropertyRate(soul).toArray()[stat];
         return mood(soul) * (1 + RACE_GROWTH_SHARE * rate / 100.0) * UmaSoulCuriosWrapper.propertyPercentageByValue(level);
     }

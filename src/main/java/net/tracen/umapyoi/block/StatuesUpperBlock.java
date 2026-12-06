@@ -50,7 +50,11 @@ public class StatuesUpperBlock extends Block implements SimpleWaterloggedBlock
     }
 
     public StatuesUpperBlock(Supplier<? extends Block> bottom, VoxelShape shape, boolean canWaterlog) {
-        super(Properties.ofFullCopy(Blocks.STONE).noOcclusion());
+        this(bottom, shape, canWaterlog, Properties.ofFullCopy(Blocks.STONE).noOcclusion());
+    }
+
+    public StatuesUpperBlock(Supplier<? extends Block> bottom, VoxelShape shape, boolean canWaterlog, Properties properties) {
+        super(properties);
         this.bottomBlock = bottom;
         this.shape = shape;
         this.canWaterlog = canWaterlog;

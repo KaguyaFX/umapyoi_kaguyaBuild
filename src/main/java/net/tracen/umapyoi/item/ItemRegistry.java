@@ -30,6 +30,8 @@ public class ItemRegistry {
 
     public static final DeferredItem<Item> UMA_STATUE = register("uma_statue",
             () -> new BlockItem(BlockRegistry.UMA_STATUES.get(), Umapyoi.defaultItemProperties()));
+    public static final DeferredItem<Item> JUKEBOX = register("jukebox",
+            () -> new BlockItem(BlockRegistry.JUKEBOX.get(), Umapyoi.defaultItemProperties()));
     /** Hidden: not in the creative menu nor recipe viewers; only given when a three-year career ends. */
     public static final DeferredItem<Item> CAREER_KEEPSAKE = register("career_keepsake",
             () -> new CareerKeepsakeItem(BlockRegistry.CAREER_KEEPSAKE.get()));

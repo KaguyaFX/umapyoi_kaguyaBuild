@@ -180,6 +180,12 @@ final class RaceSession {
     }
 
     /** Whether this player is running a race and out of stamina. */
+    /** How fast action points come back for a player: her race's rate while she runs one, else her soul's. */
+    static double apRegen(ServerPlayer player, net.minecraft.world.item.ItemStack soul) {
+        Racer racer = current == null ? null : current.racer(player);
+        return racer != null ? racer.stats.apRegen() : RaceStats.apRegen(soul);
+    }
+
     static boolean exhausted(ServerPlayer player) {
         Racer racer = current == null ? null : current.racer(player);
         return racer != null && racer.runner.exhausted();
@@ -649,7 +655,7 @@ final class RaceSession {
             this.lane = lane;
             this.previousMode = player.gameMode.getGameModeForPlayer();
             ItemStack soul = UmapyoiAPI.getUmaSoul(player);
-            this.stats = RaceStats.of(soul, RaceStyle.of(soul, level), setup.surface(), setup.category());
+            this.stats = RaceStats.of(soul, RaceStyle.of(soul, level), setup, 1);
             this.runner = new RaceRunner(setup, stats, layout, PLAIN_SPRINT, RaceStyle.aptitudes(soul, level));
             if (UmaSoulUtils.hasSoulData(soul))
                 UmaSoulUtils.setActionPoint(soul, UmaSoulUtils.getMaxActionPoint(soul));

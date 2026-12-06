@@ -131,6 +131,9 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add(BlockRegistry.UMA_SELECT_BLOCK.get(), "Selection Lectern");
 
         add(BlockRegistry.UMA_STATUES.get(), "Umamusume Statue");
+        add(BlockRegistry.JUKEBOX.get(), "Tracen Jukebox");
+        add("gui.umapyoi.meeting.modifier", "Modifier");
+        add(BlockRegistry.JUKEBOX_UPPER.get(), "Tracen Jukebox");
 
         add(BlockRegistry.RACE_REGISTER_BLOCK.get(), "Race Registration Terminal");
         add(BlockRegistry.FACTOR_DECOMPOSE_TABLE.get(), "Factor Decomposition Table");

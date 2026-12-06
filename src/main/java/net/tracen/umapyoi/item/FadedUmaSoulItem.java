@@ -52,7 +52,11 @@ public class FadedUmaSoulItem extends Item {
     }
 
     public static ItemStack genUmaSoul(ResourceLocation name, UmaData data) {
-        ItemStack result = ItemRegistry.BLANK_UMA_SOUL.get().getDefaultInstance();
+        return genUmaSoul(ItemRegistry.BLANK_UMA_SOUL.get().getDefaultInstance(), name, data);
+    }
+
+    /** Makes {@code result} the faded soul of this Umamusume (a recipe hands its own stack). */
+    public static ItemStack genUmaSoul(ItemStack result, ResourceLocation name, UmaData data) {
         result.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(name));
         GachaRanking ranking = data.ranking();
         result.set(DataComponentsTypeRegistry.GACHA_RANKING, new GachaRankingData(ranking));

@@ -25,7 +25,7 @@ public final class UmapyoiJEIRecipes {
         List<ItemStack> input = Lists.newArrayList();
         Collections.addAll(input, ingredient.getItems());
         List<ItemStack> output = Lists.newArrayList();
-        keys.stream().filter(UmapyoiJEIRecipes.umaSoulRanking(list)).forEach(key->{
+        keys.stream().filter(net.tracen.umapyoi.utils.GachaUtils::inPool).filter(UmapyoiJEIRecipes.umaSoulRanking(list)).forEach(key->{
             ItemStack result = ItemRegistry.BLANK_UMA_SOUL.get().getDefaultInstance();
             result.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(key));
             output.add(result);
@@ -40,7 +40,7 @@ public final class UmapyoiJEIRecipes {
         List<ItemStack> input = Lists.newArrayList();
         Collections.addAll(input, ingredient.getItems());
         List<ItemStack> output = Lists.newArrayList();
-        keys.stream().filter(UmapyoiJEIRecipes.supportCardRanking(list)).forEach(key->{
+        keys.stream().filter(net.tracen.umapyoi.utils.GachaUtils::inPool).filter(UmapyoiJEIRecipes.supportCardRanking(list)).forEach(key->{
             ItemStack result = SupportCard.init(key, registry.get(key));
             output.add(result);
         });

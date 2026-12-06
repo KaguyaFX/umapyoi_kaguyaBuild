@@ -40,6 +40,8 @@ public class Umapyoi {
     public Umapyoi(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::setup);
         UmapyoiCreativeGroup.CREATIVE_MODE_TABS.register(modEventBus);
+        net.tracen.umapyoi.recipe.IngredientRegistry.INGREDIENTS.register(modEventBus);
+        net.tracen.umapyoi.recipe.RecipeSerializerRegistry.RECIPE_SERIALIZER.register(modEventBus);
         TrainingSupportRegistry.SUPPORTS.register(modEventBus);
         UmaSkillRegistry.SKILLS.register(modEventBus);
         UmaFactorRegistry.FACTORS.register(modEventBus);

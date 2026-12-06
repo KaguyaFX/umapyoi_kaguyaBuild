@@ -29,7 +29,8 @@ public class UmapyoiBlockTagProvider extends BlockTagsProvider {
                 .add(BlockRegistry.GATE_DOOR.get()).add(BlockRegistry.RACE_REGISTER_BLOCK.get());
 
         this.tag(BlockTags.MINEABLE_WITH_AXE).add(BlockRegistry.DISASSEMBLY_BLOCK.get()).add(BlockRegistry.SKILL_LEARNING_TABLE.get())
-                .add(BlockRegistry.REGISTER_LECTERN.get()).add(BlockRegistry.UMA_SELECT_BLOCK.get());
+                .add(BlockRegistry.REGISTER_LECTERN.get()).add(BlockRegistry.UMA_SELECT_BLOCK.get())
+                .add(BlockRegistry.JUKEBOX.get()).add(BlockRegistry.JUKEBOX_UPPER.get());
 
         this.tag(UmapyoiBlockTags.TRACK_TURF)
                 .add(Blocks.GRASS_BLOCK)

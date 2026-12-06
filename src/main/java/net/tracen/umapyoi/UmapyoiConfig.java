@@ -44,6 +44,7 @@ public class UmapyoiConfig {
     public static ModConfigSpec.IntValue GACHA_PROBABILITY_R;
     public static ModConfigSpec.IntValue GACHA_PROBABILITY_SR;
     public static ModConfigSpec.IntValue GACHA_PROBABILITY_SSR;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends String>> POOL_NAMESPACES;
 
     public static ModConfigSpec CLIENT_CONFIG;
     public static ModConfigSpec.BooleanValue VANILLA_ARMOR_RENDER;
@@ -184,6 +185,7 @@ public class UmapyoiConfig {
     public static ModConfigSpec.DoubleValue RACE_AI_LATE_START;
     public static ModConfigSpec.IntValue RACE_GATE_CLEAR_SECONDS;
     public static ModConfigSpec.DoubleValue RACE_SPEED_MAX_BONUS;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> RACE_STAT_CORRECTION;
     public static ModConfigSpec.DoubleValue RACE_CRUISE_RATIO;
     public static ModConfigSpec.DoubleValue RACE_STAMINA_BASE;
     public static ModConfigSpec.DoubleValue RACE_STAMINA_SCALE;
@@ -345,6 +347,10 @@ public class UmapyoiConfig {
                 .comment("Determining the SSR ranking probability of gacha probabilities.",
                         "If the sum of the three gacha probabilities does not equal the expected sum, follow the default configuration.")
                 .defineInRange("gacha_probability_ssr", DEFAULT_GACHA_PROBABILITY_SSR, 1, Integer.MAX_VALUE);
+        POOL_NAMESPACES = COMMON_BUILDER.comment("Umamusume and support cards from these namespaces can be drawn at the pedestals, picked at the",
+                "selection lectern and run as computer runners in race meetings. Other mods' (addons') ones still load and are had in their own ways.")
+                .defineListAllowEmpty("pool_namespaces", java.util.List.of(Umapyoi.MODID), () -> Umapyoi.MODID,
+                        value -> value instanceof String s && !s.isBlank());
         
         STAT_LIMIT_VALUE = COMMON_BUILDER.comment("Determines the threshold for all base stat values.",
                 "If the threshold value is exceeded, the attribute effect will be reduced according to stat_limit_reduction.",
@@ -590,6 +596,10 @@ public class UmapyoiConfig {
                 "A race sprint is the plain player's sprint plus the Umamusume bonus (body + speed stat, mood and growth rate included).",
                 "Graduated and active souls both count at full strength in races for now.")
                 .defineInRange("race_speed_max_bonus", 0.5, 0.0, 10.0);
+        RACE_STAT_CORRECTION = COMMON_BUILDER.comment("Race stat correction: in a race whose data lists stats to correct, every runner's listed stats count this many",
+                "levels higher (first number), or this many (second) from the level in the third number (19 = UG-) up; never past MAX.")
+                .defineList("race_stat_correction", java.util.List.of(2, 1, 19), () -> 0,
+                        value -> value instanceof Integer number && number >= 0 && number <= 39);
         RACE_CRUISE_RATIO = COMMON_BUILDER.comment("Race speed: walking (cruising) is this fraction of the current sprint speed, and costs no stamina.")
                 .defineInRange("race_cruise_ratio", 0.85, 0.1, 1.0);
         RACE_STAMINA_BASE = COMMON_BUILDER.comment("Race stamina: blocks of sprinting any runner has (one point per block sprinted).")

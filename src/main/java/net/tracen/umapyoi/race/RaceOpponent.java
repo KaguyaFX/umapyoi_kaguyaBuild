@@ -153,7 +153,8 @@ final class RaceOpponent implements RaceSkills.User {
         List<ItemStack> others = new ArrayList<>();
         for (Map.Entry<ResourceKey<UmaData>, UmaData> entry : registry.entrySet()) {
             ResourceLocation id = entry.getKey().location();
-            if (id.equals(UmaData.DEFAULT_UMA_ID) || entry.getValue().ranking() == GachaRanking.EASTER_EGG)
+            if (id.equals(UmaData.DEFAULT_UMA_ID) || entry.getValue().ranking() == GachaRanking.EASTER_EGG
+                    || !net.tracen.umapyoi.utils.GachaUtils.inPool(id))
                 continue;
             ItemStack soul = UmaSoulUtils.initUmaSoul(ItemRegistry.UMA_SOUL.get().getDefaultInstance(), id, entry.getValue());
             double aptitude = Math.min(setup.surface().GetMultiplier(soul), setup.category().GetMultiplier(soul));
@@ -188,7 +189,7 @@ final class RaceOpponent implements RaceSkills.User {
     /** @param boost what her stats are multiplied by */
     static RaceOpponent of(Registry<UmaData> registry, TrackGeometry track, RaceSetup setup, RaceLayout layout, double distance, double plainSprint,
             ItemStack soul, double trim, double boost, double stall, RandomSource random) {
-        RaceStats worth = RaceStats.of(soul, RaceStyle.of(soul, registry), setup.surface(), setup.category(), boost);
+        RaceStats worth = RaceStats.of(soul, RaceStyle.of(soul, registry), setup, boost);
         RaceRunner runner = new RaceRunner(setup, worth, layout, plainSprint, RaceStyle.aptitudes(soul, registry));
         return new RaceOpponent(runner, new RaceAi(worth.style(), distance, random), soul, trim,
                 track.inner() + 0.5 + random.nextDouble() * LANE_SPREAD, stall, startDelay(random), random);

@@ -255,7 +255,7 @@ public final class RaceMeeting {
         } else {
             RaceField field = race.field(level, soul);
             fieldId = field != null ? field.id() : race.field();
-            setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather);
+            setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather, race.attrCorr);
         }
         current = new RaceMeeting(player, level, race, setup, custom, fieldId, run, ticket);
         current.prepare();

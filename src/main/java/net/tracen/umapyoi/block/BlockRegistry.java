@@ -41,6 +41,11 @@ public class BlockRegistry {
 	public static final DeferredBlock<StatuesUpperBlock> UMA_STATUES_UPPER = BLOCKS.register("uma_statues_upper",
 			() -> new StatuesUpperBlock(UMA_STATUES, Block.box(4.0D, 0.0D, 4.0D, 12.0D, 16.0D, 12.0D), true));
 
+	public static final DeferredBlock<JukeboxBlock> JUKEBOX = BLOCKS.register("jukebox", JukeboxBlock::new);
+	public static final DeferredBlock<StatuesUpperBlock> JUKEBOX_UPPER = BLOCKS.register("jukebox_upper",
+			() -> new StatuesUpperBlock(JUKEBOX, Block.box(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D), false,
+					Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.JUKEBOX).noOcclusion()));
+
 	public static final DeferredBlock<UmaSelectBlock> UMA_SELECT_BLOCK = BLOCKS.register("uma_select_block",
 			UmaSelectBlock::new);
 

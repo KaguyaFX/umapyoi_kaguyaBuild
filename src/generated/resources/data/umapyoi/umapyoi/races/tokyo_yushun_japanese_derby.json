@@ -1,4 +1,8 @@
 {
+  "attribute_correction": [
+    0,
+    1
+  ],
   "difficulty": 2,
   "field": "umapyoi:tokyo",
   "id": "umapyoi:tokyo_yushun_japanese_derby",

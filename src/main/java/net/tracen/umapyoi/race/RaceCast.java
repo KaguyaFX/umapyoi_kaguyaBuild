@@ -250,7 +250,7 @@ final class RaceCast {
     }
 
     private RaceStats stats(ItemStack soul, double trim) {
-        return RaceStats.of(soul, RaceStyle.of(soul, level), setup.surface(), setup.category(), UmapyoiConfig.RACE_AI_BOOST.get() * trim);
+        return RaceStats.of(soul, RaceStyle.of(soul, level), setup, UmapyoiConfig.RACE_AI_BOOST.get() * trim);
     }
 
     /** How long she takes by herself, pacing herself as well as she can. */
