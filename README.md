@@ -1,6 +1,10 @@
 An unofficial, personally maintained continuation of **[Umapyoi](https://github.com/0999312/umapyoi)**, the
-*Uma Musume Pretty Derby*-themed "Training & Inheritance" mod for Minecraft.
+*Uma Musume Pretty Derby*-themed "Training & Inheritance" mod for Minecraft. 
 
+[![CurseForge Downloads](https://img.shields.io/curseforge/dt/1855028?logo=curseforge&label=CurseForge&color=F16436)](https://www.curseforge.com/minecraft/mc-mods/umapyoi-newgen)
+[![Modrinth Downloads](https://img.shields.io/modrinth/dt/umapyoi-newgen?logo=modrinth&label=Modrinth&color=00AF5C)](https://modrinth.com/mod/umapyoi-newgen)
+
+publish! But its far from an launch. Im so CRY
 
 
 > [!IMPORTANT]
