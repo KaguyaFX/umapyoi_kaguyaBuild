@@ -322,9 +322,9 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.race.skill.when.final_middle_distance", "%s: only in the final leg of a medium race");
         add("umapyoi.race.skill.when.medium_long", "%s: only in a medium or long race");
         add("umapyoi.race.skill.when.sprint_mile", "%s: only in a sprint or mile race");
-        add("umapyoi.race.skill.when.guts_above_a", "%s: only with guts above A");
-        add("umapyoi.race.skill.when.stamina_above_a", "%s: only with stamina above A, after the opening");
-        add("umapyoi.race.skill.when.final_speed_stamina_above_s", "%s: only with speed and stamina both above S, in the final leg of a race that isn't long");
+        add("umapyoi.race.skill.when.guts_above_a", "%s: only with guts at A or better");
+        add("umapyoi.race.skill.when.stamina_above_a", "%s: only with stamina at A or better, after the opening");
+        add("umapyoi.race.skill.when.final_speed_stamina_above_s", "%s: only with speed and stamina both at S or better, in the final leg of a race that isn't long");
         add("umapyoi.skill.race_only", "%s: only works in a race");
         add("umapyoi.race.trial.hud", "%s m to go   %s");
         add("umapyoi.race.surface.dirt", "dirt");
@@ -421,6 +421,10 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("gui.umapyoi.phone.stat.wisdom", "Wisdom");
         add("item.umapyoi.race_phone", "Race Phone");
         add("item.umapyoi.race_phone.desc", "In the hand: the course. Right-click: open it.");
+        add("item.umapyoi.pony_camera", "Pony Camera");
+        add("item.umapyoi.pony_telephoto_camera", "Pony Telephoto Camera");
+        add("item.umapyoi.pony_camera.zoom", "Zoom %s – %s");
+        add("item.umapyoi.pony_camera.desc", "Hold right-click to look through it, scroll to zoom, left-click to take a photo");
         add("gui.umapyoi.phone.tickets", "Tickets");
         add("gui.umapyoi.phone.mood", "M");
         add("gui.umapyoi.phone.mood.full", "Mood");
@@ -865,6 +869,9 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addSkill(UmaSkillRegistry.ADV_LOWHEALTH_HEAL, "From the Brink");
 
         addSkill(UmaSkillRegistry.MOUNTAIN_CLIMBER, "Highlander");
+        addSkill(UmaSkillRegistry.MOUNTAINTOP, "Mountaintop");
+        addSkill(UmaSkillRegistry.STRAIGHTAWAY_ADEPT, "Straightaway Adept");
+        addSkill(UmaSkillRegistry.BEELINE_BURST, "Beeline Burst");
         addSkill(UmaSkillRegistry.DIG_SPEED, "Mining Skills");
         addSkill(UmaSkillRegistry.TURF_RUNNER, "Turf Runner");
         addSkill(UmaSkillRegistry.DIRT_RUNNER, "Dirt Runner");
@@ -902,6 +909,9 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addSkillDetail(UmaSkillRegistry.ADV_LOWHEALTH_HEAL, "Recover health, recover more during low health.");
 
         addSkillDetail(UmaSkillRegistry.MOUNTAIN_CLIMBER, "Increase the step height.");
+        addSkillDetail(UmaSkillRegistry.MOUNTAINTOP, "Increase the step height and the urge to catch up.");
+        addSkillDetail(UmaSkillRegistry.STRAIGHTAWAY_ADEPT, "Faster on straights.");
+        addSkillDetail(UmaSkillRegistry.BEELINE_BURST, "Much faster on straights.");
         addSkillDetail(UmaSkillRegistry.DIG_SPEED, "Increase the digging speed.");
         addSkillDetail(UmaSkillRegistry.TURF_RUNNER, "Increase speed on turf blocks.");
         addSkillDetail(UmaSkillRegistry.DIRT_RUNNER, "Increase speed on dirt blocks.");
@@ -952,6 +962,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("uma_skill.umapyoi.redshift.desc", "A strange redshift holds the others back.");
         add("umapyoi.race.skill.when.closer_last_40", "%s: only for a late surger or end closer, with 40% or less to go");
         add("umapyoi.race.skill.when.front_middle", "%s: only for a front runner or pace chaser, mid-race");
+        add("umapyoi.race.skill.when.straight_above_low_line", "%s: only on a straight, with stamina not below the low line");
+        add("umapyoi.race.no_teleport", "You can't teleport into the race world; come in through a race meeting");
         add("umapyoi.meeting.skill_book", "%s: with the win came \"%s\"; the skill book is in the mail.");
         add("gui.umapyoi.skill_table.skills", "Skills");
         add("gui.umapyoi.skill_table.learn_part", "Learn");

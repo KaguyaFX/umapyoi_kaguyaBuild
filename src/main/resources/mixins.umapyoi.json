@@ -6,7 +6,8 @@
   "mixins": [
     "PlayerFoodExhaustionMixin",
     "ServerLevelMixin",
-    "ServerPlayerBackportMixin"
+    "ServerPlayerBackportMixin",
+    "TeleportCommandMixin"
   ],
   "client": [
     "client.ElytraLayerMixin",

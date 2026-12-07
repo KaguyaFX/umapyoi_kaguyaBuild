@@ -197,6 +197,7 @@ public final class RaceStash {
             return false;
         }
         DELETE_AFTER_SAVE.remove(file(player));
+        RaceKit.noteBrought(player);
         List<Runnable> outfit = outfitCopy(player);
         strip(player);
         outfit.forEach(Runnable::run);
@@ -233,6 +234,7 @@ public final class RaceStash {
         fill(player, stash);
         rescue(player, souls);
         mark(player, false);
+        RaceKit.forgetBrought(player);
         saveDue = true;
         DELETE_AFTER_SAVE.add(file);
         RaceCardPayload.send(player, RaceCardPayload.MAIL, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.given"));

@@ -32,6 +32,10 @@ public class ItemRegistry {
             () -> new BlockItem(BlockRegistry.UMA_STATUES.get(), Umapyoi.defaultItemProperties()));
     public static final DeferredItem<Item> JUKEBOX = register("jukebox",
             () -> new BlockItem(BlockRegistry.JUKEBOX.get(), Umapyoi.defaultItemProperties()));
+    /** Pony cameras: held up like a spyglass, the wheel zooms, a left click takes a screenshot. */
+    public static final DeferredItem<Item> PONY_CAMERA = register("pony_camera", () -> new PonyCameraItem(0.8F, 6.0F));
+    public static final DeferredItem<Item> PONY_TELEPHOTO_CAMERA = register("pony_telephoto_camera",
+            () -> new PonyCameraItem(1.0F, 16.0F));
     /** Hidden: not in the creative menu nor recipe viewers; only given when a three-year career ends. */
     public static final DeferredItem<Item> CAREER_KEEPSAKE = register("career_keepsake",
             () -> new CareerKeepsakeItem(BlockRegistry.CAREER_KEEPSAKE.get()));

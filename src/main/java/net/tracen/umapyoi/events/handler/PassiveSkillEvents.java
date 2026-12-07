@@ -114,7 +114,8 @@ public class PassiveSkillEvents {
         }
         
         ItemStack soul = UmapyoiAPI.getUmaSoul(player);
-        if (UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.MOUNTAIN_CLIMBER.getId()) || UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.HAVENT_LOST_YET.getId())) {
+        if (UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.MOUNTAIN_CLIMBER.getId()) || UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.MOUNTAINTOP.getId())
+                || UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.HAVENT_LOST_YET.getId())) {
             if (!stepHeight.hasModifier(SKILL_HEIGHT))
                 stepHeight.addTransientModifier(heightModifier);
         } else {

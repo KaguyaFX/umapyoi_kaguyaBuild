@@ -143,6 +143,15 @@ public class ClientSetupEvents {
                 return renderer;
             }
         }, ItemRegistry.CAREER_KEEPSAKE.get());
+        // A Pony camera is held up to the eye with both hands while one looks through it.
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity entity,
+                    net.minecraft.world.InteractionHand hand, net.minecraft.world.item.ItemStack stack) {
+                return entity.isUsingItem() && entity.getUsedItemHand() == hand
+                        ? net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD : null;
+            }
+        }, ItemRegistry.PONY_CAMERA.get(), ItemRegistry.PONY_TELEPHOTO_CAMERA.get());
     }
 
     @SubscribeEvent
@@ -169,6 +178,7 @@ public class ClientSetupEvents {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_gate_card"), net.tracen.umapyoi.client.race.RaceGateCard.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "career_banner"), net.tracen.umapyoi.client.race.RaceBanner.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_call_fade"), net.tracen.umapyoi.client.race.RaceCallFade.INSTANCE);
+        event.registerAboveAll(net.tracen.umapyoi.client.camera.PonyCameraClient.LAYER, net.tracen.umapyoi.client.camera.PonyCameraClient.VIEWFINDER);
     }
 
 }

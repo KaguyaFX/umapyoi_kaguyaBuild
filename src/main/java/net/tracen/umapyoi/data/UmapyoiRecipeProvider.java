@@ -75,6 +75,15 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
                 .pattern("ALA").pattern("AAA").define('A', Tags.Items.INGOTS_IRON).define('L', Items.BLAST_FURNACE)
                 .define('J', ItemRegistry.BLANK_TICKET.get())
                 .unlockedBy("has_item", has(ItemRegistry.BLANK_TICKET.get())).save(consumer);
+        // Pony cameras: iron round amethyst, diamond and lapis; the standard one and a spyglass make the telephoto
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ItemRegistry.PONY_CAMERA.get())
+                .pattern("III").pattern("ADL").pattern("III")
+                .define('I', Tags.Items.INGOTS_IRON).define('A', Items.AMETHYST_SHARD)
+                .define('D', Tags.Items.GEMS_DIAMOND).define('L', Tags.Items.GEMS_LAPIS)
+                .unlockedBy("has_item", has(Items.AMETHYST_SHARD)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, ItemRegistry.PONY_TELEPHOTO_CAMERA.get())
+                .requires(ItemRegistry.PONY_CAMERA.get()).requires(Items.SPYGLASS)
+                .unlockedBy("has_item", has(ItemRegistry.PONY_CAMERA.get())).save(consumer);
         // Weapons (from upstream e1392f3)
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.NAGINATA.get())
                 .pattern("  J").pattern(" L ").pattern("A  ")

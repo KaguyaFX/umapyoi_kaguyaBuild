@@ -5,12 +5,19 @@ import java.util.function.Predicate;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -26,8 +33,9 @@ import net.tracen.umapyoi.item.ItemRegistry;
 /**
  * What everyone who comes to a race is lent: a phone, a spyglass, and the way out, a door in the last hotbar slot
  * that goes home. For a runner whose entry is settled that is giving up, so it takes sneaking too. Whoever may skip
- * a meeting ahead ({@link RaceMeeting#mayHurry}) also gets a clock for it. Runners hand it all in at the stalls and
- * get it again when the result is out.
+ * a meeting ahead ({@link RaceMeeting#mayHurry}) also gets a clock for it. Whoever brought a Pony camera gets one
+ * of that kind too (one of each kind, however many they had). Runners hand it all in at the stalls and get it
+ * again when the result is out.
  */
 @EventBusSubscriber(modid = Umapyoi.MODID)
 final class RaceKit {
@@ -36,7 +44,10 @@ final class RaceKit {
     private static final String HURRY_TAG = "umapyoi_race_hurry";
     private static final int PHONE_SLOT = 0;
     private static final int SPYGLASS_SLOT = 1;
+    private static final int CAMERA_SLOT = 2;
     private static final int HURRY_SLOT = 7;
+    /** Which bringable things the player had on the way in, kept as long as their things are in keeping. */
+    private static final String BROUGHT = "umapyoi_race_brought";
     private static final int EXIT_SLOT = 8;
 
     private RaceKit() {
@@ -51,7 +62,45 @@ final class RaceKit {
                     "umapyoi.meeting.exit", Component.translatable("umapyoi.meeting.exit.hint")));
         lend(player, new ItemStack(ItemRegistry.RACE_PHONE.get()), PHONE_SLOT);
         lend(player, new ItemStack(Items.SPYGLASS), SPYGLASS_SLOT);
+        int slot = CAMERA_SLOT;
+        for (Item item : brought(player))
+            lend(player, new ItemStack(item), slot++);
         giveHurry(player);
+    }
+
+    /** Things a player may bring in: they get one of each kind they had, lent like the rest. */
+    private static List<Item> bringable() {
+        return List.of(ItemRegistry.PONY_CAMERA.get(), ItemRegistry.PONY_TELEPHOTO_CAMERA.get());
+    }
+
+    /** On the way in, before their things go into keeping: which bringable things they carry. */
+    static void noteBrought(ServerPlayer player) {
+        ListTag brought = new ListTag();
+        for (Item item : bringable())
+            if (player.getInventory().hasAnyMatching(stack -> stack.is(item)) || player.containerMenu.getCarried().is(item))
+                brought.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(item).toString()));
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.put(BROUGHT, brought);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+    }
+
+    /** Their things are back: nothing brought any more. */
+    static void forgetBrought(ServerPlayer player) {
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.remove(BROUGHT);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+    }
+
+    private static List<Item> brought(ServerPlayer player) {
+        ListTag brought = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getList(BROUGHT, Tag.TAG_STRING);
+        List<Item> items = new java.util.ArrayList<>();
+        for (int i = 0; i < brought.size(); i++) {
+            ResourceLocation id = ResourceLocation.tryParse(brought.getString(i));
+            Item item = id == null ? null : BuiltInRegistries.ITEM.get(id);
+            if (item != null && bringable().contains(item))
+                items.add(item);
+        }
+        return items;
     }
 
     /** The clock that skips the meeting ahead, while it can be and for whoever may. */

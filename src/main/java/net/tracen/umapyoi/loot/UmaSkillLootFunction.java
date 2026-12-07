@@ -60,6 +60,9 @@ public class UmaSkillLootFunction extends LootItemConditionalFunction {
                 .map(HolderSet::stream)
                 .orElseGet(() -> context.getLevel().registryAccess().lookupOrThrow(UmaSkill.REGISTRY_KEY).listElements().map(Function.identity()))
                 .filter(e -> e.value().getSkillLevel() == level)
+                // For now (since 2026-12-06): no evolved skills in chests, their books have no use yet. Take this out
+                // once evolved skill books have a use.
+                .filter(e -> e.value().getRarity() != net.tracen.umapyoi.registry.skills.SkillRarity.EVOLVED)
                 .toList();
         Optional<Holder<UmaSkill>> optional = Util.getRandomSafe(list, random);
         if (optional.isEmpty()) {
