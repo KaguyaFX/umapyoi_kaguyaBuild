@@ -1,24 +1,48 @@
 {
-    "name": "跑法、蓄脚、领头与阻挡",
+    "name": "Strategy, Saving Up, Leading & Blocking",
     "icon": "minecraft:golden_boots",
     "category": "umapyoi:racing",
     "sortnum": 5,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "每场比赛分为$(l)序盘、中盘、终盘、最后冲刺$()四段。$(p)赛场里「跑法」有两层意思：马娘$(l)本身自带的跑法$()（大逃/逃/先/差/追）决定各阶段的速度和加速；而你$(l)当下跑在第几名$()，决定眼下用的是哪一项跑法适性：跑在最前面算逃，往后依次是先、差、追。"
+            "text": "Every race is split into four phases: $(l)Opening leg, Middle leg, Final leg, and Last spurt$()."
         },
         {
             "type": "patchouli:text",
-            "text": "如果你擅长中后排跑法，要留意体力条旁的$(#FFAE1F)金色蓄脚条$()：$(li)终盘之前，位置越靠后、对应跑法适性越高，蓄脚攒得越快。$(li)$(#f00)别掉队$()：离前面的对手太远会显示「脱队」，金条变暗并暂停累积。$(li)进入$(l)终盘$()后，疾跑会自动用上蓄脚，$(#0a0)跑得更快而且不消耗体力$()。"
+            "text": "\"Strategy\" means two things on the track: an Umamusume's $(l)innate strategy$() (Runaway / Front / Pace / Late / End) sets its speed and acceleration in each phase."
         },
         {
             "type": "patchouli:text",
-            "text": "领跑也有好处：终盘之前跑在最前面的一两名可以$(#0a0)省下一些体力$()（大逃除外）。$(p)赛场上还有$(l)马群阻挡$()：紧跟在前马正后方会被压住速度（「前方受阻」），也没法从对手身旁硬挤过去。提前看好空档变道、贴着内栏跑，能少跑不少距离。"
+            "text": "Meanwhile, your $(l)current running place$() decides which strategy aptitude applies right now—first in front counts as Front, followed by Pace, Late, and End."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)抢位$()：开局后不久，两匹以上的逃马挤在一起时会互相抢位，一段时间内更快，但也更费体力。$(li)$(l)追比$()：最终直线上和前半段的对手并排跑上两秒，双方会进入追比，速度和加速都会提高，直到有一方掉队。$(p)两者对玩家同样生效，$(#FF8AAF)毅力$()越高效果越强；HUD 会显示「抢位中」「追比中」。"
+            "text": "If you excel at mid- or back-pack strategies, watch the $(#FFAE1F)gold saving-up bar$() beside the stamina bar:$(li)Before the Final leg, the farther back you run and the higher your matching strategy aptitude, the faster saving up builds."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(#f00)Do not fall behind$(): dropping too far behind the rival ahead shows \"lost touch,\" dimming the gold bar and pausing buildup.$(li)In the $(l)Final leg$(), sprinting automatically uses what you saved to $(#0a0)run faster with zero stamina drain$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Leading has its own bonus: before the Final leg, the top one or two runners in front $(#0a0)save some stamina$() (except Runaway)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Tracks also have $(l)pack blocking$(): running directly behind a runner slows your speed (\"Blocked\"), and you cannot push sideways through rivals. Spot gaps early to change lanes and hug the inner rail to cut extra distance."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Position fight$(): shortly after the start, two or more Front runners packed together fight for position, running faster for a time at extra stamina cost."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Duel$(): running side-by-side with a rival in the front half on the final straight for two seconds triggers a duel, boosting both speed and acceleration until one drops back."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Both apply to players too, and higher $(#FF8AAF)Guts$() strengthens them; the HUD shows \"Fighting for position\" or \"Duel.\""
         }
     ]
 }

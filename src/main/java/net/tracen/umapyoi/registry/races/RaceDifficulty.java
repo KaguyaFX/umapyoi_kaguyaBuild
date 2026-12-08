@@ -24,11 +24,20 @@ import net.minecraft.util.StringRepresentable;
  * once per race); every computer runner then has each stat at least {@code floor} and {@code rise}
  * grades more on top (drawn per stat), never past 39 (MAX). Major Matches are only run for real, and
  * only a win in one's own meeting counts as having passed it.
+ * <p>
+ * An ordinary race can also say how many run in it, players included: {@code "difficulty": { "runners": 18 }}
+ * (the Melbourne Cup). Without it, race meetings run as many as configured.
  *
  * @param strength grades added to the usual ones for the race's grade (not used by a Major Match)
+ * @param runners  how many run in an ordinary race meeting, players included; 0 = as configured (a Major
+ *                 Match has its own, in {@link Major#runners})
  */
-public record RaceDifficulty(int strength, Optional<Major> major) {
-    public static final RaceDifficulty NONE = new RaceDifficulty(0, Optional.empty());
+public record RaceDifficulty(int strength, Optional<Major> major, int runners) {
+    public static final RaceDifficulty NONE = new RaceDifficulty(0, Optional.empty(), 0);
+
+    public RaceDifficulty(int strength, Optional<Major> major) {
+        this(strength, major, 0);
+    }
 
     /** What the computer runners' moods may be. */
     public enum Moods implements StringRepresentable {
@@ -98,13 +107,14 @@ public record RaceDifficulty(int strength, Optional<Major> major) {
 
     private static final Codec<RaceDifficulty> FULL = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.optionalFieldOf("strength", 0).forGetter(RaceDifficulty::strength),
-            Major.CODEC.optionalFieldOf("major").forGetter(RaceDifficulty::major)
+            Major.CODEC.optionalFieldOf("major").forGetter(RaceDifficulty::major),
+            Codec.intRange(0, 18).optionalFieldOf("runners", 0).forGetter(RaceDifficulty::runners)
     ).apply(instance, RaceDifficulty::new));
 
-    /** A plain number for the usual case, an object for a Major Match. */
+    /** A plain number for the usual case, an object for a Major Match or a race with its own number of runners. */
     public static final Codec<RaceDifficulty> CODEC = Codec.either(Codec.INT, FULL).xmap(
             either -> either.map(strength -> new RaceDifficulty(strength, Optional.empty()), full -> full),
-            difficulty -> difficulty.major.isEmpty() ? Either.left(difficulty.strength) : Either.right(difficulty));
+            difficulty -> difficulty.major.isEmpty() && difficulty.runners == 0 ? Either.left(difficulty.strength) : Either.right(difficulty));
 
     public static RaceDifficulty major(int floor, Range above, Range rise, Moods moods, boolean announce) {
         return new RaceDifficulty(0, Optional.of(new Major(floor, above, rise, moods, announce)));

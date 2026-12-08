@@ -3065,6 +3065,126 @@ public class RaceRegistry {
                     ::create
     );
 
+    // Overseas (0.1.4): run like the Japanese races for now (same course, same rules); only the racecourse,
+    // its direction, the surface and the length are their own. Times follow the real calendar.
+
+    /** 耶利哥杯（澳，瓦南布尔）。现实中是左右混合的赛道，现在先按左回跑 */
+    public static final ResourceKey<Race> JERICHO_CUP = simpleRegister("jericho_cup",
+            new RaceBuilder().setTime(12, false)
+                    .addYear(Year.CLASSIC, Year.SENIOR)
+                    .setRanking(RaceRanking.EX)
+                    .setField(WARRNAMBOOL)
+                    .setSurface(Surface.TURF)
+                    .setLength(4600)
+                    .addAttr(0, 1)
+                    ::create
+    );
+
+    /** 墨尔本杯（澳，弗莱明顿），18 人 */
+    public static final ResourceKey<Race> MELBOURNE_CUP = simpleRegister("melbourne_cup",
+            new RaceBuilder().setTime(11, false)
+                    .addYear(Year.CLASSIC, Year.SENIOR)
+                    .setRanking(RaceRanking.GI)
+                    .setField(FLEMINGTON)
+                    .setSurface(Surface.TURF)
+                    .setLength(3200)
+                    .addAttr(0, 4)
+                    .setRunners(18)
+                    ::create
+    );
+
+    /** 觉士盾（澳，满利谷） */
+    public static final ResourceKey<Race> COX_PLATE = simpleRegister("cox_plate",
+            new RaceBuilder().setTime(10, true)
+                    .addYear(Year.CLASSIC, Year.SENIOR)
+                    .setRanking(RaceRanking.GI)
+                    .setField(MOONEE_VALLEY)
+                    .setSurface(Surface.TURF)
+                    .setLength(2040)
+                    ::create
+    );
+
+    /** 贝尔蒙特锦标（美，贝尔蒙特） */
+    public static final ResourceKey<Race> BELMONT_STAKES = simpleRegister("belmont_stakes",
+            new RaceBuilder().setTime(6, false)
+                    .addYear(Year.CLASSIC)
+                    .setRanking(RaceRanking.GI)
+                    .setField(BELMONT_PARK)
+                    .setSurface(Surface.DIRT)
+                    .setLength(2400)
+                    .addAttr(2)
+                    ::create
+    );
+
+    /** 肯塔基德比（美，丘吉尔园） */
+    public static final ResourceKey<Race> KENTUCKY_DERBY = simpleRegister("kentucky_derby",
+            new RaceBuilder().setTime(5, false)
+                    .addYear(Year.CLASSIC)
+                    .setRanking(RaceRanking.GI)
+                    .setField(CHURCHILL_DOWNS)
+                    .setSurface(Surface.DIRT)
+                    .setLength(2000)
+                    .addAttr(2)
+                    ::create
+    );
+
+    /** 下坡草地短途赛（美，圣安妮塔）。现实中是左右混合的下坡草地赛道，现在先按左回跑 */
+    public static final ResourceKey<Race> DOWNHILL_TURF = simpleRegister("downhill_turf",
+            new RaceBuilder().setTime(4, false)
+                    .addYear(Year.CLASSIC, Year.SENIOR)
+                    .setRanking(RaceRanking.GIII)
+                    .setField(SANTA_ANITA)
+                    .setSurface(Surface.TURF)
+                    .setLength(1300)
+                    ::create
+    );
+
+    /** 雅克·勒马罗瓦大赛（法，多维尔）。现实中是纯直线赛道，现在先按左回跑 */
+    public static final ResourceKey<Race> PRIX_JACQUES_LE_MAROIS = simpleRegister("prix_jacques_le_marois",
+            new RaceBuilder().setTime(8, true)
+                    .addYear(Year.CLASSIC, Year.SENIOR)
+                    .setRanking(RaceRanking.GI)
+                    .setField(DEAUVILLE)
+                    .setSurface(Surface.TURF)
+                    .setLength(1600)
+                    ::create
+    );
+
+    /** 嘉登大赛（法，隆尚） */
+    public static final ResourceKey<Race> PRIX_DU_CADRAN = simpleRegister("prix_du_cadran",
+            new RaceBuilder().setTime(10, false)
+                    .addYear(Year.SENIOR)
+                    .setRanking(RaceRanking.GI)
+                    .setField(LONGCHAMP)
+                    .setSurface(Surface.TURF)
+                    .setLength(4000)
+                    .addAttr(0, 1)
+                    ::create
+    );
+
+    /** 戴安娜大赛（法，尚蒂伊） */
+    public static final ResourceKey<Race> PRIX_DE_DIANE = simpleRegister("prix_de_diane",
+            new RaceBuilder().setTime(6, true)
+                    .addYear(Year.CLASSIC)
+                    .setRanking(RaceRanking.GI)
+                    .setField(CHANTILLY)
+                    .setSurface(Surface.TURF)
+                    .setLength(2100)
+                    ::create
+    );
+
+    /** 凯旋门大赛（法，隆尚） */
+    public static final ResourceKey<Race> PRIX_DE_L_ARC_DE_TRIOMPHE = simpleRegister("prix_de_l_arc_de_triomphe",
+            new RaceBuilder().setTime(10, false)
+                    .addYear(Year.CLASSIC, Year.SENIOR)
+                    .setRanking(RaceRanking.GI)
+                    .setField(LONGCHAMP)
+                    .setSurface(Surface.TURF)
+                    .setLength(2400)
+                    .addAttr(0, 2, 4)
+                    ::create
+    );
+
     // Debut
 
     public static final ResourceKey<Race> MAKE_DEBUT = simpleRegister("make_debut",

@@ -1,32 +1,52 @@
 {
-    "name": "实跑比赛会与赛场指南",
+    "name": "Live Race Meetings & Racecourse Guide",
     "icon": "umapyoi:race_phone",
     "category": "umapyoi:racing",
     "sortnum": 3,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "在终端的比赛会分页放入比赛券，按「创建比赛」或「创建并参赛」，一座专属的赛马场就会向全服开放。$(p)不论你在哪里，按 $(#0a0)$(k:key.umapyoi.race_join)$() 都能打开窗口，报名参赛或去观战。"
+            "text": "Place a Race Ticket into the terminal's Race Meeting tab and click \"Hold race\" or \"Hold & run\" to open a dedicated racecourse to the whole server.$(p)Wherever you are, press $(#0a0)$(k:key.umapyoi.race_join)$() to open the window to enter or watch."
         },
         {
             "type": "patchouli:text",
-            "text": "进场时，背包、盔甲、饰品、药水效果和经验都会$(l)保管$()在场外，只留马娘之魂，并复制一份当前的服装穿进场；离开时原样归还。$(p)场内不会饥饿、不会受伤，三年育成的时间也会暂停。"
+            "text": "When entering, your inventory, armor, Curios, potion effects, and XP are $(l)held safely$() outside—only your Umamusume Soul stays, along with a copy of your current outfit; everything is returned intact when you leave."
         },
         {
             "type": "patchouli:text",
-            "text": "开赛前，参赛者和电脑对手会在看台后方的$(l)围场$()散步、坐长椅热身；观众可以登上两层看台看内场的大屏幕，还能从看台中间的通道走地下通道，去$(l)对面直道的观赛台$()看冲刺。$(p)在围场里和观战时不能使用技能。"
+            "text": "Inside, you cannot get hungry or take damage, and career time pauses."
         },
         {
             "type": "patchouli:text",
-            "text": "入场后快捷栏会多出几件借用的道具，丢不掉：$(li)$(l)第 1 格·手机$()：拿在手上时右下显示小地图；右键打开出赛表、预想印、每位马娘的属性与技能，还能下注。$(li)$(l)第 2 格·望远镜$()：在看台上看清赛道。"
+            "text": "Before the race starts, runners and computer rivals walk and warm up on benches in the $(l)paddock$() behind the stands; spectators can climb the two-tier stands to watch the infield big screen, or take the center underground passage to the $(l)backstretch viewing deck$() to watch the sprint."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)第 8 格·快进时钟$()：单人游戏或管理员可用，直接跳到入闸，不用干等。$(li)$(l)第 9 格·离场门$()：随时回去（报名截止后要蹲下再用，视同弃权）。$(p)参赛者入闸时道具会收起，公布成绩后发还。"
+            "text": "Skills cannot be used in the paddock or while spectating."
         },
         {
             "type": "patchouli:text",
-            "text": "比赛会开放后，顶部的状态牌会一直显示倒数：$(li)开赛前两分钟报名截止，没到场的算弃权；$(li)开赛前一分钟停止下注；$(li)参赛者被叫去入闸，进闸时补满行动力。$(p)冲线后公布成绩，名次越好奖励越多，用邮件寄出。开赛前取消或没人入闸时，比赛券会退还。"
+            "text": "Upon entering, several loaned items are placed in your hotbar and cannot be dropped:$(li)$(l)Slot 1 · Race Phone$(): shows a minimap in the bottom-right when held; right-click for Entries, forecast marks, each Umamusume's stats and skills, and betting."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Slot 2 · Spyglass$(): see the track clearly from the stands.$(li)$(l:others/pony_camera)Camera$(/l): whichever Pony Camera you brought in, you are loaned a matching copy."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Slot 8 · \"Skip to the stalls\" clock$(): usable in singleplayer or by operators to jump straight to loading the stalls without waiting.$(li)$(l)Slot 9 · Exit Door$(): return anytime (after entries close, sneak and use it to withdraw)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Runners' loaned items are stowed while entering the stalls and returned once results are announced."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Once a race meeting opens, the top status board counts down continuously:$(li)Entries close two minutes before start; no-shows count as withdrawn;$(li)Betting closes one minute before start;$(li)Runners are called to the stalls, and action points (AP) refill upon loading."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Results are announced after crossing the finish; higher places earn better rewards sent by mail. If canceled before start or nobody loads in, the Race Ticket is refunded."
         }
     ]
 }

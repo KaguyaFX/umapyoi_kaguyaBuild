@@ -48,6 +48,13 @@ public class RunnerEntity extends LivingEntity {
     private static final EntityDataAccessor<Boolean> SEATED = SynchedEntityData.defineId(RunnerEntity.class, EntityDataSerializers.BOOLEAN);
     /** How far she has turned her head from where she faces, in degrees. */
     private static final EntityDataAccessor<Float> LOOK = SynchedEntityData.defineId(RunnerEntity.class, EntityDataSerializers.FLOAT);
+    /**
+     * Strolling round the paddock at a steady pace, told only now and then: her speed is in progress, not blocks
+     * (side by side, the outer one keeps up on the curves), and the game time when she was told, so a client
+     * carries her on from there exactly instead of pulling her back to where she was.
+     */
+    private static final EntityDataAccessor<Boolean> STROLLING = SynchedEntityData.defineId(RunnerEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Long> TOLD_AT = SynchedEntityData.defineId(RunnerEntity.class, EntityDataSerializers.LONG);
     /** Seated, she is this much lower, so that she sits on a bench's seat (half a block up). */
     private static final double SEAT_DROP = -0.25;
     /** Her stall's number in the race being held; 0 for none. */
@@ -97,6 +104,8 @@ public class RunnerEntity extends LivingEntity {
         builder.define(FACING, Float.NaN);
         builder.define(SEATED, false);
         builder.define(LOOK, 0F);
+        builder.define(STROLLING, false);
+        builder.define(TOLD_AT, 0L);
     }
 
     // ---- told by the race (server)
@@ -162,6 +171,13 @@ public class RunnerEntity extends LivingEntity {
         show(progress, offset, 0);
     }
 
+    /** Walks round the paddock at a steady pace: where she is now, going on by itself until told again. */
+    void stroll(double progress, double offset, double speed) {
+        entityData.set(STROLLING, true);
+        entityData.set(TOLD_AT, level().getGameTime());
+        show(progress, offset, speed);
+    }
+
     /** Turns her head this far from where she faces. */
     void look(float degrees) {
         entityData.set(LOOK, degrees);
@@ -224,12 +240,15 @@ public class RunnerEntity extends LivingEntity {
         double perTick = entityData.get(SPEED) / 20.0;
         double offset = entityData.get(OFFSET);
         double progress = entityData.get(PROGRESS);
-        progress += perTick * LEAD_TICKS * track.along(progress, offset);
+        boolean strolling = entityData.get(STROLLING);
+        // A stroller was told a while ago: carried on to now from then.
+        double ahead = LEAD_TICKS + (strolling ? Math.max(0, level().getGameTime() - entityData.get(TOLD_AT)) : 0);
+        progress += perTick * ahead * (strolling ? 1 : track.along(progress, offset));
         if (Double.isNaN(shownProgress) || Math.abs(progress - shownProgress) > SNAP) {
             shownProgress = progress;
             shownOffset = offset;
         } else {
-            shownProgress += perTick * track.along(shownProgress, shownOffset);
+            shownProgress += perTick * (strolling ? 1 : track.along(shownProgress, shownOffset));
             shownProgress += (progress - shownProgress) * CATCH_UP;
             shownOffset += (offset - shownOffset) * CATCH_UP;
         }

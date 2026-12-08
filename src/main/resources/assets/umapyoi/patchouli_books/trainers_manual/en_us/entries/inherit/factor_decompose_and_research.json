@@ -1,16 +1,24 @@
 {
-    "name": "因子拆解与因子研究",
+    "name": "Factor Decomposition & Research",
     "icon": "umapyoi:factor_research_table",
     "category": "umapyoi:inherit",
     "sortnum": 2,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "只有一两条好词条的「马娘的意志」，可以放进「因子拆解台」，拆解成多枚$(l)「因子碎片」$()（固有技能的绿因子拆不出来；词条太多时会随机挑出一部分）。$(p)注意：只要从右侧取走任意一枚碎片，原本的马娘的意志就会被消耗掉。"
+            "text": "Put an \"Umamusume Spirit\" with only one or two good entries in a \"Factor Decomposition Table\" to split it into multiple $(l)\"Factor Shards\"$() (the unique skill's green factor can't be extracted; with too many entries, a random subset is picked)."
         },
         {
             "type": "patchouli:text",
-            "text": "收集到的因子碎片，可以在「因子研究台」使用：$(br)$(li)$(#0a0)碎片 + 碎片$()：放入两枚同种同级的碎片，直接合成为$(l)高一星级$()的碎片（不同级则保留较高级；灰白色因子碎片还能把多条不同词条并到一起）。$(br)$(li)$(#0a0)意志 + 碎片$()：左放马娘的意志、右放因子碎片，把心仪的高星碎片直接$(l)注入并融合$()进意志里，亲手打磨出一枚完美的梦中情马种马！"
+            "text": "Note: the moment you take any shard from the right side, the original Umamusume Spirit is consumed."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Use collected Factor Shards at a \"Factor Research Table\":$(br)$(li)$(#0a0)Shard + Shard$(): Put two shards of the same type and level to combine them directly into one $(l)a star higher$() (different levels keep the higher; gray-white Factor Shards can also merge multiple different entries into one)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(#0a0)Spirit + Shard$(): Place an Umamusume Spirit on the left and a Factor Shard on the right to $(l)inject and fuse$() your desired high-star shard directly into the Spirit, crafting a perfect dream-Uma legacy parent by hand!"
         },
         {
             "type": "patchouli:crafting",

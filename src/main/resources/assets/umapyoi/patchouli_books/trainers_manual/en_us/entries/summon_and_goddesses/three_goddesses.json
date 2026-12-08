@@ -1,26 +1,38 @@
 {
-    "name": "三女神像：激活与继承",
+    "name": "Three Goddesses Statue: Activation & Inheritance",
     "icon": "umapyoi:three_goddess",
     "category": "umapyoi:summon_and_goddesses",
     "sortnum": 4,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "“三女神”是最初的三位马娘，掌管马娘的神明。她们赐予马娘灵魂、力量以及知识，为马娘指明方向……$(p)对于训练员而言，三女神像最大的意义是激活褪色的马娘之魂。同时，“因子继承”的场合也是三女神像，与激活马娘之魂同时进行。"
+            "text": "The \"Three Goddesses\" are the first three Umamusume, the deities who govern Umamusume. They grant Umamusume souls, power, and knowledge, and guide their path..."
         },
         {
             "type": "patchouli:text",
-            "text": "把「褪色的马娘之魂」放进上方的格子，约 10 秒后便会重新焕发光芒。$(p)如果下方两格放着$(l)两位不同马娘的「马娘的意志」$()（也不能与这枚魂相同），激活的同时就会进行$(l:inherit/uma_will_and_inheritance)因子继承$(/l)。两份意志不会被用掉，可以一再使用。"
+            "text": "For trainers, the greatest purpose of the Three Goddesses Statue is activating Faded Umamusume Souls. It is also the place for \"Factor Inheritance,\" which happens alongside activating an Umamusume Soul."
         },
         {
             "type": "patchouli:text",
-            "text": "每枚在三女神像激活的魂，都会得到自己的先天印记：$(li)2 个随机的$(l:training_and_career/traits)马娘特质$(/l)$(li)1 个随机的负面性格（只在三年自主育成中生效）$(li)2 种喜欢与 1 种讨厌的$(l:being_umamusume/foods_and_drinks)食物$(/l)$(p)刚激活的魂还$(#f00)不能佩戴$()，要先带去训练终端选好育成路线。"
+            "text": "Place a Faded Umamusume Soul in the top slot, and after about 10 seconds it will shine anew."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "If the two lower slots hold $(l)Umamusume Spirits from two different Umamusume$() (neither matching this soul), $(l:inherit/uma_will_and_inheritance)Factor Inheritance$(/l) occurs during activation. Neither spirit is consumed, so you can reuse them again and again."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Every soul activated at the Three Goddesses Statue receives its own innate imprints:$(li)2 random $(l:training_and_career/traits)Uma traits$(/l)$(li)1 random negative personality (only active during a career)$(li)2 liked and 1 disliked $(l:being_umamusume/foods_and_drinks)foods$(/l)"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "A newly activated soul $(#f00)cannot be worn$() yet—take it to a training terminal first to choose a training route."
         },
         {
             "type": "patchouli:crafting",
             "recipe": "umapyoi:three_goddess",
-            "text": "神像的界面还有第二页，可以向三女神供奉，祈求$(l:summon_and_goddesses/blessings)三女神的祝福$(/l)。",
-            "title": "三女神真的来过吗？如来！"
+            "text": "The statue UI also has a second page to make offerings and pray for $(l:summon_and_goddesses/blessings)Three Goddesses' Blessings$(/l).",
+            "title": "Did the Three Goddesses really come? In spirit!"
         }
     ]
 }

@@ -365,7 +365,8 @@ public final class RaceMeeting {
         });
         boolean trial = custom != null && custom.trial();
         int runners = custom != null ? custom.runners()
-                : race.difficulty().major().map(RaceDifficulty.Major::runners).filter(n -> n > 0).orElse(UmapyoiConfig.RACE_MEETING_RUNNERS.get());
+                : race.difficulty().major().map(RaceDifficulty.Major::runners).filter(n -> n > 0)
+                        .orElse(race.difficulty().runners() > 0 ? race.difficulty().runners() : UmapyoiConfig.RACE_MEETING_RUNNERS.get());
         runners = Mth.clamp(runners, trial ? 1 : 2, RaceSession.stalls(track));
         // A time trial has every stall ready: players who come when it's full take a spare one.
         int made = trial ? RaceSession.stalls(track) : runners;

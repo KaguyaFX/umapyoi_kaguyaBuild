@@ -534,25 +534,28 @@ public class Race {
 
         /** Grades stronger than usual for its grade, in a race meeting: the famous races. */
         public RaceBuilder setStrength(int grades) {
-            this.difficulty = new RaceDifficulty(grades, this.difficulty.major());
+            this.difficulty = new RaceDifficulty(grades, this.difficulty.major(), this.difficulty.runners());
             return this;
         }
 
         /** What every computer runner in this Major Match gets on top (those that suit the length). */
         public RaceBuilder setMajorSkills(List<ResourceLocation> skills) {
-            this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withSkills(skills)));
+            this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withSkills(skills)), this.difficulty.runners());
             return this;
         }
 
         /** {@code runners} computer runners carry one of {@code skills} on top; the rest may draw one in their ordinary roll. */
         public RaceBuilder setMajorRare(List<ResourceLocation> skills, int runners) {
-            this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withRare(skills, runners)));
+            this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withRare(skills, runners)), this.difficulty.runners());
             return this;
         }
 
-        /** How many run in this Major Match, players included. */
+        /** How many run in this race, players included: a Major Match's own number, or an ordinary race's (call it
+         *  after {@link #setMajor} for a Major Match). */
         public RaceBuilder setRunners(int runners) {
-            this.difficulty = new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withRunners(runners)));
+            this.difficulty = this.difficulty.isMajor()
+                    ? new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withRunners(runners)))
+                    : new RaceDifficulty(this.difficulty.strength(), this.difficulty.major(), runners);
             return this;
         }
 

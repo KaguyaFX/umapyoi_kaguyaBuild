@@ -1,25 +1,37 @@
 {
-    "name": "自主训练终端与育成流程",
+    "name": "Self-Training Terminal & Career Flow",
     "icon": "umapyoi:self_training_terminal",
     "category": "umapyoi:training_and_career",
     "sortnum": 3,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "「自主训练终端」是开启三年自主育成的唯一入口。将「未决定」的魂放入中央、左侧摆好最多 6 张支援卡，主界面就会实时算出育成结束时的$(l)保底评级$()，换卡片时会即时更新，可以用来比较不同的卡组。"
+            "text": "The Self-Training Terminal is the only entry point to start a career."
         },
         {
             "type": "patchouli:text",
-            "text": "点开「性格」页，能看到三女神已定好的马娘特质、食物喜好和随机负面性格，别忘了从中$(l)自选 1 个正面性格$()（注意：玻璃心与开朗、懒散与踏实互相冲突）。$(p)接着到「基础提供技能」页，还能从末脚、深呼吸、营养补给、草地行者、登山家、开掘技巧里$(#0a0)免费挑 1 个开局技能$()！"
+            "text": "Put an \"Undecided\" soul in the center and up to 6 support cards on the left; the main screen calculates your $(l)guaranteed minimum rank$() at the end of the career in real time, updating as you swap cards so you can compare decks."
         },
         {
             "type": "patchouli:text",
-            "text": "按下「开始」后，终端会扣除与自动育成完全相同的支援卡耐久（撑得住的卡留在槽里，撑不住的会碎裂），清零体质，并正式进入「生涯中」。$(p)生涯从$(l)新手级 6 月前开始，到资深级 12 月后结束$()，共 62 回合，默认约 $(l)45 分钟$()。时间$(#0a0)只在穿戴该魂时流动$()，脱下魂或进入比赛世界都会自动暂停。"
+            "text": "Open the \"Traits\" tab to view the Uma traits, food preferences, and random negative personality assigned by the Three Goddesses, and remember to $(l)pick 1 positive personality$() (note: Fragile conflicts with Cheerful, and Lazy conflicts with Steady)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Next, open the \"Basic skills on offer\" tab to $(#0a0)pick 1 starting skill for free$() from Homestretch Haste, Deep Breaths, Hydrate, Turf Runner, Highlander, or Mining Skills."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "After clicking \"Start,\" the terminal deducts the exact same support card durability as auto-training (cards that survive stay in their slots; those that cannot shatter), clears Physique to zero, and begins the \"In Career\" state."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The career $(l)starts in Junior Early June and ends in Senior Late December$(), lasting 62 turns—about $(l)45 minutes$() by default. Time $(#0a0)only passes while you wear the soul$(), pausing automatically if you remove it or enter the race world."
         },
         {
             "type": "patchouli:crafting",
             "recipe": "umapyoi:self_training_terminal",
-            "text": "用一台训练设施终端加上一颗青金石合成。"
+            "text": "Crafted from one Training Terminal and one Lapis Lazuli."
         }
     ]
 }

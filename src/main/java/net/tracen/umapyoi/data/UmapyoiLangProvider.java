@@ -163,12 +163,12 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
 
         addTooltip(".uma_soul.should_retire", "Couldn't continue training anymore, maybe it's time to retire.");
 
-        // Three-year career
+        // Career
         addTooltip(".career.undecided", "Training route not chosen. Put it in a Training Terminal to choose.");
-        addTooltip(".career.in_career", "Three-year career: %s");
-        addTooltip(".career.finished", "Three-year career complete. Ready to retire.");
-        addTooltip(".training.choose_route", "Press Start on the right for auto-training. For a three-year career, put it in a Self-Training Terminal.");
-        addTooltip(".training.career_soul", "A soul in or after its three-year career can't be auto-trained.");
+        addTooltip(".career.in_career", "Career: %s");
+        addTooltip(".career.finished", "Career complete. Ready to retire.");
+        addTooltip(".training.choose_route", "Press Start on the right for auto-training. For a career, put it in a Self-Training Terminal.");
+        addTooltip(".training.career_soul", "A soul in or after its career can't be auto-trained.");
         add("gui.umapyoi.training.auto_accept", "Auto-accept: %s");
         add("gui.umapyoi.training.auto_accept.tooltip", "When on, new souls put in (e.g. by a hopper) go straight to Auto Training.");
         add("umapyoi.career.calendar.header", "Only");
@@ -514,7 +514,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.meeting.bar.leaving", "closes in %s");
         add("umapyoi.call.title", "To the track");
         add("umapyoi.banner.career_start", "Your career begins");
-        add("umapyoi.banner.career_end", "Three years complete");
+        add("umapyoi.banner.career_end", "Career complete");
         add("umapyoi.notice.entered_self", "Entered, gate %s: if you leave, be back within %s");
         add("umapyoi.notice.stash", "Your things");
         add("gui.umapyoi.result_card.trial_stats", "Top speed %s b/s, %s%% stamina left");
@@ -573,7 +573,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
 
         // Self-training terminal and traits
         add("gui.umapyoi.training.start", "Start");
-        add("gui.umapyoi.training.start.tooltip", "Auto-train this soul with the cards inside. For a three-year career, use the Self-Training Terminal.");
+        add("gui.umapyoi.training.start.tooltip", "Auto-train this soul with the cards inside. For a career, use the Self-Training Terminal.");
         add("block.umapyoi.self_training_terminal", "Self-Training Terminal");
         add("container.umapyoi.self_training_terminal", "Self-Training Terminal");
         add("tooltip.umapyoi.self_training.need_undecided", "Only a soul whose training route isn't chosen yet can go here.");
@@ -585,7 +585,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("gui.umapyoi.self_training.stat", "Stat");
         add("gui.umapyoi.self_training.current", "Now (cap)");
         add("gui.umapyoi.self_training.guaranteed", "Min.");
-        add("gui.umapyoi.self_training.guaranteed.tip1", "The grade you will reach at least when the three years end.");
+        add("gui.umapyoi.self_training.guaranteed.tip1", "The grade you will reach at least when the career ends.");
         add("gui.umapyoi.self_training.guaranteed.tip2", "It changes with the cards and the soul's physique.");
         add("gui.umapyoi.self_training.guaranteed.tip3", "The more you do day to day, the higher you end up.");
         add("gui.umapyoi.self_training.need_positive", "Choose a positive trait first.");
@@ -703,9 +703,9 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("effect.umapyoi.blessing_focus", "Focus");
         add("umapyoi.blessing.focus.short", "More career growth");
         add("umapyoi.blessing.focus.flavor", "History pushes history forward, so the Umamusume of a new era may once again reach the summit of their time. That urge seems to be felt right now.");
-        add("umapyoi.blessing.focus.effect.1", "Career training points x1.05 (three-year career only)");
-        add("umapyoi.blessing.focus.effect.2", "Career training points x1.10 (three-year career only)");
-        add("umapyoi.blessing.focus.effect.3", "Career training points x1.15 (three-year career only)");
+        add("umapyoi.blessing.focus.effect.1", "Career training points x1.05 (career only)");
+        add("umapyoi.blessing.focus.effect.2", "Career training points x1.10 (career only)");
+        add("umapyoi.blessing.focus.effect.3", "Career training points x1.15 (career only)");
         add("gui.umapyoi.blessing.title", "Three Goddesses' Blessing");
         add("gui.umapyoi.blessing.held", "Blessings %s/2");
         add("gui.umapyoi.blessing.empty", "(empty)");
@@ -1049,6 +1049,15 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("race.umapyoi.field.morioka", "Morioka");
         add("race.umapyoi.field.ohi", "Ohi");
         add("race.umapyoi.field.adaptive", "Adaptive");
+        add("race.umapyoi.field.warrnambool", "Warrnambool");
+        add("race.umapyoi.field.flemington", "Flemington");
+        add("race.umapyoi.field.moonee_valley", "Moonee Valley");
+        add("race.umapyoi.field.belmont_park", "Belmont Park");
+        add("race.umapyoi.field.churchill_downs", "Churchill Downs");
+        add("race.umapyoi.field.santa_anita", "Santa Anita");
+        add("race.umapyoi.field.deauville", "Deauville");
+        add("race.umapyoi.field.longchamp", "ParisLongchamp");
+        add("race.umapyoi.field.chantilly", "Chantilly");
 
         addTooltip(".race.gainable_tags", "Race Tags: ");
 
@@ -1097,7 +1106,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
 
         add("book.umapyoi.trainers_manual.title", "Tracen Trainers' Manual");
         add("book.umapyoi.trainers_manual.subtitle", "Tracen Academy");
-        add("book.umapyoi.trainers_manual.landing_text", "This is the manual of Umapyoi mod.");
+        add("book.umapyoi.trainers_manual.landing_text", "Welcome to Umapyoi!$(p)Pray to the Three Goddesses, awaken an Umamusume Soul, become an Umamusume to complete a career, step onto a real racecourse, and pass the spirit on.");
 
         add("umapyoi.no_umasoul_equiped", "Please equip Umamusume Soul first.");
         add("umapyoi.learning.no_learning_time", "No longer able to learn more.");
@@ -1406,7 +1415,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addAdvTitle("umapyoi.auto_training", "My Phone Plays Uma Musume by Itself");
         addAdvDesc("umapyoi.auto_training", "Send a soul to auto-training");
         addAdvTitle("umapyoi.self_training", "Every Season of That Year");
-        addAdvDesc("umapyoi.self_training", "Start a three-year career");
+        addAdvDesc("umapyoi.self_training", "Start a career");
         addAdvTitle("umapyoi.inheritance", "Her Legacy, Her Thanks");
         addAdvDesc("umapyoi.inheritance", "Get a factor");
         addAdvTitle("umapyoi.transfer", "Off to Tracen?");
@@ -1440,7 +1449,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addAdvTitle("umapyoi.learn_skill", "A Handy Little Trick");
         addAdvDesc("umapyoi.learn_skill", "Learn any skill");
         addAdvTitle("umapyoi.finish_career", "We'll Meet Again... Right?");
-        addAdvDesc("umapyoi.finish_career", "Finish a three-year career");
+        addAdvDesc("umapyoi.finish_career", "Finish a career");
         addAdvTitle("umapyoi.race_terminal", "The Next Legend");
         addAdvDesc("umapyoi.race_terminal", "Get a Race Registration Terminal");
         addAdvTitle("umapyoi.race_debut", "A Nobody, For Now");
@@ -1474,6 +1483,16 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
 
         addRace(RaceRegistry.MAKE_DEBUT, "Twinkle Series Debut");
         addRace(RaceRegistry.URA_FINALS, "URA Finale");
+        addRace(RaceRegistry.JERICHO_CUP, "Jericho Cup");
+        addRace(RaceRegistry.MELBOURNE_CUP, "Melbourne Cup");
+        addRace(RaceRegistry.COX_PLATE, "Cox Plate");
+        addRace(RaceRegistry.BELMONT_STAKES, "Belmont Stakes");
+        addRace(RaceRegistry.KENTUCKY_DERBY, "Kentucky Derby");
+        addRace(RaceRegistry.DOWNHILL_TURF, "Downhill Turf");
+        addRace(RaceRegistry.PRIX_JACQUES_LE_MAROIS, "Prix Jacques Le Marois");
+        addRace(RaceRegistry.PRIX_DU_CADRAN, "Prix du Cadran");
+        addRace(RaceRegistry.PRIX_DE_DIANE, "Prix de Diane");
+        addRace(RaceRegistry.PRIX_DE_L_ARC_DE_TRIOMPHE, "Prix de l'Arc de Triomphe");
 
         addRace(RaceRegistry.HAKODATE_JUNIOR_STAKES, "Hakodate Junior Stakes");
         addRace(RaceRegistry.CHUKYO_JUNIOR_STAKES, "Chukyo Junior Stakes");
@@ -1573,7 +1592,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.AOI_STAKES, "Aoi Stakes");
         addRace(RaceRegistry.HOSU_STAKES, "Hosu Stakes");
         addRace(RaceRegistry.SHIRAYURI_STAKES, "Shirayuri Stakes");
-        addRace(RaceRegistry.NHK_MILE_CUP, "Nhk Mile Cup");
+        addRace(RaceRegistry.NHK_MILE_CUP, "NHK Mile Cup");
         addRace(RaceRegistry.KYOTO_SHIMBUN_HAI, "Kyoto Shimbun Hai");
         addRace(RaceRegistry.PRINCIPAL_STAKES, "Principal Stakes");
         addRace(RaceRegistry.SEIRYU_STAKES, "Seiryu Stakes");
@@ -1596,10 +1615,10 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.IBIS_SUMMER_DASH, "Ibis Summer Dash");
         addRace(RaceRegistry.QUEEN_STAKES, "Queen Stakes");
         addRace(RaceRegistry.MERCURY_CUP, "Mercury Cup");
-        addRace(RaceRegistry.FUKUSHIMA_TV_OPEN, "Fukushima Tv Open");
+        addRace(RaceRegistry.FUKUSHIMA_TV_OPEN, "Fukushima TV Open");
         addRace(RaceRegistry.JAPAN_DIRT_DERBY, "Japan Dirt Derby");
         addRace(RaceRegistry.RADIO_NIKKEI_SHO, "Radio Nikkei Sho");
-        addRace(RaceRegistry.CBC_SHO, "Cbc Sho");
+        addRace(RaceRegistry.CBC_SHO, "CBC Sho");
         addRace(RaceRegistry.PROCYON_STAKES, "Procyon Stakes");
         addRace(RaceRegistry.TANABATA_SHO, "Tanabata Sho");
         addRace(RaceRegistry.HAKODATE_KINEN, "Hakodate Kinen");
@@ -1611,8 +1630,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.KITAKYUSHU_KINEN, "Kitakyushu Kinen");
         addRace(RaceRegistry.KEENELAND_CUP, "Keeneland Cup");
         addRace(RaceRegistry.CLUSTER_CUP, "Cluster Cup");
-        addRace(RaceRegistry.NST_SHO, "Nst Sho");
-        addRace(RaceRegistry.BSN_SHO, "Bsn Sho");
+        addRace(RaceRegistry.NST_SHO, "NST Sho");
+        addRace(RaceRegistry.BSN_SHO, "BSN Sho");
         addRace(RaceRegistry.KOKURA_NIKKEI_OPEN, "Kokura Nikkei Open");
         addRace(RaceRegistry.TOKI_STAKES, "Toki Stakes");
         addRace(RaceRegistry.LEOPARD_STAKES, "Leopard Stakes");
@@ -1620,14 +1639,14 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.SEKIYA_KINEN, "Sekiya Kinen");
         addRace(RaceRegistry.ELM_STAKES, "Elm Stakes");
         addRace(RaceRegistry.SAPPORO_NIKKEI_STAKES, "Sapporo Nikkei Stakes");
-        addRace(RaceRegistry.UHB_SHO, "Uhb Sho");
+        addRace(RaceRegistry.UHB_SHO, "UHB Sho");
         addRace(RaceRegistry.ASO_STAKES, "Aso Stakes");
         addRace(RaceRegistry.KANETSU_STAKES, "Kanetsu Stakes");
         addRace(RaceRegistry.ST_LITE_KINEN, "St Lite Kinen");
         addRace(RaceRegistry.KOBE_SHIMBUN_HAI, "Kobe Shimbun Hai");
         addRace(RaceRegistry.SPRINTERS_STAKES, "Sprinters Stakes");
         addRace(RaceRegistry.ALL_COMERS, "All Comers");
-        addRace(RaceRegistry.SAZANKA_TV_CUP, "Sazanka Tv Cup");
+        addRace(RaceRegistry.SAZANKA_TV_CUP, "Sazanka TV Cup");
         addRace(RaceRegistry.SIRIUS_STAKES, "Sirius Stakes");
         addRace(RaceRegistry.PORT_ISLAND_STAKES, "Port Island Stakes");
         addRace(RaceRegistry.NAGATSUKI_STAKES, "Nagatsuki Stakes");
@@ -1667,10 +1686,10 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.FUKUSHIMA_MINYU_CUP, "Fukushima Minyu Cup");
         addRace(RaceRegistry.CAPITAL_STAKES, "Capital Stakes");
         addRace(RaceRegistry.AUTUMN_LEAF_STAKES, "Autumn Leaf Stakes");
-        addRace(RaceRegistry.QUEEN_ELIZABETH_II_CUP, "Queen Elizabeth Ii Cup");
-        addRace(RaceRegistry.JBC_LADIES_CLASSIC, "Jbc Ladies Classic");
-        addRace(RaceRegistry.JBC_SPRINT, "Jbc Sprint");
-        addRace(RaceRegistry.JBC_CLASSIC, "Jbc Classic");
+        addRace(RaceRegistry.QUEEN_ELIZABETH_II_CUP, "Queen Elizabeth II Cup");
+        addRace(RaceRegistry.JBC_LADIES_CLASSIC, "JBC Ladies' Classic");
+        addRace(RaceRegistry.JBC_SPRINT, "JBC Sprint");
+        addRace(RaceRegistry.JBC_CLASSIC, "JBC Classic");
         addRace(RaceRegistry.COPA_REPUBLICA_ARGENTINA, "Copa Republica Argentina");
         addRace(RaceRegistry.MIYAKO_STAKES, "Miyako Stakes");
         addRace(RaceRegistry.MUSASHINO_STAKES, "Musashino Stakes");
@@ -1695,9 +1714,9 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.DECEMBER_STAKES, "December Stakes");
         addRace(RaceRegistry.TOKAI_STAKES, "Tokai Stakes");
         addRace(RaceRegistry.AMERICAN_JOCKEY_CLUB_CUP, "American Jockey Club Cup");
-        addRace(RaceRegistry.SLIK_ROAD_STAKES, "Slik Road Stakes");
+        addRace(RaceRegistry.SLIK_ROAD_STAKES, "Silk Road Stakes");
         addRace(RaceRegistry.NEGISHI_STAKES, "Negishi Stakes");
-        addRace(RaceRegistry.TCK_JO_O_HAI, "Tck Jo O Hai");
+        addRace(RaceRegistry.TCK_JO_O_HAI, "TCK Jo-O Hai");
         addRace(RaceRegistry.SUBARU_STAKES, "Subaru Stakes");
         addRace(RaceRegistry.SHIRAFUJI_STAKES, "Shirafuji Stakes");
         addRace(RaceRegistry.NIKKEI_SHINSHUN_HAI, "Nikkei Shinshun Hai");
@@ -1707,7 +1726,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.MANYO_STAKES, "Manyo Stakes");
         addRace(RaceRegistry.YODO_TANKYORI_STAKES, "Yodo Tankyori Stakes");
         addRace(RaceRegistry.POLLUX_STAKES, "Pollux Stakes");
-        addRace(RaceRegistry.JANRUARY_STAKES, "Janruary Stakes");
+        addRace(RaceRegistry.JANRUARY_STAKES, "January Stakes");
         addRace(RaceRegistry.NEW_YEAR_STAKES, "New Year Stakes");
         addRace(RaceRegistry.CARBUNCLE_STAKES, "Carbuncle Stakes");
         addRace(RaceRegistry.FEBRUARY_STAKES, "February Stakes");
@@ -1749,7 +1768,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.TENNOZAN_STAKES, "Tennozan Stakes");
         addRace(RaceRegistry.HANSHIN_UMAMUSUME_STAKES, "Hanshin Umamusume Stakes");
         addRace(RaceRegistry.LORD_DERBY_CHALLENGE_TROPHY, "Lord Derby Challenge Trophy");
-        addRace(RaceRegistry.ANTERES_STAKES, "Anteres Stakes");
+        addRace(RaceRegistry.ANTERES_STAKES, "Antares Stakes");
         addRace(RaceRegistry.CORAL_STAKES, "Coral Stakes");
         addRace(RaceRegistry.KEIYO_STAKES, "Keiyo Stakes");
         addRace(RaceRegistry.SHUNRAI_STAKES, "Shunrai Stakes");

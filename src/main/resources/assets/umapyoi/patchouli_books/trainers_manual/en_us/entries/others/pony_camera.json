@@ -1,0 +1,29 @@
+{
+    "name": "Pony Camera",
+    "icon": "umapyoi:pony_camera",
+    "category": "umapyoi:others",
+    "sortnum": 4,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "Hold right-click to raise the camera to your eye and look through the viewfinder; release right-click to lower it."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "While looking through the viewfinder, you walk slowly as if using a Spyglass, and third-person view automatically switches to first-person."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Scroll the mouse wheel to adjust zoom:$(li)$(l)Pony Camera$(): 0.8x–6x; scrolling down one notch past 1x switches to wide-angle.$(li)$(l)Pony Telephoto Camera$(): 1x–16x.$(p)Left-click to press the shutter. Photos are saved in the same folder as F2 screenshots, without the viewfinder overlay."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Whichever camera you carry when entering a racecourse, you are lent a matching one to take photos on the grounds.$(p)It is collected when you leave, and your own camera is returned untouched."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:pony_camera",
+            "recipe2": "umapyoi:pony_telephoto_camera"
+        }
+    ]
+}

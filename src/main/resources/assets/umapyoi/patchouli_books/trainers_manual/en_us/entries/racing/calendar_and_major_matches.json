@@ -1,24 +1,44 @@
 {
-    "name": "赛程日历与 Major Match",
+    "name": "Race Calendar & Major Matches",
     "icon": "minecraft:nether_star",
     "category": "umapyoi:racing",
     "sortnum": 6,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "没出道的魂只能跑出道战，出道之后就不能再跑出道战。$(p)关于日期：$(l)只有「生涯中」的魂受生涯日历限制$()：所有年份都已经过去的比赛不能再跑；还没到的随时可以提前跑，也能重复跑（出道战不看日期）。自动育成、生涯结束和已退役的魂$(#0a0)不受日期限制$()。"
+            "text": "A soul that has not debuted can only run Debut races, and once debuted it cannot run Debut races again."
         },
         {
             "type": "patchouli:text",
-            "text": "一般比赛的电脑对手随比赛级别变强，有马纪念、日本杯、天皇赏（秋）、日本德比等名赛还会更强一些。电脑也会看时机使用技能。$(p)三冠、春秋古马三冠等比赛称号会在夺冠后记在魂上（目前只是荣誉，不加属性上限）。"
+            "text": "About dates: $(l)only \"In Career\" souls follow the career calendar$()—races whose dates have passed in all years can no longer be entered, while upcoming ones can be entered early or repeated anytime (Debut ignores dates)."
         },
         {
             "type": "patchouli:text",
-            "text": "URA 决赛与十二星座杯是最高规格的紫色 EX「Major Match」，$(#f00)必须在比赛会亲自上场$()，而且前置条件只认自己主办并赢下的场次。$(p)$(l)URA 决赛$()的距离与场地会配合主办者马娘的适性。所有电脑心情都是「绝佳」，$(#f00)属性都比主办者更强$()。"
+            "text": "Auto-trained, career-complete, and retired souls have $(#0a0)no date restrictions$()."
         },
         {
             "type": "patchouli:text",
-            "text": "赢下自己主办的 URA 决赛并退役后，就能用末影之眼制券，挑战每月一场的$(#EB4573)$(l)十二星座杯$()。$(p)星座杯的电脑$(#f00)比 URA 决赛还要强得多$()，都带着强力的技能，其中几名还带着探求心或进化技能。主办并夺冠时，有$(#EB4573)小概率$()收到稀有技能书。"
+            "text": "Computer rivals in regular races scale up with race tier, and famous races such as Arima Kinen, Japan Cup, Tenno Sho Autumn, and the Japanese Derby are slightly stronger. Computer runners also time their skills."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Race titles such as Triple Crown and Senior Spring/Autumn Triple Crown are recorded on the soul when won (purely honorary for now, with no stat-cap bonus)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The URA Finale and Twelve Zodiac Cups are the top purple EX \"Major Matches.\" $(#f00)You must run them yourself in a race meeting$(), and prerequisites only count races you held and won yourself."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The $(l)URA Finale$()'s distance and surface match the host Umamusume's aptitudes. All computer rivals have \"Great\" mood and $(#f00)stronger stats than the host$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "After winning a URA Finale you held yourself and retiring, you can use an Eye of Ender to craft a ticket and challenge the monthly $(#EB4573)$(l)Twelve Zodiac Cups$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Zodiac Cup computer rivals are $(#f00)far stronger than in the URA Finale$(), carry strong skills, and several have Inquisitive Mind or evolved skills. When you hold and win one, you $(#EB4573)sometimes$() receive a rare Skill Book."
         }
     ]
 }

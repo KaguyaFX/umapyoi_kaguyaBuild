@@ -1,42 +1,50 @@
 {
-    "name": "快捷键与界面总览",
+    "name": "Keybinds & HUD Overview",
     "icon": "minecraft:compass",
     "category": "umapyoi:prologue",
     "sortnum": 2,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "本模组的快捷键如下：$(li)$(#0a0)$(k:key.umapyoi.use_skill)$()：释放当前选中的技能$(li)$(#0a0)$(k:key.umapyoi.select_former_skill)$() / $(#0a0)$(k:key.umapyoi.select_latter_skill)$()：切换上一个 / 下一个技能$(li)$(#0a0)$(k:key.umapyoi.career_events)$()：展开或收起三年育成的念头列表"
+            "text": "This mod's keybinds are:$(li)$(#0a0)$(k:key.umapyoi.use_skill)$(): Use the currently selected skill$(li)$(#0a0)$(k:key.umapyoi.select_former_skill)$() / $(#0a0)$(k:key.umapyoi.select_latter_skill)$(): Switch to the previous / next skill$(li)$(#0a0)$(k:key.umapyoi.career_events)$(): Expand or collapse the career whim list"
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(#0a0)$(k:key.umapyoi.race_join)$()：比赛会开放时，随时打开参赛 / 观战窗口$(li)$(#0a0)$(k:key.umapyoi.configure)$()：调整 HUD 的显示位置$(p)所有快捷键都可以在原版的按键设置里更改。"
+            "text": "$(li)$(#0a0)$(k:key.umapyoi.race_join)$(): Open the enter / watch window anytime a race meeting is open$(li)$(#0a0)$(k:key.umapyoi.configure)$(): Adjust the HUD display position$(p)All keybinds can be changed in vanilla Key Binds settings."
         },
         {
             "type": "patchouli:text",
-            "text": "当你使用马娘之魂成功变成马娘之后，默认情况下在HUD的右下角会显示该马娘当前的心情和所选中的技能。$(br2)HUD右侧有一个蓝条代表着当前马娘之魂的行动力，若行动力已经完全恢复则默认不会显示该蓝条。"
+            "text": "After using an Umamusume Soul to become an Umamusume, its current mood and selected skill appear in the bottom-right of the HUD by default.$(br2)A blue bar on the right side of the HUD shows the current Umamusume Soul's action points (AP), and is hidden by default when fully restored."
         },
         {
             "type": "patchouli:image",
             "images": [
                 "umapyoi:textures/book_images/hud_info.png"
             ],
-            "text": "在HUD的右下角会显示该马娘当前的心情和所选中的技能。"
+            "text": "The Umamusume's current mood and selected skill show in the bottom-right of the HUD."
         },
         {
             "type": "patchouli:text",
-            "text": "正在进行$(l:training_and_career/self_training)三年自主育成$(/l)时，左上角会出现生涯日历，显示当前的半月和剩余回合。$(p)日历的横幅上亮起$(#f00)红色感叹号$()，说明有新的念头或事件，按 $(k:key.umapyoi.career_events) 查看。"
+            "text": "During a $(l:training_and_career/self_training)career$(/l), a career calendar appears in the top-left, showing the current half-month and remaining turns.$(p)A $(#f00)red exclamation mark$() lit up on the calendar banner means new whims or events are waiting; press $(k:key.umapyoi.career_events) to view them."
         },
         {
             "type": "patchouli:image",
             "images": [
                 "umapyoi:textures/book_images/calendar.png"
             ],
-            "text": "左：有还没看过的念头或事件。右：在比赛世界里，生涯暂停。"
+            "text": "Left: unread whims or events. Right: career paused while in the race world."
         },
         {
             "type": "patchouli:text",
-            "text": "进入比赛世界后，生涯日历会挂上黄色的暂停标志。$(p)比赛中，画面左侧是体力条、旁边的金色蓄脚条和速度；顶部是比赛会的状态牌，消息卡片从右上角滑入；技能生效时，右下的技能框会燃起对应稀有度的火焰。$(p)觉得挡视野，按 $(k:key.umapyoi.configure) 调整位置。"
+            "text": "Upon entering the race world, a yellow pause mark appears on the career calendar."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "During a race, the left side of the screen shows the stamina bar, the gold saving-up bar beside it, and speed; the top shows the race meeting status board, and message cards slide in from the top-right; when a skill is active, the bottom-right skill box burns with flames matching its rarity."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "If anything blocks your view, press $(k:key.umapyoi.configure) to adjust positions."
         }
     ]
 }

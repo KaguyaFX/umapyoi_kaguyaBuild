@@ -1,31 +1,51 @@
 {
-    "name": "出闸、配速与体力管理",
+    "name": "Gate Starts, Pacing & Stamina",
     "icon": "minecraft:feather",
     "category": "umapyoi:racing",
     "sortnum": 4,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "站进闸门后$(l)没有倒计时$()。显示「各马入闸完毕」后，闸门会在几秒内的某个时刻打开。$(p)$(#f00)新手常犯的两个错误$()：$(br)1. 入闸后乱按方向键算「躁动」（提示牌的灯会变黄、变红），动多了就会$(#f00)出迟$()。$(br)2. $(l)一直按着 W 没有用$()，要等闸门打开再按。力量越高，出闸越快。"
+            "text": "There is $(l)no countdown$() once you step into the gate. After \"All in the stalls\" appears, the gates open at a random moment within a few seconds."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(#f00)Two common beginner mistakes$():$(br)1. Pressing movement keys inside the stall counts as fidgeting (the indicator lamps turn yellow, then red); too much causes a $(#f00)\"late out\"$() (late start)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "2. $(l)Holding W constantly does not work$()—wait for the gates to open before pressing it. Higher Power gives a faster break."
         },
         {
             "type": "patchouli:image",
             "images": [
                 "umapyoi:textures/book_images/gate_lamps.png"
             ],
-            "text": "从上到下：一切正常；动了一次；最后警告；出迟。"
+            "text": "Top to bottom: all clear; moved once; final warning; late out."
         },
         {
             "type": "patchouli:text",
-            "text": "比赛里用原版的移动键奔跑，但有真实的加速与惯性：$(li)$(l)走路 = 巡航$()：比全力慢一些，$(#0a0)不消耗体力$()。$(li)$(l)疾跑 = 全力$()：随力量加速到最高速度，消耗体力；松开按键会滑行一小段再停。$(li)$(#f00)$(l)别跳着跑！$()每跳一次都要消耗不少体力。$(li)急转换道会掉速（提示「急换道」），尽量提前慢慢变道。"
+            "text": "You run with vanilla movement keys, but with realistic acceleration and inertia:$(li)$(l)Walk = Cruising$(): slightly slower than full speed and $(#0a0)uses no stamina$().$(li)$(l)Sprint = Full speed$(): accelerates to top speed based on Power and drains stamina; releasing keys lets you coast briefly before stopping."
         },
         {
             "type": "patchouli:text",
-            "text": "左侧体力条上有一道 $(#FFAE1F)掉速刻度$()（约在三分之一处，毅力越高越低）：跌破后速度会$(#f00)马上掉下来$()，而且越跑越慢（毅力越高，掉得越少）。$(p)体力跑光就会$(#f00)$(l)力竭$()：速度大降、不能跳、不回行动力。$(p)中盘疾跑较省体力但提速有限，终盘疾跑最快也最费体力，记得给终盘留够。"
+            "text": "$(li)$(#f00)$(l)Do not jump-sprint!$() Every jump costs a lot of stamina.$(li)Sharp lane changes slow you down (\"Swerving\")—change lanes gradually ahead of time."
         },
         {
             "type": "patchouli:text",
-            "text": "赛前用手机或终端看清条件：$(l)距离适性$()影响速度，$(l)场地适性$()影响加速。$(p)下雨和雷雨会让加速变慢、体力消耗变快，雨越大越明显。雨天更要留好体力。"
+            "text": "The left stamina bar has a $(#FFAE1F)low line$() mark (around one-third up; lower with higher Guts): dropping below it makes your speed $(#f00)fall right away$() and keep slowing as you run (higher Guts reduces the drop)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Running out of stamina makes you $(#f00)$(l)\"Exhausted\"$(): speed plunges, jumping is disabled, and action points (AP) stop recovering.$(p)Sprinting in the Middle leg saves stamina with a modest speed gain; sprinting in the Final leg is fastest but drains the most, so save enough for it."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Check race conditions beforehand with the Race Phone or terminal: $(l)distance aptitude$() affects speed, and $(l)surface aptitude$() affects acceleration."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Rain and thunderstorm slow acceleration and increase stamina drain—the heavier the rain, the stronger the effect. Save extra stamina in wet weather."
         }
     ]
 }

@@ -25,6 +25,8 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 final class RaceParade {
     /** How fast the runners walk round the paddock, blocks a second. */
     private static final double PADDOCK_WALK = 1.0;
+    /** Ticks between telling clients where the walkers are: they carry them on by themselves in between. */
+    private static final int TELL_EVERY = 60;
     /** Ticks between a runner's looks, on average. */
     private static final int LOOK_EVERY = 100;
 
@@ -70,15 +72,15 @@ final class RaceParade {
                 walker.setCustomNameVisible(true);
                 walker.gate(runner.lane() + 1);
                 if (role.walking())
-                    walker.show(progress, role.offset(), PADDOCK_WALK);
+                    walker.stroll(progress, role.offset(), PADDOCK_WALK);
                 else {
                     TrackGeometry.Spot spot = ring.locate(role.spot().x(), role.spot().z());
                     walker.still(spot.progress(), spot.offset(), role.spot().yaw(), role.spot().seat());
                 }
                 level.addFreshEntity(walker);
                 walkers.put(runner.lane(), walker);
-            } else if (role.walking() && age % 20 == 0) {
-                walker.show(progress, role.offset(), PADDOCK_WALK);
+            } else if (role.walking() && age % TELL_EVERY == 0) {
+                walker.stroll(progress, role.offset(), PADDOCK_WALK);
             }
             // Now and then she looks somewhere else, or back ahead.
             if (level.getRandom().nextInt(LOOK_EVERY) == 0) {

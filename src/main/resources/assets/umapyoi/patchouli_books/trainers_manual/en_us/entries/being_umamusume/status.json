@@ -1,28 +1,40 @@
 {
-    "name": "五维与额外属性",
+    "name": "Five Stats & Extra Stats",
     "icon": "umapyoi:speed_high_item",
     "category": "umapyoi:being_umamusume",
     "sortnum": 1,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "马娘之魂有五种基础的属性，还有一些其他相关联的额外属性和“技能”。$(p)五种基础属性分别是：$(#57C3F9)速度$()、$(#FE6C55)耐力$()、$(#FFAE1F)力量$()、$(#FF8AAF)毅力$()和$(#23E0A7)智力$()。$(p)基础属性是衡量马娘能力高低的主要指标，如何进一步提高基础属性是训练员的一大重要课题。"
+            "text": "An Umamusume Soul has five base stats, along with several related extra stats and \"skills.\"$(p)The five base stats are $(#57C3F9)Speed$(), $(#FE6C55)Stamina$(), $(#FFAE1F)Power$(), $(#FF8AAF)Guts$(), and $(#23E0A7)Wisdom$()."
         },
         {
             "type": "patchouli:text",
-            "text": "$(#57C3F9)速度$()主要控制移动的速度；$(#FE6C55)耐力$()主要控制生命值的上限与饥饿的速度；$(#FFAE1F)力量$()主要控制攻击所造成的伤害；$(#FF8AAF)毅力$()则会带来额外的护甲值；$(#23E0A7)智力$()则影响技能的学习与行动力的上限。"
+            "text": "Base stats are the main measure of an Umamusume's ability, and raising them further is a key task for every trainer."
         },
         {
             "type": "patchouli:text",
-            "text": "有的时候，不同的马娘在相同的基础属性水平下拥有不同的效果。$(p)这是因为每一个马娘在不同属性方面有不同加成，与她们原本所擅长的领域有关。"
+            "text": "$(#57C3F9)Speed$() mainly controls movement speed; $(#FE6C55)Stamina$() mainly controls max health and hunger drain; $(#FFAE1F)Power$() mainly controls attack damage; $(#FF8AAF)Guts$() grants extra armor; and $(#23E0A7)Wisdom$() affects skill learning and max action points (AP)."
         },
         {
             "type": "patchouli:text",
-            "text": "在赛马场上，五种属性同样决定实力：$(#57C3F9)速度$()决定最高速度，$(#FE6C55)耐力$()决定体力条长度，$(#FFAE1F)力量$()决定加速度与出闸，$(#FF8AAF)毅力$()让掉速线更低、体力用尽时还剩更多速度，也让抢位和追比更强，$(#23E0A7)智力$()决定行动力回复的快慢。$(p)属性评级从 G- 到 MAX，超过 SS+ 之后效果增长会放缓。"
+            "text": "Sometimes different Umamusume show different results even at the same base stat levels.$(p)This is because each Umamusume has different bonuses for each stat, reflecting what they originally excelled at."
         },
         {
             "type": "patchouli:text",
-            "text": "除了五种基础属性，还有四项额外属性，只能靠$(l:inherit/uma_will_and_inheritance)因子继承$(/l)或部分支援卡提高：$(li)$(l)体质$()：可以自动训练的次数，也决定三年育成保底奖励的计算。$(li)$(l)悟性$()：可以阅读训练书的次数。$(li)$(l)记忆力$()：技能格的数量。$(li)$(l)行动力$()：使用技能消耗的资源。"
+            "text": "At the racecourse, the five stats also decide performance: $(#57C3F9)Speed$() sets top speed, $(#FE6C55)Stamina$() sets stamina bar length, $(#FFAE1F)Power$() sets acceleration and gate break, $(#FF8AAF)Guts$() lowers the low line, keeps more speed when out of stamina, and boosts position fights and duels, and $(#23E0A7)Wisdom$() sets action points (AP) recovery speed."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Stat grades range from G- to MAX, with gains scaling more slowly past SS+."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Besides the five base stats, there are four extra stats that can only be raised through $(l:inherit/uma_will_and_inheritance)Factor Inheritance$(/l) or certain support cards:$(li)$(l)Physique$(): Number of auto-training sessions, and also shapes the career guaranteed minimum reward."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Talent$(): Number of training books that can be read.$(li)$(l)Memory$(): Number of skill slots.$(li)$(l)Action Points (AP)$(): The resource spent to use skills."
         }
     ]
 }

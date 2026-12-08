@@ -1,43 +1,63 @@
 {
-    "name": "心情与专属状态",
+    "name": "Mood & Exclusive Status Effects",
     "icon": "umapyoi:textures/book_images/motivations_icon.png",
     "category": "umapyoi:being_umamusume",
     "sortnum": 3,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "虽然马娘之魂在外表看起来只是一块结晶体，但是变为马娘之后你可以感受到其内在的心灵。$(br)在这其中最能直接感受到的是马娘之魂的“心情”。$(p)马娘之魂的心情状态会直接反映在使用者身上，不仅是情绪会随之一起高涨或低沉，而且还会直接影响力量的发挥。所以保持高涨的心情是很重要的一件事。"
+            "text": "Although an Umamusume Soul looks like a mere crystal on the outside, once you become an Umamusume you can sense the heart within it.$(br)What you feel most directly is the Umamusume Soul's \"mood.\""
         },
         {
             "type": "patchouli:text",
-            "text": "心情有五个阶段：$(#EB4573)绝佳$()、$(#EE7C40)良好$()、$(#F18E0F)普通$()、$(#1968B3)不佳$()、$(#6A4497)极差$()，状态按上文顺序逐级递减。$(p)通常而言受伤是导致心情降低的主要原因，食用一些味道古怪的食物也有可能导致心情降低。$(p)想要恢复心情最快也是最常用的方式便是食用美味的食物，例如蜂蜜特饮之类的可口饮料或者纸杯蛋糕之类的甜品。"
+            "text": "Its mood reflects directly onto the wearer: not only do your spirits rise or sink with it, it also directly affects how much power you can draw out. Keeping mood high is therefore very important."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Mood has five levels: $(#EB4573)Great$(), $(#EE7C40)Good$(), $(#F18E0F)Normal$(), $(#1968B3)Bad$(), and $(#6A4497)Awful$(), descending in that order.$(p)Usually, taking damage is the main cause of mood drops, and eating strange-tasting foods can also lower mood."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The fastest and most common way to restore mood is eating delicious foods, such as tasty drinks like Hachimi Drink or sweets like Plain Cupcakes."
         },
         {
             "type": "patchouli:image",
             "images": [
                 "umapyoi:textures/book_images/motivations.png"
             ],
-            "text": "心情有五个阶段：$(#EB4573)绝佳$()、$(#EE7C40)良好$()、$(#F18E0F)普通$()、$(#1968B3)不佳$()、$(#6A4497)极差$()。"
+            "text": "Mood has five levels: $(#EB4573)Great$(), $(#EE7C40)Good$(), $(#F18E0F)Normal$(), $(#1968B3)Bad$(), and $(#6A4497)Awful$()."
         },
         {
             "type": "patchouli:text",
-            "text": "心情会放大或削弱属性：心情越好，属性发挥得越好；在赛场上影响比较小。"
+            "text": "Mood amplifies or weakens stats: the better the mood, the stronger your stats perform; the effect is smaller at the racecourse."
         },
         {
             "type": "patchouli:text",
-            "text": "心情已经是绝佳时再提升，或者遇到三年育成的新年事件，就会进入$(#EB4573)超绝好调$()：所有属性等效提高 1 级，所有技能的行动力消耗$(l)减半$()。"
+            "text": "Raising mood again while already at Great, or triggering a career New Year event, grants $(#EB4573)Hyper Mood$(): all stats effectively increase by 1 grade, and action points (AP) cost for all skills is $(l)halved$()."
         },
         {
             "type": "patchouli:text",
-            "text": "如果心情已经变得极差，继续降低心情就有导致“焦躁”的可能性。$(p)焦躁会使人失去冷静思考的能力而无法自然恢复行动力。可以通过喝点牛奶或者使用“冷静”技能来让自己失去焦躁的状态。$(p)顺便一提，焦躁不会影响其他恢复行动力的方式，例如饮用“活力”系列饮料。"
+            "text": "If mood is already Awful, further mood drops can trigger \"Panicking.\"$(p)Panicking clouds calm thought and stops action points (AP) from regenerating naturally. You can clear Panicking by drinking milk or using the \"Serene\" skill."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)时常熬夜$()：连续三天不睡觉就会犯困，每秒都有机会让心情下降，好好睡一觉就能恢复。$(li)$(l)代谢缓慢$()：喝究极蜂蜜特饮或吃甜纸杯蛋糕，有极小概率发胖：暂时失去速度加成，但血量和护甲略有提高。"
+            "text": "By the way, Panicking does not affect other ways of restoring AP, such as drinking \"Vital\" series drinks."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)恐慌$()：由怕某种生物、怕火、幽闭恐惧等马娘特质引起。诱因还在时会一直持续，魂的加成会$(#f00)变弱$()（不会比没戴魂更差），心情也可能下降。$(p)$(#f00)所有马娘专属状态（包括超绝好调、焦躁、熬夜、代谢缓慢、恐慌）和三女神的祝福，在$(l)脱下马娘之魂$()时都会立刻清除。$()"
+            "text": "$(li)$(l)Night Owl$(): Going three consecutive days without sleep makes you drowsy, with a chance to lose mood every second; getting a good night's sleep cures it."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Slow Metabolism$(): Drinking Hachimi Extreme or eating a Sweet Cupcake rarely causes weight gain: you temporarily lose your Speed bonus, while max health and armor increase slightly."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Fright$(): Triggered by Uma traits such as \"Afraid of [Mob],\" Afraid of Fire, or Claustrophobic. It persists while the trigger remains, making the soul's bonuses $(#f00)weaker$() (never worse than wearing no soul), and mood may also drop."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(#f00)All Umamusume-exclusive status effects (Hyper Mood, Panicking, Night Owl, Slow Metabolism, and Fright) and Three Goddesses' Blessings are cleared immediately when you $(l)take off the Umamusume Soul$().$()"
         }
     ]
 }

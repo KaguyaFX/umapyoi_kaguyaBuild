@@ -1,40 +1,64 @@
 {
-    "name": "马娘的意志与因子继承",
+    "name": "Umamusume Spirit & Factor Inheritance",
     "icon": "umapyoi:uma_factor_item",
     "category": "umapyoi:inherit",
     "sortnum": 1,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "马娘的意志是本格化的副产物，这些蓝色的结晶寄宿着原来马娘之魂对未来的期盼。$(p)马娘的意志内除了原有的名字之外，还有着一些“因子”。“因子”是能够被继承下来的能力，也是即将被传承下去的精神所在。"
+            "text": "An Umamusume Spirit is a byproduct of graduation (full awakening); these blue crystals hold the original Umamusume Soul's hopes for the future."
         },
         {
             "type": "patchouli:text",
-            "text": "每一个马娘的意志都必定会有一个主属性因子、一个额外属性因子和一个固有技能因子，记录的时候分别使用蓝色字体、粉红色字体和绿色字体表示。$(p)其他因子有可能会根据技能的数量、评分的高低和其他有待进一步考究的方面有关，这些因子使用灰白色字体表示。"
+            "text": "Besides its original name, an Umamusume Spirit also contains several \"factors.\" \"Factors\" are abilities that can be inherited and the spirit about to be passed down."
         },
         {
             "type": "patchouli:text",
-            "text": "额外属性因子和灰白色因子在因子继承中有概率不会被完全继承。$(p)部分因子有可能完全没有被继承到，所以因子继承本身是存在一定幸运因素的。$(p)实际来看，能完整继承所有因子的马娘之魂并不多见。"
+            "text": "Every Umamusume Spirit always has one main stat factor, one extra stat factor, and one unique skill factor, recorded in blue, pink, and green text respectively."
         },
         {
             "type": "patchouli:text",
-            "text": "总体而言，评分越高的马娘所留下的意志越强。意志的强弱表现在因子的数量和因子的等级。越强的意志拥有更多数量、更高等级的因子。"
+            "text": "Other factors may depend on the number of skills, the ranking, and other aspects yet to be studied further; these factors are shown in gray-white text."
         },
         {
             "type": "patchouli:text",
-            "text": "根据村民的传说：马娘曾在三女神像之下听到了三女神的指引，看见了一对身影奔向远方闪耀着的光芒。$(p)实际来说，三女神像在为马娘之魂赐福的同时，也在使马娘的意志得到继承。所以说，三女神像是“因子继承”的场所。"
+            "text": "Extra stat factors and gray-white factors have a chance of not being fully inherited during Factor Inheritance."
         },
         {
             "type": "patchouli:text",
-            "text": "要进行因子继承，首先需要准备两个不同马娘的意志。$(p)只有一个意志、两个意志所对应的马娘冲突或者待继承的马娘之魂和意志冲突都会导致无法进行因子继承。$(p)无法进行因子继承也会直接导致赐福无法进行。"
+            "text": "Some factors may not be inherited at all, so Factor Inheritance itself involves a degree of luck.$(p)In practice, it is uncommon for an Umamusume Soul to inherit every factor in full."
         },
         {
             "type": "patchouli:text",
-            "text": "因子继承是有概率的。等级越高的因子更有可能被有效继承、因子数量越多可以被有效继承的可能性也越大。$(p)因子继承可以突破原有马娘之魂能力的上限，让马娘之魂的能力达到一个全新的高度。这是训练过程所很难实现的。所以有经验的训练员同时看重训练和继承。"
+            "text": "Overall, the higher an Umamusume's ranking, the stronger the Spirit left behind. A Spirit's strength shows in the number and level of its factors: a stronger Spirit has more factors at higher levels."
         },
         {
             "type": "patchouli:text",
-            "text": "继承时两份意志$(#0a0)不会被用掉$()，好的意志可以一再使用。$(p)进化技能和部分特级技能不能继承。"
+            "text": "According to villager legend, an Umamusume once heard the Three Goddesses' guidance beneath the Three Goddesses Statue and saw a pair of figures running toward a shining light in the distance."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "In practice, while the Three Goddesses Statue blesses an Umamusume Soul, it also passes down Umamusume Spirits. That is why the Three Goddesses Statue is the place for \"Factor Inheritance.\""
+        },
+        {
+            "type": "patchouli:text",
+            "text": "To perform Factor Inheritance, you must first prepare Umamusume Spirits from two different Umamusume."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Having only one Spirit, a conflict between the two Spirits' Umamusume, or a conflict between the receiving Umamusume Soul and either Spirit blocks Factor Inheritance.$(p)Being unable to perform Factor Inheritance also directly prevents the blessing from taking place."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Factor Inheritance is probabilistic. Higher-level factors are more likely to be inherited effectively, and having more factors also increases the chance of effective inheritance."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Factor Inheritance can break past an Umamusume Soul's original ability limits, raising its capabilities to a whole new level—something hard to achieve through training alone. That is why experienced trainers value both training and inheritance."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Neither Spirit is $(#0a0)consumed$() during inheritance, so good Spirits can be reused again and again.$(p)Evolved skills and certain Special skills cannot be inherited."
         }
     ]
 }

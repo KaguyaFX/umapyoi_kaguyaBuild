@@ -1,16 +1,24 @@
 {
-    "name": "EX 自定义比赛券",
+    "name": "EX Custom Race Tickets",
     "icon": "umapyoi:race_ticket",
     "category": "umapyoi:racing",
     "sortnum": 1,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "想练出闸、试试新学的技能，或者和朋友私下比一场？在「比赛自选登记台」点左侧的页签，切到$(l)「自定比赛」$()页。$(p)只要一张$(#0a0)出道赛券$()（不需要其他材料），就能做出一张紫色的 EX 自定比赛券，而且会记住你上次的设定。"
+            "text": "Want to practice gate starts, test new skills, or race friends privately? Click the tab on the left of the Race Selection Lectern to switch to the $(l)\"Custom race\"$() page."
         },
         {
             "type": "patchouli:text",
-            "text": "可以设定比赛类型（正赛或计时赛）、人数、电脑的强度和心情、天气、赛马场、场地和距离。$(p)自定比赛$(l)不看出道、身份和日历$()，没有奖品，也不留战绩；可以下注玩，但赛后本金全数退还。"
+            "text": "With just one $(#0a0)Debut Race Ticket$() (no other materials required), you can craft a purple EX Custom Race Ticket, and it remembers your last settings."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "You can configure the race type (Race or Time trial), runner count, computer strength and mood, weather, racecourse, surface, and distance."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "A Custom Race $(l)ignores debut status, soul status, and the calendar$(), gives no prizes, and leaves no race record; betting is allowed for fun, and all stakes are refunded afterward."
         }
     ]
 }

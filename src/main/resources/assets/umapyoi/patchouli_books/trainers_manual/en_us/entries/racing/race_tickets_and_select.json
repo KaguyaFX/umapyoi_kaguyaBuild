@@ -1,20 +1,24 @@
 {
-    "name": "比赛券与比赛自选登记台",
+    "name": "Race Tickets & Race Selection Lectern",
     "icon": "umapyoi:race_ticket",
     "category": "umapyoi:racing",
     "sortnum": 0,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "不论是在终端跑快速比赛，还是举办实跑的比赛会，都需要一张对应比赛的「比赛券」。$(p)最基础的$(l)出道赛券$()可以直接合成；地牢、神殿、沉船乃至末地城的宝箱里，也能找到各级的比赛券。想跑指定的某一场比赛，就要用「比赛自选登记台」。"
+            "text": "Whether running a quick race at a terminal or holding a live race meeting, you need a matching Race Ticket."
         },
         {
             "type": "patchouli:text",
-            "text": "在比赛自选登记台放入一张$(l)出道赛券$()和对应的材料，就能从 312 场正式比赛中任选一场制券：$(li)Pre-OP：铜锭$(li)OP：铁锭$(li)GIII：金锭$(li)GII：绿宝石"
+            "text": "The basic $(l)Debut Race Ticket$() can be crafted directly; Race Tickets of all tiers can also be found in chests inside Dungeons, Temples, Shipwrecks, and even End Cities. To run a specific race, use a Race Selection Lectern."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)GI 与 URA 决赛（EX）：钻石$(li)十二星座杯（EX）：末影之眼$(p)点左侧的页签可以切换到「$(l:racing/custom_races)自定比赛$(/l)」页，不用材料就能定制一场比赛。"
+            "text": "Place a $(l)Debut Race Ticket$() and the matching material into a Race Selection Lectern to make a ticket for any of the 312 official races:$(li)Pre-OP: Copper Ingot$(li)OP: Iron Ingot$(li)GIII: Gold Ingot$(li)GII: Emerald"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)GI & URA Finale (EX): Diamond$(li)Twelve Zodiac Cups (EX): Eye of Ender$(p)Click the tab on the left to switch to the \"$(l:racing/custom_races)Custom race$(/l)\" page and customize a race with no extra materials."
         },
         {
             "type": "patchouli:crafting",

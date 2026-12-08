@@ -28,6 +28,18 @@ public class RaceFieldRegistry {
     public static final ResourceKey<RaceField> MORIOKA = registerLeftHanded("morioka"); //盛岡
     public static final ResourceKey<RaceField> OHI = simpleRegister("ohi"); //大井
 
+    // Overseas (0.1.4). For now their races run on the same course as the Japanese ones; left-handed or not is all
+    // that is set. Their distance sets stay empty, so adaptive races (URA Finals...) never pick them.
+    public static final ResourceKey<RaceField> WARRNAMBOOL = registerLeftHanded("warrnambool"); //瓦南布尔（澳）
+    public static final ResourceKey<RaceField> FLEMINGTON = registerLeftHanded("flemington"); //弗莱明顿（澳）
+    public static final ResourceKey<RaceField> MOONEE_VALLEY = registerLeftHanded("moonee_valley"); //满利谷（澳）
+    public static final ResourceKey<RaceField> BELMONT_PARK = registerLeftHanded("belmont_park"); //贝尔蒙特（美）
+    public static final ResourceKey<RaceField> CHURCHILL_DOWNS = registerLeftHanded("churchill_downs"); //丘吉尔园（美）
+    public static final ResourceKey<RaceField> SANTA_ANITA = registerLeftHanded("santa_anita"); //圣安妮塔（美）
+    public static final ResourceKey<RaceField> DEAUVILLE = registerLeftHanded("deauville"); //多维尔（法）
+    public static final ResourceKey<RaceField> LONGCHAMP = simpleRegister("longchamp"); //隆尚（法）
+    public static final ResourceKey<RaceField> CHANTILLY = simpleRegister("chantilly"); //尚蒂伊（法）
+
     private static HashMap<ResourceKey<RaceField>, Function<ResourceLocation, RaceField>> forDataGenMap;
 
     public static ResourceKey<RaceField> simpleRegister(String name) {

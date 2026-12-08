@@ -1,16 +1,24 @@
 {
-    "name": "技能进化与异样萝卜宝石",
+    "name": "Skill Evolution & Strange Carats",
     "icon": "umapyoi:strange_jewel",
     "category": "umapyoi:skills_and_evolution",
     "sortnum": 2,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "每完成一次$(l:training_and_career/self_training)自主育成$(/l)，毕业时都会得到一颗「异样的萝卜宝石」。$(p)在技能学习台右侧放入还没退役的魂、左下放入这颗宝石，右侧列表里$(#FF8AAF)可以进化的技能$()会亮起来。选中它看看效果，智力达标就按「进化」，$(#0a0)不用普通萝卜宝石$()。"
+            "text": "Each time you finish a $(l:training_and_career/self_training)career$(/l), you receive one \"Strange Carat\" upon completion."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(#FF8AAF)$(l)独占力 → 镇魂曲$()：让身边的对手减速、更耗体力，正在巡航的对手还会被打乱节奏。$(li)$(#FF8AAF)$(l)起死回生 → 三位一体$()：回复体力并加速，这期间体力不到一半也不会掉速。$(li)$(#FF8AAF)$(l)决死之心 → 决心$()：终盘爆发出极快的速度，代价是飞快地消耗体力。$(li)$(#FF8AAF)$(l)登山家 → 我还没输！$()：不论名次都能蓄脚，落在后面时冲得更快。"
+            "text": "Put an unretired soul on the right of the Skill Learning Table and this gem in the lower-left; $(#FF8AAF)evolvable skills$() in the right list light up. Pick one to view its effect; with enough Wisdom, press \"Evolve\"—$(#0a0)no regular Carats needed$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(#FF8AAF)$(l)Dominator → Requiem$(): Slows nearby rivals and increases their stamina drain, disrupting cruising rivals' rhythm.$(li)$(#FF8AAF)$(l)From the Brink → Trinitas$(): Restores stamina and boosts speed, preventing speed loss below half stamina while active."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(#FF8AAF)$(l)Prepared to Die → Determination$(): Unleashes extreme speed in the final leg at the cost of rapid stamina drain.$(li)$(#FF8AAF)$(l)Mountaintop → I Haven't Lost Yet!$(): Allows saving up regardless of placement and surges faster when behind."
         }
     ]
 }

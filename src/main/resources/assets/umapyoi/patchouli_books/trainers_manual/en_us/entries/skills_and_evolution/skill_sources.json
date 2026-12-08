@@ -1,16 +1,24 @@
 {
-    "name": "技能来源",
+    "name": "Skill Sources",
     "icon": "umapyoi:skill_book",
     "category": "umapyoi:skills_and_evolution",
     "sortnum": 3,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "技能书和技能可以从这些地方得到：$(li)地牢、神殿、沉船、要塞图书馆等地的宝箱；$(li)村庄里 2～5 级的$(l:others/villagers_and_loot)训练员$(/l)，用萝卜宝石购买；$(li)支援卡训练，或三年育成中每回合的技能判定（不看智力）；$(li)因子继承，或开始三年育成时免费 6 选 1。"
+            "text": "Skill Books and skills can be obtained from these sources:$(li)Chests in dungeons, temples, shipwrecks, stronghold libraries, and similar structures (evolved skill books never appear);$(li)Level 2–5 $(l:others/villagers_and_loot)Trainers$(/l) in villages, bought with Carats;"
         },
         {
             "type": "patchouli:text",
-            "text": "有几种最强的技能不能继承，训练员也不卖，只能去$(l:racing/calendar_and_major_matches)十二星座杯$(/l)。$(p)当你$(l)主办$()一场星座杯并亲自赢下时，有$(#EB4573)小概率$()通过邮件得到一本技能书：$(#EB4573)大概率$()会是一些非常独特的神秘技能，否则是上级技能书之一。"
+            "text": "$(li)Support card training, or per-turn skill checks during a career (ignoring Wisdom);$(li)Factor Inheritance, or picking 1 of 6 free skills when starting a career."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Several of the strongest skills cannot be inherited and are not sold by Trainers—they come only from the $(l:racing/calendar_and_major_matches)Twelve Zodiac Cups$(/l)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "When you $(l)hold$() a Zodiac Cup and win it yourself, you $(#EB4573)sometimes$() receive a Skill Book by mail: it is $(#EB4573)likely$() one of several truly distinctive, mysterious skills, or else one of the upper Skill Books."
         }
     ]
 }

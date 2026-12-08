@@ -6,7 +6,7 @@
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "本模组的快捷键如下：$(li)$(#0a0)$(k:key.umapyoi.use_skill)$()：释放当前选中的技能$(li)$(#0a0)$(k:key.umapyoi.select_former_skill)$() / $(#0a0)$(k:key.umapyoi.select_latter_skill)$()：切换上一个 / 下一个技能$(li)$(#0a0)$(k:key.umapyoi.career_events)$()：展开或收起三年育成的念头列表"
+            "text": "本模组的快捷键如下：$(li)$(#0a0)$(k:key.umapyoi.use_skill)$()：释放当前选中的技能$(li)$(#0a0)$(k:key.umapyoi.select_former_skill)$() / $(#0a0)$(k:key.umapyoi.select_latter_skill)$()：切换上一个 / 下一个技能$(li)$(#0a0)$(k:key.umapyoi.career_events)$()：展开或收起自主育成的念头列表"
         },
         {
             "type": "patchouli:text",
@@ -25,7 +25,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "正在进行$(l:training_and_career/self_training)三年自主育成$(/l)时，左上角会出现生涯日历，显示当前的半月和剩余回合。$(p)日历的横幅上亮起$(#f00)红色感叹号$()，说明有新的念头或事件，按 $(k:key.umapyoi.career_events) 查看。"
+            "text": "正在进行$(l:training_and_career/self_training)自主育成$(/l)时，左上角会出现生涯日历，显示当前的半月和剩余回合。$(p)日历的横幅上亮起$(#f00)红色感叹号$()，说明有新的念头或事件，按 $(k:key.umapyoi.career_events) 查看。"
         },
         {
             "type": "patchouli:image",

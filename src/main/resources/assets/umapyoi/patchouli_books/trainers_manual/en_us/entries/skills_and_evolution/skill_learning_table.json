@@ -1,25 +1,33 @@
 {
-    "name": "技能学习台",
+    "name": "Skill Learning Table",
     "icon": "umapyoi:skill_learning_table",
     "category": "umapyoi:skills_and_evolution",
     "sortnum": 1,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "在技能学习台右侧放入$(l)还没退役$()的马娘之魂，就能看到这枚魂学会的技能和技能格。$(p)左上方是学习区：放入技能书和萝卜宝石，智力达到要求后按「学习」，就一定能学会。"
+            "text": "Place an $(l)unretired$() Umamusume Soul on the right side of the Skill Learning Table to view the skills it has learned and its skill slots."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)一般 / 特级技能书：$(#0a0)3 颗萝卜宝石$()，占用 1 个新的技能格。$(li)$(#FFAE1F)上级技能书$()：要先学会对应的下级技能，只要 $(#0a0)2 颗萝卜宝石$()，学会后$(l)取代下级技能$()，不多占技能格。"
+            "text": "The upper-left is the learning area: place a Skill Book and Carats, and once Wisdom meets the requirement, press \"Learn\" to learn it for sure."
         },
         {
             "type": "patchouli:text",
-            "text": "「冷静」现在是「钢之意志」的下级技能。已经学会上级或进化版本的技能，就不能再学它的下级技能。$(p)技能格满了不能学新技能，但仍然可以把下级技能升级成上级。$(#f00)已退役的魂$()不能学习，进化技能的书也不能直接学。"
+            "text": "$(li)Normal / Special Skill Books: $(#0a0)3 Carats$(), taking up 1 new skill slot.$(li)$(#FFAE1F)Upper Skill Books$(): require learning the corresponding lower skill first and cost only $(#0a0)2 Carats$(); once learned, they $(l)replace the lower skill$() without taking an extra skill slot."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "\"Serene\" is now the lower skill of \"Iron Will,\" and \"Highlander\" is the lower skill of \"Mountaintop.\" Once an upper or evolved version of a skill is learned, its lower skill can no longer be learned."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "You cannot learn new skills when skill slots are full, but you can still upgrade a lower skill to its upper version. $(#f00)Retired souls$() cannot learn skills, and evolved skill books cannot be learned directly either."
         },
         {
             "type": "patchouli:crafting",
             "recipe": "umapyoi:skill_learning_table",
-            "text": "技能书的话自己去箱子里找找看，或者问问路边的训练员。"
+            "text": "For Skill Books, check chests yourself, or ask a Trainer by the road."
         }
     ]
 }

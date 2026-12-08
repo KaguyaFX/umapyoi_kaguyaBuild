@@ -1,0 +1,16 @@
+{
+  "attribute_correction": [
+    2
+  ],
+  "field": "umapyoi:churchill_downs",
+  "id": "umapyoi:kentucky_derby",
+  "length": 2000,
+  "ranking": "gi",
+  "reference_level": 35,
+  "surface": "dirt",
+  "tags": [],
+  "time": 9,
+  "year": [
+    "classic"
+  ]
+}
