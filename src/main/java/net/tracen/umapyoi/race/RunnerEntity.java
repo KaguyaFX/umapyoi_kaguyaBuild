@@ -113,12 +113,7 @@ public class RunnerEntity extends LivingEntity {
     void place(ItemStack soul, TrackGeometry track, BlockPos origin) {
         this.track = track;
         this.origin = origin;
-        CompoundTag course = new CompoundTag();
-        course.putDouble("straight", track.straight());
-        course.putDouble("radius", track.radius());
-        course.putDouble("width", track.width());
-        course.putDouble("finish", track.finish());
-        course.putBoolean("mirrored", track.mirrored());
+        CompoundTag course = CourseShape.of(track).save();
         course.putLong("origin", origin.asLong());
         entityData.set(SOUL, soul.copy());
         entityData.set(COURSE, course);
@@ -224,9 +219,9 @@ public class RunnerEntity extends LivingEntity {
         super.onSyncedDataUpdated(key);
         if (COURSE.equals(key) && level().isClientSide()) {
             CompoundTag course = entityData.get(COURSE);
-            if (course.contains("straight")) {
-                track = new TrackGeometry(course.getDouble("straight"), course.getDouble("radius"), course.getDouble("width"),
-                        course.getDouble("finish"), course.getBoolean("mirrored"));
+            TrackGeometry shape = CourseShape.load(course).track();
+            if (shape != null) {
+                track = shape;
                 origin = BlockPos.of(course.getLong("origin"));
             }
         }
@@ -262,9 +257,8 @@ public class RunnerEntity extends LivingEntity {
 
     /** Two runners side by side don't fit into each other: pushes the player off to the side, softly. */
     private void shoulder(Player player) {
-        TrackGeometry.Spot spot = track.locate(player.getX() - origin.getX(), player.getZ() - origin.getZ());
-        double lap = track.lap();
-        double gap = track.wrap(spot.progress() - shownProgress + lap / 2) - lap / 2;
+        TrackGeometry.Spot spot = track.locate(player.getX() - origin.getX(), player.getZ() - origin.getZ(), shownProgress);
+        double gap = track.step(shownProgress, spot.progress());
         double across = spot.offset() - shownOffset;
         if (Math.abs(gap) >= BESIDE || Math.abs(across) >= SHOULDER)
             return;

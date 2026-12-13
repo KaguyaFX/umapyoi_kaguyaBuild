@@ -3,11 +3,7 @@ package net.tracen.umapyoi.race.track;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
+import javax.annotation.Nullable;
 
 /**
  * The paddock behind the grandstand, where the runners spend the time before the race and people look
@@ -17,11 +13,12 @@ import net.minecraft.util.Mth;
  * the back.
  * <p>
  * Places are in the course's own coordinates (origin = the infield's middle), like everything else;
- * the spots where runners sit or stand are relative to the ring's middle.
+ * the spots where runners sit or stand are relative to the ring's middle. It stands behind the stand's middle
+ * ({@link Facilities}). Free of Minecraft, as the course preview outside the game draws it too.
  */
 public final class TrackPaddock {
     /** The walking ring, as a course: its straights, the radius of its reference line, its width. */
-    private static final TrackGeometry RING = new TrackGeometry(30, 8, 3, 0, false);
+    private static final OvalTrack RING = new OvalTrack(30, 8, 3, 0, false);
     /** Offsets from the ring's reference line: the rail, the apron, and the three steps up to the outer edge. */
     private static final double RAIL = 2, APRON = 3, STEPS = 5, EDGE = 8;
     /** Blocks between the stand's back and the paddock's outer edge. */
@@ -81,7 +78,7 @@ public final class TrackPaddock {
     }
 
     /** The walking ring, centred on {@link #centre}. */
-    public static TrackGeometry ring() {
+    public static OvalTrack ring() {
         return RING;
     }
 
@@ -94,42 +91,42 @@ public final class TrackPaddock {
     }
 
     /** The ring's middle, in the course's coordinates (x, z), on a block corner. */
-    public static TrackGeometry.Point centre(TrackGeometry track) {
-        CourseLayout layout = new CourseLayout(track, BlockPos.ZERO);
-        double x = layout.standMinX() + layout.standLength() / 2;
-        double z = Math.floor(standBack(track) + WAY + RING.radius() + EDGE);
+    public static TrackGeometry.Point centre(Facilities facilities) {
+        double x = facilities.standMinX() + facilities.standLength() / 2;
+        double z = Math.floor(facilities.standBack() + WAY + RING.radius() + EDGE);
         return new TrackGeometry.Point(x, z, 0);
     }
 
-    /** The ring's middle as a block position, the origin runners in the paddock are placed from. */
-    public static BlockPos ringOrigin(TrackGeometry track, BlockPos origin) {
-        TrackGeometry.Point c = centre(track);
-        return origin.offset((int) c.x(), 0, (int) c.z());
+    /** The ring's middle as a block (x, z), the origin runners in the paddock are placed from. */
+    public static int[] ringBlock(Facilities facilities) {
+        TrackGeometry.Point c = centre(facilities);
+        return new int[] { (int) c.x(), (int) c.z() };
     }
 
     /** The middle of the way from the stand's middle tunnel. */
-    private static double wayX(TrackGeometry track) {
-        CourseLayout layout = new CourseLayout(track, BlockPos.ZERO);
-        return layout.standMinX() + layout.standLength() / 2 + 0.5;
-    }
-
-    /** The far side of the stand. */
-    private static double standBack(TrackGeometry track) {
-        CourseLayout layout = new CourseLayout(track, BlockPos.ZERO);
-        return track.radius() + layout.standStart() + Grandstand.DEPTH;
+    private static double wayX(Facilities facilities) {
+        return facilities.standMinX() + facilities.standLength() / 2 + 0.5;
     }
 
     /** How far south the paddock reaches. */
-    static double farEdge(TrackGeometry track) {
-        return centre(track).z() + RING.radius() + EDGE;
+    public static double farEdge(Facilities facilities) {
+        return centre(facilities).z() + RING.radius() + EDGE;
+    }
+
+    /** The area the paddock takes (not the way to it): min X, max X, min Z, max Z (the maxima exclusive). */
+    public static int[] area(Facilities facilities) {
+        TrackGeometry.Point c = centre(facilities);
+        double halfX = RING.halfLengthX(EDGE), halfZ = RING.halfLengthZ(EDGE);
+        return new int[] { (int) Math.floor(c.x() - halfX), (int) Math.ceil(c.x() + halfX), (int) Math.floor(c.z() - halfZ),
+                (int) Math.ceil(c.z() + halfZ) };
     }
 
     /** What's at a column. */
-    public static Part part(TrackGeometry track, double x, double z) {
-        TrackGeometry.Point c = centre(track);
+    public static Part part(Facilities facilities, double x, double z) {
+        TrackGeometry.Point c = centre(facilities);
         double dx = x - c.x(), dz = z - c.z();
         double o = RING.locate(dx, dz).offset();
-        boolean gap = Math.abs(x - wayX(track)) <= HALF_GAP && dz < 0;
+        boolean gap = Math.abs(x - wayX(facilities)) <= HALF_GAP && dz < 0;
         if (o < RING.inner())
             return Part.LAWN;
         if (o < RAIL)
@@ -140,32 +137,31 @@ public final class TrackPaddock {
             return Part.APRON;
         if (o < EDGE)
             return gap ? Part.WAY : o < STEPS + 1 ? Part.STEP_1 : o < STEPS + 2 ? Part.STEP_2 : Part.STEP_3;
-        if (gap && z >= standBack(track))
+        if (gap && z >= facilities.standBack())
             return Part.WAY;
         return Part.NONE;
     }
 
     /** Whether a place is the walking ring or its lawn: for runners only. */
-    public static boolean inRing(TrackGeometry track, double x, double z) {
-        Part part = part(track, x, z);
+    public static boolean inRing(Facilities facilities, double x, double z) {
+        Part part = part(facilities, x, z);
         return part == Part.LAWN || part == Part.PATH;
     }
 
-    /** The way a bench's seat at this column faces (its stairs' facing), or null if there's none. */
+    /** A bench's seat at this column, or null if there's none. */
     @Nullable
-    static Direction bench(TrackGeometry track, double x, double z) {
-        TrackGeometry.Point c = centre(track);
+    static Spot bench(Facilities facilities, double x, double z) {
+        TrackGeometry.Point c = centre(facilities);
         double dx = x - c.x(), dz = z - c.z();
         for (Spot seat : SEATS)
             if (Math.abs(seat.x() - dx) < 0.5 && Math.abs(seat.z() - dz) < 0.5)
-                // A seat faced north has its back, the stairs' high side, to the south.
-                return seat.yaw() == 180 ? Direction.SOUTH : Direction.NORTH;
+                return seat;
         return null;
     }
 
     /** Whether flowers may grow here: not on the benches, the tree, or where people stand. */
-    static boolean clear(TrackGeometry track, double x, double z) {
-        TrackGeometry.Point c = centre(track);
+    static boolean clear(Facilities facilities, double x, double z) {
+        TrackGeometry.Point c = centre(facilities);
         double dx = x - c.x(), dz = z - c.z();
         if (Math.abs(dx) < 2 && Math.abs(dz) < 2)
             return false;
@@ -180,14 +176,14 @@ public final class TrackPaddock {
     }
 
     /** Where the cherry tree in the middle of the lawn grows, in the course's coordinates. */
-    static TrackGeometry.Point tree(TrackGeometry track) {
-        return centre(track);
+    static TrackGeometry.Point tree(Facilities facilities) {
+        return centre(facilities);
     }
 
     /** A place on the walking ring, {@code share} of the way round, in the course's coordinates. */
-    public static TrackGeometry.Point onRing(TrackGeometry track, double share) {
-        TrackGeometry.Point c = centre(track);
-        TrackGeometry.Point at = RING.pointAt(RING.lap() * Mth.frac(share), RING.middle());
+    public static TrackGeometry.Point onRing(Facilities facilities, double share) {
+        TrackGeometry.Point c = centre(facilities);
+        TrackGeometry.Point at = RING.pointAt(RING.lap() * (share - Math.floor(share)), RING.middle());
         return new TrackGeometry.Point(c.x() + at.x(), c.z() + at.z(), at.yaw());
     }
 }

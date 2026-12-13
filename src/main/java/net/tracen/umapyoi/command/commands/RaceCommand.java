@@ -25,7 +25,7 @@ import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.race.RacecourseData;
 import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.race.track.TrackBuilder;
-import net.tracen.umapyoi.race.track.TrackGeometry;
+import net.tracen.umapyoi.race.track.OvalTrack;
 
 /**
  * Race meetings, for everyone: /umapyoi meeting enter, watch, withdraw, leave (and hurry: skip ahead to the stalls,
@@ -66,6 +66,9 @@ public class RaceCommand {
                 .then(Commands.literal("leave").executes(ctx -> answer(ctx.getSource(), RaceMeeting.leave(ctx.getSource().getPlayerOrException()))))
                 .then(Commands.literal("hurry").executes(ctx -> answer(ctx.getSource(), RaceMeeting.hurry(ctx.getSource().getPlayerOrException())))));
         return builder.then(Commands.literal("racetrack").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("course")
+                        .then(Commands.argument("id", ResourceLocationArgument.id())
+                                .executes(ctx -> course(ctx.getSource(), ResourceLocationArgument.getId(ctx, "id")))))
                 .then(Commands.literal("rebuild")
                         .executes(ctx -> rebuild(ctx.getSource(), RaceWorld.configuredTrack()))
                         .then(Commands.argument("lap_m", DoubleArgumentType.doubleArg(400, 20000))
@@ -124,7 +127,43 @@ public class RaceCommand {
         return done ? 1 : 0;
     }
 
-    private static int rebuild(CommandSourceStack source, TrackGeometry track) {
+    /** Builds a venue's bare track (new track system, testing): time trials only for now. */
+    private static int course(CommandSourceStack source, ResourceLocation id) {
+        if (TrackBuilder.busy()) {
+            source.sendFailure(Component.translatable("umapyoi.command.racetrack.busy"));
+            return 0;
+        }
+        if (RaceWorld.busy()) {
+            source.sendFailure(Component.translatable("umapyoi.command.race.trial_busy"));
+            return 0;
+        }
+        ServerLevel race = RaceWorld.level(source.getServer());
+        if (race == null) {
+            source.sendFailure(Component.translatable("umapyoi.command.race.missing"));
+            return 0;
+        }
+        ServerPlayer player = source.getEntity() instanceof ServerPlayer p ? p : null;
+        double metersPerBlock = UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        boolean known = RaceWorld.buildCourse(race, id,
+                percent -> {
+                    if (player != null)
+                        player.displayClientMessage(Component.translatable("umapyoi.command.racetrack.progress", percent), true);
+                },
+                result -> {
+                    RacecourseData data = RacecourseData.get(race);
+                    double lap = data.course().lap();
+                    source.sendSuccess(() -> Component.translatable("umapyoi.command.racetrack.built",
+                            String.format("%.0f", lap), String.format("%.0f", lap * metersPerBlock),
+                            result.sizeX(), result.sizeZ(), result.millis()), true);
+                    if (player != null && !player.hasDisconnected() && RaceWorld.isRaceWorld(player.level()))
+                        RaceWorld.sendToCourse(player, race, data);
+                });
+        if (!known)
+            source.sendFailure(Component.translatable("umapyoi.command.racetrack.no_course", id.toString()));
+        return known ? 1 : 0;
+    }
+
+    private static int rebuild(CommandSourceStack source, OvalTrack track) {
         if (TrackBuilder.busy()) {
             source.sendFailure(Component.translatable("umapyoi.command.racetrack.busy"));
             return 0;

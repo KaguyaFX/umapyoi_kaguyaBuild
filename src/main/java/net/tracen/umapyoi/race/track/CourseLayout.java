@@ -1,36 +1,35 @@
 package net.tracen.umapyoi.race.track;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 
 /**
  * Where everything around the running surface goes, in the same local block coordinates as
- * {@link TrackGeometry} (origin = the infield's middle). Offsets are from the course's reference
+ * {@link OvalTrack} (origin = the infield's middle). Offsets are from the course's reference
  * line. The grandstand faces the home straight from the south; the pond sits in the middle of
  * the infield.
  */
-record CourseLayout(TrackGeometry track, BlockPos origin) {
-    /** The stand's front wall is this far outside the surface, beyond the rail, hedge and apron. */
-    private static final double STAND_FROM_EDGE = 9;
-    /** The stand stops this many blocks short of each end of the straight. */
-    private static final int STAND_END_GAP = 2;
+record CourseLayout(OvalTrack track, BlockPos origin) {
+    /** Where the stand, paddock, deck and screen stand on this stadium. */
+    Facilities facilities() {
+        return Facilities.of(track);
+    }
 
     /** The stand's front wall, as an offset from the reference line. */
     double standStart() {
-        return track.outer() + STAND_FROM_EDGE;
+        return track.outer() + Facilities.STAND_FROM_EDGE;
     }
 
     int standMinX() {
-        return Mth.ceil(-track.straight() / 2) + STAND_END_GAP;
+        return facilities().standMinX();
     }
 
     /** Exclusive. */
     int standMaxX() {
-        return Mth.floor(track.straight() / 2) - STAND_END_GAP;
+        return facilities().standMaxX();
     }
 
     int standLength() {
-        return Math.max(0, standMaxX() - standMinX());
+        return facilities().standLength();
     }
 
     /** South of the home straight, within the stand's length: the apron and the stand itself. */

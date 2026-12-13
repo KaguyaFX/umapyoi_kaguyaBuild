@@ -111,9 +111,11 @@ final class RaceMeetingView {
 
     void firework() {
         RacecourseData data = RacecourseData.get(meeting.level);
-        TrackGeometry track = data.track();
+        RaceGrounds grounds = RaceGrounds.of(data);
+        if (grounds == null)
+            return;
         RandomSource random = meeting.level.getRandom();
-        TrackGeometry.Point at = track.pointAt(track.homeStraightStart() + random.nextDouble() * track.straight(), track.inner() - 5 - random.nextDouble() * 6);
+        TrackGeometry.Point at = grounds.firework(random);
         FireworkExplosion.Shape[] shapes = FireworkExplosion.Shape.values();
         DyeColor[] dyes = DyeColor.values();
         FireworkExplosion explosion = new FireworkExplosion(shapes[random.nextInt(shapes.length - 1)],
@@ -132,9 +134,8 @@ final class RaceMeetingView {
         RaceMeetingPayload.Course course = RaceMeetingPayload.Course.NONE;
         if (session != null) {
             RacecourseData data = RacecourseData.get(meeting.level);
-            TrackGeometry track = session.track();
-            course = new RaceMeetingPayload.Course((float) track.straight(), (float) track.radius(), (float) track.width(),
-                    (float) track.finish(), (float) session.distance(), (float) session.layout().finalFrom(), data.origin().asLong());
+            course = new RaceMeetingPayload.Course(CourseShape.of(session.track()), (float) session.distance(),
+                    (float) session.layout().finalFrom(), data.origin().asLong());
         }
         return new RaceMeetingPayload(true, meeting.race.id(), meeting.field, meeting.applicantName, meeting.stage.ordinal(),
                 meeting.stage == Stage.RUNNING ? session.raceTicks() : meeting.left, meeting.level.getGameTime(),

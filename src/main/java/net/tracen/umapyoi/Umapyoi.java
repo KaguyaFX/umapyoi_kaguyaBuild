@@ -50,6 +50,7 @@ public class Umapyoi {
         BlockRegistry.BLOCKS.register(modEventBus);
         BlockEntityRegistry.BLOCK_ENTITIES.register(modEventBus);
         RaceEntities.ENTITY_TYPES.register(modEventBus);
+        net.tracen.umapyoi.race.terrain.RaceTerrainRegistry.CHUNK_GENERATORS.register(modEventBus);
         ItemRegistry.ITEMS.register(modEventBus);
         ContainerRegistry.CONTAINER_TYPES.register(modEventBus);
         LootFunctionRegistry.LOOT_FUNCTION_TYPES.register(modEventBus);

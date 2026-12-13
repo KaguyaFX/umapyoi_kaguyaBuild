@@ -241,14 +241,11 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.uma.no_riding", "An Umamusume doesn't ride horses");
         add("umapyoi.career.notebook_cap", "%s cap +%s");
         add("umapyoi.command.racetrack.built", "Racecourse built: one lap is %s blocks (%s m), %s × %s blocks in all, took %s ms.");
+        add("umapyoi.command.racetrack.no_course", "There is no racecourse %s.");
         add("umapyoi.command.racetrack.busy", "A racecourse is already being built.");
         add("umapyoi.command.racetrack.progress", "Building the racecourse... %s%%");
-        add("umapyoi.command.race.already_there", "You're already at the racecourse.");
         add("umapyoi.command.race.missing", "The racecourse world isn't loaded.");
         add("umapyoi.command.race.not_there", "You're not at the racecourse.");
-        add("umapyoi.command.race.preparing", "Building the racecourse; you'll be taken there when it's ready.");
-        add("umapyoi.command.race.no_course", "The racecourse isn't built yet; use /umapyoi race enter first.");
-        add("umapyoi.command.race.no_trial", "You have no time trial running.");
         add("umapyoi.command.race.trial_busy", "A time trial is already running.");
         add("umapyoi.command.race.bypass.on", "Bypass on: you fly as a spectator and may go anywhere on the course.");
         add("umapyoi.command.race.bypass.off", "Bypass off: back in adventure mode; spectators keep off the course again.");
@@ -334,6 +331,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("biome.umapyoi.racecourse", "Racecourse");
         add("umapyoi.race.direction.left", "left-handed");
         add("umapyoi.race.direction.right", "right-handed");
+        add("umapyoi.race.direction.left.short", "L"); // CustomRace adds ".short" to the key
+        add("umapyoi.race.direction.right.short", "R");
         add("umapyoi.race.ground.firm", "firm");
         add("umapyoi.race.ground.heavy", "heavy");
         add("umapyoi.race.ground.yielding", "yielding");
@@ -360,6 +359,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.race.section.home_straight", "Homestretch");
         add("umapyoi.race.speed", "%s blocks/s");
         add("entity.umapyoi.race_runner", "Runner");
+        add("entity.umapyoi.starting_stall", "Starting Stall");
         add("umapyoi.race.rank", "%s/%s");
         add("umapyoi.race.result.header", "%s m race");
         add("umapyoi.race.result.unplaced", "still running");
@@ -472,6 +472,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.ticket.result", "Horse tickets: staked %s HT, got %s HT.");
         add("umapyoi.ticket.balance", "%s has %s HT.");
         add("umapyoi.meeting.problem.busy", "A race is already being held or prepared.");
+        add("umapyoi.race.switching", "The racecourse is being changed to %s, so you have been sent back.");
         add("umapyoi.meeting.problem.adaptive", "This race's distance and surface go by the runner, so you have to run in it yourself.");
         add("umapyoi.meeting.problem.no_soul", "You have no Umamusume soul with you, so you can only watch.");
         add("umapyoi.meeting.problem.none", "There's no race right now.");
@@ -491,7 +492,6 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.meeting.action.watch", "Watch");
         add("umapyoi.meeting.description", "%s, %s, %s m");
         add("umapyoi.meeting.entered", "%s enters with %s, stall %s.");
-        add("umapyoi.meeting.entered_self", "You've entered: stall %s. You may leave, but be back within %s or you've withdrawn.");
         add("umapyoi.meeting.withdrawn", "You've withdrawn.");
         add("umapyoi.meeting.keeps_entry", "Your entry stands. Be back within %s, or you've withdrawn.");
         add("umapyoi.meeting.gave_up", "%s has given up.");
@@ -1011,8 +1011,6 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("gui.umapyoi.custom_race.category.hyper", "Hyper");
         add("gui.umapyoi.custom_race.race.short", "Race");
         add("gui.umapyoi.custom_race.trial.short", "Trial");
-        add("umapyoi.race.direction.left.short", "L");
-        add("umapyoi.race.direction.right.short", "R");
         add("tooltip.umapyoi.race.unavailable.meeting_only", "A custom race can only be run as a race meeting.");
         add("umapyoi.ticket.for_fun", "Horse tickets (custom race, not for real): staked %s HT, would have got %s HT. Your stake is back.");
 
@@ -1042,6 +1040,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("race.umapyoi.field.hanshin", "Hanshin");
         add("race.umapyoi.field.nakayama", "Nakayama");
         add("race.umapyoi.field.tokyo", "Tokyo");
+        add("race.umapyoi.field.nullum", "Nullum");
         add("race.umapyoi.field.kyoto", "Kyoto");
         add("race.umapyoi.field.fukushima", "Fukushima");
         add("race.umapyoi.field.kawasaki", "Kawasaki");

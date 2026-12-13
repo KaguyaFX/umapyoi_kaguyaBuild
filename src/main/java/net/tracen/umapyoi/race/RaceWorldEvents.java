@@ -14,6 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.events.ResumeActionPointEvent;
@@ -57,6 +58,27 @@ public final class RaceWorldEvents {
     }
 
     /**
+     * A race ended (a time trial or a meeting): a venue goes back to its usual look at the next tick the course is free
+     * ({@link RaceWorld#restore}). Not straight away: a race also ends while the server stops, and work started then
+     * would outlive it.
+     */
+    private static boolean restoreDue;
+
+    static void restoreLater() {
+        restoreDue = true;
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (!restoreDue || RaceWorld.busy())
+            return;
+        restoreDue = false;
+        ServerLevel race = RaceWorld.level(event.getServer());
+        if (race != null)
+            RaceWorld.restore(race);
+    }
+
+    /**
      * The game has a trap when it stops: a chunk that is still being loaded then may never be done, because it
      * waits for it without doing what it waits for, and saving hangs. The race world loads many at a time
      * (building, races, coming and going), so what is under way is finished first. Part of that happens on other
@@ -64,6 +86,7 @@ public final class RaceWorldEvents {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onServerStopping(ServerStoppingEvent event) {
+        restoreDue = false;
         if (!used)
             return;
         used = false;

@@ -33,23 +33,21 @@ public record RaceMeetingPayload(boolean active, ResourceLocation race, Resource
         float meters, int surface, boolean leftHanded, int weather, int runnerLevel, Course course, List<Row> rows) implements CustomPacketPayload {
 
     /**
-     * Where it's run (all zero until the course is laid out).
+     * Where it's run (empty until the course is laid out).
      *
+     * @param shape     the course as this race runs it
      * @param distance  blocks from the start to the finish
      * @param finalFrom where the final leg begins
      */
-    public record Course(float straight, float radius, float width, float finish, float distance, float finalFrom, long origin) {
-        static final Course NONE = new Course(0, 0, 0, 0, 0, 0, 0);
+    public record Course(CourseShape shape, float distance, float finalFrom, long origin) {
+        static final Course NONE = new Course(CourseShape.EMPTY, 0, 0, 0);
 
         private static Course read(FriendlyByteBuf buf) {
-            return new Course(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readLong());
+            return new Course(CourseShape.read(buf), buf.readFloat(), buf.readFloat(), buf.readLong());
         }
 
         private static void write(FriendlyByteBuf buf, Course course) {
-            buf.writeFloat(course.straight);
-            buf.writeFloat(course.radius);
-            buf.writeFloat(course.width);
-            buf.writeFloat(course.finish);
+            course.shape.write(buf);
             buf.writeFloat(course.distance);
             buf.writeFloat(course.finalFrom);
             buf.writeLong(course.origin);
@@ -167,7 +165,7 @@ public record RaceMeetingPayload(boolean active, ResourceLocation race, Resource
     /** The course, or null while it isn't laid out. */
     @Nullable
     public TrackGeometry track() {
-        return course.radius <= 0 ? null : new TrackGeometry(course.straight, course.radius, course.width, course.finish, leftHanded);
+        return course.shape.track();
     }
 
     /** The result is out. */

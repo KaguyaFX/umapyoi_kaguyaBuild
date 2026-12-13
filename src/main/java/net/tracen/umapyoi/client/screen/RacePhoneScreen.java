@@ -28,6 +28,7 @@ import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.race.RaceBetClient;
 import net.tracen.umapyoi.race.RaceBetPayload;
 import net.tracen.umapyoi.race.RaceEntities;
+import net.tracen.umapyoi.race.RaceLayout;
 import net.tracen.umapyoi.race.RaceLivePayload;
 import net.tracen.umapyoi.race.RaceMeeting;
 import net.tracen.umapyoi.race.RaceMeetingClient;
@@ -493,7 +494,7 @@ public class RacePhoneScreen extends Screen {
         double perBlock = held.meters() / held.course().distance();
         long runners = held.rows().stream().filter(row -> !row.scratched()).count();
         at = this.fact(graphics, "gui.umapyoi.phone.length", Component.literal(RaceArt.meters(held.meters())), true, bx, bw, at);
-        at = this.fact(graphics, "gui.umapyoi.phone.straight", Component.literal(RaceArt.meters(held.course().straight() * perBlock)), true, bx, bw, at);
+        at = this.fact(graphics, "gui.umapyoi.phone.straight", Component.literal(RaceArt.meters(new RaceLayout(held.track(), held.course().distance()).finalStraightLength() * perBlock)), true, bx, bw, at);
         at = this.fact(graphics, "gui.umapyoi.phone.direction", Component.translatable(held.leftHanded() ? "gui.umapyoi.phone.direction.left" : "gui.umapyoi.phone.direction.right"), false, bx, bw, at);
         at = this.fact(graphics, "gui.umapyoi.phone.surface", RaceArt.surface(held), false, bx, bw, at);
         at = this.fact(graphics, "gui.umapyoi.phone.weather", Component.translatable(held.weatherNow().key()), false, bx, bw, at);

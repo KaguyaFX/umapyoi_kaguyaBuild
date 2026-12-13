@@ -1,6 +1,5 @@
 package net.tracen.umapyoi.race.track;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  */
 final class Grandstand {
     /** Rows from the front wall to the back of the building. */
-    static final int DEPTH = 31;
+    static final int DEPTH = Facilities.STAND_DEPTH;
     /** Heights the stand uses, roof included. */
     static final int HEIGHT = 31;
 
@@ -52,9 +51,7 @@ final class Grandstand {
     private static final int UPPER_FIRST = 14, UPPER_LAST = 25;
     /** In the upper deck, every this many rows the last one is a flat landing. */
     private static final int UPPER_CYCLE = 4;
-    private static final int TUNNEL_SPACING = 36;
-    /** People come in on the 1F walkway. */
-    static final int ENTRANCE_ROW = 12;
+    private static final int TUNNEL_SPACING = Facilities.TUNNEL_SPACING;
     private static final int AISLE_SPACING = 12;
     /** The staircases: from this far past a tunnel's middle along the stand, in these two rows of the hall. */
     private static final int STAIR_FROM = 2, STAIR_ROW = 16;
@@ -267,11 +264,7 @@ final class Grandstand {
 
     /** Where the tunnels are along a stand of this length: their middles. */
     static List<Integer> tunnels(int length) {
-        List<Integer> tunnels = new ArrayList<>();
-        for (int along = 0; along < length; along++)
-            if (tunnelMiddle(along, length))
-                tunnels.add(along);
-        return tunnels;
+        return Facilities.tunnels(length);
     }
 
     /** True for blocks that join their neighbours (glass panes) and need a second pass. */

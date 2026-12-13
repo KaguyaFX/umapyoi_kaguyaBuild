@@ -268,7 +268,8 @@ final class RaceOpponent implements RaceSkills.User {
     /** Appears some way behind her stall, to walk up to it; odd numbers go first. */
     void comeUp(ServerLevel level, TrackGeometry track, BlockPos origin, double stall) {
         RandomSource random = level.getRandom();
-        walkedTo = stall - WALK_FROM - random.nextDouble() * WALK_FROM_SPREAD;
+        // From behind the stall, but on the course: a chute may end only a little behind its start.
+        walkedTo = Math.max(stall - WALK_FROM - random.nextDouble() * WALK_FROM_SPREAD, -track.behindStart() + 1);
         walkIn = (lane(track) % 2 == 0 ? 0 : EVEN_LATER) + random.nextInt(EVEN_LATER);
         appear(level, track, origin, walkedTo);
         if (entity != null)

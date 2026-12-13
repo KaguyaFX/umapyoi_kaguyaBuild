@@ -66,7 +66,7 @@ final class TrackScenery {
         List<Tree> trees = new ArrayList<>();
         rows(layout, random, trees);
         infieldTrees(layout, random, trees);
-        TrackGeometry.Point tree = TrackPaddock.tree(layout.track());
+        TrackGeometry.Point tree = TrackPaddock.tree(layout.facilities());
         trees.add(new Tree(layout.world(Mth.floor(tree.x()), 1, Mth.floor(tree.z())), TreeFeatures.CHERRY, random.nextLong()));
         woods(layout, hills, random, trees);
         return trees;
@@ -74,7 +74,7 @@ final class TrackScenery {
 
     /** The goal post and the distance poles, counted back from the finish. */
     static void poles(ServerLevel level, CourseLayout layout, double poleSpacing) {
-        TrackGeometry track = layout.track();
+        OvalTrack track = layout.track();
         double offset = layout.track().inner() - POLE_INSET;
         pole(level, layout, track.pointAt(0, offset), true);
         for (double p = track.lap() - poleSpacing; p > poleSpacing / 2; p -= poleSpacing)
@@ -83,7 +83,7 @@ final class TrackScenery {
 
     /** Takes away the poles a course of this shape would have (only blocks that are ours: concrete). */
     static void clearPoles(ServerLevel level, CourseLayout layout, double poleSpacing) {
-        TrackGeometry track = layout.track();
+        OvalTrack track = layout.track();
         double offset = track.inner() - POLE_INSET;
         clearPole(level, layout, track.pointAt(0, offset));
         for (double p = track.lap() - poleSpacing; p > poleSpacing / 2; p -= poleSpacing)
@@ -97,7 +97,7 @@ final class TrackScenery {
             BlockPos pos = layout.world(i, h, k);
             BlockState state = level.getBlockState(pos);
             if (state.is(Blocks.WHITE_CONCRETE) || state.is(Blocks.RED_CONCRETE))
-                TrackBuilder.place(level, pos, Blocks.AIR.defaultBlockState());
+                TrackBlocks.place(level, pos, Blocks.AIR.defaultBlockState());
         }
     }
 
@@ -111,7 +111,7 @@ final class TrackScenery {
                 state = h == height ? POLE_RED : POLE_WHITE;
             else
                 state = h % 2 == 1 ? POLE_RED : POLE_WHITE;
-            TrackBuilder.place(level, layout.world(i, h, k), state);
+            TrackBlocks.place(level, layout.world(i, h, k), state);
         }
     }
 
@@ -122,20 +122,20 @@ final class TrackScenery {
             int i = layout.standMinX() + along;
             for (int h = 1; h <= 3; h++) {
                 BlockPos pos = layout.world(i, h, k);
-                TrackBuilder.place(level, pos, LAMP_POST);
+                TrackBlocks.place(level, pos, LAMP_POST);
                 connect.add(pos);
             }
-            TrackBuilder.place(level, layout.world(i, 4, k), LAMP);
+            TrackBlocks.place(level, layout.world(i, 4, k), LAMP);
         }
     }
 
     /** Three rows of light over the running surface. */
     private static void floodlights(ServerLevel level, CourseLayout layout) {
-        TrackGeometry track = layout.track();
+        OvalTrack track = layout.track();
         for (double p = 0; p < track.lap(); p += FLOODLIGHT_SPACING)
             for (double offset : new double[] { track.inner() + 3, track.middle(), track.outer() - 3 }) {
                 TrackGeometry.Point at = track.pointAt(p, offset);
-                TrackBuilder.place(level, layout.world(Mth.floor(at.x()), FLOODLIGHT_HEIGHT, Mth.floor(at.z())), FLOODLIGHT);
+                TrackBlocks.place(level, layout.world(Mth.floor(at.x()), FLOODLIGHT_HEIGHT, Mth.floor(at.z())), FLOODLIGHT);
             }
     }
 
@@ -146,7 +146,7 @@ final class TrackScenery {
             double x = (random.nextDouble() * 2 - 1) * a;
             double z = (random.nextDouble() * 2 - 1) * b;
             if (layout.pondNorm(x, z) < 0.8)
-                TrackBuilder.place(level, layout.world(Mth.floor(x), 1, Mth.floor(z)), LILY_PAD);
+                TrackBlocks.place(level, layout.world(Mth.floor(x), 1, Mth.floor(z)), LILY_PAD);
         }
     }
 
@@ -155,7 +155,7 @@ final class TrackScenery {
      * of the home straight, with gaps through both now and then.
      */
     private static void rows(CourseLayout layout, RandomSource random, List<Tree> trees) {
-        TrackGeometry track = layout.track();
+        OvalTrack track = layout.track();
         for (double row : new double[] { ROW_1, ROW_2 }) {
             double start = row == ROW_1 ? 0 : TREE_SPACING / 2;
             for (double p = start; p < track.lap(); p += TREE_SPACING) {
@@ -173,7 +173,7 @@ final class TrackScenery {
 
     /** Woods on the hills, thicker where they're higher. */
     private static void woods(CourseLayout layout, TrackHills hills, RandomSource random, List<Tree> trees) {
-        TrackGeometry track = layout.track();
+        OvalTrack track = layout.track();
         int halfX = Mth.ceil(track.halfLengthX(TrackHills.TO)), halfZ = Mth.ceil(track.halfLengthZ(TrackHills.TO));
         for (int gi = -halfX; gi < halfX; gi += WOOD_GRID)
             for (int gk = -halfZ; gk < halfZ; gk += WOOD_GRID) {
@@ -186,14 +186,14 @@ final class TrackScenery {
     }
 
     /** Outside the course the woods are mostly cedar-like spruce and oak, with some birch and cherry. */
-    private static ResourceKey<ConfiguredFeature<?, ?>> outsideKind(RandomSource random) {
+    static ResourceKey<ConfiguredFeature<?, ?>> outsideKind(RandomSource random) {
         float roll = random.nextFloat();
         return roll < 0.35F ? TreeFeatures.SPRUCE : roll < 0.65F ? TreeFeatures.OAK : roll < 0.8F ? TreeFeatures.BIRCH : TreeFeatures.CHERRY;
     }
 
     /** Trees scattered over the infield, clear of the pond, the poles and each other. */
     private static void infieldTrees(CourseLayout layout, RandomSource random, List<Tree> trees) {
-        TrackGeometry track = layout.track();
+        OvalTrack track = layout.track();
         double halfX = track.straight() / 2 + track.radius();
         double halfZ = track.radius();
         double inside = track.inner() - TREE_RING;
@@ -214,6 +214,18 @@ final class TrackScenery {
             ResourceKey<ConfiguredFeature<?, ?>> kind = roll < 0.5F ? TreeFeatures.OAK : roll < 0.8F ? TreeFeatures.BIRCH : TreeFeatures.CHERRY;
             trees.add(new Tree(layout.world(Mth.floor(x), 1, Mth.floor(z)), kind, random.nextLong()));
         }
+    }
+
+    /**
+     * Grows trees from the {@code from}th on, a few each tick (as many as there is time for).
+     *
+     * @return how many of them are grown now
+     */
+    static int growSome(ServerLevel level, List<Tree> trees, int from, long until) {
+        int grown = from;
+        for (int n = 0; n < TrackBlocks.TREES_PER_TICK && grown < trees.size() && System.nanoTime() < until; n++)
+            grow(level, trees.get(grown++));
+        return grown;
     }
 
     /** Grows a tree the way a sapling would. */

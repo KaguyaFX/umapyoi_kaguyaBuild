@@ -21,7 +21,7 @@ import net.tracen.umapyoi.race.RaceStatePayload;
 
 @EventBusSubscriber(modid = Umapyoi.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class NetPacketHandler {
-	public static final String PROTOCOL_VERSION = "1.0";
+	public static final String PROTOCOL_VERSION = "1.1";
 
 	@SubscribeEvent
 	public static void onNetworkRegistry(final RegisterPayloadHandlersEvent event) {
