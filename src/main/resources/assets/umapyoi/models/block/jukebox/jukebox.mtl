@@ -1,0 +1,15 @@
+newmtl cabinet
+Ka 0.0 0.0 0.0
+Kd 1 1 1
+map_Kd #cabinet
+
+newmtl emissive
+Ka 1.0 1.0 1.0
+Kd 1 1 1
+map_Kd #emissive
+
+newmtl jacket
+Ka 0.0 0.0 0.0
+Kd 1 1 1
+map_Kd #jacket
+

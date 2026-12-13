@@ -1,20 +1,20 @@
 {
-    "name": "马娘共通本性",
+    "name": "General Umamusume Characteristics",
     "icon": "minecraft:carrot",
     "category": "umapyoi:being_umamusume",
     "sortnum": 2,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "只要戴上任何一枚马娘之魂（哪怕还没开始育成），身体就会带上赛马娘的天性：$(li)生命上限和移动速度都会$(#0a0)提高$()。$(li)吃胡萝卜、金胡萝卜、曲奇、南瓜派、纸杯蛋糕时，能$(#0a0)多回复一些$()饱食度。"
+            "text": "Wearing any Umamusume Soul—even before training begins—grants an Umamusume's natural characteristics:$(li)Max health and movement speed both $(#0a0)increase$().$(li)Carrots, golden carrots, cookies, pumpkin pie, and cupcakes restore $(#0a0)extra$() hunger."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)在床上睡满一整晚（自然醒来），第二天心情 $(#0a0)+1$()。$(li)奔跑更容易饿。$(li)双腿非常珍贵：摔落时受的伤$(#f00)更重$()。"
+            "text": "$(li)Sleeping through a full night in a bed (waking up naturally) gives mood $(#0a0)+1$() the next morning.$(li)Sprinting drains hunger faster.$(li)Your legs are delicate: fall damage is $(#f00)heavier$()."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)听觉非常敏感：附近的爆炸和落雷都可能让心情下降；戴着普通头盔压着耳朵，时间一长心情也会下降。$(li)身为马娘，理论上你也$(l)不能骑马、驴或骡子$()（羊驼和骆驼倒是可以）。"
+            "text": "$(li)Sensitive hearing: nearby explosions and lightning strikes can lower mood, and wearing a regular helmet that presses on your ears lowers mood over time.$(li)As an Umamusume, in principle you $(l)cannot ride horses, donkeys, or mules$() (though llamas and camels are fine)."
         }
     ]
 }

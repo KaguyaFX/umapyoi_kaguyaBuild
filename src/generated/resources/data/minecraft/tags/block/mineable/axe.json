@@ -3,6 +3,8 @@
     "umapyoi:disassembly_block",
     "umapyoi:skill_learning_table",
     "umapyoi:register_lectern",
-    "umapyoi:uma_select_block"
+    "umapyoi:uma_select_block",
+    "umapyoi:jukebox",
+    "umapyoi:jukebox_upper"
   ]
 }

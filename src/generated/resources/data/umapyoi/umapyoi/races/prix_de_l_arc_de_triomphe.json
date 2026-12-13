@@ -1,0 +1,19 @@
+{
+  "attribute_correction": [
+    0,
+    2,
+    4
+  ],
+  "field": "umapyoi:longchamp",
+  "id": "umapyoi:prix_de_l_arc_de_triomphe",
+  "length": 2400,
+  "ranking": "gi",
+  "reference_level": 35,
+  "surface": "turf",
+  "tags": [],
+  "time": 19,
+  "year": [
+    "classic",
+    "senior"
+  ]
+}

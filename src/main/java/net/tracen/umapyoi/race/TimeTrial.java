@@ -114,7 +114,7 @@ public final class TimeTrial {
         session.add(player, own);
         session.begin(UmapyoiConfig.RACE_COUNTDOWN_SECONDS.get() * 20);
         current = new Run(player, session, draw.size() + 1);
-        sendStats(player, setup, RaceStats.of(soul, RaceStyle.of(soul, level), setup.surface(), setup.category()));
+        sendStats(player, setup, RaceStats.of(soul, RaceStyle.of(soul, level), setup, 1));
     }
 
     /** A soul's own five stats, or five times a level. */

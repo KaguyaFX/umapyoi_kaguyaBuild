@@ -36,6 +36,12 @@ final class RaceBoosts {
 
     private final List<Boost> running = new ArrayList<>();
 
+    /** Something to do once, this many ticks on (a skill's second part, say). */
+    private record Later(int ticks, Runnable then) {
+    }
+
+    private final List<Later> later = new ArrayList<>();
+
     void speed(int level, int ticks) {
         add(Kind.SPEED, level, ticks);
     }
@@ -100,6 +106,11 @@ final class RaceBoosts {
         add(Kind.DRAIN, times, ticks, true);
     }
 
+    /** Runs {@code then} once, {@code ticks} ticks from now. */
+    void then(int ticks, Runnable then) {
+        later.add(new Later(Math.max(1, ticks), then));
+    }
+
     /** Stamina has run out: what lasts only until then ends. */
     void spent() {
         running.removeIf(Boost::untilSpent);
@@ -122,6 +133,18 @@ final class RaceBoosts {
                 running.remove(i);
             else
                 running.set(i, new Boost(boost.kind(), boost.amount() + boost.grow(), boost.ticks() - 1, boost.untilSpent(), boost.grow()));
+        }
+        if (!later.isEmpty()) { // after the countdown: a boost added now starts whole
+            List<Runnable> due = new ArrayList<>();
+            for (int i = later.size() - 1; i >= 0; i--) {
+                Later next = later.get(i);
+                if (next.ticks() <= 1) {
+                    later.remove(i);
+                    due.add(next.then());
+                } else
+                    later.set(i, new Later(next.ticks() - 1, next.then()));
+            }
+            due.forEach(Runnable::run);
         }
     }
 

@@ -1,0 +1,97 @@
+{
+  "loader": "neoforge:obj",
+  "model": "umapyoi:models/item/pony_camera/pony_telephoto.obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "camera": "umapyoi:item/pony_camera",
+    "particle": "umapyoi:item/pony_camera"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -2,
+        0,
+        2
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -8,
+        0
+      ],
+      "translation": [
+        1,
+        0,
+        -1
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        120,
+        0
+      ],
+      "translation": [
+        3.93,
+        1.22,
+        -1.93
+      ],
+      "scale": [
+        0.622,
+        0.622,
+        0.622
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.23,
+        3.55
+      ],
+      "scale": [
+        0.487,
+        0.487,
+        0.487
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        4.44,
+        0.29,
+        0.0
+      ],
+      "scale": [
+        0.609,
+        0.609,
+        0.609
+      ]
+    }
+  }
+}

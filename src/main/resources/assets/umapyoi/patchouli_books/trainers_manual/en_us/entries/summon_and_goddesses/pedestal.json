@@ -1,26 +1,34 @@
 {
-    "name": "召唤基座与支援相册",
+    "name": "Summoning Pedestals & Support Albums",
     "icon": "umapyoi:uma_pedestal",
     "category": "umapyoi:summon_and_goddesses",
     "sortnum": 1,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "召唤基座是用于为三女神献上贡品的台座。$(p)在马娘之魂第一次出现之后，为三女神供奉物品的台座也精致了起来，最终形成了如此设计的精美台座。台座的主要用途是向三女神祈愿，以祈求三女神给予马娘的灵魂结晶。所以这个台座在“训练员”们的口中又叫做召唤基座——用于召唤马娘之魂的基座。"
+            "text": "A summoning pedestal is a stand used to present offerings to the Three Goddesses."
         },
         {
             "type": "patchouli:text",
-            "text": "在召唤基座上放置萝卜宝石或“马券”，在一阵变化之后就会得到“褪色的马娘之魂”。$(p)但如果在召唤基座上放置一本书，书会立刻发生变化并变为召唤基座的一部分——一本悬浮的蓝色封皮的书。$(br)这样的基座无法得到马娘之魂，而是会得到一张寄宿着有着与马娘之魂同样力量的卡片——支援卡。支援卡作为“训练”的道具，是非常重要的物品。"
+            "text": "After Umamusume Souls first appeared, the offering stand for the Three Goddesses became this refined design. Its main use is praying to them for Umamusume soul crystals, so \"trainers\" also call it a summoning pedestal—for summoning Umamusume Souls."
         },
         {
             "type": "patchouli:text",
-            "text": "召唤基座存在金银两种配色，只有金色的召唤基座会得到最为稀有的马娘之魂或者支援卡。这些最稀有的结晶以紫色名字标识。$(p)$(p)$(#f00)$(l)在召唤的时候请把副手的道具拿下以表示你的虔诚。$()"
+            "text": "Place a Carat or an \"Umamusume Ticket\" on a summoning pedestal, and after a transformation you get a \"Faded Umamusume Soul.\"$(p)However, if you place a book on the pedestal, it immediately transforms into part of the pedestal—a levitating blue-covered book."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Such a pedestal cannot yield Umamusume Souls; instead, it gives a card holding the same power as an Umamusume Soul—a support card. As a \"training\" item, support cards are very important."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Summoning pedestals come in gold and silver. Only golden ones can yield the rarest Umamusume Souls or support cards. These rarest crystals have purple names.$(p)$(p)$(#f00)$(l)Please remove any off-hand item when summoning to show your devotion.$()"
         },
         {
             "type": "patchouli:crafting",
             "recipe": "umapyoi:silver_uma_pedestal",
             "recipe2": "umapyoi:uma_pedestal",
-            "title": "奇迹可不是没代价的！"
+            "title": "Miracles don't come without a price!"
         }
     ]
 }

@@ -1,0 +1,18 @@
+{
+  "attribute_correction": [
+    0,
+    1
+  ],
+  "field": "umapyoi:warrnambool",
+  "id": "umapyoi:jericho_cup",
+  "length": 4600,
+  "ranking": "ex",
+  "reference_level": 35,
+  "surface": "turf",
+  "tags": [],
+  "time": 23,
+  "year": [
+    "classic",
+    "senior"
+  ]
+}

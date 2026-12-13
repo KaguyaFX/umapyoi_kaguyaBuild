@@ -1,60 +1,88 @@
 {
-    "name": "支援卡与训练书",
+    "name": "Support Cards & Training Books",
     "icon": "umapyoi:support_card",
     "category": "umapyoi:training_and_career",
     "sortnum": 2,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "支援卡是一种神奇的卡片，可以直接为本格化中的马娘之魂提供力量。$(p)我们有理由相信支援卡记载着一段段过去马娘在这个世界上，或者在我们所不知道的世界上所经历过的各种事件。事实上，从支援卡当中提取出来的一些文字证实着这一点。"
+            "text": "Support cards are magical cards that directly grant power to an Umamusume Soul undergoing graduation (full awakening)."
         },
         {
             "type": "patchouli:text",
-            "text": "支援卡主要是为马娘之魂提供力量。在今天，这一过程十分方便：只需要在训练终端内提前插入好支援卡即可。$(p)启动训练终端之后，终端会将支援卡内记录的事件与经验输入到马娘之魂当中，转化为马娘之魂的力量。$(p)这些卡片帮助着训练员们实施训练，因此得名“支援卡”，即提供训练支援的卡片。"
+            "text": "We have reason to believe they record past events experienced by Umamusume in this world or in worlds unknown to us. Indeed, fragments of text extracted from support cards confirm this."
         },
         {
             "type": "patchouli:text",
-            "text": "支援卡的内容大致分为两大块：“支援者”和“支援项”。$(p)支援者上记录着该支援卡对应的人物，而支援项则是记录着该支援卡能够提供的所有能力，例如属性增强和技能。"
+            "text": "Support cards mainly grant power to Umamusume Souls. Today, this process is simple: just insert support cards into a Training Terminal in advance.$(p)Once started, the terminal feeds the recorded events and experiences from the cards into the Umamusume Soul, turning them into its power."
         },
         {
             "type": "patchouli:text",
-            "text": "因为会出现冲突反应，出现了同一人物的两张不同支援卡不能同时使用，更不能同时使用两张完全一致的支援卡。$(p)若一张支援卡上没有任何的支援者，则代表该支援卡能和除去它自身之外的所有支援卡一起使用。"
+            "text": "Because these cards assist Trainers in training, they are called \"support cards\"—cards that provide training support."
         },
         {
             "type": "patchouli:text",
-            "text": "支援卡存在不同的种类。除了对应着基础属性的五大类型——速度、耐力、力量、毅力和智力的属性卡，同时还有友人卡和团队卡。$(p)其中只有团队卡会出现多名支援者。"
+            "text": "A support card's contents fall into two main parts: \"Supporters\" and \"Supports.\"$(p)Supporters list the characters associated with the card, while Supports list every ability the card can provide, such as stat boosts and skills."
         },
         {
             "type": "patchouli:text",
-            "text": "属性卡除了能提供大量属性外还有可能提供可供学习的技能；友人卡不会提供大量的基础属性，但是能提供特殊的支援项。$(p)团队卡则可以提供大量的属性和特别的支援项，但是存在多名支援者导致极其容易发生冲突。"
+            "text": "Because of conflict reactions, two different support cards featuring the same character cannot be used together, nor can two identical support cards.$(p)If a support card has no Supporters listed, it can be used alongside any other support card except another copy of itself."
         },
         {
             "type": "patchouli:text",
-            "text": "支援卡的使用虽然便利，但是有两个重要的问题：“支援者”冲突和损耗。$(p)正如同支援卡之间会发生冲突一样，马娘之魂也有可能会和支援卡发生冲突。如果待训练的马娘与训练终端内任何一张支援卡的任意一名支援者出现冲突，则无法启动训练终端。"
+            "text": "Support cards come in different types. Alongside stat cards for the five base stats—Speed, Stamina, Power, Guts, and Wisdom—there are also Friend cards and Team cards.$(p)Among these, only Team cards have multiple Supporters."
         },
         {
             "type": "patchouli:text",
-            "text": "支援卡无法长期使用训练终端进行读取，所以实际使用当中会出现损耗。$(p)当支援卡使用寿命到达极限时，支援卡会自行破碎并消失。$(p)可以通过任意蹄铁水晶进行修复，但不能将两张支援卡通过合成台进行修复——只会导致修复成一张废卡。废卡只能回收为银色的蹄铁水晶，还请注意这一点。"
+            "text": "Stat cards provide large stat gains and may also offer learnable skills; Friend cards do not give many base stats, but provide special Supports.$(p)Team cards provide both large stat gains and special Supports, but having multiple Supporters makes conflicts very easy to trigger."
         },
         {
             "type": "patchouli:text",
-            "text": "砂轮似乎可以将两张不同的支援卡修复成完好的支援卡，同时不会导致废卡情况出现。$(p)正因为如此，很多训练员也会借用村民的砂轮帮助修卡。"
+            "text": "Convenient as support cards are, they come with two major issues: \"Supporter\" conflicts and wear."
         },
         {
             "type": "patchouli:text",
-            "text": "走三年自主育成时，好的卡组一样有用：$(li)属性支援会提高$(l)保底$()，还让生涯中对应属性成长得更快（多张叠加）。$(li)记忆力和额外 AP 在开局就生效；卡上的技能，整个生涯中$(#0a0)大多都会学会$()。"
+            "text": "Just as support cards can conflict with each other, an Umamusume Soul can also conflict with support cards. If the Umamusume being trained matches any Supporter on any support card in the Training Terminal, the terminal cannot be started."
         },
         {
             "type": "patchouli:text",
-            "text": "过去有一种仪式般的训练方式，但是现在只剩下来一些古人留下的文字记录和经验。$(p)这些文字记录经过修复之后被重新排版成帮助训练的书籍或卷轴，统称训练书，目前在村里的训练员当中十分流行。"
+            "text": "Support cards cannot be read by a Training Terminal indefinitely, so they suffer wear in actual use.$(p)When a support card reaches the end of its lifespan, it shatters and vanishes."
         },
         {
             "type": "patchouli:text",
-            "text": "但要利用这些训练书进行训练，则需要先变身为马娘再进行阅读。阅读的过程中人与马娘将一同学习文中的知识从而增强马娘的能力。$(p)文中的知识毕竟是有限的，所以阅读训练书到一定程度之后则无法继续增长能力，这一点还请注意。"
+            "text": "You can repair a card with any Cleats, but do not repair two support cards in a Crafting Table—that only turns them into a scrap card. Please note that a scrap card can only be recycled into Silver Cleats."
         },
         {
             "type": "patchouli:text",
-            "text": "记事本（初阶）、战术书（中阶）、秘传书（高阶）每读一本消耗 1 点悟性，也可以放进训练终端使用。$(p)$(#0a0)$(l)三年育成中阅读$()，还会$(l)提高该属性的上限$()：初阶有小概率提高，中阶和高阶一定会提高，高阶提高得更多。"
+            "text": "A Grindstone seems able to combine two different support cards into an intact support card without producing a scrap card.$(p)For this reason, many Trainers also borrow villagers' Grindstones to repair cards."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "A strong deck helps in a career just as much:$(li)Stat Supports raise your $(l)guaranteed minimum$() and make matching stats grow faster during the career (multiple cards stack)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)Memory and bonus action points (AP) take effect at the start; skills on your cards are $(#0a0)mostly learned$() over the course of the career."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "In the past there was a ritual-like way of training, but only written records and experiences left by the ancients remain.$(p)Restored and typeset into books or scrolls to aid training, they are collectively called training books and are currently very popular among village Trainers."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "To train with these training books, however, you must first become an Umamusume before reading them. As you read, you and the Umamusume learn the knowledge together, strengthening its abilities."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Because the knowledge in these texts is limited, reading training books can no longer increase abilities past a certain point, so please keep that in mind."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Notepads (low tier), Writings (mid tier), and Scrolls (high tier) each spend 1 Talent when read, and can also be used inside a Training Terminal."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(#0a0)$(l)Reading them during a career$() also $(l)raises that stat's cap$(): low-tier books sometimes raise it, mid- and high-tier books always do, and high-tier books raise it more."
         }
     ]
 }

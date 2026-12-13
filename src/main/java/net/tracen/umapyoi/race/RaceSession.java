@@ -78,6 +78,8 @@ final class RaceSession {
     private static final double FINISH_SPACING = 1.5, FINISH_LAYER_HEIGHT = 1.5;
     /** The race goes on this long after the last one is in, so they're seen crossing the line. */
     private static final int LINGER_TICKS = 40;
+    /** How quickly a player's speed across the course is taken up (per tick), and from what slowing for it shows on the HUD. */
+    private static final double SIDEWAYS_SMOOTHING = 0.3, SWERVE_SHOWN = 0.02;
     /** Gives up after this long. */
     private static final int TIME_LIMIT_TICKS = 20 * 60 * 10;
     /** Keeps the whole course loaded while the session ticks; for a meeting that is from entries opening. */
@@ -130,6 +132,12 @@ final class RaceSession {
     /** Ticks from the call to stand still until the gates open; below zero until the call. */
     private int wait = -1;
     private int openTick = -1;
+    /** Whom the computer runners pace on; picked when the gates open. */
+    @Nullable
+    private RacePacemaker pacemaker;
+    /** Fights for position and duels, from when the gates open. */
+    @Nullable
+    private RaceContests contests;
     /** When the winner, and the last one, crossed the line. */
     private int firstTick = -1;
     private int allTick = -1;
@@ -172,6 +180,12 @@ final class RaceSession {
     }
 
     /** Whether this player is running a race and out of stamina. */
+    /** How fast action points come back for a player: her race's rate while she runs one, else her soul's. */
+    static double apRegen(ServerPlayer player, net.minecraft.world.item.ItemStack soul) {
+        Racer racer = current == null ? null : current.racer(player);
+        return racer != null ? racer.stats.apRegen() : RaceStats.apRegen(soul);
+    }
+
     static boolean exhausted(ServerPlayer player) {
         Racer racer = current == null ? null : current.racer(player);
         return racer != null && racer.runner.exhausted();
@@ -428,8 +442,14 @@ final class RaceSession {
 
         List<RaceTraffic.Body> everyone = bodies();
         chargeUp(runners());
+        if (pacemaker != null)
+            pacemaker.update(everyone);
+        if (contests != null)
+            contests.update(everyone);
         for (RaceOpponent opponent : opponents)
-            opponent.tick(track, distance, sinceOpen, START, everyone);
+            opponent.tick(track, distance, sinceOpen, START, everyone, pacemaker);
+        if (sinceOpen % RaceDebug.EVERY == 0)
+            RaceDebug.send(level, opponents, everyone, pacemaker);
         for (Racer racer : racers)
             if (racer.running()) {
                 racer.tick(sinceOpen, everyone);
@@ -497,6 +517,8 @@ final class RaceSession {
         if (level.getBlockState(middle).getBlock() instanceof GateDoor gateDoor)
             gateDoor.playSound(null, level, middle, true);
         openTick = ticks;
+        pacemaker = RacePacemaker.pick(opponents, setup.distanceMeters(), level.getRandom());
+        contests = new RaceContests(layout);
         for (Racer racer : racers)
             racer.open();
         listener.opened();
@@ -603,6 +625,11 @@ final class RaceSession {
         private double offset;
         /** Their speed along the course, smoothed, in blocks per second: what others behind them are held to. */
         private double pace;
+        /** How fast they move across the course, blocks per second, smoothed; and where across it they were last tick. */
+        private double sideways;
+        private double lastOffset = Double.NaN;
+        /** Slowed for changing lanes in a hurry this tick, a fraction of full speed and cruise. */
+        private double swerve;
         /** Their time in seconds; below zero while still running. */
         private double time = -1;
         /** Stamina left when crossing the line, as a fraction; below zero until then. */
@@ -628,7 +655,7 @@ final class RaceSession {
             this.lane = lane;
             this.previousMode = player.gameMode.getGameModeForPlayer();
             ItemStack soul = UmapyoiAPI.getUmaSoul(player);
-            this.stats = RaceStats.of(soul, RaceStyle.of(soul, level), setup.surface(), setup.category());
+            this.stats = RaceStats.of(soul, RaceStyle.of(soul, level), setup, 1);
             this.runner = new RaceRunner(setup, stats, layout, PLAIN_SPRINT, RaceStyle.aptitudes(soul, level));
             if (UmaSoulUtils.hasSoulData(soul))
                 UmaSoulUtils.setActionPoint(soul, UmaSoulUtils.getMaxActionPoint(soul));
@@ -687,6 +714,15 @@ final class RaceSession {
             }
             double limit = RaceTraffic.limit(body(), everyone);
             RaceStatePayload state = runner.state(limit);
+            // Changing lanes in a hurry costs speed (computer runners can't move across faster than they do).
+            if (!Double.isNaN(lastOffset) && Math.abs(offset - lastOffset) <= RaceRunner.MAX_STEP)
+                sideways += (Math.abs(offset - lastOffset) * 20 - sideways) * SIDEWAYS_SMOOTHING;
+            lastOffset = offset;
+            List<? extends Double> sidestep = UmapyoiConfig.RACE_PLAYER_SIDESTEP.get();
+            swerve = Math.min(UmapyoiConfig.entry(sidestep, 2, 0.3),
+                    Math.max(0, sideways - UmapyoiConfig.entry(sidestep, 0, 1.5)) * UmapyoiConfig.entry(sidestep, 1, 0.08));
+            if (swerve > 0)
+                state = state.slower((float) (1 - swerve));
             runner.held(limit < runner.wanted(state, player.isSprinting()));
             RaceSkills.charge(runner, soul());
             runner.move(state, player.isSprinting());
@@ -901,6 +937,10 @@ final class RaceSession {
                     .append(runner.frontSave() > 0 ? Component.literal(" ").append(Component.translatable("umapyoi.race.front_save", Math.round(runner.frontSave() * 100)))
                             : Component.empty())
                     .append(" | ").append(Component.translatable(motionKey))
+                    .append(swerve < SWERVE_SHOWN ? Component.empty()
+                            : Component.literal(" ").append(Component.translatable("umapyoi.race.sidestep")))
+                    .append(runner.contest() == RaceContests.Kind.NONE ? Component.empty()
+                            : Component.literal(" ").append(Component.translatable("umapyoi.race.contest." + runner.contest().name().toLowerCase(java.util.Locale.ROOT))))
                     .append(" → ").append(Component.translatable("umapyoi.race.speed", String.format("%.2f", target)))
                     .append(" | ").append(Component.translatable("umapyoi.race.trial.hud",
                             String.format("%.0f", remaining), formatTime(sinceOpen / 20.0))), true);

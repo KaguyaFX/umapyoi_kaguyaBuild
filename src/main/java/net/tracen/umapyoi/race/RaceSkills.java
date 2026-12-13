@@ -44,6 +44,9 @@ public final class RaceSkills {
     private static final int SPEED = 0, STAMINA = 1, POWER = 2, GUTS = 3, WISDOM = 4;
     /** I Haven't Lost Yet: saved up anywhere at this much of the last runner's rate, and faster in the back half of the final leg. */
     private static final double NEVER_LOST_FLOOR = 0.2, NEVER_LOST_SPEED = 0.4;
+    /** Mountaintop: faster in the back 40% of the final leg (from 60% of the field down). */
+    private static final double MOUNTAINTOP_SPEED = 0.2;
+    private static final int MOUNTAINTOP_FROM = 60;
     /** Skills that do nothing outside a race. */
     private static final Set<String> RACE_ONLY = Set.of("conqueror_of_stars", "galaxy_destroyer", "blueshift", "redshift");
 
@@ -95,7 +98,7 @@ public final class RaceSkills {
     /** When an active skill may be used. */
     enum When {
         ANY, MIDDLE, FINAL, FINAL_MIDDLE_RANKS, FINAL_CORNER, FINAL_MIDDLE_DISTANCE, MEDIUM_LONG, SPRINT_MILE, GUTS_ABOVE_A,
-        STAMINA_ABOVE_A, FINAL_SPEED_STAMINA_ABOVE_S, CLOSER_LAST_40, FRONT_MIDDLE;
+        STAMINA_ABOVE_A, FINAL_SPEED_STAMINA_ABOVE_S, CLOSER_LAST_40, FRONT_MIDDLE, STRAIGHT_ABOVE_LOW_LINE;
 
         boolean holds(User user) {
             RaceRunner runner = user.runner();
@@ -110,11 +113,13 @@ public final class RaceSkills {
                 case FINAL_CORNER -> last && user.onCorner() && (category == Distance.MEDIUM || category == Distance.LONG);
                 case FINAL_MIDDLE_DISTANCE -> last && category == Distance.MEDIUM;
                 case MEDIUM_LONG, SPRINT_MILE -> fits(category);
-                case GUTS_ABOVE_A -> stat(user, GUTS) > A;
-                case STAMINA_ABOVE_A -> stat(user, STAMINA) > A && phase != RacePhase.OPENING;
-                case FINAL_SPEED_STAMINA_ABOVE_S -> last && stat(user, SPEED) > S && stat(user, STAMINA) > S && category != Distance.LONG;
+                case GUTS_ABOVE_A -> stat(user, GUTS) >= A;
+                case STAMINA_ABOVE_A -> stat(user, STAMINA) >= A && phase != RacePhase.OPENING;
+                case FINAL_SPEED_STAMINA_ABOVE_S -> last && stat(user, SPEED) >= S && stat(user, STAMINA) >= S && category != Distance.LONG;
                 case CLOSER_LAST_40 -> closer(runner.stats().style()) && runner.progress() >= runner.layout().distance() * 0.6;
                 case FRONT_MIDDLE -> !closer(runner.stats().style()) && phase == RacePhase.MIDDLE;
+                // on a straight, not below the low line at that moment
+                case STRAIGHT_ABOVE_LOW_LINE -> !user.onCorner() && runner.staminaFraction() >= runner.stats().lowLine();
             };
         }
 
@@ -154,7 +159,8 @@ public final class RaceSkills {
 
     private static final Map<String, Active> ACTIVE = new HashMap<>();
     /** Work by themselves in a race. */
-    private static final Set<String> PASSIVE = Set.of("serene", "steel_will", "turf_runner", "dirt_runner", "inquisitive_mind", "havent_lost_yet");
+    private static final Set<String> PASSIVE = Set.of("serene", "steel_will", "turf_runner", "dirt_runner", "inquisitive_mind", "havent_lost_yet",
+            "mountaintop");
 
     static {
         active("basic_pace", When.MIDDLE, user -> speed(user, 1, stat(user, WISDOM) >= C_PLUS ? 12 : 10));
@@ -244,6 +250,16 @@ public final class RaceSkills {
         });
         // For front runners and pace chasers, mid-race: those within 2 blocks slowed and a quarter of what they
         // saved up taken; those 2 to 4.5 blocks away slowed more and out of touch.
+        // Straightaway Adept: speed I on a straight.
+        active("straightaway_adept", When.STRAIGHT_ABOVE_LOW_LINE, user -> speed(user, 1, 5));
+        // Beeline Burst: speed II on a straight, and speed I for four seconds more if still on one when it ends.
+        active("beeline_burst", When.STRAIGHT_ABOVE_LOW_LINE, user -> {
+            user.runner().boosts().then(5 * 20, () -> {
+                if (!user.onCorner())
+                    user.runner().boosts().speed(1, 4 * 20);
+            });
+            return speed(user, 2, 5);
+        });
         active("redshift", When.FRONT_MIDDLE, user -> {
             Component name = Component.translatable("uma_skill.umapyoi.redshift");
             user.hinder(new Hindrance(1, 3 * 20, 0, 2, 1, Touch.KEPT, 0.25), name);
@@ -395,12 +411,17 @@ public final class RaceSkills {
         boolean behind = (phase == RacePhase.FINAL || phase == RacePhase.LAST_SPURT) && runner.rank() >= order(runner.field(), 50)
                 && UmaSoulUtils.hasSkill(soul, ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "havent_lost_yet"))
                 && neverLost(UmaSoulUtils.getProperty(soul).toArray());
-        runner.conditionalSpeed(behind ? NEVER_LOST_SPEED : 0);
+        // Mountaintop: a little of that, further back, with speed and guts at A or better.
+        int[] stats = UmaSoulUtils.getProperty(soul).toArray();
+        boolean climbing = (phase == RacePhase.FINAL || phase == RacePhase.LAST_SPURT) && runner.rank() >= order(runner.field(), MOUNTAINTOP_FROM)
+                && UmaSoulUtils.hasSkill(soul, ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "mountaintop"))
+                && stats[SPEED] >= A && stats[GUTS] >= A;
+        runner.conditionalSpeed(behind ? NEVER_LOST_SPEED : climbing ? MOUNTAINTOP_SPEED : 0);
     }
 
-    /** I Haven't Lost Yet works with speed and guts both above S. */
+    /** I Haven't Lost Yet works with speed and guts both at S or better (every stat threshold is 'at least'). */
     private static boolean neverLost(int[] stats) {
-        return stats[SPEED] > S && stats[GUTS] > S;
+        return stats[SPEED] >= S && stats[GUTS] >= S;
     }
 
     // ---- using one

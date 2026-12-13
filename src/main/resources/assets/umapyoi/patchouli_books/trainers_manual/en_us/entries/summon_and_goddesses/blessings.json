@@ -1,20 +1,32 @@
 {
-    "name": "三女神的祝福",
+    "name": "Three Goddesses' Blessings",
     "icon": "minecraft:nether_star",
     "category": "umapyoi:summon_and_goddesses",
     "sortnum": 5,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "在三女神像切到「三女神的祝福」一页，献上矿物或萝卜宝石积攒「神恩」，就能为戴着马娘之魂的自己祈求祝福。$(p)同时最多拥有 $(l)2 种$()祝福。$(#f00)一旦脱下马娘之魂，所有祝福都会消失。$()"
+            "text": "Switch to the \"Three Goddesses' Blessing\" page at the Three Goddesses Statue, offer minerals or Carats to build up Grace, and pray for blessings while wearing an Umamusume Soul."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)祈求祝福$()：随机得到一种祝福。献上的神恩越多，越容易得到高等级。$(li)$(l)自选$()：神恩攒够后，可以指定想要的祝福。$(li)$(l)延续$()：让现有的祝福重新计时。$(p)贡品越贵重，换到的神恩越多。每种祝福各级的效果，在祝福界面里都看得到。"
+            "text": "You can hold up to $(l)2$() blessings at once. $(#f00)Once you take off your Umamusume Soul, all blessings disappear.$()"
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)延续$()：定时补满黄血$(li)$(l)幸福$()：撑过时限，心情提升$(li)$(l)悲伤$()：死亡时保护你$(li)$(l)生存$()：食物更有饱足感$(li)$(l)疾风$()：奔跑更快$(li)$(l)安眠$()：睡一觉心情更好$(li)$(l)平静$()：受伤时心情更稳定$(li)$(l)专注$()：生涯训练点提升"
+            "text": "$(li)$(l)Pray$(): Receive a random blessing. The more Grace you offer, the better your chance of a higher level.$(li)$(l)Choose$(): Once you have enough Grace, pick the exact blessing you want.$(li)$(l)Extend$(): Reset the timer on an active blessing."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "More valuable offerings grant more Grace. You can view every blessing's effects at each level right in the blessing screen."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Renewal$(): Refills absorption$(li)$(l)Happiness$(): Stay unhurt, mood up$(li)$(l)Sorrow$(): Guards you on death$(li)$(l)Survival$(): More saturation"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Gale$(): Faster sprinting$(li)$(l)Slumber$(): Sleep lifts mood$(li)$(l)Calm$(): Steadier when hurt$(li)$(l)Focus$(): More career growth"
         }
     ]
 }

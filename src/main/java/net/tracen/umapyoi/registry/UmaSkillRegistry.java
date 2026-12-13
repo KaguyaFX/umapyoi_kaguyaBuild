@@ -57,7 +57,12 @@ public class UmaSkillRegistry {
             () -> new SteelWillSkill(new UmaSkill.Builder().level(2).type(SkillType.HEAL).actionPoint(1200).requiredWisdom(8).nonInheritable()));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> MOUNTAIN_CLIMBER = SKILLS.register("mountain_climber",
-            () -> new PassiveSkill(new UmaSkill.Builder().evolution(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "havent_lost_yet")).level(1).requiredWisdom(2)));
+            () -> new PassiveSkill(new UmaSkill.Builder().upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "mountaintop")).level(1).requiredWisdom(2)));
+
+    /** Highlander's upper level, and what evolves into I Haven't Lost Yet. */
+    public static final DeferredHolder<UmaSkill, UmaSkill> MOUNTAINTOP = SKILLS.register("mountaintop",
+            () -> new PassiveSkill(new UmaSkill.Builder().evolution(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "havent_lost_yet"))
+                    .level(2).type(SkillType.PASSIVE).actionPoint(0).requiredWisdom(4)));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> DIG_SPEED = SKILLS.register("dig_speed",
             () -> new PassiveSkill(new UmaSkill.Builder().level(1).requiredWisdom(2)));
@@ -76,6 +81,13 @@ public class UmaSkillRegistry {
 
     public static final DeferredHolder<UmaSkill, UmaSkill> DIVINE_SPEED = SKILLS.register("divine_speed",
             () -> new DivineSpeedSkill(new UmaSkill.Builder().level(2).requiredWisdom(5).actionPoint(1000).type(SkillType.BUFF), 400));
+
+    /** Faster on a straight (in a race); Speed II for 30 s outside one. */
+    public static final DeferredHolder<UmaSkill, UmaSkill> STRAIGHTAWAY_ADEPT = SKILLS.register("straightaway_adept",
+            () -> new FixedSpeedSkill(new UmaSkill.Builder().level(1).requiredWisdom(2).actionPoint(450).type(SkillType.BUFF)
+                    .upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "beeline_burst")), 1, 30 * 20));
+    public static final DeferredHolder<UmaSkill, UmaSkill> BEELINE_BURST = SKILLS.register("beeline_burst",
+            () -> new FixedSpeedSkill(new UmaSkill.Builder().level(2).requiredWisdom(4).actionPoint(750).type(SkillType.BUFF), 1, 60 * 20));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> TOP_UMAMUSUME = SKILLS.register("top_umamusme",
             () -> new TopUmamusumeSkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(1000).requiredWisdom(8).nonInheritable()));

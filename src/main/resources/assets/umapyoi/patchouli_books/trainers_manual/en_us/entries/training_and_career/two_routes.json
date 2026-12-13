@@ -1,16 +1,24 @@
 {
-    "name": "育成双路线对比",
+    "name": "Comparing the Two Training Routes",
     "icon": "umapyoi:self_training_terminal",
     "category": "umapyoi:training_and_career",
     "sortnum": 0,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "从三女神像接出「未决定」的新魂后，有两条育成路线可选，$(l)每枚魂只能选择一次，定下后便无法重来$()：$(br2)$(#0a0)$(l)1. 自动育成（训练设施终端）$()：放进机器、插好支援卡，几十秒跑完体质，适合快速培育种马或搭建漏斗流水线。"
+            "text": "After receiving a new \"Undecided\" soul from the Three Goddesses Statue, you have two training routes; $(l)you can only choose once per soul, and once set it cannot be undone$():"
         },
         {
             "type": "patchouli:text",
-            "text": "$(#57C3F9)$(l)2. 自主育成（自主训练终端）$()：自行训练路线。消耗与自动育成$(l)完全相同的卡片成本$()，换来 62 回合的自主育成：$(br)$(li)日常挖矿、跑图、战斗、做菜都能长属性，毕业还发$(l)比最差自动育成高 10% 的保底$()；$(br)$(li)期间读训练书能涨属性上限，完成流程后还会获得独特的礼物与进化技能必需的$(l)异样的萝卜宝石$()。"
+            "text": "$(#0a0)$(l)1. Auto-training (Training Terminal)$(): Put it in the machine with support cards to spend its Physique in dozens of seconds—ideal for quickly raising legacy parents or building hopper pipelines."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(#57C3F9)$(l)2. Career (Self-Training Terminal)$(): The self-training route. For the $(l)exact same card cost$() as auto-training, you get a 62-turn career:$(br)$(li)Daily mining, exploring, combat, and cooking all raise stats, and finishing grants a $(l)guaranteed minimum 10% above the worst auto-training$();"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)Reading training books during the career raises stat caps, and finishing also rewards a unique gift plus a $(l)Strange Carat$() needed to evolve skills."
         }
     ]
 }

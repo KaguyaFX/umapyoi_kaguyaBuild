@@ -214,6 +214,8 @@ public class SupportAlbumPedestalBlockEntity extends AbstractPedestalBlockEntity
         @NotNull
         Collection<ResourceLocation> keys = registry.keySet().stream()
                 .filter(this.getFilter(getLevel(), getStoredItem()))
+                .filter(id -> net.tracen.umapyoi.utils.GachaUtils.inPool(id)
+                        || getStoredItem().has(net.tracen.umapyoi.item.data.DataComponentsTypeRegistry.DATA_LOCATION))
                 .collect(Collectors.toCollection(Lists::newArrayList));
 
         ResourceLocation key = keys.stream().skip(keys.isEmpty() ? 0 : rand.nextInt(keys.size())).findFirst()

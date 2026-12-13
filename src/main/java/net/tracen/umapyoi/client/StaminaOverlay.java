@@ -9,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.resources.ResourceLocation;
 import net.tracen.umapyoi.Umapyoi;
-import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.race.RaceClientState;
 
 /**
@@ -53,7 +52,7 @@ public class StaminaOverlay implements LayeredDraw.Layer {
 
         graphics.blit(HUD, x, y - HEIGHT, 11, 0, 5, HEIGHT, 16, HEIGHT);
         int bar = Math.round(fraction * HEIGHT);
-        double low = UmapyoiConfig.RACE_LOW_STAMINA.get();
+        double low = RaceClientState.lowLine();
         if (fraction >= low)
             graphics.setColor(0.45F, 1.0F, 0.45F, 1.0F);
         else if (fraction >= 0.15F)

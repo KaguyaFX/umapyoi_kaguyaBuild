@@ -214,9 +214,11 @@ public class UmaSelectMenu extends AbstractContainerMenu implements IItemNameMut
         this.resultSlot.set(ItemStack.EMPTY);
         if (!ticket.isEmpty() && !lapis.isEmpty()) {
             this.recipes = ticket.is(UmapyoiItemTags.CARD_TICKET)
-                    ? UmapyoiAPI.getSupportCardRegistry(level).keySet().stream().sorted(SelectComparator.INSTANCE)
+                    ? UmapyoiAPI.getSupportCardRegistry(level).keySet().stream().filter(net.tracen.umapyoi.utils.GachaUtils::inPool)
+                            .sorted(SelectComparator.INSTANCE)
                             .collect(Collectors.toCollection(Lists::newArrayList))
-                    : UmapyoiAPI.getUmaDataRegistry(level).keySet().stream().sorted(SelectComparator.INSTANCE)
+                    : UmapyoiAPI.getUmaDataRegistry(level).keySet().stream().filter(net.tracen.umapyoi.utils.GachaUtils::inPool)
+                            .sorted(SelectComparator.INSTANCE)
                             .collect(Collectors.toCollection(Lists::newArrayList));
         }
         this.broadcastChanges();

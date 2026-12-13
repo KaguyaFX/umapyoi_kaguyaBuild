@@ -40,6 +40,8 @@ public class Umapyoi {
     public Umapyoi(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::setup);
         UmapyoiCreativeGroup.CREATIVE_MODE_TABS.register(modEventBus);
+        net.tracen.umapyoi.recipe.IngredientRegistry.INGREDIENTS.register(modEventBus);
+        net.tracen.umapyoi.recipe.RecipeSerializerRegistry.RECIPE_SERIALIZER.register(modEventBus);
         TrainingSupportRegistry.SUPPORTS.register(modEventBus);
         UmaSkillRegistry.SKILLS.register(modEventBus);
         UmaFactorRegistry.FACTORS.register(modEventBus);
@@ -61,6 +63,8 @@ public class Umapyoi {
         GLMRegistry.GLM.register(modEventBus);
         modEventBus.addListener(EventPriority.HIGHEST, this::onEntityAttributeModification);
         modContainer.registerConfig(ModConfig.Type.COMMON, UmapyoiConfig.COMMON_CONFIG);
+        modEventBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Loading.class, UmapyoiConfig::migrate);
+        modEventBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Reloading.class, UmapyoiConfig::migrate);
         modContainer.registerConfig(ModConfig.Type.CLIENT, UmapyoiConfig.CLIENT_CONFIG);
     }
 

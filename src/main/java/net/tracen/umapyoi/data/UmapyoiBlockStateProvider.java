@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.block.BlockRegistry;
 import net.tracen.umapyoi.block.Gate;
+import net.tracen.umapyoi.block.JukeboxBlock;
 
 public class UmapyoiBlockStateProvider extends AbstractBlockStateProvider {
 
@@ -65,6 +66,14 @@ public class UmapyoiBlockStateProvider extends AbstractBlockStateProvider {
                 models().getExistingFile(ResourceLocation.parse("umapyoi:block/three_goddess")));
         simpleBlock(BlockRegistry.UMA_STATUES_UPPER.get(),
                 models().getExistingFile(ResourceLocation.parse("umapyoi:block/uma_statue")));
+        // Grey and empty, grey with a disc in, or lit while a song plays.
+        getVariantBuilder(BlockRegistry.JUKEBOX.get()).forAllStates(state -> {
+            String model = !state.getValue(JukeboxBlock.HAS_RECORD) ? "jukebox_empty"
+                    : state.getValue(JukeboxBlock.LIT) ? "jukebox" : "jukebox_loaded";
+            return ConfiguredModel.builder().modelFile(models().getExistingFile(modLoc("block/" + model)))
+                    .rotationY(((int) state.getValue(JukeboxBlock.FACING).toYRot() + 180) % 360).build();
+        });
+        simpleBlock(BlockRegistry.JUKEBOX_UPPER.get(), models().getExistingFile(ResourceLocation.parse("umapyoi:block/jukebox")));
         simpleBlock(BlockRegistry.GATE_DOOR.get(),
                 models().getExistingFile(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "block/gate_door")));
         horizontalBlock(BlockRegistry.FACTOR_RESEARCH_TABLE.get(),

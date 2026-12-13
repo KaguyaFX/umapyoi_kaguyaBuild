@@ -1,0 +1,16 @@
+{
+  "loader": "neoforge:obj",
+  "model": "umapyoi:models/block/jukebox/jukebox.obj",
+  "flip_v": true,
+  "emissive_ambient": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cabinet": "umapyoi:block/jukebox/cabinet",
+    "emissive": "umapyoi:block/jukebox/tube_off",
+    "jacket": "umapyoi:block/jukebox/jacket",
+    "particle": "umapyoi:block/jukebox/cabinet"
+  },
+  "visibility": {
+    "jacket": false
+  }
+}

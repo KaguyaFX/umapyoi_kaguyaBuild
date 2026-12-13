@@ -1,28 +1,48 @@
 {
-    "name": "马娘特质与人格特质",
+    "name": "Uma Traits & Personality Traits",
     "icon": "minecraft:name_tag",
     "category": "umapyoi:training_and_career",
     "sortnum": 5,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "三女神会给每枚魂两层个性：$(li)$(l)马娘特质$()：天生的体质或习惯，两种育成都一直有效。$(li)$(l)人格特质$()：只属于三年自主育成的魂，一个负面、一个自选的正面，退役后依然有效。$(p)按住 Shift 可以在魂上看到特质，具体效果在自主训练终端里查看。"
+            "text": "The Three Goddesses give every soul two layers of traits:$(li)$(l)Uma traits$(): innate nature or habits that stay active on both training routes."
         },
         {
             "type": "patchouli:text",
-            "text": "$(#f00)负面$()：$(l)怕某种生物$()、$(l)幽闭恐惧$()、$(l)怕火$()会在对应的环境里恐慌；$(l)坐不住$()的话，太久不奔跑就会闷闷不乐。$(br2)$(#0a0)正面$()：$(l)好奇心$()（去新的地方心情变好）、$(l)夜视$()（夜晚在露天也能看清）、$(l)恋同族$()（待在马的身边心情变好）。"
+            "text": "$(li)$(l)Personality traits$(): career souls only (1 negative, 1 chosen positive), still active after retirement.$(p)Hold Shift on a soul to see its traits, and check their exact effects in the Self-Training Terminal."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)胆小$()：受伤时可能被吓得变慢$(li)$(l)懦弱$()：身边没有伙伴时受伤会变虚弱$(li)$(l)呆滞$()：心情不容易变好，念头也更少$(li)$(l)怕黑$()：太暗的地方会看不清，多插火把$(li)$(l)贪吃$()：饿得更快$(li)$(l)挑食$()：讨厌的食物必定让心情下降，同一种食物连着吃也会"
+            "text": "$(#f00)Negative$(): $(l)Afraid of [Mob]$(), $(l)Claustrophobic$(), and $(l)Afraid of Fire$() trigger Fright in their matching situations; with $(l)Restless$(), going too long without sprinting lowers mood."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)嗜睡$()：更容易「时常熬夜」，记得按时睡觉$(li)$(l)怕雨$()：淋雨太久心情会下降，躲到屋檐下就好$(li)$(l)懒散$()：更容易进入「懒散期」$(li)$(l)急躁$()：必要念头的期限更短，失败扣得更多$(li)$(l)玻璃心$()：受伤时心情更容易下降$(li)$(l)厌光$()：在太阳底下训练效率变低，夜晚反而更高"
+            "text": "$(#0a0)Positive$(): $(l)Curious$() (mood rises when visiting new places), $(l)Night Vision$() (see clearly outdoors at night), and $(l)Loves Horses$() (mood rises while staying near horses)."
         },
         {
             "type": "patchouli:text",
-            "text": "开始三年育成时，从 5 种中自选 1 种（和自己的负面人格相冲突的不能选）：$(li)$(l)坚韧$()：血量很低时获得抗性$(li)$(l)开朗$()：心情不容易下降$(li)$(l)好学$()：拾取的经验更多$(li)$(l)踏实$()：心情不差的时候，训练点更多$(li)$(l)兴奋$()：战斗得到的训练点更多，但打完一会儿不回行动力"
+            "text": "$(li)$(l)Timid$(): taking damage may startle and slow you$(li)$(l)Cowardly$(): taking damage without companions nearby inflicts Weakness$(li)$(l)Dull$(): mood is harder to raise, and whims appear less often"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Afraid of the Dark$(): hard to see in dark places—place more torches$(li)$(l)Glutton$(): gets hungry faster$(li)$(l)Picky Eater$(): disliked foods always lower mood, as does eating the same food repeatedly"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Sleepy$(): more prone to \"Night Owl\"—remember to sleep on time$(li)$(l)Hates Rain$(): staying in the rain too long lowers mood; take shelter under a roof$(li)$(l)Lazy$(): enters \"Lazy period\" more easily"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Impatient$(): required whims have shorter time limits and steeper failure penalties$(li)$(l)Fragile$(): mood drops more easily when hurt$(li)$(l)Light-Averse$(): lower training efficiency under sunlight, but higher at night"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "When starting a career, pick 1 of 5 (you cannot pick one that conflicts with its negative personality):$(li)$(l)Tenacious$(): gain Resistance at very low health$(li)$(l)Cheerful$(): mood drops less easily$(li)$(l)Studious$(): gain more XP when picking it up"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Steady$(): earn more training points when mood is not bad$(li)$(l)Excitable$(): earn more training points from combat, but action points (AP) do not recover for a while afterward"
         }
     ]
 }

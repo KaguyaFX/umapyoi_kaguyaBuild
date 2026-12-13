@@ -23,6 +23,10 @@ public class UmaCostumeItem extends Item {
     public static Stream<Reference<CosmeticData>> sortedCosmeticDataList(HolderLookup.Provider provider) {
         return UmapyoiAPI.getCosmeticDataRegistry(provider).listElements().sorted(UmaCostumeItem.COMPARATOR);
     }
+
+    public static Stream<Reference<CosmeticData>> sortedCosmeticDataList(net.minecraft.core.HolderLookup<CosmeticData> lookup) {
+        return lookup.listElements().sorted(UmaCostumeItem.COMPARATOR);
+    }
     
     @Override
     public String getCreatorModId(ItemStack itemStack) {

@@ -1,20 +1,32 @@
 {
-    "name": "马票与下注指南",
+    "name": "Horse Tickets & Betting Guide",
     "icon": "minecraft:gold_ingot",
     "category": "umapyoi:racing",
     "sortnum": 7,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "赛场的货币叫「马票（HT）」，存在你的服务器账户里，进出赛场都会带着。$(p)比赛外打开终端第三页$(l)「马票柜台」$()，存入铁锭、金锭、钻石、萝卜宝石或下界合金锭（以及对应的方块）就能充值，越贵重换得越多。赢来的马票只能换回萝卜宝石。"
+            "text": "The racecourse currency is Horse Tickets (HT), stored in your server account and carried into and out of the racecourse."
         },
         {
             "type": "patchouli:text",
-            "text": "进入赛场后，在开赛前一分钟截止之前打开$(l)观战手机第三分页$()即可下注（观众和参赛者本人都能押，可以押任何一名跑者）：$(li)$(l)单胜$()：所选跑者夺得第 1 名即中奖。$(li)$(l)复胜$()：所选跑者跑进前几名即中奖（人少时名额会减少，太少就不开复胜）。$(p)下注前可以先看出赛表里的人气排名和 ◎ ○ ▲ △ 预想印。"
+            "text": "Outside races, open the terminal's third tab, $(l)\"Ticket Counter,\"$() and deposit Iron Ingots, Gold Ingots, Diamonds, Carats, or Netherite Ingots (or their blocks) to pay in—rarer items yield more. Won Horse Tickets can only be exchanged back for Carats."
         },
         {
             "type": "patchouli:text",
-            "text": "赔率按当前阵容算出，越被看好的马娘赔率越低；猜中$(#0a0)至少能拿回本金$()。$(p)如果所押的马娘换人、弃权、比赛会取消或服务器异常停止，下的注都会全额退还；自定比赛赛后本金全数退还。"
+            "text": "Once inside the racecourse, open $(l)the Race Phone's third tab$() before betting closes one minute prior to start (both spectators and runners may bet on any runner):$(li)$(l)Win$(): pays if your chosen runner finishes 1st."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Place$(): pays if your chosen runner finishes among the top few (fewer spots in small fields; disabled if too few run).$(p)Check the popularity rank and ◎ ○ ▲ △ forecast marks in Entries before betting."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Odds are calculated from the current lineup—more favored Umamusume have lower odds; a winning bet $(#0a0)at least returns your stake$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "If your chosen Umamusume changes, withdraws, the race meeting is canceled, or the server stops unexpectedly, your bet is refunded in full; in a Custom Race, all stakes are refunded afterward."
         }
     ]
 }

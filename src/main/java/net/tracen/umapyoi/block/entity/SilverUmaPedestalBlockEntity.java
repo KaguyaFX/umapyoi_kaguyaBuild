@@ -135,6 +135,8 @@ public class SilverUmaPedestalBlockEntity extends AbstractPedestalBlockEntity im
         @NotNull
         Collection<ResourceLocation> keys = registry.keySet().stream()
                 .filter(this.getFilter(getLevel(), getStoredItem()))
+                .filter(id -> net.tracen.umapyoi.utils.GachaUtils.inPool(id)
+                        || getStoredItem().has(net.tracen.umapyoi.item.data.DataComponentsTypeRegistry.DATA_LOCATION))
                 .collect(Collectors.toCollection(Lists::newArrayList));
 
         ResourceLocation holder = keys.stream().skip(keys.isEmpty() ? 0 : rand.nextInt(keys.size())).findFirst()

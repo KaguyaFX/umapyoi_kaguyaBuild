@@ -28,15 +28,22 @@ Older versions are no longer maintained. Only the **1.21** line is maintained, p
 
 | Branch                                          | Minecraft | Loader          | Mod version    | Status                 |
 | :---------------------------------------------- | :-------- | :-------------- | :------------- | :--------------------- |
-| [`1.21`](../../tree/1.21)                       | 1.21.1    | NeoForge 21.1.x | 1.5.0-1.21.1   | ✅ Maintained           |
+| [`Alpha-1.21`](../../tree/Alpha-1.21)           | 1.21.1    | NeoForge 21.1.x | 2.2.0-1.21.1 (NewGen 0.2.0 alpha) | 🧪 Newest, changes often |
+| [`Beta-1.21`](../../tree/Beta-1.21)             | 1.21.1    | NeoForge 21.1.x | 2.2.0-1.21.1 (NewGen 0.2.0 beta)  | 🔧 Tested in Alpha first |
+| [`1.21`](../../tree/1.21)                       | 1.21.1    | NeoForge 21.1.x | 2.1.4-1.21.1 (NewGen 0.1.4)       | ✅ Stable                |
 | *(future)*                                      | 26.1+     | —               | —              | 🗓️ Planned              |
 | [`1.20.1-outdated`](../../tree/1.20.1-outdated) | 1.20.1    | Forge 47.x      | 1.12.72-1.20.1 | ❌ No longer maintained |
 | [`1.18.2-outdated`](../../tree/1.18.2-outdated) | 1.18.2    | Forge 40.x      | 1.5.28-1.18.2  | ❌ No longer maintained |
 
 If youre interested in the latest updates
-please check out the Beta branch :P
+please check out the Alpha branch (newest, may break) or the Beta branch :P
+New things land in Alpha first, then move to Beta once they hold up.
 The 1.21 branch will only be updated when a major update is fully completed
 (Or perhaps for critical bug fixes? Anyway, I just threw this together randomly, so dont expect me to be punctual)
+
+> [!WARNING]
+> **0.2.0 (Alpha / Beta):** races now run on real racecourses, and the race world changed. Use a new world, or
+> delete `<world>/dimensions/umapyoi/racecourse` before playing an old one.
 
 
 ## Requirements (1.21 branch)
@@ -81,16 +88,23 @@ The 1.21 branch will only be updated when a major update is fully completed
 
 ## License
 
-Released under the [MIT License](LICENSE), which keeps the original copyright notice.
+- **This fork's code:** [GNU GPL-3.0](LICENSE), with one addition: **add-ons** that only depend on this mod and
+  use it while the game runs, without copying or modifying its source code, may use any license. Copying or
+  modifying this mod's source code, in whole or in part, for your own mod or project is covered by the GPL-3.0.
+  Full wording in [NOTICE.md](NOTICE.md).
+- **The original Umapyoi code, models and textures** keep their upstream licenses: see the
+  [Umapyoi repository](https://github.com/0999312/umapyoi). The original code's MIT notice is kept in
+  [LICENSE-MIT](LICENSE-MIT).
+- **Racecourse data:** the files for the eleven OpenStreetMap-based venues (`fukushima`, `kokura`, `chukyo`,
+  `kyoto`, `nakayama`, `hanshin`, `niigata`, `kawasaki`, `morioka`, `funabashi` and `ohi` in
+  `src/main/resources/data/umapyoi/race_course/`, from 0.2.0) are adapted from OpenStreetMap (simplified, widened
+  and fitted to the official course figures). They are a derivative database of OpenStreetMap and are licensed
+  under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not the GPL.
+  Data © OpenStreetMap contributors.
+- Releases up to 0.1.4 were published under the MIT License, and copies of those releases keep it.
 
 *Uma Musume Pretty Derby* is a trademark of Cygames, Inc. This is a fan-made project. It is not affiliated
 with or endorsed by Cygames or the original Umapyoi team.
 
-The racecourse files for the eleven OpenStreetMap-based venues (`fukushima`, `kokura`, `chukyo`, `kyoto`,
-`nakayama`, `hanshin`, `niigata`, `kawasaki`, `morioka`, `funabashi` and `ohi` in
-`src/main/resources/data/umapyoi/race_course/`) are adapted from OpenStreetMap (simplified, widened and fitted
-to the official course figures). They are a derivative database of OpenStreetMap and are licensed under the
-[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT License.
-Data © OpenStreetMap contributors.
 
 ENJOYYYYY

@@ -1,17 +1,24 @@
 {
-    "name": "马娘自选登记台",
+    "name": "Selection Lectern",
     "icon": "umapyoi:uma_select_block",
     "category": "umapyoi:summon_and_goddesses",
     "sortnum": 2,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "眼看推的角色死活抽不到？造一台「马娘自选登记台」吧。它造价不菲（需要两颗下界之星），但能把一张随机票券精准改写为你想要的指定目标。$(p)在界面左侧分别放入一张$(l)非普通票券$()（马娘券 / 支援卡券 / SR / SSR 券，空白券和萝卜宝石不行）与一颗青金石，就能在右侧列表里挑选目标并取出定向券。"
+            "text": "Still can't pull your fave no matter what? Craft a Selection Lectern. It isn't cheap (two Nether Stars), but it can rewrite a random ticket into the exact target you want."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Place a $(l)non-basic ticket$() (Umamusume Ticket / Support Card Ticket / SR / SSR ticket—not a Blank Ticket or Carat) and one Lapis Lazuli on the left, then pick your target from the list on the right to get a targeted ticket."
         },
         {
             "type": "patchouli:crafting",
-            "recipe": "umapyoi:uma_select_block",
-            "text": "把写好名字的定向券放到对应的召唤基座上，就能拿到想要的马娘之魂——记得仍要匹配基座与票券的稀有度。"
+            "recipe": "umapyoi:uma_select_block"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Place the named targeted ticket on the matching summoning pedestal to get the Umamusume Soul you want—remember to still match the rarity of the pedestal and the ticket."
         }
     ]
 }

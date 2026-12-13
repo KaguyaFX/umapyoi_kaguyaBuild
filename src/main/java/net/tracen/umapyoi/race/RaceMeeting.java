@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -152,6 +153,8 @@ public final class RaceMeeting {
     final List<Slot> slots = new ArrayList<>();
     /** Who came through the meeting, as opposed to an operator who was there anyway. */
     private final Set<UUID> visitors = new HashSet<>();
+    /** Operators looking round freely ({@code /umapyoi race bypass}): nothing keeps them off the course or to the grounds. */
+    private static final Set<UUID> BYPASS = new HashSet<>();
     private final Map<UUID, Finisher> finishers = new LinkedHashMap<>();
     /** Runners from the stalls until the result is out: there's no leaving for them. */
     final Set<UUID> bound = new HashSet<>();
@@ -252,7 +255,7 @@ public final class RaceMeeting {
         } else {
             RaceField field = race.field(level, soul);
             fieldId = field != null ? field.id() : race.field();
-            setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather);
+            setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather, race.attrCorr);
         }
         current = new RaceMeeting(player, level, race, setup, custom, fieldId, run, ticket);
         current.prepare();
@@ -362,7 +365,8 @@ public final class RaceMeeting {
         });
         boolean trial = custom != null && custom.trial();
         int runners = custom != null ? custom.runners()
-                : race.difficulty().major().map(RaceDifficulty.Major::runners).filter(n -> n > 0).orElse(UmapyoiConfig.RACE_MEETING_RUNNERS.get());
+                : race.difficulty().major().map(RaceDifficulty.Major::runners).filter(n -> n > 0)
+                        .orElse(race.difficulty().runners() > 0 ? race.difficulty().runners() : UmapyoiConfig.RACE_MEETING_RUNNERS.get());
         runners = Mth.clamp(runners, trial ? 1 : 2, RaceSession.stalls(track));
         // A time trial has every stall ready: players who come when it's full take a spare one.
         int made = trial ? RaceSession.stalls(track) : runners;
@@ -568,6 +572,31 @@ public final class RaceMeeting {
         return problem;
     }
 
+    /**
+     * Lets an operator in the race world look round freely, flying as a spectator wherever they like, even over the
+     * course during a race; or, asked again, puts them back in adventure mode under the usual rules.
+     *
+     * @return whether they're free now
+     */
+    public static boolean bypass(ServerPlayer player) {
+        UUID id = player.getUUID();
+        boolean free = !bypassing(player);
+        if (free)
+            BYPASS.add(id);
+        else
+            BYPASS.remove(id);
+        player.setGameMode(free ? GameType.SPECTATOR : GameType.ADVENTURE);
+        return free;
+    }
+
+    /**
+     * Whether an operator is looking round freely ({@link #bypass}): asked to, still an operator, and still a spectator
+     * (coming through the meeting again puts them back in adventure mode, and then the usual rules hold).
+     */
+    private static boolean bypassing(ServerPlayer player) {
+        return BYPASS.contains(player.getUUID()) && player.isSpectator() && player.hasPermissions(2);
+    }
+
     /** Lets a player in to watch. @return why not, or null */
     @Nullable
     public static Component watch(ServerPlayer player) {
@@ -676,7 +705,11 @@ public final class RaceMeeting {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (current != null && event.getEntity() instanceof ServerPlayer player)
+        if (!(event.getEntity() instanceof ServerPlayer player))
+            return;
+        BYPASS.remove(player.getUUID());
+        RaceDebug.forget(player);
+        if (current != null)
             current.gone(player);
     }
 
@@ -1090,8 +1123,10 @@ public final class RaceMeeting {
     private void end(@Nullable Component announcement) {
         tearDown();
         for (ServerPlayer player : List.copyOf(level.players()))
-            if (visitors.contains(player.getUUID()))
+            if (visitors.contains(player.getUUID())) {
+                BYPASS.remove(player.getUUID());
                 RaceWorld.leave(player);
+            }
         if (announcement != null)
             server.getPlayerList().broadcastSystemMessage(announcement, false);
         PacketDistributor.sendToAllPlayers(RaceMeetingPayload.NONE);
@@ -1099,6 +1134,8 @@ public final class RaceMeeting {
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
+        BYPASS.clear();
+        RaceDebug.clear();
         if (current == null)
             return;
         RaceMeeting meeting = current;
@@ -1115,7 +1152,7 @@ public final class RaceMeeting {
         for (ServerPlayer player : List.copyOf(level.players())) {
             if (!visitors.contains(player.getUUID()))
                 continue;
-            if (session.running(player))
+            if (session.running(player) || bypassing(player))
                 continue;
             Slot slot = slot(player.getUUID());
             boolean runner = slot != null && !slot.scratched;

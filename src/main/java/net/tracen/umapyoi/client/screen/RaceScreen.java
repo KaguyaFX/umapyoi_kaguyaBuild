@@ -300,6 +300,19 @@ public class RaceScreen extends AbstractContainerScreen<RaceContainer> {
             this.renderHeld(graphic, held);
     }
 
+    /** 修正 / Modifier, then the corrected stats' icons (the bright ones in training_snap.png), on a dark strip. */
+    private void renderModifier(GuiGraphics graphic, java.util.Set<Integer> stats, int x, int y) {
+        Component text = Component.translatable("gui.umapyoi.meeting.modifier");
+        int w = 3 + this.font.width(text) + 3 + stats.size() * 13 + 2;
+        graphic.fill(x, y, x + w, y + 14, 0xB0000000);
+        graphic.drawString(this.font, text, x + 3, y + 3, RaceArt.WHITE, false);
+        int at = x + 3 + this.font.width(text) + 3;
+        for (int stat : stats.stream().sorted().toList()) {
+            graphic.blit(RaceArt.SNAP, at, y + 1, 3 + 23 * stat, 219, 12, 12, 256, 256);
+            at += 13;
+        }
+    }
+
     private static Component levelTag(int level) {
         return Component.translatable("gui.umapyoi.meeting.level", RaceArt.grade(level));
     }
@@ -334,6 +347,9 @@ public class RaceScreen extends AbstractContainerScreen<RaceContainer> {
         distance.append(Component.translatable("tooltip.umapyoi.race.distance." + category.name().toLowerCase(Locale.ROOT)));
         at += RaceArt.tag(graphic, distance, at, y + 75, RaceArt.surfaceColor(surface));
         RaceArt.tag(graphic, levelTag(custom != null ? custom.level() : RaceMeeting.runnerLevel(race)), at, y + 75, RaceArt.TAG_LEVEL);
+        // The stats every runner gets a little more of here.
+        if (custom == null && !race.attrCorr.isEmpty())
+            this.renderModifier(graphic, race.attrCorr, x + 9, y + 30);
         // Why this player can't run in it, over the picture.
         Component problem = this.runProblem(race);
         if (problem != null) {

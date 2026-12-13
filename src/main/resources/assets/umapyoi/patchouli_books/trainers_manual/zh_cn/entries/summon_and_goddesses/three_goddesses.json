@@ -14,7 +14,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "每枚在三女神像激活的魂，都会得到自己的先天印记：$(li)2 个随机的$(l:training_and_career/traits)马娘特质$(/l)$(li)1 个随机的负面性格（只在三年自主育成中生效）$(li)2 种喜欢与 1 种讨厌的$(l:being_umamusume/foods_and_drinks)食物$(/l)$(p)刚激活的魂还$(#f00)不能佩戴$()，要先带去训练终端选好育成路线。"
+            "text": "每枚在三女神像激活的魂，都会得到自己的先天印记：$(li)2 个随机的$(l:training_and_career/traits)马娘特质$(/l)$(li)1 个随机的负面性格（只在自主育成中生效）$(li)2 种喜欢与 1 种讨厌的$(l:being_umamusume/foods_and_drinks)食物$(/l)$(p)刚激活的魂还$(#f00)不能佩戴$()，要先带去训练终端选好育成路线。"
         },
         {
             "type": "patchouli:crafting",

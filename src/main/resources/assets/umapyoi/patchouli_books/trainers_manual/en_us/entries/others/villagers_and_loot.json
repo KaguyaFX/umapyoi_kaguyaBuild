@@ -1,20 +1,28 @@
 {
-    "name": "村庄交易与宝箱探索",
+    "name": "Village Trades & Chest Loot",
     "icon": "minecraft:emerald",
     "category": "umapyoi:others",
     "sortnum": 2,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "把一台「训练设施终端」放到村庄里，就有机会招募到专属职业的$(l)训练员村民$()。$(p)随着等级提升，他会收购你移籍换来的银、金、彩色水晶，还会用萝卜宝石出售各稀有度的马娘券与支援卡券、初/中/高级训练书，以及普通与上级技能书（不含进化技能与星座杯限定的特级技能）。"
+            "text": "Place a Training Terminal in a village for a chance to recruit a villager of the exclusive $(l)Trainer$() profession."
         },
         {
             "type": "patchouli:text",
-            "text": "其他村民也有新的交易：$(br)$(li)$(l)农民$()出售原味与甜纸杯蛋糕；$(br)$(li)$(l)石匠$()出售马娘雕像，满级甚至直接卖三女神像；$(br)$(li)$(l)牧羊人$()满级批发夏/秋校服与训练服；$(br)$(li)$(l)流浪商人$()随身带着蜂蜜特饮、活力系列饮料，以及皇家青汁。"
+            "text": "As he levels up, he buys Silver/Golden/Rainbow transfer crystals and sells all-rarity Umamusume Tickets, Support Card Tickets, low/mid/high training books, and Normal/upper Skill Books for Carats (no evolved skills or Zodiac Cup-only Special skills)."
         },
         {
             "type": "patchouli:text",
-            "text": "世界各地的废弃矿井、地牢、沙漠/丛林神殿、要塞图书馆、林地府邸、沉船、埋藏宝藏乃至末地城的宝箱里，都藏着训练书、普通与稀有技能书，以及各级别现成的比赛券，可以边探险边自主育成。"
+            "text": "Other villagers also offer new trades:$(br)$(li)$(l)Farmers$() sell Plain Cupcakes and Sweet Cupcakes;$(br)$(li)$(l)Masons$() sell Umamusume Statues, and even Three Goddesses Statues at max level;"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Shepherds$() stock Tracen Summer Uniforms, Tracen Winter Uniforms, and Tracen Training Uniforms at max level;$(br)$(li)$(l)Wandering Traders$() carry Hachimi Drinks, \"Vital\" series drinks, and Royal BitterJuice."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Chests in Mineshafts, Dungeons, Desert and Jungle Temples, Stronghold Libraries, Woodland Mansions, Shipwrecks, Buried Treasure, and even End Cities across the world hold training books, Normal and rare Skill Books, and ready-made Race Tickets of every tier—so you can run a career while exploring."
         }
     ]
 }

@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -200,68 +201,84 @@ public class UmaRaceTicketItem extends Item {
         return Component.translatable("gui.umapyoi.custom_race." + what).append(": ").append(value);
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltip, tooltipFlag);
-        ResourceLocation raceID = getRaceID(stack);
-        if (raceID == RaceRegistry.DEFAULT.location()) return;
+    /**
+     * What a ticket says, piece by piece, without the labels: the text tooltip puts each on a labelled line, the card
+     * (feat/info-cards) draws them as pictures. {@code custom} are a custom race's own lines, labels included;
+     * {@code settings} is that race's choice itself (null for other races), and the kinds and numbers come with the
+     * names so the card can pick its pictures.
+     */
+    public record Pieces(Race race, Component period, Component tier, Component surface, Component distance,
+                         Component field, List<Component> custom, List<Component> tags,
+                         Surface surfaceKind, Distance distanceKind, int meters, ResourceLocation fieldId,
+                         @javax.annotation.Nullable CustomRace settings) {}
+
+    /** @return null for a blank ticket or a race this side doesn't know */
+    public static Pieces pieces(ItemStack stack) {
+        if (getRaceID(stack).equals(RaceRegistry.DEFAULT.location())) return null;
         Race raceObj = getRace(stack);
-        if (raceObj == null) return;
-        // A custom race's ticket: the same lines, with what was chosen for it.
+        if (raceObj == null) return null;
+        // A custom race's ticket: the same pieces, with what was chosen for it.
         CustomRace custom = raceObj.custom() ? stack.get(DataComponentsTypeRegistry.CUSTOM_RACE) : null;
         MutableComponent year = raceObj.year.stream().sorted().map(Year::name).map(String::toLowerCase)
                 .map(s -> Component.translatable("tooltip.umapyoi.race.time." + s))
                 .collect(new ComponentCollector());
         year = year.append(" ").append(Component.translatable("tooltip.umapyoi.race.time." + raceObj.time));
-        tooltip.add(year);
 
         RaceRanking ranking = raceObj.ranking;
-        tooltip.add(Component.translatable("tooltip.umapyoi.race.tier.hint").append(
-                Component.translatable("race.umapyoi.tier." + ranking.name().toLowerCase()).withStyle(ranking.color)
-        ));
+        Component tier = Component.translatable("race.umapyoi.tier." + ranking.name().toLowerCase()).withStyle(ranking.color);
 
         Surface surface = custom != null ? custom.surface() : raceObj.surface;
-        tooltip.add(Component.translatable("tooltip.umapyoi.race.surface").append(
-                Component.translatable("race.umapyoi.surface." + surface.name().toLowerCase()).withStyle(surface.color)
-        ));
+        Component surfaceName = Component.translatable("race.umapyoi.surface." + surface.name().toLowerCase()).withStyle(surface.color);
 
         Distance distance = custom != null ? custom.category() : raceObj.distance;
-        MutableComponent baseComponent = Component.translatable("tooltip.umapyoi.race.distance")
-                .append(Component.translatable("tooltip.umapyoi.race.distance." + distance.name().toLowerCase()));
-
+        int meters = custom != null ? custom.meters() : raceObj.length;
+        MutableComponent distanceName = Component.translatable("tooltip.umapyoi.race.distance." + distance.name().toLowerCase());
         if (distance != Distance.ADAPTIVE) {
-            baseComponent = baseComponent.append(" ")
-                    .append(Component.literal(Integer.toString(custom != null ? custom.meters() : raceObj.length))
+            distanceName = distanceName.append(" ")
+                    .append(Component.literal(Integer.toString(meters))
                             .append(Component.translatable("tooltip.umapyoi.race.unit")));
         }
 
-        tooltip.add(baseComponent);
-
         ResourceLocation locField = custom != null ? custom.field() : raceObj.field;
-        tooltip.add(Component.translatable("tooltip.umapyoi.race.field").append(
-                Component.translatable("race." + locField.getNamespace() + ".field." + locField.getPath())
-        ));
+        Component field = Component.translatable("race." + locField.getNamespace() + ".field." + locField.getPath());
 
-        if (custom != null) {
-            tooltip.add(customLine("type", CustomRace.typeName(custom.trial())));
-            tooltip.add(customLine("runners", Component.literal(Integer.toString(custom.runners()))));
-            tooltip.add(customLine("level", Component.translatable("umastatus.level." + custom.level())));
-            tooltip.add(customLine("mood", CustomRace.moodName(custom.mood())));
-            tooltip.add(customLine("weather", CustomRace.weatherName(custom.weather())));
-        }
+        List<Component> customLines = custom == null ? List.of() : List.of(
+                customLine("type", CustomRace.typeName(custom.trial())),
+                customLine("runners", Component.literal(Integer.toString(custom.runners()))),
+                customLine("level", Component.translatable("umastatus.level." + custom.level())),
+                customLine("mood", CustomRace.moodName(custom.mood())),
+                customLine("weather", CustomRace.weatherName(custom.weather())));
 
-        if (!raceObj.tags.isEmpty()) {
+        List<Component> tags = raceObj.tags.stream().sorted()
+                .map(ClientUtils.getRaceTagRegistry()::get)
+                .filter(Objects::nonNull)
+                .map(rl -> (Component) Component.translatable("race." + rl.id().getNamespace() + ".tags." + rl.id().getPath()))
+                .toList();
+        return new Pieces(raceObj, year, tier, surfaceName, distanceName, field, customLines, tags,
+                surface, distance, meters, locField, custom);
+    }
+
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        return RaceTicketCard.enabled && pieces(stack) != null ? Optional.of(new RaceTicketCard(stack)) : Optional.empty();
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltip, tooltipFlag);
+        if (RaceTicketCard.enabled) return; // the card says it all
+        Pieces p = pieces(stack);
+        if (p == null) return;
+        tooltip.add(p.period());
+        tooltip.add(Component.translatable("tooltip.umapyoi.race.tier.hint").append(p.tier()));
+        tooltip.add(Component.translatable("tooltip.umapyoi.race.surface").append(p.surface()));
+        tooltip.add(Component.translatable("tooltip.umapyoi.race.distance").append(p.distance()));
+        tooltip.add(Component.translatable("tooltip.umapyoi.race.field").append(p.field()));
+        tooltip.addAll(p.custom());
+        if (!p.tags().isEmpty()) {
             tooltip.add(Component.literal(""));
             tooltip.add(Component.translatable("tooltip.umapyoi.race.gainable_tags").withStyle(ChatFormatting.BLUE));
-            raceObj.tags.stream().sorted()
-                    .map(ClientUtils.getRaceTagRegistry()::get)
-                    .filter(Objects::nonNull)
-                    .map(rl ->
-                            Component.literal(" ")
-                                    .append(Component.translatable("race." + rl.id().getNamespace() + ".tags." + rl.id().getPath()))
-                                    .withStyle(ChatFormatting.DARK_GREEN)
-                    )
-                    .forEach(tooltip::add);
+            p.tags().forEach(tag -> tooltip.add(Component.literal(" ").append(tag).withStyle(ChatFormatting.DARK_GREEN)));
         }
     }
 }

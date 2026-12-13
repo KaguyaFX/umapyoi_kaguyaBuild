@@ -36,6 +36,9 @@ import net.tracen.umapyoi.race.track.TrackGeometry;
  * <ul>
  * <li>/umapyoi race ticket (player) (amount): put horse tickets on somebody's account (below zero: take them off).</li>
  * <li>/umapyoi race hold (race) [run]: hold a race meeting without a ticket; skip: on to its next stage; stop: call it off.</li>
+ * <li>/umapyoi race bypass: fly as a spectator anywhere at the racecourse, over the course during a race too, to watch the
+ * runners close up; again: back to adventure mode and the usual rules.</li>
+ * <li>/umapyoi race debug: show over each computer runner what she's doing and why (race_ai_debug); again: hide it.</li>
  * <li>/umapyoi racetrack rebuild [lap_m straight_m width]: rebuild the course from the config or
  * the given sizes, clearing the old one.</li>
  * </ul>
@@ -53,7 +56,9 @@ public class RaceCommand {
                         .then(Commands.argument("amount", LongArgumentType.longArg(-1_000_000_000L, 1_000_000_000L))
                                 .executes(ctx -> ticket(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), LongArgumentType.getLong(ctx, "amount"))))))
                 .then(Commands.literal("skip").executes(ctx -> meeting(ctx.getSource(), RaceMeeting.skip())))
-                .then(Commands.literal("stop").executes(ctx -> meeting(ctx.getSource(), RaceMeeting.stop()))));
+                .then(Commands.literal("stop").executes(ctx -> meeting(ctx.getSource(), RaceMeeting.stop())))
+                .then(Commands.literal("bypass").executes(ctx -> bypass(ctx.getSource())))
+                .then(Commands.literal("debug").executes(ctx -> debug(ctx.getSource()))));
         builder.then(Commands.literal("meeting")
                 .then(Commands.literal("enter").executes(ctx -> answer(ctx.getSource(), RaceMeeting.enter(ctx.getSource().getPlayerOrException()))))
                 .then(Commands.literal("watch").executes(ctx -> answer(ctx.getSource(), RaceMeeting.watch(ctx.getSource().getPlayerOrException()))))
@@ -84,6 +89,27 @@ public class RaceCommand {
         ItemStack ticket = new ItemStack(ItemRegistry.UMA_RACE_TICKET.get());
         ticket.set(DataComponentsTypeRegistry.RACE_DATA, race);
         return answer(source, RaceMeeting.apply(source.getPlayerOrException(), ticket, run));
+    }
+
+    private static int bypass(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (!RaceWorld.isRaceWorld(player.level())) {
+            source.sendFailure(Component.translatable("umapyoi.command.race.not_there"));
+            return 0;
+        }
+        boolean free = RaceMeeting.bypass(player);
+        source.sendSuccess(() -> Component.translatable(free ? "umapyoi.command.race.bypass.on" : "umapyoi.command.race.bypass.off"), false);
+        return 1;
+    }
+
+    private static int debug(CommandSourceStack source) throws CommandSyntaxException {
+        if (!UmapyoiConfig.RACE_AI_DEBUG.get()) {
+            source.sendFailure(Component.translatable("umapyoi.command.race.debug.disabled"));
+            return 0;
+        }
+        boolean on = net.tracen.umapyoi.race.RaceDebug.toggle(source.getPlayerOrException());
+        source.sendSuccess(() -> Component.translatable(on ? "umapyoi.command.race.debug.on" : "umapyoi.command.race.debug.off"), false);
+        return 1;
     }
 
     private static int ticket(CommandSourceStack source, ServerPlayer player, long amount) {

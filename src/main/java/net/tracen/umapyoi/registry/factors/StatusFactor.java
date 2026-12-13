@@ -84,7 +84,7 @@ public class StatusFactor extends UmaFactor {
 						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(), data.guts(),
 								data.wisdom() + stack.getLevel());
 					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
+			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul),
 					data -> {
 						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(), data.guts(),
 								Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).wisdom(),

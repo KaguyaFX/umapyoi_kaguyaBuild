@@ -1,20 +1,36 @@
 {
-    "name": "新手路线图",
+    "name": "Beginner Roadmap",
     "icon": "umapyoi:jewel",
     "category": "umapyoi:prologue",
     "sortnum": 1,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "第一次接触本模组？按这五步走就不会迷路：$(br)$(l)1. 抽卡$()：合成$(l:summon_and_goddesses/jewel_and_tickets)萝卜宝石$(/l)与$(l:summon_and_goddesses/pedestal)召唤基座$(/l)，唤出「褪色马娘之魂」与支援卡。$(br)$(l)2. 激活$()：建一座$(l:summon_and_goddesses/three_goddesses)三女神像$(/l)，将褪色之魂唤醒为真正的马娘之魂。$(br)$(l)3. 择路育成$()：将新魂放入$(l:training_and_career/auto_training)训练设施终端$(/l)（自动）或$(l:training_and_career/self_training)自主训练终端$(/l)（自主育成）开启育成。"
+            "text": "New to this mod? Follow these five steps to stay on track:$(br)$(l)1. Gacha$(): Craft $(l:summon_and_goddesses/jewel_and_tickets)Carats$(/l) and a $(l:summon_and_goddesses/pedestal)summoning pedestal$(/l) to summon Faded Umamusume Souls and support cards."
         },
         {
             "type": "patchouli:text",
-            "text": "$(l)4. 变身与参赛$()：选完路线后即可戴上魂，按喜好学习/进化$(l:skills_and_evolution/skill_learning_table)技能$(/l)，再造一台$(l:racing/race_terminal_and_quick_race)比赛登记终端$(/l)出道参赛。$(br)$(l)5. 本格化与继承$()：育成结束后在$(l:inherit/register_table)育成登记台$(/l)退役，完全解放实力并得到「马娘的意志」，交给三女神像传承给下一代。"
+            "text": "$(l)2. Activate$(): Build a $(l:summon_and_goddesses/three_goddesses)Three Goddesses Statue$(/l) to awaken a faded soul into a real Umamusume Soul.$(br)$(l)3. Choose a route$(): Put the new soul into a $(l:training_and_career/auto_training)Training Terminal$(/l) (auto-training) or $(l:training_and_career/self_training)Self-Training Terminal$(/l) (career) to start training."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(#f00)刚激活的魂穿不上？$()新魂处于「未决定」状态，必须先去任一训练终端选定路线后才能佩戴。$(br)$(li)$(#f00)前期加成怎么这么少？$()未退役的魂在生存世界只能发挥一部分实力，完成本格化后才会完全解放。$(br)$(li)$(#f00)比赛券和技能书去哪找？$()地牢宝箱、村庄训练员村民，以及自选登记台都能拿到。"
+            "text": "$(l)4. Transform & race$(): Once a route is chosen, wear the soul, learn or evolve $(l:skills_and_evolution/skill_learning_table)skills$(/l) as you like, and craft a $(l:racing/race_terminal_and_quick_race)Race Registration Terminal$(/l) to debut and race."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(l)5. Graduation (full awakening) & inheritance$(): After training ends, retire it at a $(l:inherit/register_table)Retire Register Lectern$(/l) to unlock its full strength and receive an Umamusume Spirit, then offer the spirit at the Three Goddesses Statue to pass on to the next generation."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(#f00)Can't wear a newly activated soul?$() New souls start \"Undecided\"; pick a route at either training terminal before you can wear one."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(#f00)Why are early bonuses so low?$() An unretired soul only provides part of its strength in the survival world until graduation fully unlocks it."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(#f00)Where to find Race Tickets and Skill Books?$() You can get them from dungeon chests, Trainer villagers in villages, and Selection Lecterns."
         }
     ]
 }

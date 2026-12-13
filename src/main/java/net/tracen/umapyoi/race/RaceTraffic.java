@@ -2,6 +2,8 @@ package net.tracen.umapyoi.race;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.util.Mth;
 import net.tracen.umapyoi.UmapyoiConfig;
 
@@ -43,11 +45,12 @@ final class RaceTraffic {
     private RaceTraffic() {
     }
 
-    /** How fast the runner in front lets {@code self} run, in blocks per second; {@link #FREE} if nobody is there. */
-    static double limit(Body self, List<Body> all) {
+    /** The runner in front who holds {@code self} to {@link #limit}: the closest in the wedge ahead; null if nobody does. */
+    @Nullable
+    static Body blocker(Body self, List<Body> all) {
         double length = UmapyoiConfig.RACE_BLOCK_LENGTH.get();
         double closest = length;
-        double limit = FREE;
+        Body blocker = null;
         for (Body other : all) {
             double gap = other.progress() - self.progress();
             if (other.who() == self.who() || gap <= 0 || gap >= closest)
@@ -55,10 +58,24 @@ final class RaceTraffic {
             if (Math.abs(other.offset() - self.offset()) > Mth.lerp(gap / length, WIDTH_NEAR, WIDTH_FAR))
                 continue;
             closest = gap;
-            double room = Mth.clamp((gap - TOUCHING) / Math.max(0.1, length - TOUCHING), 0, 1);
-            double close = Mth.clamp((TOUCHING - gap) / TOUCHING, 0, 1);
-            limit = other.speed() * (Mth.lerp(gap / length, BEHIND, 1) - TOO_CLOSE * close) + CLOSING * room;
+            blocker = other;
         }
-        return limit;
+        return blocker;
+    }
+
+    /** How fast the runner in front lets {@code self} run, in blocks per second; {@link #FREE} if nobody is there. */
+    static double limit(Body self, List<Body> all) {
+        return limitBy(self, blocker(self, all));
+    }
+
+    /** How fast {@code ahead}, the runner in front ({@link #blocker}), lets {@code self} run; {@link #FREE} for nobody. */
+    static double limitBy(Body self, @Nullable Body ahead) {
+        if (ahead == null)
+            return FREE;
+        double length = UmapyoiConfig.RACE_BLOCK_LENGTH.get();
+        double gap = ahead.progress() - self.progress();
+        double room = Mth.clamp((gap - TOUCHING) / Math.max(0.1, length - TOUCHING), 0, 1);
+        double close = Mth.clamp((TOUCHING - gap) / TOUCHING, 0, 1);
+        return ahead.speed() * (Mth.lerp(gap / length, BEHIND, 1) - TOO_CLOSE * close) + CLOSING * room;
     }
 }

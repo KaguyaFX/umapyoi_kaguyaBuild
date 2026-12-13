@@ -1,0 +1,25 @@
+{
+    "name": "Pony 相机",
+    "icon": "umapyoi:pony_camera",
+    "category": "umapyoi:others",
+    "sortnum": 4,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "按住右键把相机举到眼前，就能看到取景框；松开右键收起。$(p)取景时会像拿着望远镜一样走得很慢，第三人称会自动切到第一人称。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "用滚轮调整倍率：$(li)$(l)Pony 相机$()：0.8x～6x，从 1x 再往下滚一格就切到广角；$(li)$(l)Pony 长焦相机$()：1x～16x。$(p)左键按快门，照片和 F2 截图存在同一个文件夹，取景框不会拍进去。"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "进场时身上带着哪种相机，就会借你一台同款，在场内也能拍照。$(p)离场时收回，你自己的相机原样归还。"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:pony_camera",
+            "recipe2": "umapyoi:pony_telephoto_camera"
+        }
+    ]
+}

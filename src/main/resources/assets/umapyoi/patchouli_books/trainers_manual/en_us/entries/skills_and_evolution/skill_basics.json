@@ -1,35 +1,47 @@
 {
-    "name": "技能分类与稀有度",
+    "name": "Skill Types & Rarities",
     "icon": "umapyoi:skill_book",
     "category": "umapyoi:skills_and_evolution",
     "sortnum": 0,
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "技能是衡量马娘能力的另一个重要指标。除去马娘之魂当中自带的技能，我们将其称为固有技能，其他的所有技能都需要后天进行学习。$(p)合适的时机下，合适的技能是扭转局势的关键。所以技能对于一个马娘而言有时甚至比属性更加重要。"
+            "text": "Skills are another important measure of an Umamusume's abilities. Aside from the skill built into an Umamusume Soul—called its unique skill—all other skills must be learned afterward."
         },
         {
             "type": "patchouli:text",
-            "text": "技能有四种类型：增益型、回复型、阻碍型和被动型。增益型主要对自身或附近实体提供增益效果；回复型主要对自身或附近实体提供状态恢复；阻碍型则会对其他实体带来负面效果或直接造成伤害。$(p)通常阻碍型技能不会对自身带来负面影响。$(p)被动型技能不能主动触发技能效果，相反，被动型技能会根据具体场合自动发动。"
+            "text": "The right skill at the right time is the key to turning the tide. That is why skills can sometimes matter even more to an Umamusume than stats."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "There are four types of skills: Buff, Recovery, Debuff, and Passive. Buff skills mainly grant beneficial effects to yourself or nearby entities; Recovery skills mainly restore status to yourself or nearby entities; Debuff skills inflict negative effects or deal direct damage to other entities."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Debuff skills usually do not negatively affect yourself.$(p)Passive skills cannot be actively triggered; instead, they activate automatically in specific situations."
         },
         {
             "type": "patchouli:image",
             "images": [
                 "umapyoi:textures/book_images/skills.png"
             ],
-            "text": "按下$(k:key.umapyoi.use_skill)使用技能，按$(k:key.umapyoi.select_former_skill)和$(k:key.umapyoi.select_latter_skill)切换技能。"
+            "text": "Press $(k:key.umapyoi.use_skill) to use a skill, and press $(k:key.umapyoi.select_former_skill) and $(k:key.umapyoi.select_latter_skill) to switch skills."
         },
         {
             "type": "patchouli:text",
-            "text": "技能的使用消耗行动力，如果行动力不足将无法使用技能。$(p)行动力的上限与智力水平直接相关，提高智力可以获得大量的行动力上限。同样，有些支援卡也会提供增加行动力上限的训练项目。"
+            "text": "Using skills consumes action points (AP); if you do not have enough AP, you cannot use a skill.$(p)Your max AP is directly tied to your Wisdom, and raising Wisdom grants a large increase to max AP. Likewise, some support cards offer training programs that raise your max AP."
         },
         {
             "type": "patchouli:text",
-            "text": "一个马娘可以学习的技能是有限的。如果技能数到达了上限，则无法学会其他技能。$(p)$(#f00)$(l)技能无法取消学习，所以对技能的安排需要谨慎，请合理规划。$()"
+            "text": "There is a limit to how many skills an Umamusume can learn. Once the number of skills reaches that limit, no more skills can be learned.$(p)$(#f00)$(l)Skills cannot be unlearned, so choose them carefully and plan wisely.$()"
         },
         {
             "type": "patchouli:text",
-            "text": "技能按强度分为四档，HUD 和手机上用不同的边框区分：$(li)$(l)一般$()$(li)$(#FFAE1F)$(l)上级$()：下级技能的强化版$(li)$(#FF8AAF)$(l)进化$()：用「异样的萝卜宝石」进化而来$(li)$(#EB4573)$(l)特级 / 固有$()：最稀有的技能$(p)在比赛中发动时，技能框会燃起火焰：一般和上级是金色，进化是粉色，特级和固有是彩虹色。"
+            "text": "Skills are divided into four tiers by strength, distinguished by different frames on the HUD and Race Phone:$(li)$(l)Normal$()$(li)$(#FFAE1F)$(l)Upper$(): upgraded version of a lower skill$(li)$(#FF8AAF)$(l)Evolved$(): evolved using a \"Strange Carat\"$(li)$(#EB4573)$(l)Special / Unique$(): the rarest skills"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "When activated in a race, the skill box burns with flames: gold for Normal and Upper, pink for Evolved, and rainbow for Special and Unique."
         },
         {
             "type": "patchouli:image",
@@ -37,11 +49,15 @@
                 "umapyoi:textures/book_images/tier_frames.png",
                 "umapyoi:textures/book_images/tier_flames.png"
             ],
-            "text": "从上到下：一般、上级、进化、特级 / 固有。翻页可以看到比赛中燃起的火焰。"
+            "text": "Top to bottom: Normal, Upper, Evolved, Special / Unique. Flip pages to see the flames in a race."
         },
         {
             "type": "patchouli:text",
-            "text": "在生存世界里，技能给的是速度、再生、让周围怪物缓慢之类的原版效果；但在$(l:racing/race_meeting_and_course)比赛世界$(/l)里，技能$(l)不给药水效果$()，而是直接改变赛场上的速度、加速度、体力与蓄脚。$(p)每个主动技能在赛场上都有发动时机（阶段、名次、距离或属性要求）和冷却时间；用不了时会提示原因。在围场里和观战时不能使用技能。"
+            "text": "In the survival world, skills grant vanilla effects like Speed, Regeneration, or Slowness on nearby mobs; in the $(l:racing/race_meeting_and_course)race world$(/l), however, skills $(l)do not grant potion effects$(), and instead directly affect track speed, acceleration, stamina, and saving up."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Each active skill has activation conditions (phase, placement, distance, or stat requirements) and a cooldown during races; if it cannot be used, a message explains why. Skills cannot be used in the paddock or while spectating."
         }
     ]
 }
