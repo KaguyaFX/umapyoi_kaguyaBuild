@@ -74,6 +74,10 @@ The 1.21 branch will only be updated when a major update is fully completed
   led by Zheng Syameimaru. All original code, models and textures belong to them and their contributors
   (see the credits page in the in-game manual). Thanks to them for this base!
 - **This fork:** new models and changes by [KaguyaFX](https://github.com/KaguyaFX).
+- **Racecourse maps:** the layouts of Fukushima, Kokura, Chukyo, Kyoto, Nakayama, Hanshin, Niigata,
+  Kawasaki, Morioka, Funabashi and Oi are traced from [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  data, © OpenStreetMap contributors. Tokyo, Sapporo and Hakodate are based on the public-domain (CC0)
+  course maps by Ocdp on Wikimedia Commons.
 
 ## License
 
@@ -81,5 +85,12 @@ Released under the [MIT License](LICENSE), which keeps the original copyright no
 
 *Uma Musume Pretty Derby* is a trademark of Cygames, Inc. This is a fan-made project. It is not affiliated
 with or endorsed by Cygames or the original Umapyoi team.
+
+The racecourse files for the eleven OpenStreetMap-based venues (`fukushima`, `kokura`, `chukyo`, `kyoto`,
+`nakayama`, `hanshin`, `niigata`, `kawasaki`, `morioka`, `funabashi` and `ohi` in
+`src/main/resources/data/umapyoi/race_course/`) are adapted from OpenStreetMap (simplified, widened and fitted
+to the official course figures). They are a derivative database of OpenStreetMap and are licensed under the
+[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not the MIT License.
+Data © OpenStreetMap contributors.
 
 ENJOYYYYY
