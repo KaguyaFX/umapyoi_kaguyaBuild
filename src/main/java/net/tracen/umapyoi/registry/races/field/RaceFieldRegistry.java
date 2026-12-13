@@ -39,6 +39,7 @@ public class RaceFieldRegistry {
     public static final ResourceKey<RaceField> DEAUVILLE = registerLeftHanded("deauville"); //多维尔（法）
     public static final ResourceKey<RaceField> LONGCHAMP = simpleRegister("longchamp"); //隆尚（法）
     public static final ResourceKey<RaceField> CHANTILLY = simpleRegister("chantilly"); //尚蒂伊（法）
+    public static final ResourceKey<RaceField> NULLUM = simpleRegister("nullum"); //魯姆：沒有賽場檔的體育場（新賽道系統的起點）
 
     private static HashMap<ResourceKey<RaceField>, Function<ResourceLocation, RaceField>> forDataGenMap;
 

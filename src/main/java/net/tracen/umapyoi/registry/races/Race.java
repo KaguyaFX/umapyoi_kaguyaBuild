@@ -37,6 +37,12 @@ public class Race {
             .createRegistryKey(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "races"));
     /** The zodiac cups, the Major Matches after URA Finals (for the achievement for winning one). */
     public static final TagKey<Race> ZODIAC_CUPS = TagKey.create(REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "zodiac_cups"));
+    /**
+     * Races run on the inner or the outer loop of their surface, where their racecourse has two (Kyoto's turf); see
+     * {@link net.tracen.umapyoi.race.RaceLoop}.
+     */
+    public static final TagKey<Race> INNER_COURSE = TagKey.create(REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "inner_course"));
+    public static final TagKey<Race> OUTER_COURSE = TagKey.create(REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "outer_course"));
 
     public static Codec<Race> CODEC = RecordCodecBuilder.create(instance -> instance
             .group(

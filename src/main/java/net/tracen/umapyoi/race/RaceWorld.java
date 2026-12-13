@@ -1,9 +1,13 @@
 package net.tracen.umapyoi.race;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 import org.jetbrains.annotations.Nullable;
+
+import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -21,9 +25,15 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
-import net.minecraft.util.Mth;
+import net.tracen.umapyoi.race.terrain.RaceTerrain;
+import net.tracen.umapyoi.race.terrain.RaceTerrainGenerator;
 import net.tracen.umapyoi.race.track.TrackBuilder;
+import net.tracen.umapyoi.race.track.TrackSkirt;
+import net.tracen.umapyoi.race.track.VenueSite;
+import net.tracen.umapyoi.race.track.CoursePlan;
+import net.tracen.umapyoi.race.track.OvalTrack;
 import net.tracen.umapyoi.race.track.TrackGeometry;
+import net.tracen.umapyoi.utils.Surface;
 
 /**
  * The race world: a separate dimension (flat, no mobs, the overworld's time of day) where races are run, so race
@@ -42,8 +52,8 @@ public final class RaceWorld {
     /** Distance poles stand every this many race meters before the finish. */
     private static final double POLE_METERS = 200;
     /** A race's stalls stand at least this far from either end of a straight. */
-    private static final double START_MARGIN = 3;
 
+    /** What {@link #enter} did. */
     public enum Entry {
         SENT, PREPARING, BUSY, ALREADY_THERE, MISSING
     }
@@ -73,17 +83,20 @@ public final class RaceWorld {
     }
 
     /** The course the config describes. */
-    public static TrackGeometry configuredTrack() {
+    public static OvalTrack configuredTrack() {
         return track(UmapyoiConfig.TRACK_LAP_METERS.get(), UmapyoiConfig.TRACK_STRAIGHT_METERS.get(),
                 UmapyoiConfig.TRACK_WIDTH.get());
     }
 
-    public static TrackGeometry track(double lapMeters, double straightMeters, int width) {
+    public static OvalTrack track(double lapMeters, double straightMeters, int width) {
         return TrackGeometry.fromMeters(lapMeters, straightMeters, width, UmapyoiConfig.TRACK_FINISH_METERS.get(),
                 UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
     }
 
-    /** Sends a player to the course, building it first if it doesn't exist yet. */
+    /**
+     * Sends a player to the course, building it (Nullum) first if nothing is built yet. Nothing in the mod calls it
+     * now; the in-game checks (reference/dev-checks) use it to bring their bot in.
+     */
     public static Entry enter(ServerPlayer player) {
         ServerLevel race = level(player.server);
         if (race == null)
@@ -107,17 +120,21 @@ public final class RaceWorld {
         return Entry.PREPARING;
     }
 
+    /** The race field with no venue: the stadium, as the track system was before venues (and where it starts from). */
+    public static final ResourceLocation NULLUM = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "nullum");
+
     /**
-     * Builds the course, replacing the one already there (whose area is cleared too). The caller
-     * checks {@link TrackBuilder#busy()} first.
+     * Builds the stadium (Nullum), replacing the course already there (whose area is cleared too, a venue's whole area
+     * with its skirt). The caller checks {@link TrackBuilder#busy()} first.
      */
-    public static void build(ServerLevel race, TrackGeometry track, IntConsumer onProgress, Consumer<TrackBuilder.Result> onDone) {
+    public static void build(ServerLevel race, OvalTrack track, IntConsumer onProgress, Consumer<TrackBuilder.Result> onDone) {
         RacecourseData data = RacecourseData.get(race);
-        TrackGeometry previous = data.baseTrack();
-        BlockPos origin = previous != null ? data.origin() : groundAtCentre(race);
+        OvalTrack previous = data.baseTrack();
+        BlockPos origin = data.built() || previous != null ? data.origin() : groundAtCentre(race);
+        int[] oldVenue = data.venue() != null ? data.builtArea() : null;
         RaceWorldEvents.used();
         data.startBuilding(origin);
-        TrackBuilder.start(race, origin, track, previous, poleSpacing(), onProgress, result -> {
+        TrackBuilder.startStadium(race, origin, track, previous, oldVenue, poleSpacing(), onProgress, result -> {
             data.markBuilt(track);
             onDone.accept(result);
         });
@@ -130,41 +147,221 @@ public final class RaceWorld {
      * @param course the course as built: progress 0 at the goal post
      */
     public static double startAt(TrackGeometry course, double distance) {
-        double lap = course.lap(), straight = course.straight(), post = course.finish(), curve = Math.PI * course.radius();
-        double ideal = signed(course, -distance);
-        double[][] straights = { { post - straight, post }, { post + curve, post + curve + straight } };
-        double best = 0, off = Double.MAX_VALUE;
-        for (double[] piece : straights)
-            for (int laps = -1; laps <= 1; laps++) {
-                double at = Mth.clamp(ideal + laps * lap, piece[0] + START_MARGIN, piece[1] - START_MARGIN);
-                double miss = Math.abs(signed(course, at - ideal));
-                if (miss < off) {
-                    off = miss;
-                    best = signed(course, at);
-                }
-            }
-        return best;
+        return CoursePlan.startAt(course, distance);
     }
 
     /** Where a race this many blocks long finishes, in blocks on from the goal post (below zero: before it). */
     public static double finishAt(TrackGeometry course, double distance) {
-        return signed(course, startAt(course, distance) + distance);
-    }
-
-    /** Progress on the course as -half a lap to half a lap. */
-    private static double signed(TrackGeometry course, double progress) {
-        double wrapped = course.wrap(progress);
-        return wrapped > course.lap() / 2 ? wrapped - course.lap() : wrapped;
+        return CoursePlan.finishAt(course, distance);
     }
 
     static double blocks(RaceSetup setup) {
         return setup.distanceMeters() / UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
     }
 
-    /** The course as a race sees it: progress 0 at its start. */
+    /**
+     * The venue a field's race meetings are held at: its course file's, if it has one with a stand; else null, and they
+     * are held at Nullum (the stadium).
+     */
+    @Nullable
+    public static CourseLibrary.Venue venueFor(@Nullable ResourceLocation field) {
+        if (field == null)
+            return null;
+        CourseLibrary.Venue venue = CourseLibrary.venue(field, UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
+        return venue != null && venue.facilities() != null ? venue : null;
+    }
+
+    /**
+     * Makes the course the one a field's meetings are held at ({@link #venueFor}), building it in place of what stands
+     * there (every course has the same origin). Anyone still in the race world is sent back first. The caller checks
+     * {@link #busy()} first.
+     *
+     * @return false if that course is already there, or nothing is built and it's Nullum (the caller builds it as
+     *         before); else onDone is called once it is built
+     */
+    public static boolean switchTo(ServerLevel race, @Nullable ResourceLocation field, IntConsumer onProgress, Runnable onDone) {
+        RacecourseData data = RacecourseData.get(race);
+        CourseLibrary.Venue wanted = venueFor(field);
+        CourseLibrary.Venue built = data.built() ? data.venue() : null;
+        if (wanted == null ? !data.built() || built == null : built != null && built.id().equals(wanted.id()))
+            return false;
+        sendOut(race, Component.translatable("race." + Umapyoi.MODID + ".field." + (wanted == null ? NULLUM : wanted.id()).getPath()));
+        if (wanted != null)
+            buildCourse(race, wanted.id(), onProgress, result -> onDone.run());
+        else
+            build(race, configuredTrack(), onProgress, result -> onDone.run());
+        return true;
+    }
+
+    /** Everyone still in the race world (normally nobody: a meeting sends its visitors back) back to where they came from. */
+    private static void sendOut(ServerLevel race, Component to) {
+        for (ServerPlayer player : List.copyOf(race.players()))
+            if (leave(player))
+                player.sendSystemMessage(Component.translatable("umapyoi.race.switching", to));
+    }
+
+    /**
+     * Builds a venue's bare track (new track system) at the course's origin in its usual look, replacing what is
+     * there. The caller checks {@link TrackBuilder#busy()} first.
+     *
+     * @return false if there is no such venue
+     */
+    public static boolean buildCourse(ServerLevel race, ResourceLocation id, IntConsumer onProgress, Consumer<TrackBuilder.Result> onDone) {
+        double scale = UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        CourseLibrary.Venue venue = CourseLibrary.venue(id, scale);
+        if (venue == null)
+            return false;
+        RacecourseData data = RacecourseData.get(race);
+        OvalTrack previous = data.baseTrack();
+        BlockPos origin = data.built() || previous != null ? data.origin() : groundAtCentre(race);
+        RaceWorldEvents.used();
+        data.startBuilding(origin);
+        String main = venue.main().id();
+        List<List<CourseLibrary.Line>> order = venue.order(main);
+        List<CourseLibrary.Line> all = new ArrayList<>(venue.loops());
+        all.addAll(venue.chutes());
+        VenueSite site = site(venue);
+        int[] area = TrackBuilder.venueArea(all.stream().map(CourseLibrary.Line::plan).toList(), site);
+        TrackBuilder.startVenue(race, origin, plans(order), surfaces(order, null), all.stream().map(CourseLibrary.Line::plan).toList(), site,
+                poleSpacing(), previous, data.builtArea(), onProgress, result -> {
+            // the hills blended round it count as its area too: a venue built here later puts them back
+            data.markBuiltCourse(id, scale, main, venue.checksum(), new int[] { area[0] - TrackSkirt.SKIRT, area[1] + TrackSkirt.SKIRT,
+                    area[2] - TrackSkirt.SKIRT, area[3] + TrackSkirt.SKIRT });
+            onDone.accept(result);
+        });
+        return true;
+    }
+
+    /** Where the venue's facilities stand, beside its outermost loop; null if it has none. */
+    @Nullable
+    private static VenueSite site(CourseLibrary.Venue venue) {
+        return venue.facilities() == null ? null : new VenueSite(venue.facilities(), venue.loops().getFirst().plan().loop());
+    }
+
+    private static List<List<CoursePlan.Line>> plans(List<List<CourseLibrary.Line>> groups) {
+        return groups.stream().map(group -> group.stream().map(CourseLibrary.Line::plan).toList()).toList();
+    }
+
+    /** What each line is run on, through all the groups in order: the first group painted as given (null: its own). */
+    private static List<Surface> surfaces(List<List<CourseLibrary.Line>> groups, @Nullable Surface paint) {
+        List<Surface> surfaces = new ArrayList<>();
+        for (int g = 0; g < groups.size(); g++)
+            for (CourseLibrary.Line line : groups.get(g))
+                surfaces.add(g == 0 && paint != null ? paint : line.surface());
+        return surfaces;
+    }
+
+    /**
+     * What a race on this surface paints the line on top as: null if the line is of that surface, else the race's own
+     * (a turf race at a venue with only dirt runs on its dirt loop painted as turf; a synthetic race, on turf painted
+     * as synthetic), as the stadium is painted for each race.
+     */
+    @Nullable
+    private static Surface paint(CourseLibrary.Venue venue, String top, Surface surface) {
+        CourseLibrary.Line line = venue.line(top);
+        return line == null || line.surface() == surface ? null : surface;
+    }
+
+    /**
+     * Lays a venue out with this line on top (a loop, or a chute and its loop), if it isn't already.
+     *
+     * @return false if nothing needed doing (onDone isn't called then)
+     */
+    private static boolean lay(ServerLevel race, RacecourseData data, CourseLibrary.Venue venue, String top, @Nullable Surface paint,
+            IntConsumer onProgress, Runnable onDone) {
+        String now = data.top();
+        if (now.equals(top) && data.paint() == paint && !data.halfDressed())
+            return false;
+        // Only the lines trading places change, unless a layout was cut short: then any may be a mix.
+        List<CourseLibrary.Line> lines = new ArrayList<>();
+        if (data.halfDressed()) {
+            lines.addAll(venue.loops());
+            lines.addAll(venue.chutes());
+        } else {
+            lines.addAll(venue.group(now));
+            for (CourseLibrary.Line line : venue.group(top))
+                if (!lines.contains(line))
+                    lines.add(line);
+        }
+        List<CoursePlan.Line> touched = lines.stream().map(CourseLibrary.Line::plan).toList();
+        RaceWorldEvents.used();
+        data.startLaying(top, paint);
+        List<List<CourseLibrary.Line>> order = venue.order(top);
+        TrackBuilder.layVenue(race, data.origin(), plans(order), surfaces(order, paint), touched, site(venue), onProgress, () -> {
+            data.markLaid();
+            onDone.run();
+        });
+        return true;
+    }
+
+    /**
+     * Puts a venue back in its usual look (its main loop on top) after a race, if it isn't. The caller checks
+     * {@link #busy()} first.
+     */
+    static void restore(ServerLevel race) {
+        RacecourseData data = RacecourseData.get(race);
+        CourseLibrary.Venue venue = data.venue();
+        if (venue != null && data.built())
+            lay(race, data, venue, venue.main().id(), null, percent -> {
+            }, () -> {
+            });
+    }
+
+    /**
+     * The course as a race sees it: progress 0 at its start. On a venue the race runs on its official start's line (a
+     * loop, or a chute and its loop) on its loop ({@link RaceSetup#loop}), or else that loop, its finish fixed, and is
+     * exactly its distance, started that far before it.
+     */
     static TrackGeometry raceTrack(RacecourseData data, RaceSetup setup) {
+        CourseLibrary.Venue venue = data.venue();
+        if (venue != null) {
+            TrackGeometry way = venue.lineFor(setup.surface(), setup.distanceMeters(), setup.loop()).track();
+            return way.shifted(way.wrap(-blocks(setup)));
+        }
         TrackGeometry course = data.track();
         return course.shifted(startAt(course, blocks(setup)));
+    }
+
+    /** Blocks past the join a runner counts as past it; blocks after the join where the layouts may still differ (the merge itself); blocks before the leader reaches the next difference that the switch must be done by. */
+    private static final double MERGE_CLEAR = 4, JOIN_CLEAR = 20, DEADLINE_MARGIN = 40;
+
+    /**
+     * For a race on a chute that follows another loop's own stretch ({@link CourseLibrary.Line#follows}): what switching
+     * it to its own loop's layout changes, and when (just past the join; at the latest before the leader comes round to
+     * the first change after it). Null for any other race.
+     */
+    @Nullable
+    static LoopSwitch loopSwitch(ServerLevel race, RaceSetup setup) {
+        RacecourseData data = RacecourseData.get(race);
+        CourseLibrary.Venue venue = data.venue();
+        if (venue == null)
+            return null;
+        CourseLibrary.Line line = venue.lineFor(setup.surface(), setup.distanceMeters(), setup.loop());
+        CourseLibrary.Line own = line.into() == null ? null : venue.loop(line.into());
+        if (line.follows() == null || line.route() == null || own == null || venue.loop(line.follows()) == null)
+            return null;
+        long t0 = System.nanoTime();
+        // race progress 0 is the gate, finishAt - distance along the way from the chute's free end; the join is the chute's end
+        double mergeAt = line.chute().length() - (line.route().longest() - blocks(setup));
+        List<List<CourseLibrary.Line>> from = venue.order(line.follows()), to = venue.order(own.id());
+        VenueSite site = site(venue);
+        int[][] columns = TrackBuilder.switchColumns(plans(from), plans(to), venue.area(2), site);
+        TrackGeometry loop = own.loop();
+        TrackGeometry.Point end = line.chute().pointAt(line.chute().length(), 0);
+        double join = loop.locate(end.x(), end.z()).progress(), first = Double.MAX_VALUE;
+        for (int[] c : columns) {
+            double after = loop.wrap(loop.locate(c[0] + 0.5, c[1] + 0.5).progress() - join);
+            if (after > JOIN_CLEAR && after < loop.lap() - JOIN_CLEAR)
+                first = Math.min(first, after);
+        }
+        double deadlineAt = Math.max(mergeAt + MERGE_CLEAR, first == Double.MAX_VALUE ? Double.MAX_VALUE : mergeAt + first - DEADLINE_MARGIN);
+        LogUtils.getLogger().info("Race on {}: switches from {} to {} past {} blocks, by {} at the latest; {} columns change (worked out in {} ms)",
+                line.id(), line.follows(), own.id(), Math.round(mergeAt), Math.round(deadlineAt), columns.length, (System.nanoTime() - t0) / 1_000_000);
+        return new LoopSwitch(mergeAt + MERGE_CLEAR, deadlineAt, () -> {
+            Surface paint = paint(venue, own.id(), setup.surface());
+            data.startLaying(own.id(), paint);
+            TrackBuilder.switchVenue(race, data.origin(), plans(to), surfaces(to, paint), columns, site, data::markLaid);
+        });
     }
 
     /**
@@ -175,17 +372,32 @@ public final class RaceWorld {
      */
     public static boolean dress(ServerLevel race, RaceSetup setup, IntConsumer onProgress, Runnable onDone) {
         RacecourseData data = RacecourseData.get(race);
-        TrackGeometry track = data.baseTrack();
+        CourseLibrary.Venue venue = data.venue();
+        if (venue != null) { // finish lines fixed: the race's line is laid out on top
+            // a chute that follows another loop's own stretch starts laid out as that loop (LoopSwitch)
+            String top = venue.laidAtStart(venue.lineFor(setup.surface(), setup.distanceMeters(), setup.loop()).id());
+            Surface paint = paint(venue, top, setup.surface());
+            if (!data.venueStale())
+                return lay(race, data, venue, top, paint, onProgress, onDone);
+            // Built from another version of its file: built again first (its usual look), then laid out.
+            LogUtils.getLogger().info("Racecourse {} was built from another version of its file: building it again", venue.id());
+            buildCourse(race, venue.id(), percent -> onProgress.accept(percent / 2), result -> {
+                if (!lay(race, data, venue, top, paint, percent -> onProgress.accept(50 + percent / 2), onDone))
+                    onDone.run();
+            });
+            return true;
+        }
+        OvalTrack track = data.baseTrack();
         if (track == null)
             return false;
         double finish = finishAt(track, blocks(setup));
         if (!data.needsDressing(setup.surface(), setup.leftHanded(), finish))
             return false;
         RaceWorldEvents.used();
-        TrackGeometry previous = data.dressedTrack();
+        OvalTrack previous = data.dressedTrack();
         data.startDressing();
         // The finish line, goal post and distance poles go where this race finishes.
-        TrackBuilder.dress(race, data.origin(), track.withMirrored(setup.leftHanded()).shifted(finish), previous, setup.surface(), poleSpacing(),
+        TrackBuilder.dressStadium(race, data.origin(), track.withMirrored(setup.leftHanded()).shifted(finish), previous, setup.surface(), poleSpacing(),
                 onProgress, () -> {
                     data.markDressed(setup.surface(), setup.leftHanded(), finish);
                     onDone.run();
@@ -199,7 +411,7 @@ public final class RaceWorld {
 
     /** Puts a player at the start of the home straight, looking down it. */
     public static void sendToCourse(ServerPlayer player, ServerLevel race, RacecourseData data) {
-        TrackGeometry track = data.track();
+        TrackGeometry track = data.course();
         if (track == null)
             return;
         remember(player);
@@ -265,6 +477,9 @@ public final class RaceWorld {
     }
 
     private static BlockPos groundAtCentre(ServerLevel race) {
+        // On the race world's terrain courses are built at its base, its builders levelling the hills round them.
+        if (RaceTerrainGenerator.ground(race, 0, 0).isPresent())
+            return new BlockPos(0, RaceTerrain.BASE, 0);
         race.getChunk(0, 0);
         return new BlockPos(0, race.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0) - 1, 0);
     }

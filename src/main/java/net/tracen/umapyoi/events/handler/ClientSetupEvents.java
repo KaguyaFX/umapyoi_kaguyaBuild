@@ -82,6 +82,7 @@ public class ClientSetupEvents {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(RaceEntities.RUNNER.get(), RunnerRenderer::new);
+        event.registerEntityRenderer(RaceEntities.STARTING_STALL.get(), StartingStallRenderer::new);
     }
 
     @SubscribeEvent

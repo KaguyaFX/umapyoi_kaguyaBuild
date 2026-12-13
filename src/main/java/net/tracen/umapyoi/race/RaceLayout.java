@@ -1,6 +1,5 @@
 package net.tracen.umapyoi.race;
 
-import java.util.List;
 
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.race.track.TrackGeometry;
@@ -12,17 +11,15 @@ import net.tracen.umapyoi.race.track.TrackGeometry.Section;
  * this?" for a distance run, the way the original game names them:
  * <ul>
  * <li>Phases by distance: {@link RacePhase}.</li>
- * <li>Corners are numbered counting back from the finish: the last corner of the race is always 4,
- * the ones before it 3, 2, 1, then 4 again. Each half of a curve is one corner.</li>
+ * <li>Corners are numbered counting back from the finish: the last corner of the race is the
+ * course's last one (4 on a stadium), the ones before it 3, 2, 1, then 4 again. Each half of a curve
+ * is one corner.</li>
  * <li>The final straight is the last straight of the race, whatever comes after it. If the race
  * ends on a straight, it runs from that straight's start to the finish.</li>
  * </ul>
  * Distances here are race progress: blocks run along the course from the start.
  */
 public final class RaceLayout {
-    private static final List<Section> CORNERS = List.of(Section.TURN_1, Section.TURN_2, Section.TURN_3, Section.TURN_4);
-    private static final List<Section> STRAIGHTS = List.of(Section.BACK_STRAIGHT, Section.HOME_STRAIGHT);
-
     private final TrackGeometry track;
     private final double distance;
     private final int lastCorner;
@@ -37,18 +34,21 @@ public final class RaceLayout {
 
         // The last straight that starts before the finish (the start itself is on the home straight).
         double lap = track.lap();
-        double best = Double.NEGATIVE_INFINITY;
-        for (Section straight : STRAIGHTS) {
-            double start = track.sectionStart(straight);
+        double best = Double.NEGATIVE_INFINITY, bestLength = 0;
+        for (Section straight : track.straights()) {
+            double start = straight.start();
             for (int laps = -1; start + laps * lap <= distance; laps++)
-                best = Math.max(best, start + laps * lap);
+                if (start + laps * lap > best) {
+                    best = start + laps * lap;
+                    bestLength = straight.length();
+                }
         }
         this.finalStraightFrom = best;
-        this.finalStraightTo = Math.min(best + track.straight(), distance);
+        this.finalStraightTo = Math.min(best + bestLength, distance);
         // The last corner before it: the original game's final corner.
         double corner = Double.NEGATIVE_INFINITY;
-        for (Section turn : CORNERS) {
-            double start = track.sectionStart(turn);
+        for (Section turn : track.corners()) {
+            double start = turn.start();
             for (int laps = -1; start + laps * lap < finalStraightFrom; laps++)
                 corner = Math.max(corner, start + laps * lap);
         }
@@ -58,6 +58,14 @@ public final class RaceLayout {
     /** Where the final straight starts. */
     public double finalStraightFrom() {
         return finalStraightFrom;
+    }
+
+    /**
+     * How long the final straight is as this race runs it: from where it starts (or the gate, if the race starts on it)
+     * to the finish. On a straight course, the whole race.
+     */
+    public double finalStraightLength() {
+        return finalStraightTo - Math.max(0, finalStraightFrom);
     }
 
     /** Where the race's last corner starts (the original game's final corner); the final straight's start if there is none. */
@@ -84,9 +92,12 @@ public final class RaceLayout {
         if (progress >= finalStraightFrom && progress < finalStraightTo)
             return "umapyoi.race.section.final_straight";
         Section section = track.section(track.wrap(progress));
-        if (section.straight())
+        // Corners a lap has: their numbers, not their sections (a chute's way has its chute's bend and, after the
+        // finish, the loop's turn of the same number: one corner).
+        int perLap = (int) track.corners().stream().mapToInt(Section::corner).distinct().count();
+        if (section.straight() || perLap == 0)
             return section.key();
-        int number = 4 - Math.floorMod(lastCorner - cornersStartedBy(progress), 4);
+        int number = perLap - Math.floorMod(lastCorner - cornersStartedBy(progress), perLap);
         return "umapyoi.race.section.turn_" + number;
     }
 
@@ -101,8 +112,8 @@ public final class RaceLayout {
     private int cornersStartedBy(double progress) {
         double lap = track.lap();
         int count = 0;
-        for (Section corner : CORNERS) {
-            double start = track.sectionStart(corner);
+        for (Section corner : track.corners()) {
+            double start = corner.start();
             if (progress >= start)
                 count += (int) Math.floor((progress - start) / lap) + 1;
         }

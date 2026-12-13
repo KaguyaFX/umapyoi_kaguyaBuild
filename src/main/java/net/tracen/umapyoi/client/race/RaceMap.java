@@ -44,6 +44,8 @@ public final class RaceMap {
     private final RaceMeetingPayload held;
     private final int x, y, width, height;
     private final double scale;
+    /** The middle of the course's box, which sits in the middle of the map. */
+    private final double midX, midZ;
 
     private RaceMap(TrackGeometry track, RaceMeetingPayload held, int x, int y, int width, int height) {
         this.track = track;
@@ -52,11 +54,10 @@ public final class RaceMap {
         this.y = y;
         this.width = width;
         this.height = height;
-        this.scale = scale(track, width, height);
-    }
-
-    private static double scale(TrackGeometry track, int width, int height) {
-        return Math.min((height - 4) / (2 * track.halfLengthX(RAIL)), (width - 4) / (2 * track.halfLengthZ(RAIL)));
+        TrackGeometry.Bounds box = track.bounds(RAIL);
+        this.scale = Math.min((height - 4) / (2 * box.halfX()), (width - 4) / (2 * box.halfZ()));
+        this.midX = box.centerX();
+        this.midZ = box.centerZ();
     }
 
     /** The map of the race being held, in this part of the screen; null while its course isn't laid out. */
@@ -70,11 +71,11 @@ public final class RaceMap {
 
     /** On the screen. */
     public double screenX(double progress, double offset) {
-        return x + width / 2.0 + track.pointAt(track.wrap(progress), offset).z() * scale;
+        return x + width / 2.0 + (track.pointAt(track.wrap(progress), offset).z() - midZ) * scale;
     }
 
     public double screenY(double progress, double offset) {
-        return y + height / 2.0 - track.pointAt(track.wrap(progress), offset).x() * scale;
+        return y + height / 2.0 - (track.pointAt(track.wrap(progress), offset).x() - midX) * scale;
     }
 
     public TrackGeometry track() {
@@ -115,8 +116,8 @@ public final class RaceMap {
         boolean apart = Math.min(finish, lap - finish) > 1;
         for (int j = 0; j < image.getHeight(); j++)
             for (int i = 0; i < image.getWidth(); i++) {
-                double z = ((i + 0.5) / DETAIL - width / 2.0) / scale;
-                double cx = -((j + 0.5) / DETAIL - height / 2.0) / scale;
+                double z = midZ + ((i + 0.5) / DETAIL - width / 2.0) / scale;
+                double cx = midX - ((j + 0.5) / DETAIL - height / 2.0) / scale;
                 TrackGeometry.Spot spot = track.locate(cx, z);
                 int color = GROUND;
                 if (track.onSurface(spot.offset())) {
@@ -124,11 +125,11 @@ public final class RaceMap {
                     color = turf ? stripe ? 0xFF8CC447 : 0xFF7FB83A : held.surfaceNow() == Surface.DIRT ? stripe ? 0xFFC9A878 : 0xFFBF9C6A : stripe ? 0xFFB8A0C0 : 0xFFAE94B8;
                     if (distance < lap - 1 && spot.progress() > distance)
                         color = mix(color, GROUND, 0.62);
-                    if (near(spot.progress(), last, half, lap))
+                    if (near(track, spot.progress(), last, half))
                         color = FINAL;
-                    if (apart && near(spot.progress(), 0, half, lap))
+                    if (apart && near(track, spot.progress(), 0, half))
                         color = START;
-                    if (near(spot.progress(), finish, half, lap))
+                    if (near(track, spot.progress(), finish, half))
                         color = FINISH;
                 } else if (track.beyondSurface(spot.offset()) < RAIL) {
                     color = RAILS;
@@ -138,9 +139,9 @@ public final class RaceMap {
         return image;
     }
 
-    private static boolean near(double progress, double line, double within, double lap) {
-        double apart = Math.abs(progress - line);
-        return Math.min(apart, lap - apart) < within;
+    /** Whether a spot is this close to a line across the course (on a way round the loop more than once, any time round). */
+    private static boolean near(TrackGeometry track, double progress, double line, double within) {
+        return Math.abs(track.step(line, progress)) < within;
     }
 
     private static int mix(int a, int b, double part) {
@@ -160,8 +161,8 @@ public final class RaceMap {
     public void arrows(GuiGraphics graphics) {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, ABOVE);
-        for (TrackGeometry.Section section : new TrackGeometry.Section[] { TrackGeometry.Section.BACK_STRAIGHT, TrackGeometry.Section.HOME_STRAIGHT }) {
-            double from = track.sectionStart(section) + track.sectionLength(section) * (section == TrackGeometry.Section.HOME_STRAIGHT ? 0.2 : 0.4);
+        for (TrackGeometry.Section section : track.straights()) {
+            double from = section.start() + section.length() * (section.home() ? 0.2 : 0.4);
             if (held.course().distance() < track.lap() - 1 && track.wrap(from) > held.course().distance())
                 continue;
             boolean up = screenY(from + 1, 0) < screenY(from, 0);

@@ -44,6 +44,9 @@ import net.tracen.umapyoi.race.RaceMeetingClient;
 import net.tracen.umapyoi.race.RaceMeetingPayload;
 import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.race.track.TrackGeometry;
+import net.tracen.umapyoi.race.CourseLibrary;
+import net.tracen.umapyoi.race.CourseShape;
+import net.tracen.umapyoi.race.track.Facilities;
 import net.tracen.umapyoi.race.track.TrackScreens;
 import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.utils.Surface;
@@ -93,7 +96,7 @@ public final class RaceScreenRenderer {
     }
 
     /** Where the screens are, if they're up and near enough to be seen. */
-    private record Where(RaceMeetingPayload held, TrackScreens.Place place, BlockPos origin) {
+    private record Where(RaceMeetingPayload held, Facilities.Screen place, BlockPos origin) {
     }
 
     @Nullable
@@ -102,7 +105,14 @@ public final class RaceScreenRenderer {
         if (minecraft.level == null || held == null || !RaceWorld.isRaceWorld(minecraft.level))
             return null;
         RaceMeetingPayload.Course course = held.course();
-        TrackScreens.Place place = course.radius() <= 0 ? null : TrackScreens.place(course.straight(), course.radius());
+        // the screens stand where the built stadium put them, or where the venue's drawing has them
+        CourseShape shape = course.shape();
+        Facilities.Screen place;
+        if (shape.kind() == CourseShape.COURSE) {
+            Facilities facilities = CourseLibrary.facilities(shape.course(), shape.scale());
+            place = facilities == null ? null : facilities.screen();
+        } else
+            place = shape.radius() <= 0 ? null : Facilities.Screen.of(shape.straight(), shape.radius());
         if (place == null)
             return null;
         BlockPos origin = BlockPos.of(course.origin());
@@ -188,7 +198,7 @@ public final class RaceScreenRenderer {
         Where where = where(minecraft, camera);
         if (where == null)
             return;
-        TrackScreens.Place place = where.place();
+        Facilities.Screen place = where.place();
         BlockPos origin = where.origin();
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
@@ -350,11 +360,13 @@ public final class RaceScreenRenderer {
         paint.rect(0, 0, W, H, PAPER);
         TrackGeometry track = held.track();
         if (track != null) {
-            double half = track.straight() / 2 + track.radius() + track.outer();
-            double tall = track.radius() + track.outer();
+            TrackGeometry.Bounds box = track.bounds(0);
+            double half = box.halfX();
+            double tall = box.halfZ();
             // As if seen from the stand, a little from above: as wide as the screen, squashed to fit its height.
             double sx = (W - 24) / (2 * half), sz = Math.min(sx, 84 / (2 * tall));
-            double cx = W / 2.0, cy = 72;
+            // centred on the course's box: shift the screen's centre by the box's middle
+            double cx = W / 2.0 - box.centerX() * sx, cy = 72 - box.centerZ() * sz;
             double lap = track.lap();
             int band = Math.max(2, (int) Math.round(track.width() * sz));
             int turf = held.surfaceNow() == Surface.DIRT ? DIRT : TURF;

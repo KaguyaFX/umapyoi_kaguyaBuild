@@ -284,7 +284,7 @@ public class RaceRegistry {
                     .setRanking(RaceRanking.PREOP)
                     .setSurface(Surface.DIRT)
                     .setLength(1600)
-                    .setField(KYOTO)
+                    .setField(TOKYO)
                     ::create
     );
 
@@ -294,7 +294,7 @@ public class RaceRegistry {
                     .setRanking(RaceRanking.GIII)
                     .setSurface(Surface.TURF)
                     .setLength(1800)
-                    .setField(KYOTO)
+                    .setField(TOKYO)
                     ::create
     );
 
@@ -1682,8 +1682,8 @@ public class RaceRegistry {
             new RaceBuilder().setTime(9, false)
                     .addYear(Year.CLASSIC, Year.SENIOR)
                     .setRanking(RaceRanking.OP)
-                    .setField(NAKAYAMA)
-                    .setSurface(Surface.TURF)
+                    .setField(HANSHIN)
+                    .setSurface(Surface.DIRT)
                     .setLength(1400)
                     ::create
     );
@@ -1944,7 +1944,7 @@ public class RaceRegistry {
             new RaceBuilder().setTime(11, true)
                     .addYear(Year.CLASSIC, Year.SENIOR)
                     .setRanking(RaceRanking.OP)
-                    .setField(TOKYO)
+                    .setField(KYOTO)
                     .setSurface(Surface.TURF)
                     .setLength(2000)
                     ::create

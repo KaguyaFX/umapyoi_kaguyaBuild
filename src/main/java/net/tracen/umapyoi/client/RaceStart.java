@@ -14,6 +14,7 @@ import net.minecraft.client.player.Input;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,6 +27,7 @@ import net.tracen.umapyoi.race.RaceClientState;
 import net.tracen.umapyoi.race.RaceGatePayload;
 import net.tracen.umapyoi.race.RaceNoticePayload;
 import net.tracen.umapyoi.race.RaceWorld;
+import net.tracen.umapyoi.race.StartingStall;
 
 /**
  * Leaving the starting stall. Nobody is told when the gates open: once everyone is in, the player is
@@ -204,6 +206,18 @@ public final class RaceStart {
         BlockState state = level.getBlockState(door);
         if (state.getBlock() instanceof GateDoor)
             return state.getValue(GateDoor.OPEN);
+        // On a venue the stalls are entities: the one whose door is here.
+        StartingStall nearest = null;
+        double best = 1.0;
+        for (StartingStall stall : level.getEntitiesOfClass(StartingStall.class, new AABB(door).inflate(2))) {
+            double d = Math.hypot(stall.doorX() - (door.getX() + 0.5), stall.doorZ() - (door.getZ() + 0.5));
+            if (d < best) {
+                best = d;
+                nearest = stall;
+            }
+        }
+        if (nearest != null)
+            return nearest.isOpen();
         // Not there (any more): go by the race having started.
         return RaceClientState.active();
     }

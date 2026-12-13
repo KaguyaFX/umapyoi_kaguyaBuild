@@ -1,10 +1,10 @@
 {
-  "field": "umapyoi:nakayama",
+  "field": "umapyoi:hanshin",
   "id": "umapyoi:enif_stakes",
   "length": 1400,
   "ranking": "op",
   "reference_level": 15,
-  "surface": "turf",
+  "surface": "dirt",
   "tags": [],
   "time": 17,
   "year": [

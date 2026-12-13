@@ -119,7 +119,9 @@ public final class RaceSky {
         boltIn = Mth.nextInt(random, BOLT_MIN, BOLT_MAX);
         ServerPlayer near = level.players().get(random.nextInt(level.players().size()));
         RacecourseData data = RacecourseData.get(level);
-        TrackGeometry track = data.track();
+        TrackGeometry track = data.course();
+        if (track == null)
+            return;
         for (int attempt = 0; attempt < 10; attempt++) {
             double angle = random.nextDouble() * 2 * Math.PI;
             double far = Mth.lerp(random.nextDouble(), BOLT_NEAR, BOLT_FAR);

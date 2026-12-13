@@ -29,16 +29,23 @@ import java.util.Locale;
  * @param mood    0 = as usual, otherwise everyone's mood ({@link Motivations}, from 1)
  * @param weather 0 = as usual, otherwise {@link RaceWeather}, from 1
  * @param field   the racecourse: which way round it is run
+ * @param loop    where the racecourse has two loops of the surface (Kyoto's turf): 0 = as the venue decides
+ *                ({@link CourseLibrary.Venue#choose}), 1 = inner, 2 = outer ({@link RaceLoop#of(int)}); not on the custom
+ *                race page yet
  */
 public record CustomRace(boolean trial, int runners, int level, int mood, int weather, ResourceLocation field,
-        Surface surface, int meters) {
+        Surface surface, int meters, int loop) {
+    public CustomRace(boolean trial, int runners, int level, int mood, int weather, ResourceLocation field, Surface surface, int meters) {
+        this(trial, runners, level, mood, weather, field, surface, meters, 0);
+    }
+
     public static final int MIN_METERS = 1000, MAX_METERS = 4600, METERS_STEP = 100;
     /** Past this, the slider says Hyper; the race is still long. */
     public static final int HYPER_FROM = 3700;
     public static final int MAX_RUNNERS = 18, MAX_LEVEL = 39;
     public static final Surface[] SURFACES = {Surface.TURF, Surface.DIRT, Surface.SYNTHETIC};
     public static final CustomRace DEFAULT = new CustomRace(false, 12, 15, 0, 0,
-            ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "tokyo"), Surface.TURF, 2400);
+            RaceWorld.NULLUM, Surface.TURF, 2400);
 
     public static final Codec<CustomRace> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("trial", false).forGetter(CustomRace::trial),
@@ -48,7 +55,8 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
             Codec.INT.optionalFieldOf("weather", 0).forGetter(CustomRace::weather),
             ResourceLocation.CODEC.fieldOf("field").forGetter(CustomRace::field),
             Surface.CODEC.fieldOf("surface").forGetter(CustomRace::surface),
-            Codec.INT.fieldOf("meters").forGetter(CustomRace::meters)
+            Codec.INT.fieldOf("meters").forGetter(CustomRace::meters),
+            Codec.INT.optionalFieldOf("loop", 0).forGetter(CustomRace::loop)
     ).apply(instance, CustomRace::new));
 
     public static final StreamCodec<ByteBuf, CustomRace> STREAM_CODEC = StreamCodec.of(
@@ -61,11 +69,12 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
                 ResourceLocation.STREAM_CODEC.encode(buf, race.field);
                 ByteBufCodecs.VAR_INT.encode(buf, race.surface.ordinal());
                 ByteBufCodecs.VAR_INT.encode(buf, race.meters);
+                ByteBufCodecs.VAR_INT.encode(buf, race.loop);
             },
             buf -> new CustomRace(buf.readBoolean(), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ResourceLocation.STREAM_CODEC.decode(buf),
                     Surface.values()[Mth.clamp(ByteBufCodecs.VAR_INT.decode(buf), 0, Surface.values().length - 1)],
-                    ByteBufCodecs.VAR_INT.decode(buf)));
+                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
 
     public static int minRunners(boolean trial) {
         return trial ? 1 : 2;
@@ -77,7 +86,7 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
         int m = Math.round(meters / (float) METERS_STEP) * METERS_STEP;
         return new CustomRace(trial, Mth.clamp(runners, minRunners(trial), MAX_RUNNERS), Mth.clamp(level, 1, MAX_LEVEL),
                 Mth.clamp(mood, 0, Motivations.values().length), Mth.clamp(weather, 0, RaceWeather.values().length), field, ground,
-                Mth.clamp(m, MIN_METERS, MAX_METERS));
+                Mth.clamp(m, MIN_METERS, MAX_METERS), Mth.clamp(loop, 0, 2));
     }
 
     /** Everyone's mood, or null for as usual. */
@@ -129,34 +138,34 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
     }
 
     public CustomRace withTrial(boolean trial) {
-        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters).clamped();
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
     public CustomRace withRunners(int runners) {
-        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters).clamped();
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
     public CustomRace withLevel(int level) {
-        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters).clamped();
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
     public CustomRace withMood(int mood) {
-        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters).clamped();
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
     public CustomRace withWeather(int weather) {
-        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters).clamped();
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
     public CustomRace withField(ResourceLocation field) {
-        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters).clamped();
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
     public CustomRace withSurface(Surface surface) {
-        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters).clamped();
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
     public CustomRace withMeters(int meters) {
-        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters).clamped();
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 }

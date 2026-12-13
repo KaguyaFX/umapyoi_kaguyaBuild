@@ -51,16 +51,17 @@ final class RaceParade {
     /** One tick, with the computer runners who are in the field now. */
     void tick(List<Runner> computers, int age) {
         RacecourseData data = RacecourseData.get(level);
-        TrackGeometry track = data.track();
-        if (track == null)
+        RaceGrounds grounds = RaceGrounds.of(data);
+        if (grounds == null)
             return;
-        TrackGeometry ring = TrackPaddock.ring();
-        BlockPos at = TrackPaddock.ringOrigin(track, data.origin());
+        RaceGrounds.Paddock paddock = grounds.paddock();
+        TrackGeometry ring = paddock.ring();
+        BlockPos at = data.origin().offset(paddock.ringX(), 0, paddock.ringZ());
         if (roles.isEmpty() && !computers.isEmpty())
-            castRoles(computers);
+            castRoles(computers, paddock);
         double gone = PADDOCK_WALK * age / 20.0;
         for (Runner runner : computers) {
-            Role role = roles.computeIfAbsent(runner.lane(), lane -> spareRole());
+            Role role = roles.computeIfAbsent(runner.lane(), lane -> spareRole(paddock));
             RunnerEntity walker = walkers.get(runner.lane());
             double progress = ring.lap() * role.share() + (role.walking() ? gone : 0);
             if (walker == null) {
@@ -96,7 +97,7 @@ final class RaceParade {
     }
 
     /** Who walks, who sits and who stands, by lot: about a quarter walk, half the rest sit. */
-    private void castRoles(List<Runner> computers) {
+    private void castRoles(List<Runner> computers, RaceGrounds.Paddock paddock) {
         RandomSource random = level.getRandom();
         List<Runner> lot = new ArrayList<>(computers);
         java.util.Collections.shuffle(lot, new java.util.Random(random.nextLong()));
@@ -113,12 +114,12 @@ final class RaceParade {
             if (pair)
                 roles.put(lot.get(next++).lane(), new Role(true, share, 1, null));
         }
-        List<TrackPaddock.Spot> seats = new ArrayList<>(TrackPaddock.seats());
+        List<TrackPaddock.Spot> seats = new ArrayList<>(paddock.seats());
         java.util.Collections.shuffle(seats, new java.util.Random(random.nextLong()));
         for (int i = 0; i < sitting && next < n; i++)
             roles.put(lot.get(next++).lane(), new Role(false, 0, 0, seats.get(i)));
         // Those standing fill whole groups where they can, so that nobody stands chatting to no one.
-        List<List<TrackPaddock.Spot>> groups = new ArrayList<>(TrackPaddock.groups());
+        List<List<TrackPaddock.Spot>> groups = new ArrayList<>(paddock.groups());
         java.util.Collections.shuffle(groups, new java.util.Random(random.nextLong()));
         groups.sort((a, b) -> Integer.compare(b.size(), a.size()));
         for (List<TrackPaddock.Spot> group : groups) {
@@ -139,12 +140,12 @@ final class RaceParade {
     }
 
     /** For a runner who comes back to the paddock later: a free seat, a free place to stand, or a walk. */
-    private Role spareRole() {
+    private Role spareRole(RaceGrounds.Paddock paddock) {
         List<TrackPaddock.Spot> taken = roles.values().stream().map(Role::spot).filter(java.util.Objects::nonNull).toList();
-        for (TrackPaddock.Spot seat : TrackPaddock.seats())
+        for (TrackPaddock.Spot seat : paddock.seats())
             if (!taken.contains(seat))
                 return new Role(false, 0, 0, seat);
-        for (List<TrackPaddock.Spot> group : TrackPaddock.groups())
+        for (List<TrackPaddock.Spot> group : paddock.groups())
             for (TrackPaddock.Spot spot : group)
                 if (!taken.contains(spot))
                     return new Role(false, 0, 0, spot);

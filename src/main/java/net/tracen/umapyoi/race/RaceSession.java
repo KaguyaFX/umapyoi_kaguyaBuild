@@ -8,6 +8,9 @@ import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.logging.LogUtils;
+
+import net.minecraft.util.Mth;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.tracen.umapyoi.registry.SoundRegistry;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -124,6 +128,12 @@ final class RaceSession {
     private final Listener listener;
     private final List<BlockPos> gateBlocks = new ArrayList<>();
     private final List<BlockPos> doors = new ArrayList<>();
+    /**
+     * On a venue (new track system) the stalls are entities, square to the start line however it runs, each at its
+     * stall's very place; on the stadium they are blocks.
+     */
+    private final boolean stallEntities;
+    private final List<StartingStall> stallBodies = new ArrayList<>();
     private final List<Racer> racers = new ArrayList<>();
     private final List<RaceOpponent> opponents = new ArrayList<>();
     private int ticks;
@@ -155,11 +165,15 @@ final class RaceSession {
         this.layout = new RaceLayout(track, distance);
         this.stragglerTicks = stragglerTicks;
         this.listener = listener;
+        this.stallEntities = CourseLibrary.name(track) != null;
         for (int lane = 0; lane < stalls(track); lane++) {
             double offset = stallOffset(track, lane);
             TrackGeometry.Point stall = track.pointAt(track.lap() - 0.5, offset);
             TrackGeometry.Point door = track.pointAt(0.5, offset);
-            placeStall(cell(stall), cell(door), Direction.fromYRot(stall.yaw()));
+            if (stallEntities)
+                placeStallEntity(stall);
+            else
+                placeStall(cell(stall), cell(door), Direction.fromYRot(stall.yaw()));
         }
         current = this;
     }
@@ -387,6 +401,38 @@ final class RaceSession {
         return bodies;
     }
 
+    /** A race that switches loops on the way (Nakayama's Arima Kinen), or null: see {@link LoopSwitch}. */
+    @Nullable
+    private LoopSwitch loopSwitch;
+    private boolean switched;
+
+    void loopSwitch(@Nullable LoopSwitch loopSwitch) {
+        this.loopSwitch = loopSwitch;
+    }
+
+    /**
+     * Switches the race to its own loop's layout once every runner is past the join, or once the leader is about to
+     * come round to where the layouts differ; players not past the join by then are out (they idled at the gate).
+     */
+    private void switchLoops() {
+        if (loopSwitch == null || switched)
+            return;
+        double least = Double.MAX_VALUE, most = -Double.MAX_VALUE;
+        for (RaceRunner runner : runners()) {
+            least = Math.min(least, runner.progress());
+            most = Math.max(most, runner.progress());
+        }
+        if (most == -Double.MAX_VALUE || least < loopSwitch.mergeAt() && most < loopSwitch.deadlineAt())
+            return;
+        switched = true;
+        for (Racer racer : List.copyOf(racers))
+            if (racer.running() && racer.runner.progress() < loopSwitch.mergeAt())
+                giveUp(racer.player);
+        LogUtils.getLogger().info("Race switches loops at tick {}: slowest at {}, leader at {} (past the join at {}, deadline {})", ticks,
+                Math.round(least), Math.round(most), Math.round(loopSwitch.mergeAt()), Math.round(loopSwitch.deadlineAt()));
+        loopSwitch.start().run();
+    }
+
     private List<RaceRunner> runners() {
         List<RaceRunner> runners = new ArrayList<>();
         for (Racer racer : racers)
@@ -457,6 +503,7 @@ final class RaceSession {
             }
         for (RaceRunner runner : runners())
             runner.boosts().tick();
+        switchLoops();
         // Only now is it known who of those who crossed the line this tick was first.
         for (Racer racer : racers)
             if (racer.time >= 0 && !racer.told)
@@ -513,9 +560,17 @@ final class RaceSession {
             if (state.getBlock() instanceof GateDoor)
                 level.setBlock(door, state.setValue(GateDoor.OPEN, true), Block.UPDATE_CLIENTS);
         }
-        BlockPos middle = doors.get(doors.size() / 2);
-        if (level.getBlockState(middle).getBlock() instanceof GateDoor gateDoor)
-            gateDoor.playSound(null, level, middle, true);
+        if (!doors.isEmpty()) {
+            BlockPos middle = doors.get(doors.size() / 2);
+            if (level.getBlockState(middle).getBlock() instanceof GateDoor gateDoor)
+                gateDoor.playSound(null, level, middle, true);
+        }
+        for (StartingStall stall : stallBodies)
+            stall.setOpen(true);
+        if (!stallBodies.isEmpty()) {
+            StartingStall middle = stallBodies.get(stallBodies.size() / 2);
+            level.playSound(null, middle.doorX(), middle.getY(), middle.doorZ(), SoundRegistry.GATE_OPEN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
         openTick = ticks;
         pacemaker = RacePacemaker.pick(opponents, setup.distanceMeters(), level.getRandom());
         contests = new RaceContests(layout);
@@ -539,8 +594,9 @@ final class RaceSession {
     }
 
     private void keepCourseLoaded() {
-        ChunkPos from = new ChunkPos(origin.offset((int) -track.halfLengthX(4), 0, (int) -track.halfLengthZ(4)));
-        ChunkPos to = new ChunkPos(origin.offset((int) track.halfLengthX(4), 0, (int) track.halfLengthZ(4)));
+        TrackGeometry.Bounds box = track.bounds(4);
+        ChunkPos from = new ChunkPos(origin.offset(Mth.floor(box.minX()), 0, Mth.floor(box.minZ())));
+        ChunkPos to = new ChunkPos(origin.offset(Mth.ceil(box.maxX()), 0, Mth.ceil(box.maxZ())));
         ChunkPos.rangeClosed(from, to).forEach(pos -> level.getChunkSource().addRegionTicket(COURSE_TICKET, pos, 2, pos));
     }
 
@@ -592,6 +648,16 @@ final class RaceSession {
         doors.add(door);
     }
 
+    /** A stall on a venue: an entity at the stall's place, facing the way the race runs. */
+    private void placeStallEntity(TrackGeometry.Point stall) {
+        StartingStall body = RaceEntities.STARTING_STALL.get().create(level);
+        if (body == null)
+            return;
+        body.moveTo(origin.getX() + stall.x(), origin.getY() + 1, origin.getZ() + stall.z(), stall.yaw(), 0);
+        level.addFreshEntity(body);
+        stallBodies.add(body);
+    }
+
     private void removeGates(boolean puff) {
         for (BlockPos pos : gateBlocks) {
             BlockState state = level.getBlockState(pos);
@@ -603,6 +669,12 @@ final class RaceSession {
                 level.sendParticles(ParticleTypes.CLOUD, door.getX() + 0.5, door.getY() + 1.0, door.getZ() + 0.5,
                         6, 0.6, 0.8, 0.4, 0.02);
         gateBlocks.clear();
+        for (StartingStall stall : stallBodies) {
+            if (puff)
+                level.sendParticles(ParticleTypes.CLOUD, stall.doorX(), stall.getY() + 1.0, stall.doorZ(), 6, 0.6, 0.8, 0.4, 0.02);
+            stall.discard();
+        }
+        stallBodies.clear();
     }
 
     static String formatTime(double seconds) {
@@ -661,8 +733,9 @@ final class RaceSession {
                 UmaSoulUtils.setActionPoint(soul, UmaSoulUtils.getMaxActionPoint(soul));
             TrackGeometry.Point stall = track.pointAt(track.lap() - 0.5, stallOffset(track, lane));
             BlockPos cell = cell(stall);
-            this.stallX = cell.getX() + 0.5;
-            this.stallZ = cell.getZ() + 0.5;
+            // In a stall entity: just where it stands; in a stall of blocks: the middle of its block.
+            this.stallX = stallEntities ? origin.getX() + stall.x() : cell.getX() + 0.5;
+            this.stallZ = stallEntities ? origin.getZ() + stall.z() : cell.getZ() + 0.5;
             if (previousMode != GameType.ADVENTURE)
                 player.setGameMode(GameType.ADVENTURE);
             player.teleportTo(level, stallX, origin.getY() + 1, stallZ, stall.yaw(), 0);
@@ -699,13 +772,8 @@ final class RaceSession {
 
         void tick(int sinceOpen, List<RaceTraffic.Body> everyone) {
             double before = runner.progress();
-            TrackGeometry.Spot spot = here();
-            double step = spot.progress() - lastSpot;
-            double lap = track.lap();
-            if (step > lap / 2)
-                step -= lap;
-            else if (step < -lap / 2)
-                step += lap;
+            TrackGeometry.Spot spot = track.locate(player.getX() - origin.getX(), player.getZ() - origin.getZ(), lastSpot);
+            double step = track.step(lastSpot, spot.progress());
             lastSpot = spot.progress();
             offset = spot.offset();
             if (Math.abs(step) <= RaceRunner.MAX_STEP) {

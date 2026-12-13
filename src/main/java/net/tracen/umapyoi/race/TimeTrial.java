@@ -69,7 +69,7 @@ public final class TimeTrial {
             return Start.NOT_THERE;
         ServerLevel level = (ServerLevel) player.level();
         RacecourseData data = RacecourseData.get(level);
-        if (!data.built() || data.track() == null)
+        if (!data.built() || data.course() == null)
             return Start.NO_COURSE;
         boolean dressing = RaceWorld.dress(level, setup,
                 percent -> {
@@ -180,8 +180,10 @@ public final class TimeTrial {
     private static void end() {
         Run run = current;
         current = null;
-        if (run != null)
+        if (run != null) {
             run.session().cleanUp();
+            RaceWorldEvents.restoreLater();
+        }
     }
 
     @SubscribeEvent

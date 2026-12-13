@@ -1,239 +1,207 @@
 package net.tracen.umapyoi.race.track;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * A racecourse shaped like a running track: two straights joined by two half circles. Everything
- * else (progress, placing, finishing, where to put a pole) is worked out from one reference line.
+ * A racecourse, as races see it: one reference line, and everything else (progress, placing, finishing, where a section
+ * is) worked out from it. Courses come in more than one shape; today there is {@link OvalTrack}, the stadium.
  * <p>
- * The reference line is where race distance is measured, as on real courses: one block outside
- * the inner edge of the running surface. A runner hugging the inner rail runs about the race's
- * distance; one running wide runs more. Offsets are measured from this line, positive outward;
- * the surface spans {@link #inner()} to {@link #outer()}.
- * <p>
- * Units are blocks. The origin is the middle of the infield and the straights run along X.
- * Runners go clockwise seen from above (north up): east along the north straight, west along the
- * south one. The south straight is the home straight. Progress 0 is the finish line, {@code finish}
- * blocks before the home straight runs into the curve.
- *
- * @param straight length of each straight
- * @param radius   radius of the reference line in the curves
- * @param width    width of the running surface
- * @param finish   how far before the end of the home straight the finish line is (0 to straight)
- * @param mirrored true for a left-handed course: the same course turned left to right, run
- *                 anticlockwise (the home straight is still in front of the stand)
+ * The reference line is where race distance is measured, as on real courses: one block outside the inner edge of the
+ * running surface. A runner hugging the inner rail runs about the race's distance; one running wide runs more. Offsets
+ * are measured from this line, positive outward; the surface spans {@link #inner()} to {@link #outer()}. Progress runs
+ * from 0 (the finish line, or a race's start once {@link #shifted}) to {@link #lap()}. Units are blocks.
  */
-public record TrackGeometry(double straight, double radius, double width, double finish, boolean mirrored) {
+public interface TrackGeometry {
     /** The reference line is this far outside the surface's inner edge. */
-    public static final double MEASURE_FROM_INNER = 1;
-    /** The curves never get tighter than this, whatever lap length is asked for. */
-    private static final double MIN_RADIUS = 15;
+    double MEASURE_FROM_INNER = 1;
 
     /**
-     * The parts of the course in running order from the finish line: the first curve is turns 1 and
-     * 2, then the back straight, the second curve is turns 3 and 4, then the home straight in front
-     * of the stand. Each curve is split in half, as real courses number their turns.
+     * One part of the course, a straight or a corner. Courses have as many as their shape has: a stadium has turns 1 to
+     * 4 and two straights; another course may have three corners or five. Corners are numbered from the finish line,
+     * as real courses number theirs; half a circle is two corners.
+     *
+     * @param start  progress where it begins (0 to lap)
+     * @param length its length along the reference line
+     * @param corner its number (1, 2, ...), or 0 for a straight
+     * @param home   whether it is the home straight, the one the finish line is on
      */
-    public enum Section {
-        TURN_1, TURN_2, BACK_STRAIGHT, TURN_3, TURN_4, HOME_STRAIGHT;
-
+    record Section(double start, double length, int corner, boolean home) {
         public boolean straight() {
-            return this == BACK_STRAIGHT || this == HOME_STRAIGHT;
+            return corner == 0;
         }
 
         public String key() {
-            return "umapyoi.race.section." + name().toLowerCase(java.util.Locale.ROOT);
+            if (corner > 0)
+                return "umapyoi.race.section.turn_" + corner;
+            return home ? "umapyoi.race.section.home_straight" : "umapyoi.race.section.back_straight";
         }
     }
 
     /** Where a spot is: how far along the reference line (0 to lap) and how far off it (positive is outside). */
-    public record Spot(double progress, double offset) {
+    record Spot(double progress, double offset) {
     }
 
     /** A point on the course and the running direction there, as a Minecraft yaw. */
-    public record Point(double x, double z, float yaw) {
+    record Point(double x, double z, float yaw) {
     }
 
+    /** The box a course fits in, in its own coordinates. */
+    record Bounds(double minX, double maxX, double minZ, double maxZ) {
+        public double centerX() {
+            return (minX + maxX) / 2;
+        }
+
+        public double centerZ() {
+            return (minZ + maxZ) / 2;
+        }
+
+        public double halfX() {
+            return (maxX - minX) / 2;
+        }
+
+        public double halfZ() {
+            return (maxZ - minZ) / 2;
+        }
+    }
+
+    /** Length of the reference line, once round. */
+    double lap();
+
+    /** Width of the running surface. */
+    double width();
+
     /** The same course with progress 0 this far further on (a race's start, or its finish). */
-    public TrackGeometry shifted(double by) {
-        return new TrackGeometry(straight, radius, width, wrap(finish - by), mirrored);
+    TrackGeometry shifted(double by);
+
+    /**
+     * How far back from progress 0 the course goes: without end round a loop; a chute's way only back to the chute's
+     * free end ({@link RouteTrack}). Runners walking up to their stalls start no further back.
+     */
+    default double behindStart() {
+        return Double.POSITIVE_INFINITY;
     }
 
     /** The same course, right- or left-handed. */
-    public TrackGeometry withMirrored(boolean left) {
-        return mirrored == left ? this : new TrackGeometry(straight, radius, width, finish, left);
-    }
-
-    /** A right-handed course whose reference line is {@code lapMeters} round; the curves take what the straights leave. */
-    public static TrackGeometry fromMeters(double lapMeters, double straightMeters, double widthBlocks,
-            double finishMeters, double metersPerBlock) {
-        double straight = straightMeters / metersPerBlock;
-        double radius = Math.max((lapMeters / metersPerBlock - 2 * straight) / (2 * Math.PI), MIN_RADIUS);
-        double finish = Math.min(Math.max(finishMeters / metersPerBlock, 0), straight);
-        return new TrackGeometry(straight, radius, widthBlocks, finish, false);
-    }
-
-    public double lap() {
-        return 2 * straight + 2 * Math.PI * radius;
-    }
-
-    private double curve() {
-        return Math.PI * radius;
-    }
+    TrackGeometry withMirrored(boolean left);
 
     /** The surface's inner edge, as an offset from the reference line. */
-    public double inner() {
+    default double inner() {
         return -MEASURE_FROM_INNER;
     }
 
     /** The surface's outer edge, as an offset from the reference line. */
-    public double outer() {
-        return width - MEASURE_FROM_INNER;
-    }
+    double outer();
 
     /** The middle of the surface, as an offset from the reference line. */
-    public double middle() {
+    default double middle() {
         return (inner() + outer()) / 2;
     }
 
-    public boolean onSurface(double offset) {
+    default boolean onSurface(double offset) {
         return offset >= inner() && offset < outer();
     }
 
     /** How far outside the surface an offset is (0 on it). */
-    public double beyondSurface(double offset) {
+    default double beyondSurface(double offset) {
         return offset < inner() ? inner() - offset : offset >= outer() ? offset - outer() : 0;
     }
 
+    /** All the sections, in running order. */
+    List<Section> sections();
+
     /** The section a progress (0 to lap) falls in. */
-    public Section section(double progress) {
-        double p = wrap(progress - finish);
-        double c = curve();
-        if (p < c / 2)
-            return Section.TURN_1;
-        if (p < c)
-            return Section.TURN_2;
-        if (p < c + straight)
-            return Section.BACK_STRAIGHT;
-        if (p < c + straight + c / 2)
-            return Section.TURN_3;
-        if (p < 2 * c + straight)
-            return Section.TURN_4;
-        return Section.HOME_STRAIGHT;
+    default Section section(double progress) {
+        double p = wrap(progress), lap = lap();
+        List<Section> all = sections();
+        for (Section s : all) {
+            double into = (p - s.start()) % lap;
+            if ((into < 0 ? into + lap : into) < s.length())
+                return s;
+        }
+        return all.get(all.size() - 1);
     }
 
-    /** How far into its section a progress is. */
-    public double intoSection(double progress) {
-        return wrap(progress - finish) - rawStart(section(progress));
+    /** The straights, the home straight first and then the others in running order. */
+    default List<Section> straights() {
+        List<Section> out = new ArrayList<>();
+        for (Section s : sections())
+            if (s.straight())
+                out.add(s.home() ? 0 : out.size(), s);
+        return out;
     }
 
-    /** Progress (0 to lap) where a section begins. */
-    public double sectionStart(Section section) {
-        return wrap(rawStart(section) + finish);
+    /** The corners in running order. */
+    default List<Section> corners() {
+        return sections().stream().filter(s -> !s.straight()).toList();
     }
 
-    /** Length of a section along the reference line. */
-    public double sectionLength(Section section) {
-        return section.straight() ? straight : curve() / 2;
-    }
-
-    /** Where a section starts, counted from the end of the home straight (where "raw" progress is 0). */
-    private double rawStart(Section section) {
-        double c = curve();
-        return switch (section) {
-            case TURN_1 -> 0;
-            case TURN_2 -> c / 2;
-            case BACK_STRAIGHT -> c;
-            case TURN_3 -> c + straight;
-            case TURN_4 -> c + straight + c / 2;
-            case HOME_STRAIGHT -> 2 * c + straight;
-        };
+    /** The home straight, the one the finish line is on. */
+    default Section homeStraight() {
+        for (Section s : sections())
+            if (s.home())
+                return s;
+        throw new IllegalStateException("a course without a home straight");
     }
 
     /** Progress where the home straight begins (the end of the last curve). */
-    public double homeStraightStart() {
-        return wrap(lap() - straight + finish);
+    default double homeStraightStart() {
+        return homeStraight().start();
     }
 
-    /** Half the extent along X and Z of everything up to {@code beyond} blocks outside the surface. */
-    public double halfLengthX(double beyond) {
-        return straight / 2 + radius + outer() + beyond;
-    }
-
-    public double halfLengthZ(double beyond) {
-        return radius + outer() + beyond;
+    /** The box everything up to {@code beyond} blocks outside the surface fits in (found by walking the outer edge). */
+    default Bounds bounds(double beyond) {
+        double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        double lap = lap();
+        for (int k = 0; k < 1440; k++)
+            for (double offset : new double[] { inner() - beyond, outer() + beyond }) {
+                Point p = pointAt(lap * k / 1440, offset);
+                minX = Math.min(minX, p.x());
+                maxX = Math.max(maxX, p.x());
+                minZ = Math.min(minZ, p.z());
+                maxZ = Math.max(maxZ, p.z());
+            }
+        return new Bounds(minX, maxX, minZ, maxZ);
     }
 
     /** How much progress a block run at this offset makes: 1 on a straight, less on the outside of a curve. */
-    public double along(double progress, double offset) {
-        return section(wrap(progress)).straight() ? 1 : radius / Math.max(1, radius + offset);
+    double along(double progress, double offset);
+
+    Spot locate(double x, double z);
+
+    /**
+     * As {@link #locate}, for a runner last at this progress: where two parts of the course lie on each other (a
+     * chute's way going round its loop again over the chute), the one that carries on from there.
+     */
+    default Spot locate(double x, double z, double near) {
+        return locate(x, z);
     }
 
-    public Spot locate(double x, double z) {
-        if (mirrored)
-            x = -x;
-        double half = straight / 2;
-        double raw;
-        double offset;
-        if (x < -half) {
-            // West curve, right after the home straight. Angle runs from pi/2 (south) to 3pi/2 (north).
-            double dx = x + half;
-            double angle = Math.atan2(z, dx);
-            if (angle < 0)
-                angle += 2 * Math.PI;
-            offset = Math.hypot(dx, z) - radius;
-            raw = (angle - Math.PI / 2) * radius;
-        } else if (x > half) {
-            // East curve. Angle runs from -pi/2 (north) to pi/2 (south).
-            double dx = x - half;
-            offset = Math.hypot(dx, z) - radius;
-            raw = curve() + straight + (Math.atan2(z, dx) + Math.PI / 2) * radius;
-        } else if (z < 0) {
-            offset = -z - radius;
-            raw = curve() + (x + half);
-        } else {
-            offset = z - radius;
-            raw = 2 * curve() + straight + (half - x);
-        }
-        // "raw" starts where the home straight meets the west curve; the finish is a little before that.
-        return new Spot(wrap(raw + finish), offset);
-    }
+    Point pointAt(double progress, double offset);
 
-    public Point pointAt(double progress, double offset) {
-        Point point = rightHandedPoint(progress, offset);
-        return mirrored ? new Point(-point.x(), point.z(), -point.yaw()) : point;
-    }
-
-    private Point rightHandedPoint(double progress, double offset) {
-        double p = wrap(progress - finish);
-        double half = straight / 2;
-        double r = radius + offset;
-        double c = curve();
-        if (p < c) {
-            double angle = Math.PI / 2 + p / radius;
-            return onCurve(-half, angle, r);
-        }
-        if (p < c + straight)
-            return new Point(-half + (p - c), -r, yaw(1, 0));
-        if (p < 2 * c + straight) {
-            double angle = -Math.PI / 2 + (p - c - straight) / radius;
-            return onCurve(half, angle, r);
-        }
-        return new Point(half - (p - 2 * c - straight), r, yaw(-1, 0));
-    }
-
-    private static Point onCurve(double centerX, double angle, double r) {
-        double cos = Math.cos(angle);
-        double sin = Math.sin(angle);
-        // Clockwise on screen means the angle grows; the running direction is (-sin, cos).
-        return new Point(centerX + r * cos, r * sin, yaw(-sin, cos));
-    }
-
-    private static float yaw(double dx, double dz) {
-        return (float) Math.toDegrees(Math.atan2(-dx, dz));
-    }
-
-    public double wrap(double progress) {
+    default double wrap(double progress) {
         double lap = lap();
         double p = progress % lap;
         return p < 0 ? p + lap : p;
+    }
+
+    /**
+     * How far it is from one progress to another the short way round (below zero: backwards), as a runner's move from
+     * one spot to the next, or how far apart two runners are. A route that goes round its loop more than once reads a
+     * spot on the loop as on its first time round, so it also takes a whole loop off ({@link RouteTrack}).
+     */
+    default double step(double from, double to) {
+        double lap = lap(), d = to - from;
+        if (d > lap / 2)
+            d -= lap;
+        else if (d < -lap / 2)
+            d += lap;
+        return d;
+    }
+
+    /** A stadium whose reference line is {@code lapMeters} round; the curves take what the straights leave. */
+    static OvalTrack fromMeters(double lapMeters, double straightMeters, double widthBlocks, double finishMeters,
+            double metersPerBlock) {
+        return OvalTrack.fromMeters(lapMeters, straightMeters, widthBlocks, finishMeters, metersPerBlock);
     }
 }

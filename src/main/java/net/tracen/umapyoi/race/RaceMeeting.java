@@ -40,9 +40,7 @@ import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.item.UmaRaceTicketItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
-import net.tracen.umapyoi.race.track.TrackBuilder;
 import net.tracen.umapyoi.race.track.TrackGeometry;
-import net.tracen.umapyoi.race.track.TrackPaddock;
 import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.registry.races.RaceLoot;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
@@ -257,6 +255,11 @@ public final class RaceMeeting {
             fieldId = field != null ? field.id() : race.field();
             setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather, race.attrCorr);
         }
+        // a venue with two loops of the race's surface (Kyoto's turf): which one, decided once for the whole meeting
+        CourseLibrary.Venue venue = RaceWorld.venueFor(fieldId);
+        if (venue != null)
+            setup = setup.withLoop(venue.choose(setup.surface(), setup.distanceMeters(),
+                    custom != null ? RaceLoop.of(custom.loop()) : RaceLoop.of(level, race), random));
         current = new RaceMeeting(player, level, race, setup, custom, fieldId, run, ticket);
         current.prepare();
         return null;
@@ -307,6 +310,12 @@ public final class RaceMeeting {
 
     private void prepare() {
         sync();
+        // Held at its field's venue, or at Nullum (the stadium) if the field has none: built there first if need be.
+        if (RaceWorld.switchTo(level, field, percent -> progress(percent / 2), () -> {
+            if (current == this)
+                dress();
+        }))
+            return;
         RacecourseData data = RacecourseData.get(level);
         if (data.built()) {
             dress();
@@ -360,9 +369,13 @@ public final class RaceMeeting {
                     scratch(slot);
                 if (session != null && session.opened())
                     record(player, false);
+                // Out of the race (left behind at a course switch, say): free to go, and a spectator from now on (the
+                // grounds send them to the stand, where they get the kit).
+                bound.remove(player.getUUID());
                 sync();
             }
         });
+        session.loopSwitch(RaceWorld.loopSwitch(level, setup));
         boolean trial = custom != null && custom.trial();
         int runners = custom != null ? custom.runners()
                 : race.difficulty().major().map(RaceDifficulty.Major::runners).filter(n -> n > 0)
@@ -652,7 +665,11 @@ public final class RaceMeeting {
 
     private void sendToPaddock(ServerPlayer player) {
         RacecourseData data = RacecourseData.get(level);
-        arrive(player, TrackPaddock.onRing(data.track(), level.getRandom().nextDouble()), data.origin(), 1);
+        RaceGrounds grounds = RaceGrounds.of(data);
+        if (grounds == null)
+            return;
+        RaceGrounds.Arrival at = grounds.runnerWaiting(level.getRandom());
+        arrive(player, at.at(), data.origin(), at.height());
     }
 
     /** At the call, the runners in the paddock (or anywhere) go out onto the track, to walk to the stalls. */
@@ -675,18 +692,19 @@ public final class RaceMeeting {
     private void sendToTrack(ServerPlayer player) {
         RacecourseData data = RacecourseData.get(level);
         TrackGeometry track = session != null ? session.track() : RaceWorld.raceTrack(data, setup);
-        TrackGeometry.Point at = track.pointAt(track.lap() - ARRIVE_BEFORE_LINE, track.middle() + level.getRandom().nextDouble() * 6 - 3);
+        double before = Math.min(ARRIVE_BEFORE_LINE, track.behindStart() - 1); // a chute may end only a little behind its start
+        TrackGeometry.Point at = track.pointAt(track.lap() - before, track.middle() + level.getRandom().nextDouble() * 6 - 3);
         arrive(player, at, data.origin(), 1);
     }
 
-    /** Spectators come in at the far end of one of the tunnels under the stand and walk out to the front. */
+    /** Spectators come in at the stand ({@link RaceGrounds#spectatorArrival}). */
     private void sendToStand(ServerPlayer player) {
         RacecourseData data = RacecourseData.get(level);
-        TrackGeometry.Point tunnel = TrackBuilder.standTunnel(data.track(), level.getRandom());
-        if (tunnel != null)
-            arrive(player, tunnel, data.origin(), 1);
-        else
-            arrive(player, TrackBuilder.standEntrance(data.track(), level.getRandom().nextInt(9) - 4), data.origin(), TrackBuilder.STAND_ENTRANCE_HEIGHT);
+        RaceGrounds grounds = RaceGrounds.of(data);
+        if (grounds == null)
+            return;
+        RaceGrounds.Arrival at = grounds.spectatorArrival(level.getRandom());
+        arrive(player, at.at(), data.origin(), at.height());
     }
 
     private void arrive(ServerPlayer player, TrackGeometry.Point at, BlockPos origin, int height) {
@@ -1122,6 +1140,7 @@ public final class RaceMeeting {
 
     private void end(@Nullable Component announcement) {
         tearDown();
+        RaceWorldEvents.restoreLater();
         for (ServerPlayer player : List.copyOf(level.players()))
             if (visitors.contains(player.getUUID())) {
                 BYPASS.remove(player.getUUID());
@@ -1148,7 +1167,9 @@ public final class RaceMeeting {
     /** Those who came to watch stay off the course while it's in use, and nobody strays from the grounds: there's only open country out there. */
     private void keepInPlace() {
         RacecourseData data = RacecourseData.get(level);
-        TrackGeometry track = data.track();
+        RaceGrounds grounds = RaceGrounds.of(data);
+        if (grounds == null)
+            return;
         for (ServerPlayer player : List.copyOf(level.players())) {
             if (!visitors.contains(player.getUUID()))
                 continue;
@@ -1158,16 +1179,16 @@ public final class RaceMeeting {
             boolean runner = slot != null && !slot.scratched;
             double x = player.getX() - data.origin().getX();
             double z = player.getZ() - data.origin().getZ();
-            if (!TrackBuilder.onGrounds(track, x, z)) {
+            if (!grounds.onGrounds(x, z)) {
                 player.displayClientMessage(Component.translatable("umapyoi.meeting.off_the_grounds").withStyle(ChatFormatting.RED), true);
                 if (runner && stage.ordinal() < Stage.RUNNING.ordinal())
                     sendRunner(player);
                 else
                     sendToStand(player);
-            } else if (!runner && TrackPaddock.inRing(track, x, z)) {
+            } else if (!runner && grounds.inPaddock(x, z)) {
                 player.displayClientMessage(Component.translatable("umapyoi.meeting.off_the_paddock").withStyle(ChatFormatting.RED), true);
                 sendToStand(player);
-            } else if (!runner && stage.ordinal() <= Stage.RUNNING.ordinal() && track.locate(x, z).offset() < track.outer() + 1) {
+            } else if (!runner && stage.ordinal() <= Stage.RUNNING.ordinal() && grounds.onCourse(x, z)) {
                 player.displayClientMessage(Component.translatable("umapyoi.meeting.off_the_track").withStyle(ChatFormatting.RED), true);
                 sendToStand(player);
             }

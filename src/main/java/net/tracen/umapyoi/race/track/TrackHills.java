@@ -17,7 +17,7 @@ final class TrackHills {
     private static final double SIDE_FROM = 5, SIDE_FULL = 45;
     private static final double RISE = 35, FALL_FROM = 45;
 
-    private final TrackGeometry track;
+    private final OvalTrack track;
     private final SimplexNoise noise;
 
     TrackHills(CourseLayout layout) {

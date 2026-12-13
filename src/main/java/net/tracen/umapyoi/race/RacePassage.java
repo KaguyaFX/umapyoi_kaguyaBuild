@@ -13,7 +13,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.tracen.umapyoi.Umapyoi;
-import net.tracen.umapyoi.race.track.TrackDeck;
 import net.tracen.umapyoi.race.track.TrackGeometry;
 
 /**
@@ -36,8 +35,8 @@ final class RacePassage {
         if (level == null || level.players().isEmpty() || level.getGameTime() % EVERY != 0)
             return;
         RacecourseData data = RacecourseData.get(level);
-        TrackGeometry course = data.baseTrack();
-        if (!data.built() || course == null)
+        RaceGrounds grounds = RaceGrounds.of(data);
+        if (!data.built() || grounds == null)
             return;
         BlockPos origin = data.origin();
         RaceSession session = RaceSession.current();
@@ -45,12 +44,11 @@ final class RacePassage {
         for (ServerPlayer player : level.players()) {
             if (RaceMeeting.bound(player) || session != null && session.running(player) || rested.getOrDefault(player.getUUID(), 0L) > now)
                 continue;
-            TrackDeck.Door door = TrackDeck.doorAt(course, player.getX() - origin.getX(), player.getY() - origin.getY(), player.getZ() - origin.getZ());
-            if (door == null)
+            RaceGrounds.Arrival to = grounds.passage(player.getX() - origin.getX(), player.getY() - origin.getY(), player.getZ() - origin.getZ());
+            if (to == null)
                 continue;
-            TrackDeck.Door to = door == TrackDeck.Door.STAND ? TrackDeck.Door.DECK : TrackDeck.Door.STAND;
-            TrackGeometry.Point at = TrackDeck.arrival(course, to);
-            player.teleportTo(level, origin.getX() + at.x(), origin.getY() + TrackDeck.arrivalHeight(to), origin.getZ() + at.z(), at.yaw(), 0);
+            TrackGeometry.Point at = to.at();
+            player.teleportTo(level, origin.getX() + at.x(), origin.getY() + to.height(), origin.getZ() + at.z(), at.yaw(), 0);
             player.playNotifySound(SoundEvents.WOODEN_DOOR_CLOSE, SoundSource.PLAYERS, 0.7F, 1.1F);
             rested.put(player.getUUID(), now + REST_TICKS);
         }
