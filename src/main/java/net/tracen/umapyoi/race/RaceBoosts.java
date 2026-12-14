@@ -1,9 +1,17 @@
 package net.tracen.umapyoi.race;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.IntSupplier;
 
+import net.minecraft.resources.ResourceLocation;
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.race.RaceEffectsPayload.Effect;
+import net.tracen.umapyoi.race.RaceEffectsPayload.Kind;
+import net.tracen.umapyoi.race.RaceEffectsPayload.Row;
 
 /**
  * Skill effects running on one runner, player or computer, for a few seconds each. They change the
@@ -23,18 +31,44 @@ import net.tracen.umapyoi.UmapyoiConfig;
  * </ul>
  */
 final class RaceBoosts {
-    private enum Kind {
-        SPEED, SLOW, ACCEL, FLAT, RELEASE, CHARGE, DRAIN, FREE, NO_TOUCH, KEEP_BONUS
+    private static final int SHOW_TICKS = 40;
+
+    private record Source(ResourceLocation skill, int gate, int cast, int start) {
     }
 
     /**
      * @param untilSpent it ends when stamina runs out
      * @param grow       added to the amount every tick
      */
-    private record Boost(Kind kind, double amount, int ticks, boolean untilSpent, double grow) {
+    private record Boost(Kind kind, double amount, int ticks, boolean untilSpent, double grow, int total, Source source) {
     }
 
     private final List<Boost> running = new ArrayList<>();
+    /** Instant effects and short-lived casts. Never used in the race calculations. */
+    private final List<Boost> reminders = new ArrayList<>();
+    private Source current;
+    private int casts;
+    private int time;
+    private boolean changed;
+    private int shownFlat;
+
+    int cast(ResourceLocation skill, int gate, IntSupplier effect) {
+        return withSource(new Source(skill, gate, ++casts, time), effect);
+    }
+
+    private int withSource(Source source, IntSupplier effect) {
+        Source before = current;
+        current = source;
+        try {
+            return effect.getAsInt();
+        } finally {
+            current = before;
+        }
+    }
+
+    ResourceLocation skill() {
+        return current.skill();
+    }
 
     /** Something to do once, this many ticks on (a skill's second part, say). */
     private record Later(int ticks, Runnable then) {
@@ -62,8 +96,7 @@ final class RaceBoosts {
 
     /** Full speed plus {@code from} blocks a second, and {@code perTick} more every tick. */
     void ramp(double from, double perTick, int ticks) {
-        if (ticks > 0)
-            running.add(new Boost(Kind.FLAT, from, ticks, false, perTick));
+        add(Kind.FLAT, from, ticks, false, perTick);
     }
 
     /** While using what was saved up, this many blocks a second faster still. */
@@ -98,41 +131,65 @@ final class RaceBoosts {
 
     /** Speed that ends when stamina runs out. */
     void speedUntilSpent(int level, int ticks) {
-        add(Kind.SPEED, level, ticks, true);
+        add(Kind.SPEED, level, ticks, true, 0);
     }
 
     /** More stamina used, until it runs out. */
     void drainUntilSpent(double times, int ticks) {
-        add(Kind.DRAIN, times, ticks, true);
+        add(Kind.DRAIN, times, ticks, true, 0);
+    }
+
+    void staminaBack(double fraction) {
+        reminders.add(new Boost(Kind.STAMINA_BACK, fraction, 0, false, 0, 0, current));
+        changed = true;
     }
 
     /** Runs {@code then} once, {@code ticks} ticks from now. */
     void then(int ticks, Runnable then) {
-        later.add(new Later(Math.max(1, ticks), then));
+        Source source = current;
+        later.add(new Later(Math.max(1, ticks), () -> withSource(source, () -> {
+            then.run();
+            return 0;
+        })));
     }
 
     /** Stamina has run out: what lasts only until then ends. */
     void spent() {
-        running.removeIf(Boost::untilSpent);
+        for (int i = running.size() - 1; i >= 0; i--)
+            if (running.get(i).untilSpent())
+                end(i);
+    }
+
+    private void end(int index) {
+        Boost boost = running.remove(index);
+        if (time - boost.source().start() < SHOW_TICKS)
+            reminders.add(new Boost(boost.kind(), boost.amount(), 0, boost.untilSpent(), 0, 0, boost.source()));
+        changed = true;
     }
 
     private void add(Kind kind, double amount, int ticks) {
-        add(kind, amount, ticks, false);
+        add(kind, amount, ticks, false, 0);
     }
 
-    private void add(Kind kind, double amount, int ticks, boolean untilSpent) {
-        if (ticks > 0)
-            running.add(new Boost(kind, amount, ticks, untilSpent, 0));
+    private void add(Kind kind, double amount, int ticks, boolean untilSpent, double grow) {
+        if (ticks > 0) {
+            running.add(new Boost(kind, amount, ticks, untilSpent, grow, ticks, current));
+            changed = true;
+        }
     }
 
     /** One tick passes. */
     void tick() {
+        time++;
+        if (!reminders.isEmpty() && reminders.removeIf(boost -> time - boost.source().start() >= SHOW_TICKS))
+            changed = true;
         for (int i = running.size() - 1; i >= 0; i--) {
             Boost boost = running.get(i);
             if (boost.ticks() <= 1)
-                running.remove(i);
+                end(i);
             else
-                running.set(i, new Boost(boost.kind(), boost.amount() + boost.grow(), boost.ticks() - 1, boost.untilSpent(), boost.grow()));
+                running.set(i, new Boost(boost.kind(), boost.amount() + boost.grow(), boost.ticks() - 1, boost.untilSpent(),
+                        boost.grow(), boost.total(), boost.source()));
         }
         if (!later.isEmpty()) { // after the countdown: a boost added now starts whole
             List<Runnable> due = new ArrayList<>();
@@ -146,6 +203,56 @@ final class RaceBoosts {
             }
             due.forEach(Runnable::run);
         }
+    }
+
+    /** Only a growing flat bonus can overtake another effect between additions and removals. */
+    boolean changed() {
+        return changed || shownFlat != flatWinner();
+    }
+
+    private int flatWinner() {
+        Boost best = winner(Kind.FLAT);
+        return best == null ? 0 : best.source().cast();
+    }
+
+    private Boost winner(Kind kind) {
+        Boost best = null;
+        for (Boost boost : running) {
+            if (boost.kind() != kind)
+                continue;
+            if (best == null || boost.amount() > best.amount() || boost.amount() == best.amount()
+                    && (boost.ticks() > best.ticks() || boost.ticks() == best.ticks() && boost.source().cast() < best.source().cast()))
+                best = boost;
+        }
+        return best;
+    }
+
+    RaceEffectsPayload snapshot(long gameTime) {
+        changed = false;
+        shownFlat = flatWinner();
+        Map<Source, List<Boost>> groups = new TreeMap<>(Comparator.comparingInt(Source::cast));
+        for (Boost boost : running)
+            groups.computeIfAbsent(boost.source(), key -> new ArrayList<>()).add(boost);
+        for (Boost boost : reminders)
+            groups.computeIfAbsent(boost.source(), key -> new ArrayList<>()).add(boost);
+        List<Row> rows = new ArrayList<>();
+        groups.forEach((source, boosts) -> {
+            int left = 0, total = 0;
+            List<Effect> effects = new ArrayList<>();
+            // Put the stamina cost after the effect it pays for.
+            boosts.sort(Comparator.comparing(boost -> boost.kind() == Kind.DRAIN));
+            for (Boost boost : boosts) {
+                boolean overshadowed = boost.ticks() > 0 && switch (boost.kind()) {
+                    case SPEED, SLOW, FLAT, RELEASE -> winner(boost.kind()) != boost;
+                    default -> false;
+                };
+                effects.add(new Effect(boost.kind(), boost.amount(), boost.grow(), boost.ticks(), boost.untilSpent(), overshadowed));
+                left = Math.max(left, boost.ticks());
+                total = Math.max(total, boost.total());
+            }
+            rows.add(new Row(source.cast(), source.skill(), source.gate(), left, total, effects));
+        });
+        return new RaceEffectsPayload(gameTime, bonusFactor(), rows);
     }
 
     int speedLevel() {

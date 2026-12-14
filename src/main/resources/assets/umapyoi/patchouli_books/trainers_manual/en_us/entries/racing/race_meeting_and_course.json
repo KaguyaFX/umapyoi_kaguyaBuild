@@ -10,6 +10,14 @@
         },
         {
             "type": "patchouli:text",
+            "text": "Each of the 14 Japanese venues has its own course, and the race world switches to it automatically before a race (the first build takes a while); overseas races and the URA Finale are held at the default venue Nullum for now."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Several venues have inner and outer courses, and Niigata has a straight 1000 m. Races such as the Arima Kinen and Takarazuka Kinen switch from outer to inner mid-race; anyone still behind the junction at the switch is disqualified."
+        },
+        {
+            "type": "patchouli:text",
             "text": "When entering, your inventory, armor, Curios, potion effects, and XP are $(l)held safely$() outside—only your Umamusume Soul stays, along with a copy of your current outfit; everything is returned intact when you leave."
         },
         {
@@ -26,7 +34,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Upon entering, several loaned items are placed in your hotbar and cannot be dropped:$(li)$(l)Slot 1 · Race Phone$(): shows a minimap in the bottom-right when held; right-click for Entries, forecast marks, each Umamusume's stats and skills, and betting."
+            "text": "Upon entering, several loaned items are placed in your hotbar and cannot be dropped:$(li)$(l)Slot 1 · Race Phone$(): shows a minimap in the bottom-right when held; right-click for Entries, forecast marks, runner stats and skills, your own race detail page, and betting."
         },
         {
             "type": "patchouli:text",
@@ -47,6 +55,14 @@
         {
             "type": "patchouli:text",
             "text": "Results are announced after crossing the finish; higher places earn better rewards sent by mail. If canceled before start or nobody loads in, the Race Ticket is refunded."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "During a race, the $(l)skill effect panel$() at the top left shows one row per active skill with icons for speed, acceleration, stamina, saving up, and remaining time, with the combined speed bonus change on top."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Effects overshadowed by a higher level are greyed and struck through, and a rival's hindrance shows her gate number."
         }
     ]
 }

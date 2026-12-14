@@ -6,6 +6,8 @@ import com.google.common.collect.Lists;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -82,6 +84,19 @@ public class JEIPlugin implements IModPlugin {
                 UmapyoiJEIRecipes.gachaSupportCard(Ingredient.of(UmapyoiItemTags.SR_CARD_TICKET), GachaRanking.SR,
                         GachaRanking.SSR),
                 UmapyoiJEIRecipes.gachaSupportCard(Ingredient.of(UmapyoiItemTags.SSR_CARD_TICKET), GachaRanking.SSR));
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        // the custom race page's inner / outer panel sticks out on the right: keep JEI's list off it
+        registration.addGuiContainerHandler(net.tracen.umapyoi.client.screen.RaceCustomScreen.class,
+                new IGuiContainerHandler<net.tracen.umapyoi.client.screen.RaceCustomScreen>() {
+                    @Override
+                    public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(net.tracen.umapyoi.client.screen.RaceCustomScreen screen) {
+                        var area = screen.panelArea();
+                        return area == null ? List.of() : List.of(area);
+                    }
+                });
     }
 
     @Override

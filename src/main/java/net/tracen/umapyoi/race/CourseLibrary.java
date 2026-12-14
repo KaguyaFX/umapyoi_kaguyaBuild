@@ -162,11 +162,33 @@ public final class CourseLibrary {
          */
         @Nullable
         public RaceLoop choose(Surface surface, double meters, @Nullable RaceLoop wanted, RandomSource random) {
+            RaceLoop.Shown shown = shown(surface, meters, wanted);
+            if (shown == null)
+                return null;
+            return switch (shown) {
+                case INNER -> RaceLoop.INNER;
+                case OUTER -> RaceLoop.OUTER;
+                case EITHER -> random.nextBoolean() ? RaceLoop.INNER : RaceLoop.OUTER;
+            };
+        }
+
+        /** Whether a race on this surface has two loops to choose from here (with a surface the venue lacks, the main loop's surface's). */
+        public boolean twoLoops(Surface surface) {
             Surface own = runsOn(surface);
-            if (loops.stream().filter(loop -> loop.surface() == own).count() < 2)
+            return loops.stream().filter(loop -> loop.surface() == own).count() >= 2;
+        }
+
+        /**
+         * What {@link #choose} comes to before the dice: null where there is nothing to choose, the loop asked for, the
+         * only one with an official start that far, either where both have one, else the outer one. Race tickets show it.
+         */
+        @Nullable
+        public RaceLoop.Shown shown(Surface surface, double meters, @Nullable RaceLoop wanted) {
+            if (!twoLoops(surface))
                 return null;
             if (wanted != null)
-                return wanted;
+                return RaceLoop.Shown.of(wanted);
+            Surface own = runsOn(surface);
             boolean inner = false, outer = false;
             for (Start start : starts) {
                 Line line = line(start.line());
@@ -177,9 +199,7 @@ public final class CourseLibrary {
                 else
                     outer = true;
             }
-            if (inner && outer)
-                return random.nextBoolean() ? RaceLoop.INNER : RaceLoop.OUTER;
-            return inner ? RaceLoop.INNER : RaceLoop.OUTER;
+            return inner && outer ? RaceLoop.Shown.EITHER : inner ? RaceLoop.Shown.INNER : RaceLoop.Shown.OUTER;
         }
 
         /** {@link #lineFor(Surface, double, RaceLoop)} on any loop: the first official start of that length. */
@@ -244,9 +264,9 @@ public final class CourseLibrary {
     private static final Map<String, Venue> LOADED = new HashMap<>();
     /**
      * How venues are built, folded into each venue's checksum: raise it when building changes, and venues built the old
-     * way are built again before their next race (2: with their facilities; 3: with their poles, lights, lamps and trees).
+     * way are built again before their next race (2: with their facilities; 3: with their poles, lights, lamps and trees; 4: cherry trees only where their crowns stay clear).
      */
-    private static final int BUILT_AS = 3;
+    private static final int BUILT_AS = 4;
     /** What separates a venue's id and a line's in a loop's name ({@link PathTrack#course()}). */
     private static final char LINE = '#';
 

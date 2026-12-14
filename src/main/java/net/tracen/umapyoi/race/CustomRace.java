@@ -165,6 +165,11 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
         return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
+    /** 0 = as the venue decides, 1 = inner, 2 = outer ({@link RaceLoop#of(int)}). */
+    public CustomRace withLoop(int loop) {
+        return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
+    }
+
     public CustomRace withMeters(int meters) {
         return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }

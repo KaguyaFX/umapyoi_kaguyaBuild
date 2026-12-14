@@ -355,7 +355,7 @@ public final class RaceWorld {
                 first = Math.min(first, after);
         }
         double deadlineAt = Math.max(mergeAt + MERGE_CLEAR, first == Double.MAX_VALUE ? Double.MAX_VALUE : mergeAt + first - DEADLINE_MARGIN);
-        LogUtils.getLogger().info("Race on {}: switches from {} to {} past {} blocks, by {} at the latest; {} columns change (worked out in {} ms)",
+        LogUtils.getLogger().debug("Race on {}: switches from {} to {} past {} blocks, by {} at the latest; {} columns change (worked out in {} ms)",
                 line.id(), line.follows(), own.id(), Math.round(mergeAt), Math.round(deadlineAt), columns.length, (System.nanoTime() - t0) / 1_000_000);
         return new LoopSwitch(mergeAt + MERGE_CLEAR, deadlineAt, () -> {
             Surface paint = paint(venue, own.id(), setup.surface());

@@ -19,6 +19,14 @@
         {
             "type": "patchouli:text",
             "text": "A Custom Race $(l)ignores debut status, soul status, and the calendar$(), gives no prizes, and leaves no race record; betting is allowed for fun, and all stakes are refunded afterward."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "You can pick any venue. When the chosen venue and surface have both inner and outer courses, a small panel slides out on the right to pick Auto, Inner, or Outer, and the ticket shows a matching icon."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Distances without an official start are measured back from the finish and may start on a turn. Surfaces the venue does not have (including synthetic) are laid on the main course for the race and restored afterward."
         }
     ]
 }

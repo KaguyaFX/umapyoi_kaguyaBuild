@@ -81,6 +81,11 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         return new RaceStats(style, bonus, stamina, accel, apRegen(soul, corrected), emptyFloor, distanceFactor, surfaceFactor, mood, startDash, lowLine, guts);
     }
 
+    /** Acceleration on this ground before phase and skill effects. */
+    double accelOn(RaceGround ground) {
+        return accel * ground.accel();
+    }
+
     /** Wisdom's action point rate for a soul, without needing its style. */
     public static double apRegen(ItemStack soul) {
         return apRegen(soul, Set.of());

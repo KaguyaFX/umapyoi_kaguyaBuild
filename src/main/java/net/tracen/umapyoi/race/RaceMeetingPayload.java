@@ -75,18 +75,18 @@ public record RaceMeetingPayload(boolean active, ResourceLocation race, Resource
         }
 
         public Aptitude style(Position style) {
-            return aptitude(STYLES + style.ordinal());
+            return aptitude(STYLES + (style == Position.RUNAWAY ? Position.FRONT_RUNNER : style).ordinal());
         }
 
         public Motivations motivation() {
             return Motivations.values()[Math.floorMod(mood, Motivations.values().length)];
         }
 
-        private static Form read(FriendlyByteBuf buf) {
+        static Form read(FriendlyByteBuf buf) {
             return new Form(buf.readByteArray(STATS), buf.readByteArray(APTITUDES), buf.readByte(), buf.readCollection(ArrayList::new, FriendlyByteBuf::readResourceLocation));
         }
 
-        private static void write(FriendlyByteBuf buf, Form form) {
+        static void write(FriendlyByteBuf buf, Form form) {
             buf.writeByteArray(form.stats);
             buf.writeByteArray(form.aptitudes);
             buf.writeByte(form.mood);

@@ -13,6 +13,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.container.RaceCustomMenu;
 import net.tracen.umapyoi.network.CustomRacePacket;
+import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.race.CourseLibrary;
 import net.tracen.umapyoi.race.CustomRace;
 import net.tracen.umapyoi.race.RaceWeather;
 import net.tracen.umapyoi.registry.races.field.RaceField;
@@ -50,6 +52,19 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
     private final List<StyledButton> arrows = new ArrayList<>();
     private boolean dragging;
 
+    /**
+     * The inner / outer panel (custom_race.png (240, 196, 30, 66)): out from under the page's right edge while the
+     * racecourse has two loops of the surface (fully out at x 172, its left 4 still under the page), back under it
+     * otherwise. Its buttons (280 + c * 21, 196 + state * 18, 19 x 16): auto, inner, outer.
+     */
+    private static final int PANEL_Y = 16, PANEL_W = 30, PANEL_H = 66, PANEL_SLIDE = 26;
+    private static final int LOOP_X = 7, LOOP_Y = 5, LOOP_STEP = 20, LOOP_W = 19, LOOP_H = 16;
+    private static final String[] LOOP_NAMES = { "auto", "inner", "outer" };
+    /** Ticks to slide all the way. */
+    private static final float SLIDE_TICKS = 6;
+    private boolean twoLoops;
+    private float slide, slideBefore;
+
     public RaceCustomScreen(RaceCustomMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 176;
@@ -67,7 +82,27 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         this.arrow(67, 113, RUNNERS, 1);
         this.arrow(107, 113, LEVEL, -1);
         this.arrow(156, 113, LEVEL, 1);
+        this.twoLoops = twoLoops(this.settings);
         this.send();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        this.slideBefore = this.slide;
+        this.slide = Mth.approach(this.slide, this.twoLoops ? 1 : 0, 1 / SLIDE_TICKS);
+    }
+
+    /** Whether the racecourse chosen has two loops of the surface chosen (Kyoto's turf, Oi's dirt...). */
+    private static boolean twoLoops(CustomRace s) {
+        CourseLibrary.Venue venue = CourseLibrary.venue(s.field(), UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
+        return venue != null && venue.twoLoops(s.surface());
+    }
+
+    /** The panel's left edge in the window's coordinates, slid this far out (0 = under the page, 1 = out). */
+    private int panelX(float out) {
+        float eased = out * out * (3 - 2 * out);
+        return this.imageWidth - PANEL_W + Math.round(eased * PANEL_SLIDE);
     }
 
     private void arrow(int x, int y, int row, int by) {
@@ -124,6 +159,7 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
             return;
         this.settings = settings;
         last = settings;
+        this.twoLoops = twoLoops(settings);
         this.send();
     }
 
@@ -168,6 +204,32 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         return -1;
     }
 
+    /** Auto (0), inner (1) or outer (2) on the panel, only once it is all the way out; or -1. */
+    private int loopAt(double x, double y) {
+        if (this.slide < 1)
+            return -1;
+        int px = this.panelX(1);
+        for (int i = 0; i < LOOP_NAMES.length; i++)
+            if (in(x, y, px + LOOP_X, PANEL_Y + LOOP_Y + i * LOOP_STEP, LOOP_W, LOOP_H))
+                return i;
+        return -1;
+    }
+
+    /**
+     * Where the panel is on the screen when all the way out, while it is out or on its way (so JEI keeps its list off it,
+     * one area for the whole slide rather than a new one each tick), or null.
+     */
+    @Nullable
+    public net.minecraft.client.renderer.Rect2i panelArea() {
+        if (!this.twoLoops && this.slide <= 0)
+            return null;
+        return new net.minecraft.client.renderer.Rect2i(this.leftPos + this.panelX(1), this.topPos + PANEL_Y, PANEL_W, PANEL_H);
+    }
+
+    private boolean onPanel(double x, double y) {
+        return this.slide > 0 && in(x, y, this.panelX(this.slide), PANEL_Y, PANEL_W, PANEL_H);
+    }
+
     private static int moodAt(double x, double y) {
         for (int m = 0; m <= Motivations.values().length; m++)
             if (in(x, y, MOOD_X + m * MOOD_STEP, MOOD_Y, 18, 16))
@@ -210,6 +272,11 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
                 this.slideTo(x);
                 return true;
             }
+            int loop = this.loopAt(x, y);
+            if (loop >= 0) {
+                this.set(this.settings.withLoop(loop));
+                return true;
+            }
             int type = typeAt(x, y), surface = surfaceAt(x, y), weather = weatherAt(x, y), mood = moodAt(x, y);
             if (type >= 0)
                 this.set(this.settings.withTrial(type == 1));
@@ -250,6 +317,10 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
             this.set(this.settings.withMeters(this.settings.meters() + step(by) * CustomRace.METERS_STEP));
             return true;
         }
+        if (this.slide >= 1 && this.onPanel(x, y)) {
+            this.set(this.settings.withLoop(Math.floorMod(this.settings.loop() + by, LOOP_NAMES.length)));
+            return true;
+        }
         int row = rowAt(x, y);
         if (row >= 0) {
             if (this.canChange(row, by))
@@ -261,7 +332,8 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top, button) && RaceSelectTabs.at(mouseX, mouseY, left, top) < 0;
+        return super.hasClickedOutside(mouseX, mouseY, left, top, button) && RaceSelectTabs.at(mouseX, mouseY, left, top) < 0
+                && !this.onPanel(mouseX - left, mouseY - top);
     }
 
     // ---- drawing
@@ -281,7 +353,9 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
     /** What the icon under the mouse stands for. */
     @Nullable
     private Component tipAt(double x, double y) {
-        int surface = surfaceAt(x, y), weather = weatherAt(x, y), mood = moodAt(x, y);
+        int surface = surfaceAt(x, y), weather = weatherAt(x, y), mood = moodAt(x, y), loop = this.loopAt(x, y);
+        if (loop >= 0)
+            return Component.translatable("gui.umapyoi.custom_race.loop." + LOOP_NAMES[loop]);
         if (surface >= 0)
             return surfaceName(CustomRace.SURFACES[surface]);
         if (weather >= 0)
@@ -304,11 +378,27 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         return picked ? 2 : over ? 1 : 0;
     }
 
+    /** The panel and its three buttons, at where the slide has got to (drawn before the page, which hides its left part). */
+    private void renderLoopPanel(GuiGraphics graphics, int x, int y, double mx, double my, float partialTick) {
+        float out = Mth.lerp(partialTick, this.slideBefore, this.slide);
+        if (out <= 0)
+            return;
+        int px = x + this.panelX(out), py = y + PANEL_Y;
+        graphics.blit(RaceSelectTabs.TEXTURE, px, py, 240, 196, PANEL_W, PANEL_H, TEX, TEX);
+        int hover = this.loopAt(mx, my);
+        for (int i = 0; i < LOOP_NAMES.length; i++) {
+            int st = state(this.settings.loop() == i, hover == i);
+            graphics.blit(RaceSelectTabs.TEXTURE, px + LOOP_X, py + LOOP_Y + i * LOOP_STEP, 280 + i * 21, 196 + st * 18, LOOP_W, LOOP_H, TEX, TEX);
+        }
+    }
+
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = this.leftPos, y = this.topPos;
         double mx = mouseX - x, my = mouseY - y;
         CustomRace s = this.settings;
+        // under the page: it slides out from beneath its right edge
+        this.renderLoopPanel(graphics, x, y, mx, my, partialTick);
         graphics.blit(RaceSelectTabs.TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, TEX, TEX);
         RaceSelectTabs.render(graphics, this.font, x, y, 1, mouseX, mouseY);
         // The course as it will be: one picture per ground and weather.
@@ -351,7 +441,11 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
 
     private Component summary() {
         CustomRace s = this.settings;
-        return Component.empty().append(this.fieldName()).append("  ").append(surfaceName(s.surface())).append("·").append(CustomRace.weatherName(s.weather()));
+        Component name = this.fieldName();
+        // the course, once one is picked where there are two: Kyoto·R·In
+        if (this.twoLoops && s.loop() > 0)
+            name = Component.empty().append(name).append("·").append(Component.translatable("gui.umapyoi.custom_race.loop." + LOOP_NAMES[s.loop()] + "_short"));
+        return Component.empty().append(name).append("  ").append(surfaceName(s.surface())).append("·").append(CustomRace.weatherName(s.weather()));
     }
 
     private Component fieldName() {

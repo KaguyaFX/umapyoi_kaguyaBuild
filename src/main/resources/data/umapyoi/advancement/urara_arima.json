@@ -1,0 +1,26 @@
+{
+  "parent": "umapyoi:win_gi",
+  "display": {
+    "icon": {
+      "id": "minecraft:pink_petals"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.urara_arima.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.urara_arima.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "action": {
+      "trigger": "umapyoi:action",
+      "conditions": {
+        "action": "urara_arima"
+      }
+    }
+  }
+}

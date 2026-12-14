@@ -110,7 +110,7 @@ final class RaceAiSkills {
             if (random.nextDouble() >= (good(skill, user, late) ? take : waste))
                 continue;
             points -= skill.cost();
-            readyAt.put(skill.id(), ticks + Math.max(20, skill.active().effect().apply(user)));
+            readyAt.put(skill.id(), ticks + Math.max(20, skill.active().apply(user, skill.id())));
             return skill.id();
         }
         return null;

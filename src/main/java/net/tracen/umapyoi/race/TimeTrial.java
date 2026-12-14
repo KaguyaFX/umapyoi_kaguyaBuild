@@ -141,7 +141,7 @@ public final class TimeTrial {
                 String.format("%.2f", ground.drain())));
         player.sendSystemMessage(Component.translatable("umapyoi.race.trial.stats",
                 String.format("%.1f", stats.bonusRatio() * 100),
-                String.format("%.2f", stats.accel() * ground.accel()),
+                String.format("%.2f", stats.accelOn(ground)),
                 String.format("%.0f", stats.stamina()),
                 String.format("%.0f", stats.emptyFloor() * 100),
                 String.format("%.2f", stats.mood()),
