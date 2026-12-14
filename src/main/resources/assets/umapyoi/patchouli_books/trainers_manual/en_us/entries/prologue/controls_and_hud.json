@@ -40,7 +40,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "During a race, the left side of the screen shows the stamina bar, the gold saving-up bar beside it, and speed; the top shows the race meeting status board, and message cards slide in from the top-right; when a skill is active, the bottom-right skill box burns with flames matching its rarity."
+            "text": "During a race, the top-left shows the skill effect panel; the left shows the stamina bar, the gold saving-up bar beside it, and speed; the top shows the race meeting status board, and message cards slide in from the top-right; active skills burn with flames on the bottom-right box."
         },
         {
             "type": "patchouli:text",

@@ -131,6 +131,7 @@ final class RaceRunner {
     void restore(double fraction) {
         stamina = Math.min(stats.stamina(), stamina + fraction * stats.stamina());
         updateExhaustion();
+        boosts.staminaBack(fraction);
     }
 
     double charge() {

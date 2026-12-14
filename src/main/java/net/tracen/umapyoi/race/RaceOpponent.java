@@ -108,6 +108,7 @@ final class RaceOpponent implements RaceSkills.User {
     private final RandomSource random;
     /** Everyone running, as of this tick: whom a hindering skill of hers can reach. */
     private List<RaceTraffic.Body> around = List.of();
+    private int gate;
 
     private RaceOpponent(RaceRunner runner, RaceAi ai, ItemStack soul, double trim, double lane, double stallOffset, int delay,
             RandomSource random) {
@@ -322,7 +323,7 @@ final class RaceOpponent implements RaceSkills.User {
 
     @Override
     public int hinder(RaceSkills.Hindrance hindrance, Component skill) {
-        return RaceSkills.hinder(this, runner, offset, around, hindrance, name(), skill);
+        return RaceSkills.hinder(this, runner, offset, around, hindrance, gate, name(), skill);
     }
 
     @Override
@@ -372,6 +373,7 @@ final class RaceOpponent implements RaceSkills.User {
         if (sinceOpen < delay)
             return;
         if (!runner.started()) {
+            gate = lane(track) + 1;
             runner.start(start);
             RaceSkills.start(runner, soul, runner.setup());
         }

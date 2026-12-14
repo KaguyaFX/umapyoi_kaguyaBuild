@@ -24,7 +24,10 @@ import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.item.RaceTicketCard;
 import net.tracen.umapyoi.item.UmaRaceTicketItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.race.CourseLibrary;
 import net.tracen.umapyoi.race.CustomRace;
+import net.tracen.umapyoi.race.RaceLoop;
 import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.registry.races.field.RaceField;
 import net.tracen.umapyoi.registry.races.field.RaceFieldRegistry;
@@ -77,7 +80,10 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
     /** "Long" and so on after the racecourse; null for an adaptive race, whose pill already says so. */
     private final Component distanceClass;
     private final Boolean leftHanded;
-    private final int grade, flag, pillW, stubW, turnW, width, height, lower;
+    /** Which of its venue's two loops the race runs on (or either, at random); null where there's one. */
+    @javax.annotation.Nullable
+    private final RaceLoop.Shown loop;
+    private final int grade, flag, pillW, stubW, turnW, loopW, width, height, lower;
     private final List<List<Tag>> tagRows = new ArrayList<>();
 
     public RaceTicketCardClient(ItemStack stack) {
@@ -93,11 +99,14 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
         this.stubW = 22 + pillW;
         this.leftHanded = leftHanded(p.fieldId());
         this.turnW = leftHanded != null ? 11 : 0;
+        this.loop = loop(p);
+        // the loop's mark (D3, 9 x 9) 2 after the turn arrow, 4 before the racecourse
+        this.loopW = loop == null ? 0 : leftHanded != null ? 11 : 13;
         this.distanceClass = p.distanceKind() == Distance.ADAPTIVE ? null
                 : Component.translatable("gui.umapyoi.custom_race.category." + p.distanceKind().name().toLowerCase(Locale.ROOT));
 
         int w = Math.max(MIN_WIDTH, font.width(p.period()) + 61);
-        w = Math.max(w, stubW + 7 + turnW + font.width(p.field()) + 8
+        w = Math.max(w, stubW + 7 + turnW + loopW + font.width(p.field()) + 8
                 + (distanceClass == null ? 0 : ink(font, distanceClass) + 7));
         if (p.settings() != null)
             w = Math.max(w, CUSTOM_WIDTH);
@@ -127,6 +136,25 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
         int n = tagRows.size();
         this.lower = p.settings() != null ? 20 + 13 * n : n > 0 ? 13 * n + 5 : 0;
         this.height = 37 + lower;
+    }
+
+    /**
+     * Which loop a race on a venue with two of its surface runs on, as the race will decide it: the ticket's choice or
+     * the race's tag, else the only loop with an official start that far, either where both have one, else the outer.
+     */
+    @javax.annotation.Nullable
+    private static RaceLoop.Shown loop(UmaRaceTicketItem.Pieces p) {
+        if (p.distanceKind() == Distance.ADAPTIVE || p.surfaceKind() == net.tracen.umapyoi.utils.Surface.ADAPTIVE)
+            return null;
+        CourseLibrary.Venue venue = CourseLibrary.venue(p.fieldId(), UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
+        if (venue == null)
+            return null;
+        RaceLoop wanted = null;
+        if (p.settings() != null)
+            wanted = RaceLoop.of(p.settings().loop());
+        else if (Minecraft.getInstance().level != null)
+            wanted = RaceLoop.of(Minecraft.getInstance().level, p.race());
+        return venue.shown(p.surfaceKind(), p.meters(), wanted);
     }
 
     /** How wide the text's ink is: {@link Font#width} counts the gap after the last letter too. */
@@ -217,7 +245,9 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
         int rx = x + stubW + 7;
         if (leftHanded != null)
             g.blit(TEX, rx, y + 24, leftHanded ? 72 : 82, 108, 7, 7);
-        g.drawString(font, p.field(), rx + turnW, y + 24, FIELD_TEXT, false);
+        if (loop != null) // inner, outer, either: two lanes, the arrow on the one the race takes
+            g.blit(TEX, rx + (leftHanded != null ? 9 : 0), y + 23, 104 + loop.ordinal() * 12, 108, 9, 9);
+        g.drawString(font, p.field(), rx + turnW + loopW, y + 24, FIELD_TEXT, false);
         if (distanceClass != null)
             g.drawString(font, distanceClass, x + width - 7 - ink(font, distanceClass), y + 24,
                     CLASS_TEXT[p.distanceKind().ordinal()], false);

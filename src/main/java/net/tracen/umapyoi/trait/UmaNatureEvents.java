@@ -3,12 +3,14 @@ package net.tracen.umapyoi.trait;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,7 +18,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
-import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.tracen.umapyoi.Umapyoi;
@@ -40,11 +42,10 @@ public class UmaNatureEvents {
         return !UmapyoiAPI.getUmaSoul(player).isEmpty();
     }
 
-    /** Legs are precious: falls count as a little higher. */
     @SubscribeEvent
-    public static void onFall(LivingFallEvent event) {
-        if (event.getEntity() instanceof Player player && event.getDistance() > 0.5F && isUma(player))
-            event.setDistance(event.getDistance() + UmapyoiConfig.UMA_EXTRA_FALL_DISTANCE.get().floatValue());
+    public static void onFall(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof Player player && event.getSource().is(DamageTypeTags.IS_FALL) && event.getAmount() > 0 && isUma(player))
+            event.setAmount(event.getAmount() + UmapyoiConfig.UMA_EXTRA_FALL_DAMAGE.get().floatValue());
     }
 
     /** An Umamusume doesn't ride a horse (llamas and camels are fine). */
@@ -78,7 +79,8 @@ public class UmaNatureEvents {
 
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
-        if (!(event.getLevel() instanceof ServerLevel level))
+        // a wind charge's burst (the player's or a breeze's) is a gust, not a bang
+        if (!(event.getLevel() instanceof ServerLevel level) || event.getExplosion().getDirectSourceEntity() instanceof AbstractWindCharge)
             return;
         Vec3 center = event.getExplosion().center();
         startle(level, center, UmapyoiConfig.EAR_EXPLOSION_RANGE.get(), UmapyoiConfig.EAR_EXPLOSION_CHANCE.get());

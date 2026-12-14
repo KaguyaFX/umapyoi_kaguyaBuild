@@ -67,6 +67,8 @@ public class UmapyoiActionTrigger extends SimpleCriterionTrigger<UmapyoiActionTr
     public static final String RACE_EXHAUSTED = "race_exhausted";
     /** Won a race with all the stamina left. */
     public static final String WON_UNTIRED = "won_untired";
+    /** Won the Arima Kinen as Haru Urara. */
+    public static final String URARA_ARIMA = "urara_arima";
 
     @Override
     public Codec<Instance> codec() {

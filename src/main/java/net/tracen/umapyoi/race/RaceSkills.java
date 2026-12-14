@@ -1,5 +1,6 @@
 package net.tracen.umapyoi.race;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -86,12 +87,16 @@ public final class RaceSkills {
             return new Hindrance(level, ticks, 0, REACH, 1, Touch.KEPT, 0);
         }
 
-        void on(RaceRunner runner) {
-            runner.boosts().slow(level, ticks);
-            if (drain != 1)
-                runner.boosts().drain(drain, ticks);
-            if (touch == Touch.LOST || touch == Touch.IF_CRUISING && !runner.sprinting())
-                runner.boosts().loseTouch(ticks);
+        void on(RaceRunner runner, ResourceLocation skill, int gate) {
+            RaceBoosts boosts = runner.boosts();
+            boosts.cast(skill, gate, () -> {
+                boosts.slow(level, ticks);
+                if (drain != 1)
+                    boosts.drain(drain, ticks);
+                if (touch == Touch.LOST || touch == Touch.IF_CRUISING && !runner.sprinting())
+                    boosts.loseTouch(ticks);
+                return ticks;
+            });
         }
     }
 
@@ -150,6 +155,9 @@ public final class RaceSkills {
 
     /** An active skill's race version. */
     record Active(When when, Effect effect) {
+        int apply(User user, ResourceLocation id) {
+            return user.runner().boosts().cast(id, 0, () -> effect.apply(user));
+        }
     }
 
     /** @return how long it lasts, in ticks (0 = all at once) */
@@ -345,11 +353,11 @@ public final class RaceSkills {
 
     /** Slows everyone within reach; players are told who did it. @return how many */
     static int hinder(Object self, RaceRunner runner, double offset, List<RaceTraffic.Body> everyone, Hindrance hindrance,
-            Component by, Component skill) {
+            int gate, Component by, Component skill) {
         List<RaceTraffic.Body> caught = within(self, runner, offset, everyone, hindrance.reach()).stream()
                 .filter(other -> Math.hypot(other.progress() - runner.progress(), other.offset() - offset) > hindrance.inner()).toList();
         for (RaceTraffic.Body other : caught) {
-            hindrance.on(other.runner());
+            hindrance.on(other.runner(), runner.boosts().skill(), gate);
             if (hindrance.steal() > 0)
                 runner.addCharge(other.runner().takeCharge(hindrance.steal()));
             if (other.who() instanceof ServerPlayer player)
@@ -361,8 +369,16 @@ public final class RaceSkills {
 
     // ---- passive skills
 
+    public enum Bonus {
+        SPEED, CHARGE_FLOOR
+    }
+
+    public record Passive(ResourceLocation skill, Bonus bonus, double amount) {
+    }
+
     /** At the start: what passive skills give for the whole race. */
-    static void start(RaceRunner runner, ItemStack soul, RaceSetup setup) {
+    static List<Passive> passives(ItemStack soul, RaceSetup setup) {
+        List<Passive> result = new ArrayList<>();
         int[] stats = UmaSoulUtils.getProperty(soul).toArray();
         for (ResourceLocation skill : UmaSoulUtils.getSkills(soul)) {
             if (!Umapyoi.MODID.equals(skill.getNamespace()))
@@ -370,24 +386,33 @@ public final class RaceSkills {
             switch (skill.getPath()) {
                 case "turf_runner" -> {
                     if (setup.surface() == Surface.TURF)
-                        runner.passive(0.05, 1);
+                        result.add(new Passive(skill, Bonus.SPEED, 0.05));
                 }
                 case "dirt_runner" -> {
                     if (setup.surface() == Surface.DIRT)
-                        runner.passive(0.05, 1);
+                        result.add(new Passive(skill, Bonus.SPEED, 0.05));
                 }
                 case "inquisitive_mind" -> {
                     if (stats[SPEED] >= S)
-                        runner.passive(stats[WISDOM] >= S ? 0.3 : 0.2, 1);
+                        result.add(new Passive(skill, Bonus.SPEED, stats[WISDOM] >= S ? 0.3 : 0.2));
                 }
                 case "havent_lost_yet" -> {
                     if (neverLost(stats))
-                        runner.chargeFloor(NEVER_LOST_FLOOR);
+                        result.add(new Passive(skill, Bonus.CHARGE_FLOOR, NEVER_LOST_FLOOR));
                 }
                 default -> {
                 }
             }
         }
+        return result;
+    }
+
+    static void start(RaceRunner runner, ItemStack soul, RaceSetup setup) {
+        for (Passive passive : passives(soul, setup))
+            switch (passive.bonus()) {
+                case SPEED -> runner.passive(passive.amount(), 1);
+                case CHARGE_FLOOR -> runner.chargeFloor(passive.amount());
+            }
     }
 
     /**

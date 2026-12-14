@@ -76,7 +76,7 @@ final class VenueSwitch implements TrackBuilder.Work {
             if (state.is(RAIL.getBlock()))
                 level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), FLAGS);
         }
-        com.mojang.logging.LogUtils.getLogger().info("Switched {} columns ({} rails put up or taken down) in {} ticks", columns.length,
+        com.mojang.logging.LogUtils.getLogger().debug("Switched {} columns ({} rails put up or taken down) in {} ticks", columns.length,
                 changed.size(), ticks);
         onDone.run();
         return true;

@@ -428,7 +428,7 @@ final class RaceSession {
         for (Racer racer : List.copyOf(racers))
             if (racer.running() && racer.runner.progress() < loopSwitch.mergeAt())
                 giveUp(racer.player);
-        LogUtils.getLogger().info("Race switches loops at tick {}: slowest at {}, leader at {} (past the join at {}, deadline {})", ticks,
+        LogUtils.getLogger().debug("Race switches loops at tick {}: slowest at {}, leader at {} (past the join at {}, deadline {})", ticks,
                 Math.round(least), Math.round(most), Math.round(loopSwitch.mergeAt()), Math.round(loopSwitch.deadlineAt()));
         loopSwitch.start().run();
     }
@@ -801,6 +801,8 @@ final class RaceSession {
                 gasp();
             PacketDistributor.sendToPlayer(player, state);
             tellSkill();
+            if (runner.boosts().changed())
+                PacketDistributor.sendToPlayer(player, runner.boosts().snapshot(level.getGameTime()));
 
             if (runner.progress() >= distance && step > 0) {
                 // Crossed during this tick: work out when, between the last tick and this one.
@@ -842,7 +844,7 @@ final class RaceSession {
 
         @Override
         public int hinder(RaceSkills.Hindrance hindrance, Component skill) {
-            int hit = RaceSkills.hinder(player, runner, offset, bodies(), hindrance, player.getDisplayName(), skill);
+            int hit = RaceSkills.hinder(player, runner, offset, bodies(), hindrance, lane + 1, player.getDisplayName(), skill);
             caught = Math.max(caught, 0) + hit;
             return hit;
         }
@@ -919,7 +921,7 @@ final class RaceSession {
             if (skill != null)
                 player.playNotifySound(skill.getSound(), SoundSource.PLAYERS, 1.0F, 1.0F);
             caught = -1;
-            int lasts = active.effect().apply(this);
+            int lasts = active.apply(this, id);
             readyAt.put(id, ticks + Math.max(20, lasts));
             ran.put(id, lasts);
             notice(player, (caught >= 0 ? Component.translatable("umapyoi.race.skill.caught", name, caught)
@@ -964,6 +966,7 @@ final class RaceSession {
             cardDue = ticks + (rank == 1 && !alone ? WINNER_WAITS : 0);
             player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.0F);
             PacketDistributor.sendToPlayer(player, RaceStatePayload.INACTIVE);
+            PacketDistributor.sendToPlayer(player, RaceEffectsPayload.EMPTY);
             if (!alone)
                 player.displayClientMessage(Component.translatable("umapyoi.race.result.waiting"), true);
             listener.finished(player, rank, time);
@@ -977,6 +980,7 @@ final class RaceSession {
             if (player.hasDisconnected())
                 return;
             PacketDistributor.sendToPlayer(player, RaceStatePayload.INACTIVE);
+            PacketDistributor.sendToPlayer(player, RaceEffectsPayload.EMPTY);
             if (player.gameMode.getGameModeForPlayer() != previousMode)
                 player.setGameMode(previousMode);
         }

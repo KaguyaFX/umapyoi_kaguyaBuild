@@ -23,6 +23,7 @@ import net.tracen.umapyoi.block.entity.BlockEntityRegistry;
 import net.tracen.umapyoi.client.ActionBarOverlay;
 import net.tracen.umapyoi.client.RaceStart;
 import net.tracen.umapyoi.client.StaminaOverlay;
+import net.tracen.umapyoi.client.race.RaceEffectsOverlay;
 import net.tracen.umapyoi.client.race.RacePhoneOverlay;
 import net.tracen.umapyoi.client.race.RacePlate;
 import net.tracen.umapyoi.client.CareerOverlay;
@@ -171,6 +172,7 @@ public class ClientSetupEvents {
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "motivation_overlay"), MotivationOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "action_bar"), ActionBarOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "stamina_bar"), StaminaOverlay.INSTANCE);
+        event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_effects"), RaceEffectsOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "career_calendar"), CareerOverlay.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_phone"), RacePhoneOverlay.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_start"), RaceStart.READOUT);

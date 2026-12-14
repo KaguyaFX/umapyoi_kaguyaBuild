@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.tracen.umapyoi.client.SkillTiers;
@@ -27,6 +28,8 @@ import net.tracen.umapyoi.client.race.RaceMap;
 import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.race.RaceBetClient;
 import net.tracen.umapyoi.race.RaceBetPayload;
+import net.tracen.umapyoi.race.RaceDetailPayload;
+import net.tracen.umapyoi.race.RaceDetailRequestPayload;
 import net.tracen.umapyoi.race.RaceEntities;
 import net.tracen.umapyoi.race.RaceLayout;
 import net.tracen.umapyoi.race.RaceLivePayload;
@@ -53,6 +56,7 @@ public class RacePhoneScreen extends Screen {
     private static final int WIDTH = 146, HEIGHT = 236, SCREEN_X = 7, SCREEN_Y = 24, W = 132, H = 202;
     private static final int HEADER_Y = 11, HEADER_H = 13, BODY_Y = 24, TABS_H = 18;
     private static final int TABLE_Y = 37, ROW_H = 11, ROWS = 12;
+    private static final int DETAIL_ROWS = (H - TABS_H - BODY_Y) / ROW_H;
     private static final int MAP_Y = BODY_Y, ORDER_X = 65;
     private static final String[] STATS = { "speed", "stamina", "strength", "guts", "wisdom" };
 
@@ -66,6 +70,10 @@ public class RacePhoneScreen extends Screen {
     /** The stall of the runner being looked at; 0 = the table. */
     private int selected;
     private int scroll;
+    @Nullable
+    private ResourceLocation detailRace;
+    private final List<FormattedCharSequence> detailLines = new ArrayList<>();
+    private int detailScroll;
     /** The stall of the runner being bet on; 0 = none, and what kind of bet, and how much. */
     private int betOn;
     private boolean betPlace;
@@ -124,6 +132,7 @@ public class RacePhoneScreen extends Screen {
         RaceMeetingPayload held = RaceMeetingClient.current();
         RaceArt.panel(graphics, this.left, this.top, W, H);
         if (held == null) {
+            this.detailRace = null;
             this.status(graphics, null);
             this.header(graphics, this.title, null, false);
             this.centered(graphics, Component.translatable("umapyoi.meeting.problem.none"), 100);
@@ -131,11 +140,15 @@ public class RacePhoneScreen extends Screen {
             Row row = this.selected == 0 ? null : held.row(this.selected);
             if (row == null)
                 this.selected = 0;
+            if (this.detailRace != null && (row == null || !canShowDetails(row) || !held.race().equals(this.detailRace)))
+                this.detailRace = null;
             this.status(graphics, held);
             if (tab == TAB_COURSE)
                 this.course(graphics, held, mouseX, mouseY);
             else if (tab == TAB_TICKETS)
                 this.tickets(graphics, held, mouseX, mouseY);
+            else if (this.detailRace != null)
+                this.details(graphics);
             else if (row != null)
                 this.runner(graphics, held, row, mouseX, mouseY);
             else if (held.rows().isEmpty())
@@ -322,11 +335,15 @@ public class RacePhoneScreen extends Screen {
     }
 
     private void scrollbar(GuiGraphics graphics, int rows, int y) {
-        if (rows <= ROWS)
+        this.scrollbar(graphics, rows, y, ROWS, this.scroll);
+    }
+
+    private void scrollbar(GuiGraphics graphics, int rows, int y, int visible, int scroll) {
+        if (rows <= visible)
             return;
-        int h = ROWS * ROW_H;
-        int bar = h * ROWS / rows;
-        int at = y + (h - bar) * this.scroll / (rows - ROWS);
+        int h = visible * ROW_H;
+        int bar = h * visible / rows;
+        int at = y + (h - bar) * scroll / (rows - visible);
         graphics.fill(this.left + W - 2, at, this.left + W, at + bar, 0x80406020);
     }
 
@@ -343,6 +360,13 @@ public class RacePhoneScreen extends Screen {
     private void runner(GuiGraphics graphics, RaceMeetingPayload held, Row row, int mouseX, int mouseY) {
         this.header(graphics, RaceArt.umaName(row.uma()), null, true);
         int x = this.left, y = this.top;
+        if (canShowDetails(row)) {
+            boolean over = overDetails(mouseX - x, mouseY - y);
+            RaceArt.roundBox(graphics, x + W - 12, y + HEADER_Y + 2, 10, 10, over ? 0xFF69A810 : RaceArt.GREEN, 0xFF3F7A06);
+            graphics.blit(RaceArt.PHONE, x + W - 11, y + HEADER_Y + 5, 66, 238, 7, 4, 256, 256);
+            if (over)
+                this.tooltip = List.of(Component.translatable("gui.umapyoi.phone.detail"));
+        }
         RaceArt.box(graphics, x + 4, y + 28, 48, 74, 0xFFDFECCF, RaceArt.BOX_EDGE);
         graphics.fill(x + 5, y + 88, x + 51, y + 101, 0xFFB9D98A);
         RunnerEntity figure = this.figure(row.uma());
@@ -448,6 +472,97 @@ public class RacePhoneScreen extends Screen {
                     UmaSoulUtils.initUmaSoul(ItemRegistry.UMA_SOUL.get().getDefaultInstance(), uma, data)));
         }
         return this.figure;
+    }
+
+    // ---------------------------------------------------------------- one's own race
+
+    private static boolean canShowDetails(Row row) {
+        return !row.scratched() && RaceArt.mine(row);
+    }
+
+    private static boolean overDetails(double x, double y) {
+        return x >= W - 12 && x < W - 2 && y >= HEADER_Y + 2 && y < HEADER_Y + 12;
+    }
+
+    public static void showDetails(RaceDetailPayload data) {
+        RaceMeetingPayload held = RaceMeetingClient.current();
+        if (Minecraft.getInstance().screen instanceof RacePhoneScreen phone && held != null && held.race().equals(data.race())
+                && data.race().equals(phone.detailRace) && phone.selected == data.gate())
+            phone.buildDetails(held, data);
+    }
+
+    private void section(String name) {
+        this.detailLine(Component.literal("【").append(Component.translatable("gui.umapyoi.phone.detail." + name)).append("】").withColor(RaceArt.GREEN));
+    }
+
+    private void detailLine(Component text) {
+        this.detailLines.addAll(this.font.split(text, W - 8));
+    }
+
+    private static MutableComponent grade(Component label, Aptitude aptitude) {
+        return label.copy().withColor(RaceArt.GRAY).append(" ").append(Component.literal(aptitude.name()).withColor(RaceArt.aptitudeColor(aptitude)));
+    }
+
+    private void buildDetails(RaceMeetingPayload held, RaceDetailPayload data) {
+        this.detailScroll = 0;
+        this.detailLines.clear();
+        this.section("race");
+        this.detailLine(RaceArt.raceName(held.race()));
+        Component distance = RaceArt.distance(Math.round(held.meters()));
+        this.detailLine(Component.literal(RaceArt.meters(held.meters()) + " ").append(distance));
+        this.detailLine(RaceArt.surface(held).copy().append(" · ").append(RaceArt.direction(held)));
+        this.detailLine(Component.translatable(held.weatherNow().key()).append(" · ").append(Component.translatable(held.weatherNow().ground().key())));
+        String ground = Component.translatable("gui.umapyoi.phone.detail.ground", String.format("%.2f", data.groundAccel()),
+                String.format("%.2f", data.drain())).getString();
+        if (this.font.width(ground) > W - 8)
+            ground = ground.replace("　", "\n").replace("  ", "\n");
+        this.detailLine(Component.literal(ground));
+        MutableComponent corrected = Component.empty();
+        for (int i = 0; i < STATS.length; i++) {
+            if (!data.corrected().contains(i))
+                continue;
+            if (!corrected.getSiblings().isEmpty())
+                corrected.append(Component.translatable("gui.umapyoi.self_training.separator"));
+            corrected.append(Component.translatable("gui.umapyoi.phone.stat." + STATS[i]));
+        }
+        if (!corrected.getSiblings().isEmpty())
+            this.detailLine(Component.translatable("gui.umapyoi.phone.detail.corrected", corrected));
+
+        this.section("uma");
+        Form form = data.form();
+        this.detailLine(Component.translatable("gui.umapyoi.phone.detail.mood", RaceArt.moodName(form.motivation()), String.format("%.2f", data.mood())));
+        this.detailLine(grade(RaceArt.surface(held), form.aptitude(Form.SURFACE)).append("   ").append(grade(distance, form.aptitude(Form.DISTANCE))));
+        this.detailLine(grade(Component.translatable(RaceStyle.key(data.style())), form.style(data.style())));
+
+        if (!data.passives().isEmpty()) {
+            this.section("passives");
+            for (var passive : data.passives()) {
+                Component skill = UmaSkillRegistry.REGISTRY.get(passive.skill()).getDescription();
+                this.detailLine(switch (passive.bonus()) {
+                    case SPEED -> Component.translatable("gui.umapyoi.phone.detail.speed", skill, Component.translatable("gui.umapyoi.phone.stat.speed"),
+                            String.format("%.2f", passive.amount()));
+                    case CHARGE_FLOOR -> Component.translatable("gui.umapyoi.phone.detail.charge", skill, String.format("%.0f", passive.amount() * 100));
+                });
+            }
+        }
+
+        this.section("result");
+        this.detailLine(Component.translatable("gui.umapyoi.phone.detail.bonus", String.format("%.1f", data.bonusRatio() * 100)));
+        this.detailLine(Component.translatable("gui.umapyoi.phone.detail.accel", String.format("%.2f", data.accel())));
+        this.detailLine(Component.translatable("gui.umapyoi.phone.detail.stamina", String.format("%.0f", data.stamina())));
+        this.detailLine(Component.translatable("gui.umapyoi.phone.detail.empty", String.format("%.0f", data.emptyFloor() * 100)));
+    }
+
+    private void details(GuiGraphics graphics) {
+        this.header(graphics, Component.translatable("gui.umapyoi.phone.detail"), null, true);
+        if (this.detailLines.isEmpty()) {
+            this.centered(graphics, Component.literal("..."), 100);
+            return;
+        }
+        int y = this.top + BODY_Y + 3;
+        for (int i = 0; i < Math.min(DETAIL_ROWS, this.detailLines.size()); i++)
+            graphics.drawString(this.font, this.detailLines.get(this.detailScroll + i), this.left + 4, y + i * ROW_H, RaceArt.DARK, false);
+        this.scrollbar(graphics, this.detailLines.size(), y, DETAIL_ROWS, this.detailScroll);
     }
 
     // ---------------------------------------------------------------- the course
@@ -886,6 +1001,7 @@ public class RacePhoneScreen extends Screen {
             return super.mouseClicked(mouseX, mouseY, button);
         if (y >= H - TABS_H) {
             tab = Mth.clamp((int) (x * TABS / W), 0, TABS - 1);
+            this.detailRace = null;
             this.selected = 0;
             this.betOn = 0;
             this.scroll = 0;
@@ -899,8 +1015,17 @@ public class RacePhoneScreen extends Screen {
             return true;
         }
         if (this.selected != 0) {
+            Row row = held.row(this.selected);
             if (y >= HEADER_Y && y < HEADER_Y + HEADER_H && x < 16) {
-                this.selected = 0;
+                if (this.detailRace != null)
+                    this.detailRace = null;
+                else
+                    this.selected = 0;
+                this.click();
+            } else if (this.detailRace == null && overDetails(x, y) && row != null && canShowDetails(row)) {
+                this.detailRace = held.race();
+                this.detailLines.clear();
+                PacketDistributor.sendToServer(new RaceDetailRequestPayload(held.race(), this.selected));
                 this.click();
             }
             return true;
@@ -921,7 +1046,9 @@ public class RacePhoneScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (tab == TAB_TICKETS && this.betOn != 0)
+        if (this.detailRace != null)
+            this.detailScroll = Mth.clamp(this.detailScroll - (int) Math.signum(scrollY), 0, Math.max(0, this.detailLines.size() - DETAIL_ROWS));
+        else if (tab == TAB_TICKETS && this.betOn != 0)
             this.stake = Mth.clamp(this.stake + (long) Math.signum(scrollY) * RaceBetClient.odds().unit() * (hasShiftDown() ? 10 : 1), 0, this.most());
         else
             this.scroll -= (int) Math.signum(scrollY);
@@ -931,7 +1058,9 @@ public class RacePhoneScreen extends Screen {
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
         if (this.minecraft != null && this.minecraft.options.keyInventory.matches(key, scan)) {
-            if (this.selected != 0)
+            if (this.detailRace != null)
+                this.detailRace = null;
+            else if (this.selected != 0)
                 this.selected = 0;
             else if (this.betOn != 0)
                 this.betOn = 0;

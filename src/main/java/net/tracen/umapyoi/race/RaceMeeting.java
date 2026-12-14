@@ -38,6 +38,7 @@ import net.tracen.umapyoi.registry.races.RaceDifficulty;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
+import net.tracen.umapyoi.data.builtin.UmaDataRegistry;
 import net.tracen.umapyoi.item.UmaRaceTicketItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.race.track.TrackGeometry;
@@ -358,6 +359,9 @@ public final class RaceMeeting {
                 ItemStack soul = UmapyoiAPI.getUmaSoul(player);
                 finishers.put(player.getUUID(), new Finisher(player.getUUID(), place, soul.copy()));
                 record(player, place == 1);
+                if (place == 1 && custom == null && race.id().equals(RaceRegistry.ARIMA_KINEN.location())
+                        && UmaSoulUtils.getName(soul).equals(UmaDataRegistry.HARU_URARA.location()))
+                    UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.URARA_ARIMA);
             }
 
             @Override
@@ -447,6 +451,24 @@ public final class RaceMeeting {
 
     public static boolean entered(ServerPlayer player) {
         return current != null && current.slot(player.getUUID()) != null;
+    }
+
+    static void sendDetails(ServerPlayer player, RaceDetailRequestPayload request) {
+        if (current == null || !current.race.id().equals(request.race()))
+            return;
+        Slot slot = current.slot(player.getUUID());
+        if (slot == null || slot.scratched || slot.lane + 1 != request.gate())
+            return;
+        // After the call, keep the soul she raced with.
+        ItemStack soul = current.loaded ? slot.soul : UmapyoiAPI.getUmaSoul(player);
+        if (!UmaSoulUtils.hasSoulData(soul))
+            soul = slot.soul;
+        RaceSetup setup = current.setup;
+        RaceStats stats = RaceStats.of(soul, RaceStyle.of(soul, current.level), setup, 1);
+        RaceGround ground = setup.ground();
+        PacketDistributor.sendToPlayer(player, new RaceDetailPayload(current.race.id(), slot.lane + 1, current.view.form(soul), stats.style(),
+                stats.mood(), ground.accel(), ground.drain(), List.copyOf(setup.corrected()), RaceSkills.passives(soul, setup),
+                stats.bonusRatio(), stats.accelOn(ground), stats.stamina(), stats.emptyFloor()));
     }
 
     /** Enters a player as a runner, or brings an entered one back to the course. @return why not, or null */

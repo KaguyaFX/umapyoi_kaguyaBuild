@@ -31,4 +31,13 @@ public enum RaceLoop {
     public int code() {
         return ordinal() + 1;
     }
+
+    /** What a race ticket shows of a race's loop: one of the two, or either (picked at random when the race is held). */
+    public enum Shown {
+        INNER, OUTER, EITHER;
+
+        static Shown of(RaceLoop loop) {
+            return loop == RaceLoop.INNER ? INNER : OUTER;
+        }
+    }
 }

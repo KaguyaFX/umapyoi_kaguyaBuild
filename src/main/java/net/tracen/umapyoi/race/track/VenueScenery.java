@@ -31,6 +31,11 @@ final class VenueScenery {
     private static final double ROW_1 = 7, ROW_2 = 12, TREE_SPACING = 7, GAP_EVERY = 110, GAP = 16;
     /** Trees keep this far from any line, facility or the apron (their crowns). */
     private static final int TREE_CLEAR = 3;
+    /**
+     * A cherry tree's crown is far wider (branches 2-4 out, then a crown of radius 4): it keeps this far, and where there
+     * isn't room for one an oak or a birch grows instead.
+     */
+    private static final int CHERRY_CLEAR = 8;
     private static final double TREE_RING = 7, INFIELD_TREE_GAP = 7;
     private static final int INFIELD_TREES = 26;
     /** No infield trees between the screen and the stand, this far either side of it too. */
@@ -173,7 +178,7 @@ final class VenueScenery {
                 TrackGeometry.Point at = outer.pointAt(outer.wrap(along), offset);
                 int i = Mth.floor(at.x()), k = Mth.floor(at.z());
                 if (clear(i, k, TREE_CLEAR, free, site, false))
-                    trees.add(new TrackScenery.Tree(origin.offset(i, 1, k), kind, seed));
+                    trees.add(new TrackScenery.Tree(origin.offset(i, 1, k), roomFor(kind, i, k, seed, free, site), seed));
             }
         }
     }
@@ -200,8 +205,16 @@ final class VenueScenery {
                 continue;
             placed.add(new double[] { x, z });
             ResourceKey<ConfiguredFeature<?, ?>> kind = roll < 0.5F ? TreeFeatures.OAK : roll < 0.8F ? TreeFeatures.BIRCH : TreeFeatures.CHERRY;
-            trees.add(new TrackScenery.Tree(origin.offset(i, 1, k), kind, seed));
+            trees.add(new TrackScenery.Tree(origin.offset(i, 1, k), roomFor(kind, i, k, seed, free, site), seed));
         }
+    }
+
+    /** The tree to grow here: a cherry where its wide crown stays clear of everything, else an oak or a birch (by its seed). */
+    private static ResourceKey<ConfiguredFeature<?, ?>> roomFor(ResourceKey<ConfiguredFeature<?, ?>> kind, int i, int k, long seed, Free free,
+            @Nullable VenueSite site) {
+        if (kind != TreeFeatures.CHERRY || clear(i, k, CHERRY_CLEAR, free, site, false))
+            return kind;
+        return (seed & 1) == 0 ? TreeFeatures.OAK : TreeFeatures.BIRCH;
     }
 
     /** Whether a place is between the big screen and the stand (within the screen's width and a little), where a tree would hide it. */

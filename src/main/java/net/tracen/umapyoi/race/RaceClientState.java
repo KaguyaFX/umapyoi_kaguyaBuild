@@ -1,10 +1,14 @@
 package net.tracen.umapyoi.race;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.race.RaceEffectsPayload.Row;
 
 /**
  * The local player's race state as the server last sent it, plus the client's own
@@ -26,6 +30,10 @@ public final class RaceClientState {
     /** How the selected skill stands, while in a race (from the stalls on). */
     @Nullable
     private static RaceSkillPayload skill;
+    private static RaceEffectsPayload effects = RaceEffectsPayload.EMPTY;
+    private static final int BASE_SCALE = 8 * 20;
+    private static int effectScale = BASE_SCALE;
+    private static final List<Integer> recent = new ArrayList<>();
     private static double lastX = Double.NaN;
     private static double lastZ;
     /** Whether the player has pressed a movement key since the gates opened. */
@@ -56,6 +64,7 @@ public final class RaceClientState {
         state = null;
         motion = null;
         skill = null;
+        effects(RaceEffectsPayload.EMPTY);
         lastX = Double.NaN;
         resetCoast();
     }
@@ -115,6 +124,43 @@ public final class RaceClientState {
     @Nullable
     public static RaceSkillPayload skill() {
         return skill;
+    }
+
+    static void effects(RaceEffectsPayload payload) {
+        if (payload.rows().isEmpty())
+            effectScale = BASE_SCALE;
+        recent.removeIf(cast -> payload.rows().stream().noneMatch(row -> row.cast() == cast));
+        for (Row row : payload.rows()) {
+            effectScale = Math.max(effectScale, row.total());
+            Row old = effects.rows().stream().filter(r -> r.cast() == row.cast()).findFirst().orElse(null);
+            if (old == null || row.total() > 0 && (old.total() != row.total() || tookOver(row, old))) {
+                recent.remove(Integer.valueOf(row.cast()));
+                recent.add(0, row.cast());
+            }
+        }
+        effects = payload;
+    }
+
+    private static boolean tookOver(Row row, Row old) {
+        for (var effect : row.effects())
+            if (effect.left() > 0 && !effect.overshadowed()
+                    && old.effects().stream().anyMatch(before -> before.kind() == effect.kind() && before.overshadowed()))
+                return true;
+        return false;
+    }
+
+    public static RaceEffectsPayload effects() {
+        return effects;
+    }
+
+    /** New hits, casts and effects that just took over have first claim on space, still in cast order. */
+    public static boolean showEffect(Row row, int limit) {
+        return effects.rows().size() <= limit || recent.indexOf(row.cast()) < limit;
+    }
+
+    /** All bars keep the same scale until the panel clears. */
+    public static int effectScale() {
+        return effectScale;
     }
 
     /** The last state, or null when not racing. */

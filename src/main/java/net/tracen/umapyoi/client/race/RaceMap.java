@@ -1,5 +1,6 @@
 package net.tracen.umapyoi.client.race;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,9 @@ public final class RaceMap {
 
     private static final Map<Key, ResourceLocation> PICTURES = new LinkedHashMap<>();
     private static int made;
+    /** The chevrons for each map, drawn once at the picture's detail (any angle stays clean) and laid over it. */
+    private static final Map<Key, ResourceLocation> ARROWS = new LinkedHashMap<>();
+    private static int arrowsMade;
 
     private final TrackGeometry track;
     private final RaceMeetingPayload held;
@@ -157,21 +161,85 @@ public final class RaceMap {
      */
     private static final float ABOVE = 10;
 
-    /** Chevrons pointing the way round, on the two straights. */
+    /** Map pixels between the chevrons of a group, and how close two groups may come (a second lap over the first). */
+    private static final double CHEVRON_GAP = 5, GROUPS_APART = 12;
+    /** A chevron's shape in map pixels: its point this far ahead of where it sits, its arms this long (at 45 degrees), half their width. */
+    private static final double CHEVRON_TIP = 1.6, CHEVRON_ARM = 3.2, CHEVRON_HALF = 0.62;
+    private static final int CHEVRON = 0xFFF4FBE6;
+
+    /**
+     * Chevrons pointing the way round: three on every stretch the race runs that is long enough on the map, straight
+     * or bend (the home straight's early, clear of the finish), each turned along the course where it sits.
+     */
     public void arrows(GuiGraphics graphics) {
+        Key key = new Key(held.course(), held.leftHanded(), held.surfaceNow(), width, height);
+        ResourceLocation picture = ARROWS.get(key);
+        if (picture == null) {
+            picture = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_map_arrows/" + arrowsMade++ % KEEP);
+            ResourceLocation reused = picture;
+            ARROWS.values().removeIf(reused::equals);
+            Minecraft.getInstance().getTextureManager().register(picture, new DynamicTexture(paintArrows()));
+            ARROWS.put(key, picture);
+        }
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, ABOVE);
-        for (TrackGeometry.Section section : track.straights()) {
-            double from = section.start() + section.length() * (section.home() ? 0.2 : 0.4);
+        graphics.blit(picture, x, y, width, height, 0, 0, width * DETAIL, height * DETAIL, width * DETAIL, height * DETAIL);
+        graphics.pose().popPose();
+    }
+
+    /** Where the chevrons go (map pixels from the map's corner) and which way each points: x, y, dx, dy. */
+    private List<double[]> chevrons() {
+        double step = CHEVRON_GAP / scale;
+        List<double[]> placed = new ArrayList<>(), chevrons = new ArrayList<>();
+        // the start and finish lines count as placed: no group drawn over them
+        placed.add(new double[] { screenX(0, track.middle()), screenY(0, track.middle()) });
+        placed.add(new double[] { screenX(held.course().distance(), track.middle()), screenY(held.course().distance(), track.middle()) });
+        for (TrackGeometry.Section section : track.sections()) {
+            if (section.length() * scale < 3 * CHEVRON_GAP + 4)
+                continue;
+            double from = section.home() ? section.start() + section.length() * 0.2 : section.start() + section.length() / 2 - step;
             if (held.course().distance() < track.lap() - 1 && track.wrap(from) > held.course().distance())
                 continue;
-            boolean up = screenY(from + 1, 0) < screenY(from, 0);
+            double cx = screenX(from + step, track.middle()), cy = screenY(from + step, track.middle());
+            if (placed.stream().anyMatch(p -> Math.hypot(p[0] - cx, p[1] - cy) < GROUPS_APART))
+                continue;
+            placed.add(new double[] { cx, cy });
             for (int i = 0; i < 3; i++) {
-                double at = from + i * 5 / scale;
-                graphics.blit(RaceArt.PHONE, (int) Math.round(screenX(at, track.middle())) - 3, (int) Math.round(screenY(at, track.middle())) - 2, up ? 58 : 66, 238, 7, 4, 256, 256);
+                double at = from + i * step;
+                double px = screenX(at, track.middle()), py = screenY(at, track.middle());
+                double dx = screenX(at + 1, track.middle()) - px, dy = screenY(at + 1, track.middle()) - py, len = Math.hypot(dx, dy);
+                if (len > 0)
+                    chevrons.add(new double[] { px - x, py - y, dx / len, dy / len });
             }
         }
-        graphics.pose().popPose();
+        return chevrons;
+    }
+
+    /** The chevrons, drawn at the picture's detail: every pixel near one of a chevron's two arms. */
+    private NativeImage paintArrows() {
+        NativeImage image = new NativeImage(NativeImage.Format.RGBA, width * DETAIL, height * DETAIL, true);
+        int color = (CHEVRON & 0xFF00FF00) | (CHEVRON & 0xFF) << 16 | (CHEVRON >> 16 & 0xFF);
+        for (double[] c : chevrons()) {
+            double dx = c[2], dy = c[3], nx = -dy, ny = dx;
+            double tx = c[0] + dx * CHEVRON_TIP, ty = c[1] + dy * CHEVRON_TIP;
+            double ax = tx - dx * CHEVRON_ARM + nx * CHEVRON_ARM, ay = ty - dy * CHEVRON_ARM + ny * CHEVRON_ARM;
+            double bx = tx - dx * CHEVRON_ARM - nx * CHEVRON_ARM, by = ty - dy * CHEVRON_ARM - ny * CHEVRON_ARM;
+            int i0 = Math.max(0, (int) Math.floor((c[0] - 6) * DETAIL)), i1 = Math.min(image.getWidth(), (int) Math.ceil((c[0] + 6) * DETAIL));
+            int j0 = Math.max(0, (int) Math.floor((c[1] - 6) * DETAIL)), j1 = Math.min(image.getHeight(), (int) Math.ceil((c[1] + 6) * DETAIL));
+            for (int j = j0; j < j1; j++)
+                for (int i = i0; i < i1; i++) {
+                    double px = (i + 0.5) / DETAIL, py = (j + 0.5) / DETAIL;
+                    if (Math.min(toSegment(px, py, tx, ty, ax, ay), toSegment(px, py, tx, ty, bx, by)) <= CHEVRON_HALF)
+                        image.setPixelRGBA(i, j, color);
+                }
+        }
+        return image;
+    }
+
+    private static double toSegment(double px, double py, double ax, double ay, double bx, double by) {
+        double vx = bx - ax, vy = by - ay;
+        double t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)));
+        return Math.hypot(px - ax - t * vx, py - ay - t * vy);
     }
 
     /** Everyone where they are; those in front on top. */

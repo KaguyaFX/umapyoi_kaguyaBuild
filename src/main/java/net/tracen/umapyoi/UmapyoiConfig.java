@@ -162,7 +162,7 @@ public class UmapyoiConfig {
     public static ModConfigSpec.DoubleValue UMA_BASE_HEALTH;
     public static ModConfigSpec.DoubleValue UMA_BASE_SPEED;
     public static ModConfigSpec.DoubleValue UMA_SPRINT_HUNGER_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue UMA_EXTRA_FALL_DISTANCE;
+    public static ModConfigSpec.DoubleValue UMA_EXTRA_FALL_DAMAGE;
     public static ModConfigSpec.IntValue UMA_TREAT_EXTRA_FOOD;
     public static ModConfigSpec.IntValue EAR_EXPLOSION_RANGE;
     public static ModConfigSpec.DoubleValue EAR_EXPLOSION_CHANCE;
@@ -545,12 +545,12 @@ public class UmapyoiConfig {
                 .defineInRange("uma_base_speed", 0.05, 0.0, 10.0);
         UMA_SPRINT_HUNGER_MULTIPLIER = COMMON_BUILDER.comment("Hunger use while sprinting is multiplied by this.")
                 .defineInRange("uma_sprint_hunger_multiplier", 1.2, 1.0, 10.0);
-        UMA_EXTRA_FALL_DISTANCE = COMMON_BUILDER.comment("Falls count as this many blocks higher (an Umamusume's legs are precious).")
-                .defineInRange("uma_extra_fall_distance", 1.0, 0.0, 64.0);
+        UMA_EXTRA_FALL_DAMAGE = COMMON_BUILDER.comment("Umamusume: extra damage on a fall that already hurts (legs are precious).")
+                .defineInRange("uma_extra_fall_damage", 1.0, 0.0, 20.0);
         UMA_TREAT_EXTRA_FOOD = COMMON_BUILDER.comment("Carrots and sweets (item tag umapyoi:uma_treats) fill this much more.")
                 .defineInRange("uma_treat_extra_food", 2, 0, 20);
-        EAR_EXPLOSION_RANGE = COMMON_BUILDER.comment("Sensitive ears: an explosion this close may lower motivation.")
-                .defineInRange("ear_explosion_range", 12, 1, 128);
+        EAR_EXPLOSION_RANGE = COMMON_BUILDER.comment("Sensitive ears: an explosion this close may lower motivation (wind charges don't count).")
+                .defineInRange("ear_explosion_range", 8, 1, 128);
         EAR_EXPLOSION_CHANCE = COMMON_BUILDER.comment("Sensitive ears: chance for that.")
                 .defineInRange("ear_explosion_chance", 0.5, 0.0, 1.0);
         EAR_THUNDER_RANGE = COMMON_BUILDER.comment("Sensitive ears: lightning this close may lower motivation.")
