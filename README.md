@@ -41,11 +41,6 @@ New things land in Alpha first, then move to Beta once they hold up.
 The 1.21 branch will only be updated when a major update is fully completed
 (Or perhaps for critical bug fixes? Anyway, I just threw this together randomly, so dont expect me to be punctual)
 
-> [!WARNING]
-> **0.2.0 (Alpha / Beta):** races now run on real racecourses, and the race world changed. Use a new world, or
-> delete `<world>/dimensions/umapyoi/racecourse` before playing an old one.
-
-
 ## Requirements (1.21 branch)
 
 | Mod                     | Version                |                                                              |
