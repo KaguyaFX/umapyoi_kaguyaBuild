@@ -87,6 +87,7 @@ public class ItemRegistry {
 
     public static final DeferredItem<Item> SUMMER_UNIFORM = register("summer_uniform", UmaSuitItem::new);
     public static final DeferredItem<Item> WINTER_UNIFORM = register("winter_uniform", UmaSuitItem::new);
+    public static final DeferredItem<Item> WINTER_UNIFORM_PINK = register("winter_uniform_pink", UmaSuitItem::new);
     public static final DeferredItem<Item> TRAINNING_SUIT = register("trainning_suit", UmaSuitItem::new);
     public static final DeferredItem<Item> SWIMSUIT = register("swimsuit", UmaSuitItem::new);
 
@@ -95,6 +96,9 @@ public class ItemRegistry {
     public static final DeferredItem<Item> JEWEL = register("jewel", ItemRegistry::newMaterial);
     /** Given at the end of a three-year career: evolves a skill at the skill learning table. */
     public static final DeferredItem<Item> STRANGE_JEWEL = register("strange_jewel", ItemRegistry::newMaterial);
+
+    public static final DeferredItem<Item> FACTOR_BOOK = register("factor_book",
+            () -> new Item(Umapyoi.defaultItemProperties().stacksTo(16)));
 
     public static final DeferredItem<Item> BLANK_TICKET = register("blank_ticket", ItemRegistry::newMaterial);
     public static final DeferredItem<Item> UMA_TICKET = register("uma_ticket", UmaTicketItem::new);

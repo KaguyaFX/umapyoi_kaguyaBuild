@@ -4,7 +4,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 import cn.mcmod_mmf.mmlib.data.AbstractRecipeProvider;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -14,14 +17,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.block.BlockRegistry;
 import net.tracen.umapyoi.data.tag.UmapyoiItemTags;
 import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.recipe.FactorBookRecipe;
 import net.tracen.umapyoi.registry.races.RaceRegistry;
 import vazkii.patchouli.api.PatchouliAPI;
 
@@ -159,6 +169,23 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
                 .requires(BlockRegistry.TRAINING_FACILITY.get()).requires(Items.LAPIS_LAZULI)
                 .unlockedBy("has_item", has(BlockRegistry.TRAINING_FACILITY.get())).save(consumer);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ItemRegistry.FACTOR_BOOK.get())
+                .pattern("JWJ").pattern(" B ")
+                .define('J', ItemRegistry.JEWEL.get()).define('B', Items.BOOK)
+                .define('W', DataComponentIngredient.of(false, DataComponents.POTION_CONTENTS,
+                        new PotionContents(Potions.WATER), Items.POTION))
+                .unlockedBy("has_item", has(ItemRegistry.JEWEL.get())).save(new RecipeOutput() {
+                    @Override
+                    public Advancement.Builder advancement() {
+                        return consumer.advancement();
+                    }
+
+                    @Override
+                    public void accept(ResourceLocation id, Recipe<?> recipe, AdvancementHolder advancement, ICondition... conditions) {
+                        consumer.accept(id, new FactorBookRecipe((ShapedRecipe) recipe), advancement, conditions);
+                    }
+                });
+
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BlockRegistry.FACTOR_RESEARCH_TABLE.get()).pattern("BJF")
                 .pattern("SSS").define('B', Items.BOOK).define('J', ItemRegistry.JEWEL.get())
                 .define('F', ItemRegistry.UMA_FACTOR_ITEM.get()).define('S', Tags.Items.STONES)
@@ -190,6 +217,11 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.WINTER_UNIFORM.get()).pattern("IJI")
                 .pattern("III").pattern("III").define('I', Items.PURPLE_WOOL).define('J', ItemRegistry.JEWEL.get())
                 .unlockedBy("has_item", has(ItemRegistry.JEWEL.get())).save(consumer);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.WINTER_UNIFORM_PINK.get()).pattern("IJI")
+                .pattern("ILI").pattern("ILI").define('I', Items.PINK_WOOL).define('L', Items.PURPLE_WOOL)
+                .define('J', ItemRegistry.JEWEL.get()).unlockedBy("has_item", has(ItemRegistry.JEWEL.get()))
+                .save(consumer);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.TRAINNING_SUIT.get()).pattern("IJI")
                 .pattern("ILI").pattern("ILI").define('I', Items.RED_WOOL).define('L', Items.WHITE_WOOL)

@@ -22,6 +22,14 @@
         },
         {
             "type": "patchouli:text",
+            "text": "Breeding with two Spirits spends Grace stored in the statue, scaling with the blue and red factor levels of both Spirits (activating without Spirits stays free). If Grace is not enough, the statue waits until enough is offered."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "With two Spirits placed, hover over the empty result slot to preview the guaranteed limit gains, extra stats, aptitude changes, and which parent or grandparent provides them."
+        },
+        {
+            "type": "patchouli:text",
             "text": "Every soul activated at the Three Goddesses Statue receives its own innate imprints:$(li)2 random $(l:training_and_career/traits)Uma traits$(/l)$(li)1 random negative personality (only active during a career)$(li)2 liked and 1 disliked $(l:being_umamusume/foods_and_drinks)foods$(/l)"
         },
         {

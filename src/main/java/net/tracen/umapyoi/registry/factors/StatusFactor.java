@@ -22,77 +22,18 @@ public class StatusFactor extends UmaFactor {
 
 	@Override
 	public void applyFactor(ItemStack soul, UmaFactorStack stack) {
-		switch (statusType) {
-		case SPEED -> {
+		int level = stack.getLevel();
+		addStatus(soul, level, (level + 1) / 2);
+	}
 
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed() + stack.getLevel(), data.stamina(), data.strength(),
-								data.guts(), data.wisdom());
-					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul), data -> {
-				return new UmaDataBasicStatus(
-						Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).speed(),
-								data.speed() + stack.getLevel()),
-						data.stamina(), data.strength(), data.guts(), data.wisdom());
-			});
-		}
-		case STAMINA -> {
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina() + stack.getLevel(), data.strength(),
-								data.guts(), data.wisdom());
-					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul), data -> {
-				return new UmaDataBasicStatus(data.speed(),
-						Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).stamina(),
-								data.stamina() + stack.getLevel()),
-						data.strength(), data.guts(), data.wisdom());
-			});
-		}
-		case STRENGTH -> {
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength() + stack.getLevel(),
-								data.guts(), data.wisdom());
-					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul), data -> {
-				return new UmaDataBasicStatus(data.speed(), data.stamina(),
-						Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).strength(),
-								data.strength() + stack.getLevel()),
-						data.guts(), data.wisdom());
-			});
-		}
-		case GUTS -> {
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(),
-								data.guts() + stack.getLevel(), data.wisdom());
-					});
-
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul), data -> {
-				return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(),
-						Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).guts(),
-								data.guts() + stack.getLevel()),
-						data.wisdom());
-			});
-		}
-		case WISDOM -> {
-
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(), data.guts(),
-								data.wisdom() + stack.getLevel());
-					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(), data.guts(),
-								Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).wisdom(),
-										data.wisdom() + stack.getLevel()));
-					});
-		}
-		}
-
+	public void addStatus(ItemStack soul, int capBonus, int statBonus) {
+		int index = statusType.getId();
+		int[] caps = UmaSoulUtils.getMaxProperty(soul).toArray();
+		int[] stats = UmaSoulUtils.getProperty(soul).toArray();
+		caps[index] = Math.min(UmaSoulUtils.MAX_PROPERTY, caps[index] + capBonus);
+		stats[index] = Math.min(caps[index], stats[index] + statBonus);
+		soul.set(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaDataBasicStatus.init(caps));
+		soul.set(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaDataBasicStatus.init(stats));
 	}
 
 	@Override

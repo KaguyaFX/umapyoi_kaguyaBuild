@@ -79,7 +79,7 @@ public final class TrackDeck {
                 TrackBlocks.place(level, origin.offset(x, h, front + row), AIR);
                 TrackBlocks.place(level, origin.offset(x + 1, h, front + row), DARK);
             }
-            TrackBlocks.place(level, origin.offset(x, 0, front + row), FLOOR);
+            // Keep the smooth-stone foundation at the same walkable height.
         }
         sign(level, origin.offset(x - 1, 2, front + STAND_DOOR_ROW + 2), Direction.WEST, "umapyoi.race.passage.to_deck");
     }

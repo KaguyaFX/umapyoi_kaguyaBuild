@@ -5,13 +5,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.tracen.umapyoi.Umapyoi;
-import net.tracen.umapyoi.registry.factors.StatusFactor;
+import net.tracen.umapyoi.registry.factors.AptitudeFactor;
 import net.tracen.umapyoi.registry.factors.ExtraStatusFactor;
 import net.tracen.umapyoi.registry.factors.SkillFactor;
+import net.tracen.umapyoi.registry.factors.StatusFactor;
 import net.tracen.umapyoi.registry.factors.UmaFactor;
 import net.tracen.umapyoi.registry.factors.UniqueSkillFactor;
 import net.tracen.umapyoi.registry.factors.WhiteExtraStatusFactor;
 import net.tracen.umapyoi.registry.factors.WhiteStatusFactor;
+import net.tracen.umapyoi.utils.Distance;
+import net.tracen.umapyoi.utils.Surface;
 import net.tracen.umapyoi.utils.UmaStatusUtils.StatusType;
 
 public class UmaFactorRegistry {
@@ -68,6 +71,24 @@ public class UmaFactorRegistry {
     public static final DeferredHolder<UmaFactor, ExtraStatusFactor> ACTIONS_FACTOR = FACTORS.register("actions_factor",
             () -> new ExtraStatusFactor(3));
     
+    public static final DeferredHolder<UmaFactor, AptitudeFactor> TURF_FACTOR = FACTORS.register("turf_factor",
+            () -> new AptitudeFactor(Surface.TURF));
+
+    public static final DeferredHolder<UmaFactor, AptitudeFactor> DIRT_FACTOR = FACTORS.register("dirt_factor",
+            () -> new AptitudeFactor(Surface.DIRT));
+
+    public static final DeferredHolder<UmaFactor, AptitudeFactor> SPRINT_FACTOR = FACTORS.register("sprint_factor",
+            () -> new AptitudeFactor(Distance.SPRINT));
+
+    public static final DeferredHolder<UmaFactor, AptitudeFactor> MILE_FACTOR = FACTORS.register("mile_factor",
+            () -> new AptitudeFactor(Distance.MILE));
+
+    public static final DeferredHolder<UmaFactor, AptitudeFactor> MEDIUM_FACTOR = FACTORS.register("medium_factor",
+            () -> new AptitudeFactor(Distance.MEDIUM));
+
+    public static final DeferredHolder<UmaFactor, AptitudeFactor> LONG_FACTOR = FACTORS.register("long_factor",
+            () -> new AptitudeFactor(Distance.LONG));
+
     public static final DeferredHolder<UmaFactor, WhiteExtraStatusFactor> WHITE_TELENT_FACTOR = FACTORS.register("white_telent_factor",
             () -> new WhiteExtraStatusFactor(1));
 

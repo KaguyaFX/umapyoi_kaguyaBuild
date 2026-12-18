@@ -57,4 +57,29 @@ public class UmaUniformRenderer {
         }
 
     }
+
+    public static class PinkWinterUniformRenderer extends AbstractSuitRenderer {
+
+        @Override
+        public ResourceLocation getModel(ItemStack stack) {
+            return ClientUtils.WINTER_UNIFORM_PINK;
+        }
+
+        @Override
+        public ResourceLocation getTexture(ItemStack stack, boolean tanned) {
+            return tanned ? ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/model/winter_uniform_pink_tanned.png")
+                    : ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/model/winter_uniform_pink.png");
+        }
+
+        @Override
+        public ResourceLocation getFlatModel(ItemStack stack) {
+            return ClientUtils.WINTER_UNIFORM_PINK_FLAT;
+        }
+
+        @Override
+        public ResourceLocation getFlatTexture(ItemStack stack, boolean tanned) {
+            return getTexture(stack, tanned);
+        }
+
+    }
 }

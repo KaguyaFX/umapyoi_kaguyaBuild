@@ -867,6 +867,7 @@ public final class RaceMeeting {
             }
             case LEAVING -> {
                 bets.tick(0);
+                int before = left;
                 if (left > EMPTY_LEAVE_TICKS && level.players().isEmpty()) {
                     left = EMPTY_LEAVE_TICKS;
                     sync();
@@ -876,8 +877,14 @@ public final class RaceMeeting {
                     return;
                 }
                 int total = UmapyoiConfig.RACE_MEETING_LEAVE_SECONDS.get() * 20;
-                if (total - left < FIREWORK_TICKS && age % FIREWORK_EVERY == 0)
-                    view.firework();
+                if (total - left < FIREWORK_TICKS) {
+                    session.coast();
+                    if (age % FIREWORK_EVERY == 0)
+                        view.firework();
+                } else if (total - before < FIREWORK_TICKS) {
+                    // An empty course can skip straight past the last firework.
+                    session.cleanUp();
+                }
             }
         }
         if (age % 10 == 0) {
@@ -979,7 +986,7 @@ public final class RaceMeeting {
             }
             player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
-        session.cleanUp();
+        session.release();
         award();
         bets.settle(places);
         learn(places);

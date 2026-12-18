@@ -16,7 +16,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "如今萝卜宝石的用处更多了：$(li)在$(l:skills_and_evolution/skill_learning_table)技能学习台$(/l)学技能（2～3 颗）；$(li)在三女神像换取「神恩」，祈求$(l:summon_and_goddesses/blessings)祝福$(/l)；$(li)在比赛登记终端换成马票。$(p)移籍得到的水晶，则用来把空白券升级成更稀有的马券。"
+            "text": "如今萝卜宝石的用处更多了：$(li)在$(l:skills_and_evolution/skill_learning_table)技能学习台$(/l)学技能（2～3 颗）；$(li)在三女神像换取「神恩」，用于$(l:summon_and_goddesses/blessings)祝福$(/l)与因子继承；$(li)合成因子研究书，或给$(l:inherit/factor_decompose_and_research)因子研究台$(/l)充能；$(li)在比赛登记终端换成马票。$(p)移籍得到的水晶，则用来把空白券升级成更稀有的马券。"
         },
         {
             "type": "patchouli:text",

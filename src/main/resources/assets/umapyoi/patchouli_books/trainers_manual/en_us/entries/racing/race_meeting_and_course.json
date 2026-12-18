@@ -10,7 +10,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Each of the 14 Japanese venues has its own course, and the race world switches to it automatically before a race (the first build takes a while); overseas races and the URA Finale are held at the default venue Nullum for now."
+            "text": "Each of the 14 Japanese venues has its own course, and the race world switches to it automatically before a race (the first build takes a while). The URA Finals pick a suitable venue at random by the runner's best surface and distance; overseas races are held at the default venue Nullum for now."
         },
         {
             "type": "patchouli:text",
@@ -54,7 +54,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Results are announced after crossing the finish; higher places earn better rewards sent by mail. If canceled before start or nobody loads in, the Race Ticket is refunded."
+            "text": "After crossing the finish, runners slow down to a walk and stay on the course until the fireworks end. Once results are announced, higher places earn better rewards sent by mail. If canceled before start or nobody loads in, the Race Ticket is refunded."
         },
         {
             "type": "patchouli:text",

@@ -24,6 +24,11 @@
         },
         {
             "type": "patchouli:crafting",
+            "recipe": "umapyoi:winter_uniform_pink",
+            "text": "爱如往昔？往昔！"
+        },
+        {
+            "type": "patchouli:crafting",
             "recipe": "umapyoi:trainning_suit",
             "text": "最适合运动的一集"
         },

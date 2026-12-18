@@ -41,7 +41,7 @@ import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.item.data.DataLocation;
 import net.tracen.umapyoi.registry.umadata.UmaData;
-import net.tracen.umapyoi.utils.UmaFactorUtils;
+import net.tracen.umapyoi.utils.Inheritance;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 import net.tracen.umapyoi.trait.TraitRoller;
 
@@ -74,7 +74,7 @@ public class ThreeGoddessBlockEntity extends SyncedBlockEntity implements MenuPr
         @Override
         public void setPoints(int points) {
             blessingPoints = Math.max(0, points);
-            setChanged();
+            inventoryChanged();
         }
     };
 
@@ -97,7 +97,7 @@ public class ThreeGoddessBlockEntity extends SyncedBlockEntity implements MenuPr
                 blessingPoints += points;
                 this.setStackInSlot(0, ItemStack.EMPTY);
                 level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1F, 1F);
-                setChanged();
+                inventoryChanged();
             }
         };
     }
@@ -211,11 +211,10 @@ public class ThreeGoddessBlockEntity extends SyncedBlockEntity implements MenuPr
         ItemStack result = UmaSoulUtils.initUmaSoul(ItemRegistry.UMA_SOUL.get().getDefaultInstance(), name, data)
                 .copy();
 
+        result.set(DataComponentsTypeRegistry.RETIRE_SEED, this.level.getRandom().nextInt());
         if (!left.isEmpty() && !right.isEmpty()) {
-            UmaFactorUtils.deserializeData(left.get(DataComponentsTypeRegistry.FACTOR_DATA))
-            .forEach(fac -> fac.applyFactor(result));
-            UmaFactorUtils.deserializeData(right.get(DataComponentsTypeRegistry.FACTOR_DATA))
-            .forEach(fac -> fac.applyFactor(result));
+            blessingPoints -= Inheritance.price(left, right);
+            Inheritance.apply(result, left, right);
         }
 
         // New souls must choose a training route at the terminal before they can be worn.
@@ -226,21 +225,14 @@ public class ThreeGoddessBlockEntity extends SyncedBlockEntity implements MenuPr
     }
 
     private boolean canWork() {
-        if (!this.hasInput())
+        if (!(inventory.getStackInSlot(0).getItem() instanceof FadedUmaSoulItem)
+                || !inventory.getStackInSlot(3).isEmpty())
             return false;
-        ItemStack outputStack = inventory.getStackInSlot(3);
-        if (outputStack.isEmpty()) {
-            return true;
-        }
-        return false;
-    }
-
-    private boolean hasInput() {
-        if (this.inventory.getStackInSlot(0).getItem() instanceof FadedUmaSoulItem) {
-            if (inventory.getStackInSlot(1).isEmpty() == inventory.getStackInSlot(2).isEmpty())
-                return true;
-        }
-        return false;
+        ItemStack left = inventory.getStackInSlot(1);
+        ItemStack right = inventory.getStackInSlot(2);
+        if (left.isEmpty() || right.isEmpty())
+            return left.isEmpty() && right.isEmpty();
+        return blessingPoints >= Inheritance.price(left, right);
     }
 
     public ItemStackHandler getInventory() {
@@ -278,6 +270,7 @@ public class ThreeGoddessBlockEntity extends SyncedBlockEntity implements MenuPr
 
     private CompoundTag writeItems(CompoundTag compound, HolderLookup.Provider registries) {
         super.saveAdditional(compound, registries);
+        compound.putInt("BlessingPoints", blessingPoints);
         compound.put("Inventory", inventory.serializeNBT(registries));
         return compound;
     }

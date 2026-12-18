@@ -11,6 +11,10 @@ public class BlockEntityRegistry {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister
             .create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Umapyoi.MODID);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FactorResearchTableBlockEntity>> FACTOR_RESEARCH_TABLE = BLOCK_ENTITIES
+            .register("factor_research_table", () -> BlockEntityType.Builder
+                    .of(FactorResearchTableBlockEntity::new, BlockRegistry.FACTOR_RESEARCH_TABLE.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThreeGoddessBlockEntity>> THREE_GODDESS = BLOCK_ENTITIES
             .register("three_goddess", () -> BlockEntityType.Builder
                     .of(ThreeGoddessBlockEntity::new, BlockRegistry.THREE_GODDESS.get()).build(null));

@@ -61,6 +61,8 @@ public class ClientSetupEvents {
                     UmaUniformRenderer.SummerUniformRenderer::new);
             CuriosRendererRegistry.register(ItemRegistry.WINTER_UNIFORM.get(),
                     UmaUniformRenderer.WinterUniformRenderer::new);
+            CuriosRendererRegistry.register(ItemRegistry.WINTER_UNIFORM_PINK.get(),
+                    UmaUniformRenderer.PinkWinterUniformRenderer::new);
             CuriosRendererRegistry.register(ItemRegistry.SWIMSUIT.get(),
                     SwimsuitRenderer::new);
 

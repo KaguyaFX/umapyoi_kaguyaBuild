@@ -30,7 +30,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Besides the five base stats, there are four extra stats that can only be raised through $(l:inherit/uma_will_and_inheritance)Factor Inheritance$(/l) or certain support cards:$(li)$(l)Physique$(): Number of auto-training sessions, and also shapes the career guaranteed minimum reward."
+            "text": "Besides the five base stats, there are four extra stats that can only be raised through $(l:inherit/uma_will_and_inheritance)Factor Inheritance$(/l) or certain support cards:$(li)$(l)Physique$(): Number of auto-training sessions (new souls start with 2, up to 5 through inheritance), and also shapes the career guaranteed minimum reward."
         },
         {
             "type": "patchouli:text",

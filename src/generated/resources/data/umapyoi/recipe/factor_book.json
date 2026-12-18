@@ -1,0 +1,29 @@
+{
+  "type": "umapyoi:factor_book",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:book"
+    },
+    "J": {
+      "item": "umapyoi:jewel"
+    },
+    "W": {
+      "type": "neoforge:components",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:water"
+        }
+      },
+      "items": "minecraft:potion"
+    }
+  },
+  "pattern": [
+    "JWJ",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "umapyoi:factor_book"
+  }
+}

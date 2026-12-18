@@ -140,7 +140,8 @@ final class RaceOdds {
             pacemaker.update(all);
             contests.update(all);
             for (RaceOpponent runner : field)
-                runner.tick(track, distance, tick, RaceSession.START, all, pacemaker);
+                if (!runner.finished())
+                    runner.tick(track, distance, tick, RaceSession.START, all, pacemaker);
             // Skill effects wear off as in the race (RaceSession): otherwise whoever used one early keeps it all race.
             for (RaceRunner runner : running)
                 runner.boosts().tick();

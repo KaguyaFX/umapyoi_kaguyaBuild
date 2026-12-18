@@ -20,11 +20,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Carats now have even more uses:$(li)Learn skills at a $(l:skills_and_evolution/skill_learning_table)Skill Learning Table$(/l) (2–3 Carats);$(li)Trade for Grace at the Three Goddesses Statue to pray for $(l:summon_and_goddesses/blessings)blessings$(/l);$(li)Exchange for horse tickets at a Race Registration Terminal."
+            "text": "Carats now have even more uses:$(li)Learn skills at a $(l:skills_and_evolution/skill_learning_table)Skill Learning Table$(/l) (2–3 Carats);$(li)Trade for Grace at the Three Goddesses Statue for $(l:summon_and_goddesses/blessings)blessings$(/l) and Factor Inheritance;"
         },
         {
             "type": "patchouli:text",
-            "text": "Crystals obtained from transfers are used to upgrade Blank Tickets into rarer gacha tickets."
+            "text": "$(li)Craft Factor Study Books or fuel the $(l:inherit/factor_decompose_and_research)Factor Research Table$(/l);$(li)Exchange for horse tickets at a Race Registration Terminal.$(p)Crystals obtained from transfers are used to upgrade Blank Tickets into rarer gacha tickets."
         },
         {
             "type": "patchouli:text",

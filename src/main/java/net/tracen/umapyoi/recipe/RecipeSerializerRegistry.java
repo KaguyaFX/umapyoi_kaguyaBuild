@@ -11,6 +11,9 @@ public class RecipeSerializerRegistry {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZER = DeferredRegister
             .create(Registries.RECIPE_SERIALIZER, Umapyoi.MODID);
 
+    public static final Supplier<RecipeSerializer<?>> FACTOR_BOOK = RECIPE_SERIALIZER
+            .register("factor_book", () -> FactorBookRecipe.SERIALIZER);
+
     public static final Supplier<RecipeSerializer<?>> SHAPED_UMASOUL = RECIPE_SERIALIZER
             .register("shaped_umasoul", () -> ShapedUmasoulRecipe.SERIALIZER);
 

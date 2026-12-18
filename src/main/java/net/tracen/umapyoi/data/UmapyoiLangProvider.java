@@ -47,6 +47,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add(ItemRegistry.HACHIMI_BIG.get(), "Hachimi Extreme");
         add(ItemRegistry.ROYAL_BITTER.get(), "Royal BitterJuice");
         add(ItemRegistry.JEWEL.get(), "Carat");
+        add(ItemRegistry.FACTOR_BOOK.get(), "Factor Study Book");
 
         add(ItemRegistry.CUPCAKE.get(), "Plain Cupcake");
         add(ItemRegistry.SWEET_CUPCAKE.get(), "Sweet Cupcake");
@@ -57,6 +58,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add(ItemRegistry.TRAINNING_SUIT.get(), "Tracen Training Uniform");
         add(ItemRegistry.SUMMER_UNIFORM.get(), "Tracen Summer Uniform");
         add(ItemRegistry.WINTER_UNIFORM.get(), "Tracen Winter Uniform");
+        add(ItemRegistry.WINTER_UNIFORM_PINK.get(), "Tracen Winter Uniform (Pink)");
 
         addCostume(CostumeDataRegistry.COMMON_COSTUME, "White T-Shirt");
         addCostume(CostumeDataRegistry.STARTING_FUTURE, "Starting Future Costume");
@@ -786,7 +788,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addTooltip(".support_card.press_ctrl_for_supporters", "Press Ctrl Button for supporter details.");
         addTooltip(".uma_soul.soul_details", "Umamusume Soul Status:");
         addTooltip(".press_shift_for_details", "Press Shift Button for details.");
-        addTooltip(".factors.factors_details", "Factors:");
+        addTooltip(".factors.opened", "Extractions: %s");
 
         addTooltip(".uma_soul.ranking", "Total Ranking: %s");
 
@@ -839,6 +841,13 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addFactor(UmaFactorRegistry.MEMORY_FACTOR, "Memory Factor");
         addFactor(UmaFactorRegistry.ACTIONS_FACTOR, "Action Pt Factor");
 
+        addFactor(UmaFactorRegistry.TURF_FACTOR, "Turf Factor");
+        addFactor(UmaFactorRegistry.DIRT_FACTOR, "Dirt Factor");
+        addFactor(UmaFactorRegistry.SPRINT_FACTOR, "Sprint Factor");
+        addFactor(UmaFactorRegistry.MILE_FACTOR, "Mile Factor");
+        addFactor(UmaFactorRegistry.MEDIUM_FACTOR, "Medium Factor");
+        addFactor(UmaFactorRegistry.LONG_FACTOR, "Long Factor");
+
         addFactor(UmaFactorRegistry.WHITE_SPEED_FACTOR, "Speed Experiences");
         addFactor(UmaFactorRegistry.WHITE_STAMINA_FACTOR, "Stamina Experiences");
         addFactor(UmaFactorRegistry.WHITE_STRENGTH_FACTOR, "Power Experiences");
@@ -858,12 +867,19 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addFactorDetail(UmaFactorRegistry.MEMORY_FACTOR, "Add more skill slots.");
         addFactorDetail(UmaFactorRegistry.ACTIONS_FACTOR, "Increase Max Action Pt");
 
-        addFactorDetail(UmaFactorRegistry.WHITE_SPEED_FACTOR, "Increase starting speed & max speed.");
-        addFactorDetail(UmaFactorRegistry.WHITE_STAMINA_FACTOR, "Increase starting stamina & max stamina.");
-        addFactorDetail(UmaFactorRegistry.WHITE_STRENGTH_FACTOR, "Increase starting power & max power.");
-        addFactorDetail(UmaFactorRegistry.WHITE_GUTS_FACTOR, "Increase starting guts & max guts.");
-        addFactorDetail(UmaFactorRegistry.WHITE_WISDOM_FACTOR, "Increase starting wit & max wit.");
-        addFactorDetail(UmaFactorRegistry.WHITE_TELENT_FACTOR, "Add more skill slots.");
+        addFactorDetail(UmaFactorRegistry.TURF_FACTOR, "Improves her aptitude for turf races. Levels from both parents add up.");
+        addFactorDetail(UmaFactorRegistry.DIRT_FACTOR, "Improves her aptitude for dirt races. Levels from both parents add up.");
+        addFactorDetail(UmaFactorRegistry.SPRINT_FACTOR, "Improves her aptitude for sprint races. Levels from both parents add up.");
+        addFactorDetail(UmaFactorRegistry.MILE_FACTOR, "Improves her aptitude for mile races. Levels from both parents add up.");
+        addFactorDetail(UmaFactorRegistry.MEDIUM_FACTOR, "Improves her aptitude for medium-distance races. Levels from both parents add up.");
+        addFactorDetail(UmaFactorRegistry.LONG_FACTOR, "Improves her aptitude for long-distance races. Levels from both parents add up.");
+
+        addFactorDetail(UmaFactorRegistry.WHITE_SPEED_FACTOR, "Increase max speed.");
+        addFactorDetail(UmaFactorRegistry.WHITE_STAMINA_FACTOR, "Increase max stamina.");
+        addFactorDetail(UmaFactorRegistry.WHITE_STRENGTH_FACTOR, "Increase max power.");
+        addFactorDetail(UmaFactorRegistry.WHITE_GUTS_FACTOR, "Increase max guts.");
+        addFactorDetail(UmaFactorRegistry.WHITE_WISDOM_FACTOR, "Increase max wit.");
+        addFactorDetail(UmaFactorRegistry.WHITE_TELENT_FACTOR, "Add more times for using training books.");
         addFactorDetail(UmaFactorRegistry.WHITE_ACTIONS_FACTOR, "Slightly increase Max Action Pt");
 
         addSkill(UmaSkillRegistry.BASIC_PACE, "Basic Pace");
@@ -1100,6 +1116,40 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("container.umapyoi.race", "Race Registration Terminal");
         add("container.umapyoi.factor_decompose", "Factor Decomposition Table");
         add("container.umapyoi.factor_research", "Factor Research Table");
+        add("gui.umapyoi.decompose.colored", "Colored");
+        add("gui.umapyoi.decompose.white", "White");
+        add("gui.umapyoi.decompose.picks", "Extractions: %s");
+        add("gui.umapyoi.decompose.locked", "Unavailable");
+        add("gui.umapyoi.decompose.insert", "Insert %s");
+        add("gui.umapyoi.decompose.ask_unlock", "Unlock?");
+        add("gui.umapyoi.decompose.ask", "Extract?");
+        add("gui.umapyoi.decompose.ask_recycle", "Scrap?");
+        add("gui.umapyoi.decompose.recycle", "Scrap");
+        add("gui.umapyoi.decompose.confirm", "OK");
+        add("gui.umapyoi.decompose.cost_picks", "Extractions -1");
+        add("gui.umapyoi.decompose.cost_white", "Other white -1");
+        add("gui.umapyoi.decompose.cost_none", "No extra cost");
+        add("gui.umapyoi.decompose.cost_book", "Study Book -1");
+        add("gui.umapyoi.decompose.no_picks", "No extractions");
+        add("gui.umapyoi.decompose.none_picked", "No factor selected");
+        add("gui.umapyoi.decompose.done", "Nothing left");
+        add("gui.umapyoi.decompose.got", "Gained: %s");
+        add("gui.umapyoi.decompose.lost", "Lost: %s");
+        add("gui.umapyoi.research.charge", "Merges: %s / %s");
+        add("gui.umapyoi.research.insert", "Insert materials");
+        add("gui.umapyoi.research.locked", "Merge unavailable");
+        add("gui.umapyoi.research.clash_status", "Already has a blue factor");
+        add("gui.umapyoi.research.clash_extrastatus", "Already has a red factor");
+        add("gui.umapyoi.research.clash_unique", "Already has a green factor");
+        add("gui.umapyoi.research.other_kind", "Different factors");
+        add("gui.umapyoi.research.no_change", "No level change");
+        add("gui.umapyoi.research.no_uses", "No merges left");
+        add("gui.umapyoi.research.new", "New: %s");
+        add("gui.umapyoi.goddess.price", "Inheritance cost");
+        add("tooltip.umapyoi.will.white", "White factors %s");
+        add("gui.umapyoi.goddess.foal", "New Soul Preview");
+        add("gui.umapyoi.goddess.foal.cap", "Max %s");
+        add("gui.umapyoi.goddess.price_short", "Not enough Grace");
 
 
         add("key.category.umapyoi", "Umapyoi");
@@ -1178,8 +1228,6 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umastatus.level.38", "§9U§eSS+");
         add("umastatus.level.39", "§eMAX");
 
-        add("gui.umapyoi.multiple_factor", "Multiple Factor");
-        add("gui.umapyoi.hover_for_tooltip", "Hover for details");
 
         add("sound.umapyoi.gate_close", "Gate Closed");
         add("sound.umapyoi.gate_open", "Gate Opened");

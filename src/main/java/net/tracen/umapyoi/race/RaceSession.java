@@ -401,6 +401,10 @@ final class RaceSession {
         return bodies;
     }
 
+    private List<RaceTraffic.Body> finishedBodies() {
+        return opponents.stream().filter(RaceOpponent::finished).map(RaceOpponent::body).toList();
+    }
+
     /** A race that switches loops on the way (Nakayama's Arima Kinen), or null: see {@link LoopSwitch}. */
     @Nullable
     private LoopSwitch loopSwitch;
@@ -487,13 +491,14 @@ final class RaceSession {
             removeGates(true);
 
         List<RaceTraffic.Body> everyone = bodies();
+        List<RaceTraffic.Body> finished = finishedBodies();
         chargeUp(runners());
         if (pacemaker != null)
             pacemaker.update(everyone);
         if (contests != null)
             contests.update(everyone);
         for (RaceOpponent opponent : opponents)
-            opponent.tick(track, distance, sinceOpen, START, everyone, pacemaker);
+            opponent.tick(track, distance, sinceOpen, START, opponent.finished() ? finished : everyone, pacemaker);
         if (sinceOpen % RaceDebug.EVERY == 0)
             RaceDebug.send(level, opponents, everyone, pacemaker);
         for (Racer racer : racers)
@@ -531,8 +536,9 @@ final class RaceSession {
         ticks++;
         if (ticks % 40 == 1)
             keepCourseLoaded();
+        List<RaceTraffic.Body> finished = finishedBodies();
         for (RaceOpponent opponent : opponents)
-            opponent.tick(track, distance, ticks - openTick, START, List.of());
+            opponent.tick(track, distance, ticks - openTick, START, opponent.finished() ? finished : List.of());
     }
 
     /**
@@ -616,13 +622,18 @@ final class RaceSession {
         }
     }
 
-    /** Takes everything off the course and lets everyone go. */
-    void cleanUp() {
+    /** The players are free to go while the computer runners are still on the course. */
+    void release() {
         removeGates(false);
-        opponents.forEach(RaceOpponent::disappear);
         racers.forEach(Racer::release);
         if (current == this)
             current = null;
+    }
+
+    /** Takes everything off the course and lets everyone go. */
+    void cleanUp() {
+        release();
+        opponents.forEach(RaceOpponent::disappear);
     }
 
     // ---- the stalls
