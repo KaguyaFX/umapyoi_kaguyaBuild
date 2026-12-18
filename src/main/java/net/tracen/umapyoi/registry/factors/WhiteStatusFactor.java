@@ -20,91 +20,16 @@ public class WhiteStatusFactor extends UmaFactor {
 
     @Override
     public void applyFactor(ItemStack soul, UmaFactorStack stack) {
-        int statusLevel = stack.getLevel();
-        int maxStatusLevel = stack.getLevel();
-        var chance = stack.getLevel() * 0.25;
+        int bonus = 0;
         Random rand = new Random();
         for (int roll = 0; roll < stack.getLevel(); roll++) {
-            if (rand.nextFloat() > chance)
-                maxStatusLevel--;
+            if (rand.nextBoolean())
+                bonus++;
         }
-        final int max = maxStatusLevel;
-        for (int roll = 0; roll < stack.getLevel(); roll++) {
-            if (rand.nextFloat() > chance)
-                statusLevel--;
-        }
-        final int status = statusLevel;
-		switch (statusType) {
-		case SPEED -> {
-
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed() + max, data.stamina(), data.strength(),
-								data.guts(), data.wisdom());
-					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul), data -> {
-				return new UmaDataBasicStatus(
-						Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).speed(),
-								data.speed() + status),
-						data.stamina(), data.strength(), data.guts(), data.wisdom());
-			});
-		}
-		case STAMINA -> {
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina() + max, data.strength(),
-								data.guts(), data.wisdom());
-					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul), data -> {
-				return new UmaDataBasicStatus(data.speed(),
-						Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).stamina(),
-								data.stamina() + status),
-						data.strength(), data.guts(), data.wisdom());
-			});
-		}
-		case STRENGTH -> {
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength() + max,
-								data.guts(), data.wisdom());
-					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul), data -> {
-				return new UmaDataBasicStatus(data.speed(), data.stamina(),
-						Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).strength(),
-								data.strength() + status),
-						data.guts(), data.wisdom());
-			});
-		}
-		case GUTS -> {
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(),
-								data.guts() + max, data.wisdom());
-					});
-
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul), data -> {
-				return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(),
-						Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).guts(),
-								data.guts() + status),
-						data.wisdom());
-			});
-		}
-		case WISDOM -> {
-
-			soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaSoulUtils.getMaxProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(), data.guts(),
-								data.wisdom() + max);
-					});
-			soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaSoulUtils.getProperty(soul),
-					data -> {
-						return new UmaDataBasicStatus(data.speed(), data.stamina(), data.strength(), data.guts(),
-								Math.min(soul.get(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS).wisdom(),
-										data.wisdom() + status));
-					});
-		}
-		}
-
+        int[] caps = UmaSoulUtils.getMaxProperty(soul).toArray();
+        int index = statusType.getId();
+        caps[index] = Math.min(UmaSoulUtils.MAX_PROPERTY, caps[index] + bonus);
+        soul.set(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaDataBasicStatus.init(caps));
     }
 
     @Override

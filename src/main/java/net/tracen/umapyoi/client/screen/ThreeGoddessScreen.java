@@ -6,6 +6,7 @@ import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import net.minecraft.ChatFormatting;
@@ -32,11 +33,15 @@ import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.container.ThreeGoddessContainer;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.item.factor.FoalCard;
 import net.tracen.umapyoi.item.data.DataLocation;
 import net.tracen.umapyoi.registry.umadata.UmaData;
 import net.tracen.umapyoi.utils.ClientUtils;
+import net.tracen.umapyoi.utils.Inheritance;
+
 
 public class ThreeGoddessScreen extends AbstractContainerScreen<ThreeGoddessContainer> {
+	private static final int PRICE_X = 43, PRICE_Y = 98, PRICE_WIDTH = 90, PRICE_HEIGHT = 12;
 
 	private static final ResourceLocation BACKGROUND_TEXTURE = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID,
 			"textures/gui/three_goddess.png");
@@ -297,6 +302,8 @@ public class ThreeGoddessScreen extends AbstractContainerScreen<ThreeGoddessCont
 			this.renderBlessingLabels(graphic);
 			return;
 		}
+		if (hasWills())
+			renderPrice(graphic);
 		// Statue is idle because only one wish is inside: say so on the free right side of the inventory label row.
 		Component idle = ThreeGoddessContainer.getIdleProblem(this.menu.inventory);
 		if (idle != null) {
@@ -434,9 +441,40 @@ public class ThreeGoddessScreen extends AbstractContainerScreen<ThreeGoddessCont
 		return slot != null && slot.index < STATUE_INPUT_SLOTS;
 	}
 
+	private int price() {
+		return Inheritance.price(menu.getSlot(1).getItem(), menu.getSlot(2).getItem());
+	}
+
+	/** What inheriting costs and the points there are: green when they suffice, red when not. */
+	private void renderPrice(GuiGraphics graphic) {
+		Component label = Component.translatable("gui.umapyoi.goddess.price");
+		String value = "-" + price() + " / " + menu.getBlessingPoints();
+		int labelWidth = font.width(label) + 8, width = labelWidth + font.width(value) + 8, x = (imageWidth - width) / 2;
+		boolean enough = menu.getBlessingPoints() >= price();
+		box(graphic, x, PRICE_Y, width, PRICE_HEIGHT, 0xFFFAFAFA, enough ? 0xFF3F7A06 : 0xFF8A2A2A);
+		graphic.fill(x + labelWidth, PRICE_Y + 1, x + width - 1, PRICE_Y + PRICE_HEIGHT - 1, enough ? 0xFF6FB010 : 0xFFC84A4A);
+		graphic.drawString(font, label, x + 4, PRICE_Y + 2, DARK, false);
+		graphic.drawString(font, value, x + labelWidth + 4, PRICE_Y + 2, 0xFFFFFF);
+	}
+
+	private boolean hasWills() {
+		return menu.getSlot(1).hasItem() && menu.getSlot(2).hasItem();
+	}
+
 	@Override
 	protected void renderTooltip(GuiGraphics graphic, int mouseX, int mouseY) {
+		if (!onBlessingPage() && hasWills() && isHovering(PRICE_X, PRICE_Y, PRICE_WIDTH, PRICE_HEIGHT, mouseX, mouseY)
+				&& menu.getBlessingPoints() < price()) {
+			graphic.renderTooltip(font, Component.translatable("gui.umapyoi.goddess.price_short"), mouseX, mouseY);
+			return;
+		}
 		ItemStack carried = this.menu.getCarried();
+		// Over the empty result slot: the soul these two wills would give.
+		if (!onBlessingPage() && hasWills() && carried.isEmpty() && hoveredSlot != null && hoveredSlot.index == 3 && !hoveredSlot.hasItem()) {
+			graphic.renderTooltip(font, List.of(Component.translatable("gui.umapyoi.goddess.foal")),
+					Optional.of(new FoalCard(menu.getSlot(0).getItem(), menu.getSlot(1).getItem(), menu.getSlot(2).getItem())), mouseX, mouseY);
+			return;
+		}
 		if (!carried.isEmpty() && isStatueInputSlot(this.hoveredSlot)) {
 			Component problem = ThreeGoddessContainer.getPlaceProblem(this.menu.inventory,
 					this.hoveredSlot.getContainerSlot(), carried);

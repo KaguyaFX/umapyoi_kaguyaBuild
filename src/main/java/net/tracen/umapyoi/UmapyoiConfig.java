@@ -34,6 +34,7 @@ public class UmapyoiConfig {
     
     public static ModConfigSpec COMMON_CONFIG;
     
+    public static ModConfigSpec.DoubleValue APTITUDE_FACTOR_CHANCE;
     public static ModConfigSpec.IntValue STAT_LIMIT_VALUE;
     public static ModConfigSpec.DoubleValue STAT_LIMIT_REDUCTION_RATE;
     
@@ -352,6 +353,9 @@ public class UmapyoiConfig {
                 .defineListAllowEmpty("pool_namespaces", java.util.List.of(Umapyoi.MODID), () -> Umapyoi.MODID,
                         value -> value instanceof String s && !s.isBlank());
         
+        APTITUDE_FACTOR_CHANCE = COMMON_BUILDER.comment("Chance that the red factor at registration is an aptitude factor.")
+                .defineInRange("aptitude_factor_chance", 0.8, 0.0, 1.0);
+
         STAT_LIMIT_VALUE = COMMON_BUILDER.comment("Determines the threshold for all base stat values.",
                 "If the threshold value is exceeded, the attribute effect will be reduced according to stat_limit_reduction.",
                 "Some attribute effects no longer increase after exceeding the threshold")

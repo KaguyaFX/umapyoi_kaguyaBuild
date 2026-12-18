@@ -1,7 +1,6 @@
 package net.tracen.umapyoi.utils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.Util;
@@ -25,6 +24,9 @@ import net.tracen.umapyoi.registry.races.UmaRaceHistory;
 import net.tracen.umapyoi.registry.umadata.*;
 
 public class UmaSoulUtils {
+    /** The highest a stat or its cap can be (MAX). */
+    public static final int MAX_PROPERTY = 39;
+
     
     public static Component getTranslatedUmaName(ItemStack stack) {
         return UmaSoulUtils.getTranslatedUmaName(UmaSoulUtils.getName(stack));
@@ -51,7 +53,7 @@ public class UmaSoulUtils {
         result.set(DataComponents.RARITY, 
         		ranking == GachaRanking.SSR ? Rarity.EPIC : ranking == GachaRanking.SR ? Rarity.UNCOMMON : Rarity.COMMON
         		);
-        result.set(DataComponentsTypeRegistry.UMADATA_TRAINING, new UmaDataTraining(1, 6, false));
+        result.set(DataComponentsTypeRegistry.UMADATA_TRAINING, new UmaDataTraining(2, 6, false));
         result.set(DataComponentsTypeRegistry.UMADATA_APTITUDE, UmaDataAptitude.init(data.surfaceAptitude(), data.distanceAptitude()));
         result.set(DataComponentsTypeRegistry.UMA_RACE_HISTORY, UmaRaceHistory.DEFAULT);
         return result;

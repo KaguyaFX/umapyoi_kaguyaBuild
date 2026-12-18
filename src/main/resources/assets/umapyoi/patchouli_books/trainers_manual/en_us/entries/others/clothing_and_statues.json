@@ -28,6 +28,11 @@
         },
         {
             "type": "patchouli:crafting",
+            "recipe": "umapyoi:winter_uniform_pink",
+            "text": "Love? Love!"
+        },
+        {
+            "type": "patchouli:crafting",
             "recipe": "umapyoi:trainning_suit",
             "text": "The best episode for working out"
         },

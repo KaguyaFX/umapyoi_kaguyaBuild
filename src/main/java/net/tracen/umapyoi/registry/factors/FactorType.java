@@ -1,7 +1,7 @@
 package net.tracen.umapyoi.registry.factors;
 
 public enum FactorType {
-    STATUS(5), UNIQUE(1), EXTRASTATUS(3), OTHER(5);
+    STATUS(5), UNIQUE(1), EXTRASTATUS(3), APTITUDE(5), OTHER(5);
 
     private final int maxLevel;
 

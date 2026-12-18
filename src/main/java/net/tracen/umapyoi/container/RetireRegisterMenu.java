@@ -1,15 +1,10 @@
 package net.tracen.umapyoi.container;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
-
-import net.neoforged.neoforge.common.NeoForge;
-import net.tracen.umapyoi.events.RetireEvent;
-import net.tracen.umapyoi.registry.umadata.UmaDataTraining;
-import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.Lists;
 
@@ -20,31 +15,31 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForge;
+import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.block.BlockRegistry;
+import net.tracen.umapyoi.career.CareerManager;
+import net.tracen.umapyoi.events.RetireEvent;
 import net.tracen.umapyoi.item.UmaSoulItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.registry.UmaFactorRegistry;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
+import net.tracen.umapyoi.registry.factors.AptitudeFactor;
 import net.tracen.umapyoi.registry.factors.FactorType;
 import net.tracen.umapyoi.registry.factors.SkillFactor;
-import net.tracen.umapyoi.registry.factors.StatusFactor;
 import net.tracen.umapyoi.registry.factors.UmaFactor;
 import net.tracen.umapyoi.registry.factors.UmaFactorStack;
-import net.tracen.umapyoi.registry.skills.UmaSkill;
-import net.tracen.umapyoi.career.CareerManager;
+import net.tracen.umapyoi.registry.umadata.UmaDataTraining;
+import net.tracen.umapyoi.utils.Aptitude;
 import net.tracen.umapyoi.utils.ResultRankingUtils;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 public class RetireRegisterMenu extends AbstractContainerMenu {
-    private final DataSlot factorSeed = DataSlot.standalone();
-
-    private final Random rand = new Random();
     protected final ResultContainer resultSlots = new ResultContainer();
     protected final Container inputSlots = new SimpleContainer(1) {
         @Override
@@ -81,6 +76,8 @@ public class RetireRegisterMenu extends AbstractContainerMenu {
     }
 
     protected void onTake(Player player, ItemStack resultStack) {
+        if (player.level().isClientSide())
+            return;
         resultStack.onCraftedBy(player.level(), player, resultStack.getCount());
         this.resultSlots.awardUsedRecipes(player, this.getRelevantItems());
         ItemStack inputSoul = this.inputSlots.getItem(0).copy();
@@ -136,8 +133,6 @@ public class RetireRegisterMenu extends AbstractContainerMenu {
 
             public void onTake(Player p_150604_, ItemStack p_150605_) {
                 RetireRegisterMenu.this.onTake(p_150604_, p_150605_);
-                p_150604_.onEnchantmentPerformed(p_150605_, 0);
-                RetireRegisterMenu.this.factorSeed.set(p_150604_.getEnchantmentSeed());
             }
         });
 
@@ -150,110 +145,86 @@ public class RetireRegisterMenu extends AbstractContainerMenu {
         for (int k = 0; k < 9; ++k) {
             this.addSlot(new Slot(pPlayerInventory, k, 8 + k * 18, 152));
         }
-
-        this.addDataSlot(this.factorSeed).set(this.player.getEnchantmentSeed());
     }
 
-    /**
-     * called when the Anvil Input Slot changes, calculates the new result and puts
-     * it in the output slot
-     */
-    
     public void createResult() {
-        if (!this.hasResult()) {
-            this.resultSlots.setItem(0, ItemStack.EMPTY);
-        } else {
-            this.resultSlots.setItem(0, this.getResultItem());
-        }
+        if (player.level().isClientSide())
+            return;
+
+        ItemStack soul = this.inputSlots.getItem(0);
+        if (soul.getItem() instanceof UmaSoulItem && !soul.has(DataComponentsTypeRegistry.RETIRE_SEED))
+            soul.set(DataComponentsTypeRegistry.RETIRE_SEED, player.level().getRandom().nextInt());
+
+        this.resultSlots.setItem(0, this.hasResult() ? getResultItem(soul.copy()) : ItemStack.EMPTY);
     }
 
-    private ItemStack getResultItem() {
-        ItemStack inputSoul = this.inputSlots.getItem(0).copy();
-        if (!(inputSoul.getItem() instanceof UmaSoulItem))
-            return ItemStack.EMPTY;
-        int ranking = ResultRankingUtils.getRanking(inputSoul);
-
-        this.rand.setSeed(this.getFactorSeed().get());
-        List<UmaFactorStack> stackList = createResultFactors(inputSoul, ranking);
-        RetireEvent.Pre evt = new RetireEvent.Pre(this.getFactorSeed().get(), stackList, inputSoul);
+    private ItemStack getResultItem(ItemStack soul) {
+        List<UmaFactorStack> factors = createResultFactors(soul, ResultRankingUtils.getRanking(soul));
+        RetireEvent.Pre evt = new RetireEvent.Pre(soul.get(DataComponentsTypeRegistry.RETIRE_SEED), factors, soul);
         if (NeoForge.EVENT_BUS.post(evt).isCanceled()) return ItemStack.EMPTY;
 
         return evt.getOutputStack();
     }
 
+    private UmaFactorStack drawStatus(ItemStack soul, Random rand) {
+        int[] stats = UmaSoulUtils.getProperty(soul).toArray();
+        int roll = rand.nextInt(Arrays.stream(stats).sum());
+        int index = 0;
+        while (roll >= stats[index]) {
+            roll -= stats[index];
+            index++;
+        }
+        var factors = List.of(UmaFactorRegistry.SPEED_FACTOR, UmaFactorRegistry.STAMINA_FACTOR,
+                UmaFactorRegistry.STRENGTH_FACTOR, UmaFactorRegistry.GUTS_FACTOR, UmaFactorRegistry.WISDOM_FACTOR);
+        return new UmaFactorStack(factors.get(index).get(), rand.nextInt(stats[index] > 10 ? 3 : 2) + 1);
+    }
+
+    private UmaFactor drawRed(ItemStack soul, Random rand) {
+        if (rand.nextDouble() >= UmapyoiConfig.APTITUDE_FACTOR_CHANCE.get()) {
+            var extras = UmaFactorRegistry.REGISTRY.stream()
+                    .filter(factor -> factor.getFactorType() == FactorType.EXTRASTATUS).toList();
+            return extras.get(rand.nextInt(extras.size()));
+        }
+
+        Aptitude[] surfaces = UmaSoulUtils.getSurfaceAptitude(soul);
+        Aptitude[] distances = UmaSoulUtils.getDistanceAptitude(soul);
+        var aptitudes = UmaFactorRegistry.REGISTRY.stream()
+                .filter(AptitudeFactor.class::isInstance).map(AptitudeFactor.class::cast).toList();
+        int best = aptitudes.stream().mapToInt(factor -> factor.getGrade(surfaces, distances).ordinal()).max().orElseThrow();
+        int minimum = Math.min(Aptitude.A.ordinal(), best);
+        var choices = aptitudes.stream()
+                .filter(factor -> factor.getGrade(surfaces, distances).ordinal() >= minimum).toList();
+        return choices.get(rand.nextInt(choices.size()));
+    }
+
     public List<UmaFactorStack> createResultFactors(ItemStack inputSoul, int ranking) {
-        @NotNull
-        Stream<UmaFactor> status = UmaFactorRegistry.REGISTRY.stream()
-                .filter(fac -> fac.getFactorType() == FactorType.STATUS);
-        long statusCount = UmaFactorRegistry.REGISTRY.stream()
-                .filter(fac -> fac.getFactorType() == FactorType.STATUS).count();
-        StatusFactor statusFactor = (StatusFactor) status.skip(rand.nextLong(statusCount)).findFirst()
-                .orElse(UmaFactorRegistry.SPEED_FACTOR.get());
-        
-        int statusProperty = 0;
-    	switch (statusFactor.getStatusType()) {
-			case SPEED -> statusProperty = UmaSoulUtils.getProperty(inputSoul).speed();
-			case STAMINA -> statusProperty = UmaSoulUtils.getProperty(inputSoul).stamina();
-			case STRENGTH -> statusProperty = UmaSoulUtils.getProperty(inputSoul).strength();
-			case GUTS -> statusProperty = UmaSoulUtils.getProperty(inputSoul).guts();
-			case WISDOM -> statusProperty = UmaSoulUtils.getProperty(inputSoul).wisdom();
-		}
-    	
-        var i = statusProperty > 18 ? statusFactor.getMaxLevel() :
-                statusProperty > 10 ? 3 :
-                2;
-        var statusFactorStack = new UmaFactorStack(statusFactor,
-                rand.nextInt(i) + 1);
-
-        Stream<UmaFactor> extraStatus = UmaFactorRegistry.REGISTRY.stream()
-                .filter(fac -> fac.getFactorType() == FactorType.EXTRASTATUS);
-        long extraStatusCount = UmaFactorRegistry.REGISTRY.stream()
-                .filter(fac -> fac.getFactorType() == FactorType.EXTRASTATUS).count();
-        UmaFactor extraStatusFactor = extraStatus.skip(rand.nextLong(extraStatusCount)).findFirst()
-                .orElse(UmaFactorRegistry.PHYSIQUE_FACTOR.get());
-        var extraStatusFactorStack = new UmaFactorStack(extraStatusFactor, rand.nextInt(ranking > 18 ? extraStatusFactor.getMaxLevel() : 2) + 1);
-
+        Random rand = new Random(inputSoul.get(DataComponentsTypeRegistry.RETIRE_SEED));
+        UmaFactorStack blue = drawStatus(inputSoul, rand);
+        UmaFactorStack red = new UmaFactorStack(drawRed(inputSoul, rand), rand.nextInt(ranking > 18 ? 3 : 2) + 1);
         UmaFactorStack uniqueFactor = new UmaFactorStack(UmaFactorRegistry.UNIQUE_SKILL_FACTOR.get(), 1);
         uniqueFactor.getOrCreateTag().putString("skill", UmaSoulUtils.getSkills(inputSoul).get(0).toString());
 
-        List<UmaFactorStack> stackList = Lists.newArrayList(statusFactorStack, extraStatusFactorStack, uniqueFactor);
+        List<UmaFactorStack> stackList = Lists.newArrayList(blue, red, uniqueFactor);
 
-        createOtherFactors(inputSoul, ranking, stackList);
-        createSkillFactors(inputSoul, ranking, stackList);
-        return stackList;
-    }
-
-    public void createSkillFactors(ItemStack inputSoul, int ranking, List<UmaFactorStack> stackList) {
-        UmaSoulUtils.getSkills(inputSoul).stream().skip(1).forEach(skillTag -> {
-            if (skillTag != null && UmaSkillRegistry.REGISTRY.containsKey(skillTag)) {
-                UmaSkill result = UmaSkillRegistry.REGISTRY.get(skillTag);
-                if(!result.isInheritable())
-                	return;
-                
-	            int skillLevel = this.rand.nextInt(ranking > 18 ? 6 : 4);
-	            if (skillLevel == 0)
-	                return;
-	            
-	            UmaFactorStack skillFactor = new UmaFactorStack(UmaFactorRegistry.SKILL_FACTOR.get(), skillLevel);
-	            
-	            skillFactor.getOrCreateTag().putString("skill", skillTag.toString());
-	            stackList.add(skillFactor);
-            }
-        });
-
-    }
-
-    public void createOtherFactors(ItemStack inputSoul, int ranking, List<UmaFactorStack> stackList) {
         UmaFactorRegistry.REGISTRY.stream()
                 .filter(fac -> fac.getFactorType() == FactorType.OTHER && !(fac instanceof SkillFactor))
                 .forEach(fac -> {
-                    int skillLevel = this.rand.nextInt(ranking > 19 ? fac.getMaxLevel() + 1 : 4);
-                    if (skillLevel == 0)
-                        return;
-
-                    UmaFactorStack skillFactor = new UmaFactorStack(fac, skillLevel);
-                    stackList.add(skillFactor);
+                    int level = rand.nextInt(4);
+                    if (level > 0)
+                        stackList.add(new UmaFactorStack(fac, level));
                 });
+
+        UmaSoulUtils.getSkills(inputSoul).stream().skip(1).forEach(skill -> {
+            if (!UmaSkillRegistry.REGISTRY.containsKey(skill) || !UmaSkillRegistry.REGISTRY.get(skill).isInheritable())
+                return;
+            int level = rand.nextInt(4);
+            if (level == 0)
+                return;
+            UmaFactorStack factor = new UmaFactorStack(UmaFactorRegistry.SKILL_FACTOR.get(), level);
+            factor.getOrCreateTag().putString("skill", skill.toString());
+            stackList.add(factor);
+        });
+        return stackList;
     }
 
     /**
@@ -262,7 +233,6 @@ public class RetireRegisterMenu extends AbstractContainerMenu {
     @Override
     public void slotsChanged(Container pInventory) {
         super.slotsChanged(pInventory);
-        this.rand.setSeed(this.getFactorSeed().get());
         if (pInventory == this.inputSlots) {
             this.createResult();
         }
@@ -330,13 +300,9 @@ public class RetireRegisterMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(pPlayer, itemstack1);
+            slot.onTake(pPlayer, pIndex == 1 ? itemstack : itemstack1);
         }
 
         return itemstack;
-    }
-
-    public DataSlot getFactorSeed() {
-        return factorSeed;
     }
 }

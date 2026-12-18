@@ -6,19 +6,35 @@
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "Put an \"Umamusume Spirit\" with only one or two good entries in a \"Factor Decomposition Table\" to split it into multiple $(l)\"Factor Shards\"$() (the unique skill's green factor can't be extracted; with too many entries, a random subset is picked)."
+            "text": "Place an Umamusume Spirit in the Factor Decomposition Table to inspect its factors.$(p)To extract Factor Shards, unlock the Spirit first by spending one $(l)Factor Study Book$()."
         },
         {
             "type": "patchouli:text",
-            "text": "Note: the moment you take any shard from the right side, the original Umamusume Spirit is consumed."
+            "text": "Craft a Factor Study Book with Carat, Water Bottle, Carat on the top row and a Book in the middle. The Water Bottle returns as an empty Glass Bottle."
         },
         {
             "type": "patchouli:text",
-            "text": "Use collected Factor Shards at a \"Factor Research Table\":$(br)$(li)$(#0a0)Shard + Shard$(): Put two shards of the same type and level to combine them directly into one $(l)a star higher$() (different levels keep the higher; gray-white Factor Shards can also merge multiple different entries into one)."
+            "text": "An unlocked Spirit can give up 2 coloured factors (blue, red, or green). White factors do not use that count, but extracting one destroys another white factor at random; the last white factor is free."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(#0a0)Spirit + Shard$(): Place an Umamusume Spirit on the left and a Factor Shard on the right to $(l)inject and fuse$() your desired high-star shard directly into the Spirit, crafting a perfect dream-Uma legacy parent by hand!"
+            "text": "Each extraction is $(#f00)likely to lose 1 level$() (level I stays I). Progress stays on the Spirit, so you can stop anytime or breed with it.$(p)Click Scrap to turn a Spirit into 2 Carats (1 if unlocked)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Use the Factor Research Table to merge two Factor Shards, or merge a shard into an Umamusume Spirit. Insert Carats on the left for uses: each Carat gives 2 uses, up to 10 (breaking the block loses stored uses)."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Each merge spends 1 use. Equal levels produce the next level (up to V; Physique, Talent, Memory and Action Points up to III); different levels keep the higher one. Merging preserves the Spirit's recorded parents."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "A Spirit holds at most one blue, one red, and one green factor, plus any number of white factors. Coloured shards merge only with the same factor; white shards can bundle multiple white factors into one shard."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The top bar previews changes, or explains why a merge is blocked (such as another factor of that colour already present, mismatched types, no level change, or not enough uses) without spending materials or uses.$(p)See the New Inheritance Guide on the wiki for full details."
         },
         {
             "type": "patchouli:crafting",

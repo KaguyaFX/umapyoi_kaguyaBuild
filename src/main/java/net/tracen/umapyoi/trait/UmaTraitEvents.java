@@ -97,7 +97,24 @@ public class UmaTraitEvents {
         }
 
         frightMood(player, state);
+        updateSoulModifiers(player, soul);
         updateFrightModifiers(player, soul, state);
+    }
+
+    /** Slow metabolism comes and goes without changing the stack, so Curios misses the change. */
+    private static void updateSoulModifiers(ServerPlayer player, ItemStack soul) {
+        SlotContext context = new SlotContext("uma_soul", player, 0, false, true);
+        CuriosApi.getCurio(soul).ifPresent(curio -> curio.getAttributeModifiers(context, CuriosApi.getSlotId(context))
+                .forEach((attribute, modifier) -> {
+                    if (attribute.value() instanceof SlotAttribute)
+                        return;
+                    AttributeInstance instance = player.getAttribute(attribute);
+                    if (instance == null)
+                        return;
+                    AttributeModifier current = instance.getModifier(modifier.id());
+                    if (current != null && current.amount() != modifier.amount())
+                        instance.addOrUpdateTransientModifier(modifier);
+                }));
     }
 
     /** A respawned or End-returned player starts with fresh timers; drop any fright modifier copied over. */

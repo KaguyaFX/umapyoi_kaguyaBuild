@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -99,6 +100,11 @@ final class RaceOpponent implements RaceSkills.User {
     private RunnerEntity entity;
     /** Seconds since the gates opened; below zero while still running. */
     private double time = -1;
+    /** Past the line, her own pace in blocks per second and how fast she slows down. */
+    private double coastSpeed;
+    private double coastDecel;
+    private double walkSpeed;
+    private int holdTicks;
     /** Where she is on the way to her stall, and how many ticks until she sets off. */
     private double walkedTo;
     private int walkIn;
@@ -354,7 +360,7 @@ final class RaceOpponent implements RaceSkills.User {
     }
 
     RaceTraffic.Body body() {
-        return new RaceTraffic.Body(this, runner.progress(), offset, runner.speed(), runner);
+        return new RaceTraffic.Body(this, runner.progress(), offset, finished() ? coastSpeed : runner.speed(), runner);
     }
 
     /**
@@ -362,7 +368,7 @@ final class RaceOpponent implements RaceSkills.User {
      *
      * @param sinceOpen ticks since the gates opened
      * @param start     progress she starts from
-     * @param all       everyone still running (herself included)
+     * @param all       everyone still running, or the other finishers and herself once she's in
      */
     void tick(TrackGeometry track, double distance, int sinceOpen, double start, List<RaceTraffic.Body> all) {
         tick(track, distance, sinceOpen, start, all, null);
@@ -370,6 +376,10 @@ final class RaceOpponent implements RaceSkills.User {
 
     /** @param pace whom the field paces on ({@code race_ai_pacing}); null: nobody, she runs alone */
     void tick(TrackGeometry track, double distance, int sinceOpen, double start, List<RaceTraffic.Body> all, @Nullable RacePacemaker pace) {
+        if (finished()) {
+            coast(track, sinceOpen, all);
+            return;
+        }
         if (sinceOpen < delay)
             return;
         if (!runner.started()) {
@@ -379,13 +389,11 @@ final class RaceOpponent implements RaceSkills.User {
         }
         double before = runner.progress();
         RaceTraffic.Body me = body();
-        if (!finished()) {
-            around = all;
-            ResourceLocation used = skills.tick(this, random);
-            if (used != null && entity != null && !entity.isRemoved())
-                entity.showSkill(used);
-            RaceSkills.charge(runner, soul);
-        }
+        around = all;
+        ResourceLocation used = skills.tick(this, random);
+        if (used != null && entity != null && !entity.isRemoved())
+            entity.showSkill(used);
+        RaceSkills.charge(runner, soul);
         boolean sprint;
         double cap = RaceTraffic.FREE;
         if (ai.pacing()) {
@@ -395,7 +403,7 @@ final class RaceOpponent implements RaceSkills.User {
         } else {
             sprint = ai.sprint(runner);
         }
-        RaceTraffic.Body ahead = finished() ? null : RaceTraffic.blocker(me, all);
+        RaceTraffic.Body ahead = RaceTraffic.blocker(me, all);
         double limit = RaceTraffic.limitBy(me, ahead);
         RaceStatePayload state = RaceAi.step(runner, track, offset, sprint, limit, cap);
         // What she means to go at: holding back behind the pacemaker isn't being held up, nor a reason to go round.
@@ -403,11 +411,49 @@ final class RaceOpponent implements RaceSkills.User {
         runner.held(limit < wanted);
         blocker = ahead != null && limit < wanted ? ahead.who() : null;
         double step = runner.progress() - before;
-        if (!finished() && runner.progress() >= distance && step > 0)
+        if (runner.progress() >= distance && step > 0) {
             time = (sinceOpen - 1 + (distance - before) / step) / 20.0;
+            coastSpeed = runner.speed();
+            // Leave the race's random draws to those still running.
+            ThreadLocalRandom draw = ThreadLocalRandom.current();
+            holdTicks = 10 + (int) Math.round(30 * runner.staminaFraction()) + draw.nextInt(11);
+            coastDecel = draw.nextDouble(0.45, 0.65);
+            walkSpeed = draw.nextDouble(1.1, 1.6);
+        }
         steer(track, sinceOpen, wanted, me, all);
         if (entity != null && !entity.isRemoved())
             entity.show(runner.progress(), offset, runner.speed());
+    }
+
+    /**
+     * One tick past the line: she keeps her pace a moment, slows to a walk and walks on. A chute's way ends not far
+     * past the line, so she stops before its end.
+     */
+    private void coast(TrackGeometry track, int tick, List<RaceTraffic.Body> all) {
+        RaceTraffic.Body me = body();
+        double wanted = coastSpeed;
+        if (holdTicks > 0)
+            holdTicks--;
+        else
+            wanted = Mth.clamp(walkSpeed, coastSpeed - coastDecel / 20, coastSpeed + coastDecel / 20);
+        double limit = RaceTraffic.limitBy(me, RaceTraffic.blocker(me, all));
+        coastSpeed = Math.min(wanted, Math.max(coastSpeed - 3.0 / 20, limit));
+
+        double along = track.along(me.progress(), offset);
+        if (Double.isFinite(track.behindStart())) {
+            // Leave room before the way wraps back to the chute, even on the last step.
+            double left = Math.max(0, track.lap() - track.behindStart() - 2 - me.progress());
+            coastSpeed = Math.min(coastSpeed, Math.sqrt(2 * coastDecel * left));
+            coastSpeed = Math.min(coastSpeed, left * 20 / along);
+        }
+        if (coastSpeed > 0) {
+            double moved = coastSpeed / 20;
+            runner.advance(moved * along);
+            steer(track, tick, wanted, me, all);
+            offset = Mth.clamp(offset, me.offset() - moved / 2, me.offset() + moved / 2);
+        }
+        if (entity != null && !entity.isRemoved())
+            entity.show(runner.progress(), offset, coastSpeed);
     }
 
     /** One tick of choosing a lane and moving over to it. */

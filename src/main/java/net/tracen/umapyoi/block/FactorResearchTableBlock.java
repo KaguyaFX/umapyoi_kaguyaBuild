@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -20,16 +21,29 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.tracen.umapyoi.block.entity.FactorResearchTableBlockEntity;
 import net.tracen.umapyoi.container.FactorResearchMenu;
 
 import javax.annotation.Nullable;
 
-public class FactorResearchTableBlock extends Block {
+public class FactorResearchTableBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     private static final Component CONTAINER_TITLE = Component.translatable("container.umapyoi.factor_research");
 
     public FactorResearchTableBlock() {
         super(Properties.ofFullCopy(Blocks.ANDESITE).noOcclusion());
+    }
+
+    @Override
+    public FactorResearchTableBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new FactorResearchTableBlockEntity(pos, state);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof FactorResearchTableBlockEntity table)
+            Containers.dropContents(level, pos, table.getJewels());
+        super.onRemove(state, level, pos, next, moving);
     }
 
     @Override

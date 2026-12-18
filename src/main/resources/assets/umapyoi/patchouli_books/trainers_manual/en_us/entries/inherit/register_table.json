@@ -14,11 +14,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "When completing graduation, for reasons we have not yet been able to uncover, enchantment results may change."
-        },
-        {
-            "type": "patchouli:text",
-            "text": "Investigations show every graduation changes the predicted enchantment results for the same item. However, this only affects the person performing graduation, not anyone else.$(p)Conversely, enchanting also affects the factors obtained upon graduation."
+            "text": "Each Umamusume Soul's factor outcome is fixed when it is activated at the Three Goddesses Statue.$(p)Placing it on and off the lectern or enchanting no longer changes the Spirit; only changing stats or skills before registering can still change what it leaves behind."
         },
         {
             "type": "patchouli:text",

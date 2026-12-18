@@ -7,7 +7,6 @@ import java.util.Optional;
 import com.google.common.collect.Lists;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.tracen.umapyoi.registry.UmaFactorRegistry;
 import net.tracen.umapyoi.registry.factors.FactorData;
 import net.tracen.umapyoi.registry.factors.UmaFactorStack;
@@ -27,12 +26,6 @@ public class UmaFactorUtils {
         datas.forEach(data->list.add(new UmaFactorStack(UmaFactorRegistry.REGISTRY.get(data.id()), data.level(), data.tag())));
 
         return list;
-    }
-
-    public static UmaFactorStack cloneWithLevel(UmaFactorStack orig, int level, boolean forced) {
-        UmaFactorStack stack = new UmaFactorStack(orig.getFactor(), forced ? level : Mth.clamp(level, 1, orig.getFactor().getMaxLevel()));
-        stack.setTag(orig.getTag());
-        return stack;
     }
 
     public static UmaFactorStack merge(UmaFactorStack left, UmaFactorStack right) {

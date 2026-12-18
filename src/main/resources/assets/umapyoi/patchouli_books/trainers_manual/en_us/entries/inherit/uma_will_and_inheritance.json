@@ -14,23 +14,19 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Every Umamusume Spirit always has one main stat factor, one extra stat factor, and one unique skill factor, recorded in blue, pink, and green text respectively."
+            "text": "Every Spirit always has one blue, one red, and one green factor, plus white factors (hold Shift to view white factors):$(li)$(#57C3F9)Blue$(): a base stat; higher stats are more likely to appear."
         },
         {
             "type": "patchouli:text",
-            "text": "Other factors may depend on the number of skills, the ranking, and other aspects yet to be studied further; these factors are shown in gray-white text."
+            "text": "$(li)$(#FE6C55)Red$(): likely an aptitude (drawn from aptitudes at A or better), with a small chance of Physique, Talent, Memory, or Action Points.$(li)$(#23E0A7)Green$(): the unique skill (level I).$(li)White: stat experiences, Effective Learning, Action Planning, and inheritable skills."
         },
         {
             "type": "patchouli:text",
-            "text": "Extra stat factors and gray-white factors have a chance of not being fully inherited during Factor Inheritance."
+            "text": "Factor levels run from I to V. Factors from retirement reach at most level III (blue up to III at B or better; red up to III at total rating UG- or better). Levels IV and V come only from merging at the Factor Research Table."
         },
         {
             "type": "patchouli:text",
-            "text": "Some factors may not be inherited at all, so Factor Inheritance itself involves a degree of luck.$(p)In practice, it is uncommon for an Umamusume Soul to inherit every factor in full."
-        },
-        {
-            "type": "patchouli:text",
-            "text": "Overall, the higher an Umamusume's ranking, the stronger the Spirit left behind. A Spirit's strength shows in the number and level of its factors: a stronger Spirit has more factors at higher levels."
+            "text": "Each Spirit also records its two parents along with their blue and red factors."
         },
         {
             "type": "patchouli:text",
@@ -50,15 +46,27 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Factor Inheritance is probabilistic. Higher-level factors are more likely to be inherited effectively, and having more factors also increases the chance of effective inheritance."
+            "text": "During inheritance, both parent Spirits and the grandparents recorded on them (up to four, which may repeat) contribute bonuses.$(p)Blue factors mainly raise stat limits with a smaller starting boost; white stat experiences raise limits only, with an even chance per level."
         },
         {
             "type": "patchouli:text",
-            "text": "Factor Inheritance can break past an Umamusume Soul's original ability limits, raising its capabilities to a whole new level—something hard to achieve through training alone. That is why experienced trainers value both training and inheritance."
+            "text": "Grandparents only pass on reduced effects from their blue and red factors (extra stats and aptitudes); their green factors, white factors, and skills have no effect."
         },
         {
             "type": "patchouli:text",
-            "text": "Neither Spirit is $(#0a0)consumed$() during inheritance, so good Spirits can be reused again and again.$(p)Evolved skills and certain Special skills cannot be inherited."
+            "text": "Aptitude factors among red factors can raise a new soul's surface or distance aptitudes.$(p)Levels of the same aptitude add up (parents whole, grandparents half); the more they add up, the higher the aptitude goes, up to S. Going from A to S takes a lot more. Each generation counts from its inborn aptitude."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Breeding with two Spirits spends Grace stored in the Three Goddesses Statue, scaling with both parents' blue and red factor levels (green, white, and grandparents cost nothing; activating without Spirits stays free). The statue waits until Grace is enough."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "With two Spirits placed, hover over the empty result slot to preview the guaranteed limit gains, extra stats, aptitude changes, and which parent or grandparent provides them."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Neither Spirit is $(#0a0)consumed$() during inheritance, so good Spirits can be reused again and again. Evolved skills and certain Special skills cannot be inherited.$(p)See the New Inheritance Guide on the wiki for full numbers and rules."
         }
     ]
 }

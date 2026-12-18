@@ -2,273 +2,301 @@ package net.tracen.umapyoi.race.track;
 
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
-
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * The grandstand along the home straight, as one cross-section repeated along the straight. A block
- * depends only on its row (0 = the front wall, counting away from the track), its height above the
- * ground and its place along the stand.
- * <pre>
- *  h30           ========================= roof (lights in it), front edge hangs one lower
- *                              upper  _/|back     |
- *                       ___/  seats _/  |building |  upper deck: rows up one block each, a flat landing every fourth
- *  h13          |2F walkway_/           |         |  2F walkway: along the upper deck's front, over the 1F one
- *  h12          ========== deck ========|         |
- *               |       |glass  1F hall (stairs up to the 2F walkway) |glass: looks out the back
- *   h6  __1F walkway____|___________________________|
- *      /lower tier                                   lower tier: one block up per two rows (seat + floor)
- *     |front wall ... tunnels under everything at ground level, every 36 blocks, closed at the back
- *                     but for the middle one, which leads out to the paddock
- * </pre>
- * Seats are coloured; every 12 blocks along the stand (and beside each end wall) a white aisle runs
- * from front to back, like a cinema. In the hall's glass front a door is in line with each tunnel, and
- * beside it a staircase climbs to the 2F walkway.
+ * Three galleries in the original 31-row footprint. Row 0 faces the course.
+ * Heights of walking surfaces (feet): tunnel 1, lower crosswalk 7, upper galleries 12 and 22.
+ * Everything repeats about the tunnel centres. TrackDeck adds the passage only if a deck exists.
  */
 final class Grandstand {
-    /** Rows from the front wall to the back of the building. */
     static final int DEPTH = Facilities.STAND_DEPTH;
-    /** Heights the stand uses, roof included. */
-    static final int HEIGHT = 31;
-
-    private static final int ROOF = 30;
-    private static final int ROOF_FRONT = 8;
-    private static final int LOWER_LAST = 10;
-    /** The 1F walkway, between the lower tier and the hall. */
-    private static final int WALK_LAST = 14, WALK_HEIGHT = 6;
-    /** The hall: glass at its front, rows of floor behind, glass in the back wall. */
-    private static final int HALL_FRONT = 15;
-    /** The upper deck's underside: the hall's ceiling. */
-    private static final int DECK = 12;
-    /** The 2F walkway along the upper deck's front, its floor height, and the upper seats behind it. */
-    private static final int WALK2_FIRST = 10, WALK2_LAST = 13, WALK2_HEIGHT = 13;
-    private static final int UPPER_FIRST = 14, UPPER_LAST = 25;
-    /** In the upper deck, every this many rows the last one is a flat landing. */
-    private static final int UPPER_CYCLE = 4;
-    private static final int TUNNEL_SPACING = Facilities.TUNNEL_SPACING;
-    private static final int AISLE_SPACING = 12;
-    /** The staircases: from this far past a tunnel's middle along the stand, in these two rows of the hall. */
-    private static final int STAIR_FROM = 2, STAIR_ROW = 16;
-    private static final int STEPS = DECK - WALK_HEIGHT + 1;
+    static final int HEIGHT = 34;
+    private static final int BAY = Facilities.TUNNEL_SPACING;
+    private static final int LOWER = 6, MIDDLE = 11, UPPER = 21;
+    private static final int ROOF_REAR = HEIGHT - 3;
+    private static final int STAIR_FOOT = 28;
+    private static final int BACK = DEPTH - 1;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
-    private static final BlockState WALL = Blocks.WHITE_CONCRETE.defaultBlockState();
-    private static final BlockState RAILING = Blocks.GLASS_PANE.defaultBlockState();
-    private static final BlockState SEAT = Blocks.MANGROVE_STAIRS.defaultBlockState()
+    private static final BlockState WHITE = Blocks.WHITE_CONCRETE.defaultBlockState();
+    private static final BlockState FLOOR = Blocks.POLISHED_ANDESITE.defaultBlockState();
+    private static final BlockState TRIM = Blocks.DARK_PRISMARINE.defaultBlockState();
+    private static final BlockState WOOD = Blocks.SPRUCE_PLANKS.defaultBlockState();
+    private static final BlockState LIGHT = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
+    // Thin rails on level edges only. The stepped end walls take timber fences.
+    private static final BlockState FENCE = Blocks.SPRUCE_FENCE.defaultBlockState();
+    private static final BlockState GUARD = Blocks.GLASS_PANE.defaultBlockState();
+    private static final BlockState WINDOW = Blocks.CYAN_STAINED_GLASS.defaultBlockState();
+    private static final BlockState ROOF = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState();
+    private static final BlockState SEAT = Blocks.WARPED_STAIRS.defaultBlockState()
             .setValue(StairBlock.FACING, Direction.SOUTH);
-    private static final BlockState AISLE_STEP = Blocks.QUARTZ_STAIRS.defaultBlockState()
+    private static final BlockState RESERVED = Blocks.DARK_PRISMARINE_STAIRS.defaultBlockState()
             .setValue(StairBlock.FACING, Direction.SOUTH);
-    /** Up towards the east, along the stand. */
-    private static final BlockState STAIR = Blocks.QUARTZ_STAIRS.defaultBlockState()
-            .setValue(StairBlock.FACING, Direction.EAST);
-    private static final BlockState FLOOR = Blocks.SMOOTH_QUARTZ.defaultBlockState();
-    private static final BlockState WALKWAY = Blocks.POLISHED_ANDESITE.defaultBlockState();
-    private static final BlockState WINDOW = Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
-    private static final BlockState ROOF_SLAB = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState()
-            .setValue(SlabBlock.TYPE, SlabType.BOTTOM);
-    private static final BlockState ROOF_EDGE = Blocks.SMOOTH_QUARTZ.defaultBlockState();
-    private static final BlockState LIGHT = Blocks.SEA_LANTERN.defaultBlockState();
+    private static final BlockState STEP = Blocks.QUARTZ_STAIRS.defaultBlockState()
+            .setValue(StairBlock.FACING, Direction.SOUTH);
+    private static final BlockState UP = Blocks.QUARTZ_STAIRS.defaultBlockState()
+            .setValue(StairBlock.FACING, Direction.NORTH);
+    private static final BlockState BENCH = Blocks.SPRUCE_STAIRS.defaultBlockState()
+            .setValue(StairBlock.FACING, Direction.SOUTH);
 
-    private static final int UPPER_TOP = upperHeight(UPPER_LAST);
+    private Grandstand() {}
 
-    private Grandstand() {
-    }
-
-    /**
-     * @param row    0 to DEPTH-1, counting back from the front wall
-     * @param h      1 to HEIGHT, blocks above the ground
-     * @param along  0 to length-1, from the west end
-     * @param length the stand's length
-     */
     static BlockState blockAt(int row, int h, int along, int length) {
-        boolean end = along == 0 || along == length - 1;
-        // The middle tunnel goes right through, out to the paddock.
-        if (!end && h <= 3 && (row < DEPTH - 1 || Math.abs(along - length / 2) <= 1) && tunnel(along, length))
+        int centre = length / 2;
+        int x = along - centre;
+        int edge = Math.min(along, length - 1 - along);
+        int offset = Math.floorMod(x + BAY / 2, BAY) - BAY / 2;
+        int mid = along - offset;
+        int d = Math.abs(offset);
+        boolean tunnel = length < 9 || mid >= 4 && mid <= length - 5;
+        boolean portal = tunnel && d <= 1;
+        boolean jamb = tunnel && d == 2;
+        // Even the shortest custom oval needs the fallback spawn and ground passage.
+        if (length < 6)
             return AIR;
-        BlockState state = structure(row, h, along, length, end);
-        // A light in each tunnel's ceiling every few rows, where it has one (the front rows are open above).
-        if (h == 4 && row % 4 == 0 && row < DEPTH - 1 && tunnelMiddle(along, length) && !state.isAir())
-            return LIGHT;
-        return state;
-    }
 
-    private static BlockState structure(int row, int h, int along, int length, boolean end) {
-        if (h == ROOF && row >= ROOF_FRONT) {
-            boolean light = (row == 12 || row == 18 || row == 24) && along % 6 == 3;
-            return light ? LIGHT : ROOF_SLAB;
+        if (h >= ROOF_REAR - 2)
+            return canopy(row, h, edge, d);
+        if (row == 29 && Math.abs(x) <= 2 && h == 5)
+            return Math.abs(x) == 1 ? LIGHT : WOOD;
+        if (row == BACK) {
+            if (h <= 4 && Math.abs(x) <= 1)
+                return AIR;
+            if ((h <= 5 && Math.abs(x) == 2) || (h == 5 && Math.abs(x) <= 2))
+                return WOOD;
+            if (h == MIDDLE || h == UPPER)
+                return WOOD;
+            if (edge == 0 || d % 6 == 0)
+                return WHITE;
+            if (h == 1 || h == MIDDLE + 1 || h == UPPER + 1)
+                return TRIM;
+            // Keep the darker horizontal windows on the paddock side.
+            return windowBand(h) ? WINDOW : WHITE;
         }
-        if (h == ROOF - 1 && row == ROOF_FRONT)
-            return ROOF_EDGE;
-        if (h >= ROOF)
+        int room = offset < 0 ? mid : length - 1 - mid;
+        // Both sides of a full bay, truncated only where a short end cannot fit a core.
+        int start = length < 9 ? 2 : length < 27 ? 3 : 9;
+        int width = Math.min(length < 9 ? 1 : 3, room - start);
+        boolean core = tunnel && width > 0 && (length < 9 ? offset < 0 : length >= 27 || offset > 0 || length <= 11);
+        if (row >= 18 && row < STAIR_FOOT && core) {
+            if (d >= start && d < start + width)
+                return flights(row, h);
+            if (d == start - 1 || d == start + width)
+                return stairWall(row, h);
+        }
+        if (row == STAIR_FOOT && core && d >= start && d < start + width) {
+            // The lower run starts one row earlier. Keep the return landing at MIDDLE.
+            if (h == 1)
+                return UP;
+            if (h == UPPER + 1)
+                return GUARD;
+        }
+
+        boolean aisle = edge == 1 || d == 6 || d == 7 || d == 17 || d == 18;
+        if (h < MIDDLE)
+            return ground(row, h, edge, d, portal, jamb, aisle, tunnel, room, offset, length);
+        int floor = h < UPPER ? MIDDLE : UPPER;
+        int front = floor == UPPER ? 3 : 4;
+        int last = floor == UPPER ? 16 : 14;
+        if (row < front)
             return AIR;
-        if (end && row >= 1)
-            return WALL;
-
-        if (row == 0)
-            return h == 1 ? WALL : h == 2 ? RAILING : AIR;
-
-        BlockState stairs = stairs(row, h, along, length);
-        if (stairs != null)
-            return stairs;
-
-        if (row >= HALL_FRONT)
-            return hallAndAbove(row, h, along, length);
-
-        // In front of the hall: the lower tier and the 1F walkway, and over the walkway the 2F one.
-        if (row >= WALK2_FIRST && h >= DECK) {
-            if (row <= WALK2_LAST) {
-                if (h < WALK2_HEIGHT)
-                    return WALL;
-                if (h == WALK2_HEIGHT)
-                    return WALKWAY;
-                return h == WALK2_HEIGHT + 1 && row == WALK2_FIRST ? RAILING : AIR;
+        if (h == floor)
+            return portal && row >= 7 && row <= last && d == 1 ? WOOD : deck(row, front, d, edge);
+        if (edge == 0) {
+            if (row > last)
+                return row > 17 && row % 6 != 0 && windowBand(h) ? WINDOW : WHITE;
+            int top = floor + (row < 7 ? 0 : 1 + (row - 7) / 2);
+            if (h <= top)
+                return WHITE;
+            if (h == top + 1)
+                return row == front || row == last ? WHITE : FENCE;
+            return AIR;
+        }
+        if (row == front)
+            return h == floor + 1 ? GUARD : AIR;
+        if (row >= 7 && row <= last && !portal) {
+            int rise = 1 + (row - 7) / 2;
+            if (h < floor + rise)
+                return WHITE;
+            if (h == floor + rise) {
+                if (row % 2 == 0)
+                    return jamb ? WHITE : FLOOR;
+                if (aisle || jamb)
+                    return STEP;
+                return floor == MIDDLE ? RESERVED : SEAT;
             }
-            return upperRow(row, h, along, length);
+            // Side steps remain open to the aisle. Only the flat back landing has a pane.
+            if (row == last && h == floor + rise + 1)
+                return GUARD;
         }
-        int seat = row <= LOWER_LAST ? 1 + (row - 1) / 2 : WALK_HEIGHT;
-        if (h < seat)
-            return WALL;
-        if (h > seat)
+        if (row == 17 && d == 15)
+            return h == floor + 1 ? TRIM : WHITE;
+
+        if (row == 29 && h == floor + 1 && d >= 14 && d <= 16)
+            return BENCH;
+        if (h == UPPER - 1 && (row == 4 || row == 17 || row == 25))
+            return soffit(row, d);
+        return AIR;
+    }
+
+    private static BlockState ground(int row, int h, int edge, int d, boolean portal,
+            boolean jamb, boolean aisle, boolean tunnel, int room, int offset, int length) {
+        if (row <= 10) {
+            if (portal) {
+                if (length < 9 && offset == -1 && row >= 1 && row <= 9) {
+                    int top = (row + 1) / 2;
+                    return h <= top ? WHITE : AIR;
+                }
+                if (row == 9 && h == LOWER + 1)
+                    return GUARD;
+                if (row >= 9 && h == LOWER)
+                    return WHITE;
+                if (row == 9 && h == 5)
+                    return d == 0 ? LIGHT : WOOD;
+                return AIR;
+            }
+            if (row == 0)
+                return AIR;
+            int rise = row == 10 ? LOWER : (row + 1) / 2;
+            if (length < 9 && offset == -2) {
+                if (h < rise)
+                    return WHITE;
+                if (h == rise)
+                    return row % 2 == 0 && row < 10 ? FLOOR : STEP;
+                return AIR;
+            }
+            if (edge == 0 || jamb) {
+                // TrackDeck carves the east wall at rows 7..8, then mounts a sign against row 9.
+                if (h <= rise)
+                    return WHITE;
+                return edge == 0 && h == rise + 1 ? FENCE : AIR;
+            }
+            if (h < rise)
+                return WHITE;
+            if (h == rise)
+                return row == 10 || aisle ? STEP : row % 2 == 0 ? FLOOR : SEAT;
+            if (h == MIDDLE - 1 && row == 5)
+                return soffit(row, d);
             return AIR;
-        if (row <= LOWER_LAST)
-            return row % 2 == 0 ? FLOOR : seatOrAisle(along, length);
-        return WALKWAY;
+        }
+        boolean shortStair = tunnel && room >= 5 && (length >= 27 || offset < 0 && length > 11);
+        int stop = Math.min(7, room);
+        boolean access = shortStair && d >= 4 && d < stop;
+        if (row <= 14) {
+            if (h == LOWER)
+                return edge == 0 ? WHITE : row == 13 && d % 6 == 0 ? LIGHT : FLOOR;
+            if (h < LOWER) {
+                if (edge == 0 || d % 6 == 3 && row == 13)
+                    return WHITE;
+                if (row == 11 && !portal)
+                    return WHITE;
+            }
+            if (h == LOWER + 1) {
+                if (edge == 0)
+                    return row == 14 ? WHITE : FENCE;
+                if (row == 14 && !access)
+                    return GUARD;
+            }
+        }
+        if (shortStair && row >= 15 && row <= 20) {
+            int step = 21 - row;
+            if (access && h <= step)
+                return h == step ? UP : WHITE;
+            if (d == 3 || d == stop) {
+                if (h <= step)
+                    return WHITE;
+                if (h == step + 1)
+                    return WOOD;
+            }
+        }
+        if (edge == 0 && row >= 15)
+            return row % 6 != 0 && windowBand(h) ? WINDOW : WHITE;
+        if (h == MIDDLE - 1 && (row == 13 || row == 17 || row == 25))
+            return soffit(row, d);
+        if (row == 29 && h == 1 && d >= 14 && d <= 16)
+            return BENCH;
+        return AIR;
     }
 
-    /** The hall, and over it the upper deck and the back building. */
-    private static BlockState hallAndAbove(int row, int h, int along, int length) {
-        if (h < WALK_HEIGHT)
-            return WALL;
-        if (h == WALK_HEIGHT)
-            return row == DEPTH - 1 ? WALL : WALKWAY;
-        if (h < DECK) {
-            if (row == HALL_FRONT)
-                return tunnel(along, length) ? AIR : WINDOW;
-            if (row == DEPTH - 1)
-                return along % 4 != 0 ? WINDOW : WALL;
+    private static boolean windowBand(int h) {
+        return h >= 2 && h <= 5
+                || h >= MIDDLE + 2 && h <= MIDDLE + 4
+                || h >= UPPER + 2 && h <= UPPER + 4;
+    }
+
+    // Solid stair cheeks with a diagonal strip of coloured glazing and wood at the entrances.
+    private static BlockState stairWall(int row, int h) {
+        if (row == 18 || row == STAIR_FOOT - 1)
+            return h == 4 || h == MIDDLE + 4 || h == UPPER + 4 ? LIGHT : WOOD;
+        int lower = h - (STAIR_FOOT + 1 - row);
+        int upper = h - (MIDDLE + STAIR_FOOT - row);
+        if (lower == 0 || upper == 0)
+            return WOOD;
+        if (lower == 1 || lower == 2 || upper == 1 || upper == 2)
+            return WINDOW;
+        return WHITE;
+    }
+
+    // Two northbound runs, with a protected return along the outside of the stairwell.
+    private static BlockState flights(int row, int h) {
+        // Both flights now reach their floor at row 18. Row 17 stays clear.
+        int first = STAIR_FOOT + 1 - row;
+        int second = MIDDLE + STAIR_FOOT - row;
+        if (h <= first)
+            return h == first ? UP : h == first - 1 ? WHITE : AIR;
+        if (h == second)
+            return UP;
+        return h == second - 1 ? WHITE : AIR;
+    }
+
+    private static BlockState deck(int row, int front, int d, int edge) {
+        if (row == front || edge == 0)
+            return WHITE;
+        if (row == 17 || row == 28)
+            return WOOD;
+        return row >= 18 && d % 6 == 3 && row % 6 == 2 ? LIGHT : FLOOR;
+    }
+
+    private static BlockState soffit(int row, int d) {
+        return d % 6 == 3 ? LIGHT : row <= 5 ? TRIM : WOOD;
+    }
+
+    private static BlockState canopy(int row, int h, int edge, int d) {
+        if (row < 2)
             return AIR;
-        }
-        if (h == DECK && (row == 19 || row == 23 || row == 27) && along % 6 == 3)
-            return LIGHT;
-        if (row > UPPER_LAST) {
-            // The back building. Its back face has more floors of windows; above the upper deck its
-            // front face looks onto the track.
-            if (row == DEPTH - 1 && along % 4 != 0 && (h == 15 || h == 16 || h == 21 || h == 22 || h == 26 || h == 27))
-                return WINDOW;
-            if (row == UPPER_LAST + 1 && h > UPPER_TOP && h < ROOF - 1 && along % 3 != 0)
-                return WINDOW;
-            return WALL;
-        }
-        return upperRow(row, h, along, length);
+        // A shallow upsweep at the two ends. The centre section can repeat at any length.
+        int lift = edge < 4 ? 2 : edge < 9 ? 1 : 0;
+        int top = ROOF_REAR + (row <= 7 ? 1 + lift : row <= 14 ? 1 : 0);
+        if (h == top)
+            return row <= 7 || row == 14 || row == BACK ? WHITE : ROOF;
+        if (row <= 7 && lift > 0 && h == top - 1 && row > 2)
+            return WHITE;
+        if (h == top - 1 && row == 2)
+            return TRIM;
+        if (row == 7 && h == ROOF_REAR || h == top - 1 && (row == 14 || row == 22 || row == 28))
+            return soffit(row, d);
+        if (row == BACK && h < top)
+            return h == ROOF_REAR - 1 ? WOOD : WHITE;
+        if (row == 17 && d == 15 && h < top)
+            return WHITE;
+        if (h < top && (edge == 0 && row >= 17 || d % 6 == 3 && row >= 14 && row <= 20 && h == ROOF_REAR - 1))
+            return WHITE;
+        return AIR;
     }
 
-    /** A row of the upper deck, solid from the deck up to its seat. */
-    private static BlockState upperRow(int row, int h, int along, int length) {
-        int seat = upperHeight(row);
-        if (h < seat)
-            return WALL;
-        if (h > seat)
-            return AIR;
-        return landing(row) ? FLOOR : seatOrAisle(along, length);
-    }
-
-    private static BlockState seatOrAisle(int along, int length) {
-        return aisle(along, length) ? AISLE_STEP : SEAT;
-    }
-
-    /**
-     * The staircase by each tunnel: steps in two rows of the hall rising east along the stand, then a
-     * landing at the 2F walkway's height that cuts through the first upper rows to reach it. Null where
-     * the stairs don't change anything.
-     */
-    @Nullable
-    private static BlockState stairs(int row, int h, int along, int length) {
-        Integer from = stairStart(along, length);
-        if (from == null)
-            return null;
-        int step = along - from;
-        boolean stairRows = row == STAIR_ROW || row == STAIR_ROW + 1;
-        if (step < STEPS) {
-            if (!stairRows || h <= WALK_HEIGHT)
-                return null;
-            int stepHeight = WALK_HEIGHT + 1 + step;
-            if (h < stepHeight)
-                return WALL;
-            if (h == stepHeight)
-                return STAIR;
-            return h <= stepHeight + 3 ? AIR : null;
-        }
-        if (step < STEPS + 2) {
-            // the landing, from the stairs forward to the 2F walkway
-            if (row < WALK2_LAST || row > STAIR_ROW + 1 || h < WALK2_HEIGHT)
-                return null;
-            if (h == WALK2_HEIGHT)
-                return WALKWAY;
-            return h <= WALK2_HEIGHT + 3 ? AIR : null;
-        }
-        return null;
-    }
-
-    /** Where along the stand the staircase that covers this place starts, if one does. */
-    @Nullable
-    private static Integer stairStart(int along, int length) {
-        for (int middle : tunnels(length)) {
-            int from = middle + STAIR_FROM;
-            if (along >= from && along < from + STEPS + 2 && from + STEPS + 2 < length - 1)
-                return from;
-        }
-        return null;
-    }
-
-    /** The height of the seat or floor block in an upper row. */
-    private static int upperHeight(int row) {
-        int u = row - UPPER_FIRST;
-        // Up one per row, except that each landing stays level with the seat row before it.
-        return WALK2_HEIGHT + 1 + u - (u + 1) / UPPER_CYCLE;
-    }
-
-    /** How high above the ground people stand on the 1F walkway. */
     static int entranceHeight() {
-        return WALK_HEIGHT + 1;
+        return LOWER + 1;
     }
 
-    private static boolean landing(int row) {
-        return (row - WALK2_LAST) % UPPER_CYCLE == 0;
-    }
-
-    /** One-block aisles from front to back: beside each end wall and every 12 blocks, halfway between tunnels. */
-    private static boolean aisle(int along, int length) {
-        if (along == 1 || along == length - 2)
-            return true;
-        return Math.floorMod(along - length / 2, AISLE_SPACING) == AISLE_SPACING / 2;
-    }
-
-    /** Three-wide passages into the stand at ground level, spaced out from the middle. The back wall ends them, but for the middle one (to the paddock). */
-    private static boolean tunnel(int along, int length) {
-        if (along < 3 || along > length - 4)
-            return false;
-        int fromMiddle = Math.floorMod(along - length / 2, TUNNEL_SPACING);
-        return fromMiddle <= 1 || fromMiddle >= TUNNEL_SPACING - 1;
-    }
-
-    /** The middle of a tunnel. */
-    private static boolean tunnelMiddle(int along, int length) {
-        return along >= 4 && along <= length - 5 && Math.floorMod(along - length / 2, TUNNEL_SPACING) == 0;
-    }
-
-    /** Where the tunnels are along a stand of this length: their middles. */
     static List<Integer> tunnels(int length) {
         return Facilities.tunnels(length);
     }
 
-    /** True for blocks that join their neighbours (glass panes) and need a second pass. */
     static boolean connects(BlockState state) {
-        return state.is(Blocks.GLASS_PANE);
+        return state.is(Blocks.GLASS_PANE) || state.is(Blocks.SPRUCE_FENCE);
     }
 }

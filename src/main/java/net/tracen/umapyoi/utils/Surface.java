@@ -30,7 +30,7 @@ public enum Surface {
             if (leftAptitude != rightAptitude) {
                 return leftAptitude.compareTo(rightAptitude);
             }
-            return o1.compareTo(o2);
+            return o2.compareTo(o1);
         }
     }
 

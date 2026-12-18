@@ -16,6 +16,9 @@ public class UmaCostumeModelUtils {
 		if(stack.is(ItemRegistry.WINTER_UNIFORM.get()))
             return tanned ? ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/model/winter_uniform_tanned.png")
                     : ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/model/winter_uniform.png");
+		if(stack.is(ItemRegistry.WINTER_UNIFORM_PINK.get()))
+            return tanned ? ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/model/winter_uniform_pink_tanned.png")
+                    : ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/model/winter_uniform_pink.png");
 		if(stack.is(ItemRegistry.TRAINNING_SUIT.get()))
 	        return tanned ? ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/model/trainning_suit_tanned.png")
 	                : ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/model/trainning_suit.png");
@@ -34,6 +37,8 @@ public class UmaCostumeModelUtils {
             return ClientUtils.SUMMER_UNIFORM;
 		if(stack.is(ItemRegistry.WINTER_UNIFORM.get()))
             return ClientUtils.WINTER_UNIFORM;
+		if(stack.is(ItemRegistry.WINTER_UNIFORM_PINK.get()))
+            return ClientUtils.WINTER_UNIFORM_PINK;
 		if(stack.is(ItemRegistry.TRAINNING_SUIT.get()))
 	        return ClientUtils.TRAINNING_SUIT;
 		if(stack.is(ItemRegistry.SWIMSUIT.get()))

@@ -25,7 +25,7 @@ public class SetupEvents {
     	event.registerItem(CuriosCapability.ITEM, 
     			(stack, context) -> new UmaSuitCuriosWrapper(stack)
     			, ItemRegistry.TRAINNING_SUIT, ItemRegistry.SWIMSUIT
-    			, ItemRegistry.SUMMER_UNIFORM, ItemRegistry.WINTER_UNIFORM
+    			, ItemRegistry.SUMMER_UNIFORM, ItemRegistry.WINTER_UNIFORM, ItemRegistry.WINTER_UNIFORM_PINK
     			);
     }
     

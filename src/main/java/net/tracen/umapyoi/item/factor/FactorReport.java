@@ -20,7 +20,7 @@ public class FactorReport extends Item {
     }
 
     public static List<UmaFactorStack> getFactorStacks(ItemStack stack) {
-        List<FactorData> datas = stack.get(DataComponentsTypeRegistry.FACTOR_DATA);
+        List<FactorData> datas = stack.getOrDefault(DataComponentsTypeRegistry.FACTOR_DATA, List.of());
         return UmaFactorUtils.deserializeData(datas);
     }
 
@@ -31,7 +31,7 @@ public class FactorReport extends Item {
             pTooltipComponents.add(factor.getDescription().copy().withStyle(switch (factor.getFactor().getFactorType()) {
                 case STATUS -> ChatFormatting.BLUE;
                 case UNIQUE -> ChatFormatting.GREEN;
-                case EXTRASTATUS -> ChatFormatting.RED;
+                case EXTRASTATUS, APTITUDE -> ChatFormatting.RED;
                 default -> ChatFormatting.GRAY;
             }));
             if(pIsAdvanced.isAdvanced() || UmapyoiConfig.DISPLAY_DETAIL.get()) {

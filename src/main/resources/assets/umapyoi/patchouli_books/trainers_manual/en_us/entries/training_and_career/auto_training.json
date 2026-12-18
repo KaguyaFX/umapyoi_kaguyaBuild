@@ -30,7 +30,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "After placing an \"Undecided\" soul inside, you must manually click $(l)\"Start\"$() to lock in auto-training (which also clears its negative personality); it then consumes 1 Physique every 13 seconds to complete one training round."
+            "text": "After placing an \"Undecided\" soul inside, you must manually click $(l)\"Start\"$() to lock in auto-training (which also clears its negative personality); it then consumes 1 Physique every 13 seconds to complete one training round (new souls start with 2 Physique and can train twice)."
         },
         {
             "type": "patchouli:text",

@@ -2,6 +2,8 @@ package net.tracen.umapyoi.item.data;
 
 import java.util.List;
 
+import com.mojang.serialization.Codec;
+
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -13,6 +15,7 @@ import net.tracen.umapyoi.career.CareerState;
 import net.tracen.umapyoi.career.UmaCareerData;
 import net.tracen.umapyoi.trait.UmaTraits;
 import net.tracen.umapyoi.registry.factors.FactorData;
+import net.tracen.umapyoi.registry.factors.LineageParent;
 import net.tracen.umapyoi.registry.races.UmaRaceHistory;
 import net.tracen.umapyoi.registry.umadata.*;
 import net.tracen.umapyoi.career.event.CareerEventData;
@@ -90,6 +93,19 @@ public class DataComponentsTypeRegistry {
 		        .persistent(FactorData.CODEC.listOf())
 		        .networkSynchronized(FactorData.STREAM.apply(ByteBufCodecs.list()))
 	);
+
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> COLORED_PICKS =
+			DATA_COMPONENTS.registerComponentType("colored_picks",
+					builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
+
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RETIRE_SEED =
+			DATA_COMPONENTS.registerComponentType("retire_seed",
+					builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
+
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<LineageParent>>> LINEAGE =
+			DATA_COMPONENTS.registerComponentType("lineage",
+					builder -> builder.persistent(LineageParent.CODEC.listOf(0, 2))
+							.networkSynchronized(LineageParent.STREAM.apply(ByteBufCodecs.list(2))));
 
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<UmaRaceHistory>> UMA_RACE_HISTORY =
 		DATA_COMPONENTS.registerComponentType("uma_race_history",

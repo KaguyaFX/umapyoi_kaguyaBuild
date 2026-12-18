@@ -117,9 +117,14 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
         int n = Math.max(1, Math.round(width * left / (float) RaceClientState.effectScale()));
         if (dim)
             graphics.fill(x, y, x + n, y + 2, 0xFF717A85);
-        else
-            for (int at = 0; at < n; at += 32)
-                RaceFlowArt.blit(graphics, RaceFlowArt.HUD, x + at, y, 44, left <= 20 ? 48 : rival ? 52 : 44, Math.min(32, n - at), 2);
+        else {
+            // Use the same GUI render type as the background so HUD batching keeps them in order.
+            // These are the two solid pixel rows from the original timer sprites.
+            int top = left <= 20 ? 0xFFFFD044 : rival ? 0xFFF85C54 : 0xFF8ADA18;
+            int bottom = left <= 20 ? 0xFFDE9C18 : rival ? 0xFFCC302C : 0xFF62AE0C;
+            graphics.fill(x, y, x + n, y + 1, top);
+            graphics.fill(x, y + 1, x + n, y + 2, bottom);
+        }
         if (left <= 20)
             graphics.fill(x + n - 1, y - 1, x + n, y + 3, WHITE);
     }
@@ -188,23 +193,16 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
             case RELEASE -> 10;
             case KEEP_BONUS -> 11;
         };
-        if (effect.overshadowed()) {
-            // Undo the sprite's own colour when tinting it grey.
-            int color = effect.kind() == Kind.SLOW ? RED : effect.kind() == Kind.RELEASE ? 0xFF76CCF2 : LIME;
-            graphics.setColor(146F / (color >> 16 & 255), 155F / (color >> 8 & 255), 165F / (color & 255), 1);
-        }
+        // Those that can be beaten have their own grey, struck-out picture: tinting one and drawing over it comes out wrong when HUD drawing is batched.
+        if (effect.overshadowed())
+            tile = switch (effect.kind()) {
+                case SPEED -> 16;
+                case SLOW -> 17;
+                case FLAT -> 18;
+                case RELEASE -> 19;
+                default -> tile;
+            };
         graphics.blit(ICONS, x, y, tile % 4 * 16, tile / 4 * 16, 9, 9, 128, 128);
-        if (effect.overshadowed()) {
-            graphics.setColor(1, 1, 1, 1);
-            if (effect.kind() == Kind.FLAT)
-                graphics.fill(x, y, x + 9, y + 1, GREY);
-            if (effect.kind() == Kind.RELEASE) {
-                graphics.fill(x, y + 6, x + 1, y + 9, GREY);
-                graphics.fill(x + 8, y + 6, x + 9, y + 9, GREY);
-                graphics.fill(x, y + 8, x + 9, y + 9, GREY);
-            }
-            graphics.blit(ICONS, x, y, 16, 48, 9, 9, 128, 128);
-        }
     }
 
     /** Preserve the stepped corners and stretch just the plain pixel at (3, 5). */

@@ -51,6 +51,8 @@ public class RetireEvent extends Event {
             ItemStack result = ItemRegistry.UMA_FACTOR_ITEM.get().getDefaultInstance();
             result.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(UmaSoulUtils.getName(soul)));
             result.set(DataComponentsTypeRegistry.FACTOR_DATA, UmaFactorUtils.serializeData(factors));
+            if (soul.has(DataComponentsTypeRegistry.LINEAGE))
+                result.set(DataComponentsTypeRegistry.LINEAGE, soul.get(DataComponentsTypeRegistry.LINEAGE));
             return result;
         }
 

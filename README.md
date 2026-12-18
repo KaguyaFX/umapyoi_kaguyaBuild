@@ -28,8 +28,8 @@ Older versions are no longer maintained. Only the **1.21** line is maintained, p
 
 | Branch                                          | Minecraft | Loader          | Mod version    | Status                 |
 | :---------------------------------------------- | :-------- | :-------------- | :------------- | :--------------------- |
-| [`Alpha-1.21`](../../tree/Alpha-1.21)           | 1.21.1    | NeoForge 21.1.x | 2.2.0-1.21.1 (NewGen 0.2.0 alpha) | 🧪 Newest, changes often |
-| [`Beta-1.21`](../../tree/Beta-1.21)             | 1.21.1    | NeoForge 21.1.x | 2.2.0-1.21.1 (NewGen 0.2.0 beta)  | 🔧 Tested in Alpha first |
+| [`Alpha-1.21`](../../tree/Alpha-1.21)           | 1.21.1    | NeoForge 21.1.x | 2.2.1-1.21.1 (NewGen 0.2.1 beta)  | 🧪 Newest, changes often |
+| [`Beta-1.21`](../../tree/Beta-1.21)             | 1.21.1    | NeoForge 21.1.x | 2.2.1-1.21.1 (NewGen 0.2.1 beta)  | 🔧 Tested in Alpha first |
 | [`1.21`](../../tree/1.21)                       | 1.21.1    | NeoForge 21.1.x | 2.1.4-1.21.1 (NewGen 0.1.4)       | ✅ Stable                |
 | *(future)*                                      | 26.1+     | —               | —              | 🗓️ Planned              |
 | [`1.20.1-outdated`](../../tree/1.20.1-outdated) | 1.20.1    | Forge 47.x      | 1.12.72-1.20.1 | ❌ No longer maintained |
