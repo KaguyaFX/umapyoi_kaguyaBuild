@@ -867,12 +867,12 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addFactorDetail(UmaFactorRegistry.MEMORY_FACTOR, "Add more skill slots.");
         addFactorDetail(UmaFactorRegistry.ACTIONS_FACTOR, "Increase Max Action Pt");
 
-        addFactorDetail(UmaFactorRegistry.TURF_FACTOR, "Improves her aptitude for turf races. Levels from both parents add up.");
-        addFactorDetail(UmaFactorRegistry.DIRT_FACTOR, "Improves her aptitude for dirt races. Levels from both parents add up.");
-        addFactorDetail(UmaFactorRegistry.SPRINT_FACTOR, "Improves her aptitude for sprint races. Levels from both parents add up.");
-        addFactorDetail(UmaFactorRegistry.MILE_FACTOR, "Improves her aptitude for mile races. Levels from both parents add up.");
-        addFactorDetail(UmaFactorRegistry.MEDIUM_FACTOR, "Improves her aptitude for medium-distance races. Levels from both parents add up.");
-        addFactorDetail(UmaFactorRegistry.LONG_FACTOR, "Improves her aptitude for long-distance races. Levels from both parents add up.");
+        addFactorDetail(UmaFactorRegistry.TURF_FACTOR, "Improves her aptitude for turf races.");
+        addFactorDetail(UmaFactorRegistry.DIRT_FACTOR, "Improves her aptitude for dirt races.");
+        addFactorDetail(UmaFactorRegistry.SPRINT_FACTOR, "Improves her aptitude for sprint races.");
+        addFactorDetail(UmaFactorRegistry.MILE_FACTOR, "Improves her aptitude for mile races.");
+        addFactorDetail(UmaFactorRegistry.MEDIUM_FACTOR, "Improves her aptitude for medium-distance races.");
+        addFactorDetail(UmaFactorRegistry.LONG_FACTOR, "Improves her aptitude for long-distance races.");
 
         addFactorDetail(UmaFactorRegistry.WHITE_SPEED_FACTOR, "Increase max speed.");
         addFactorDetail(UmaFactorRegistry.WHITE_STAMINA_FACTOR, "Increase max stamina.");
