@@ -9,9 +9,16 @@ publish! But its far from an launch. Im so CRY
 
 > [!IMPORTANT]
 > This is **not** an official Umapyoi release; it is a personal update.
+> 
 > The model in this fork was created by me. Please do not report bugs found in this fork to the original authors.
-> Clarification: Many of the more complex features were written and implemented by AI—I was not heavily involved in that part of the coding. However, I did create the model myself.
+> 
 > For any models not explicitly credited otherwise, the source is the original development team, and all rights belong to them. I realize my previous statement may have been ambiguous, so I am providing this clarification.
+>
+> Clarification: Many of the more complex features were written and implemented by AI. I was not heavily involved in that part of the coding (only code i mean). However, I did create the model myself.
+> 
+> **Most of the code consists of complex mathematical formulas, coordinate transformations, and mathematical model design, tasks that would take humans days or even weeks to complete on their own, just through trial and error.
+I personally reviewed every change, including code health, so I personally didnt see any issues. I DO NOT wish to get caught up in any frustrating social or promotional disputes, so I am making this final statement here.
+I take full responsibility for everything I do or made and will not use any content that has not been verified and adjusted. I simply want to create the work I envision. I am just an ordinary person. if you are care about these matters, please leave me alone.**
 
 
 
@@ -62,6 +69,7 @@ The 1.21 branch will only be updated when a major update is fully completed
 ## Gameplay at a glance
 
 - i should rewrite someday
+- oh u can just check my issues :3
 
 ## Roadmap
 
