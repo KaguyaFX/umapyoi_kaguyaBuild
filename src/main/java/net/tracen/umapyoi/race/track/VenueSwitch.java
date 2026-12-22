@@ -1,7 +1,6 @@
 package net.tracen.umapyoi.race.track;
 
 import static net.tracen.umapyoi.race.track.TrackBlocks.*;
-import static net.tracen.umapyoi.race.track.TrackBuilder.FLAGS;
 import static net.tracen.umapyoi.race.track.VenueBuild.venueColumn;
 
 import java.util.ArrayList;
@@ -11,11 +10,10 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import com.mojang.logging.LogUtils;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import net.tracen.umapyoi.utils.Surface;
 
 /**
@@ -56,27 +54,17 @@ final class VenueSwitch implements TrackBuilder.Work {
         for (int n = 0; n < budget && next < columns.length; n++, next++) {
             int i = columns[next][0], k = columns[next][1];
             CoursePlan.Cell cell = CoursePlan.layered(order, i, k);
-            BlockPos pos = origin.offset(i, 1, k);
+            int layer = site == null ? 0 : CourseRelief.layer(site.relief().cut(i, k));
+            BlockPos pos = origin.offset(i, layer + 1, k);
             if (level.getBlockState(pos).is(RAIL.getBlock()) != (cell.kind() == CoursePlan.Kind.RAIL))
                 changed.add(pos);
-            venueColumn(level, origin, i, k, cell, lines, surfaces, site != null && site.apron(i, k), false, 1, rail -> {
+            venueColumn(level, origin, i, k, cell, lines, surfaces, site, false, 1, rail -> {
             });
         }
         if (next < columns.length)
             return false;
-        // Rails beside a rail put up or taken down join up anew.
-        Set<BlockPos> around = new HashSet<>();
-        for (BlockPos pos : changed) {
-            around.add(pos);
-            for (Direction side : Direction.Plane.HORIZONTAL)
-                around.add(pos.relative(side));
-        }
-        for (BlockPos pos : around) {
-            BlockState state = level.getBlockState(pos);
-            if (state.is(RAIL.getBlock()))
-                level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), FLAGS);
-        }
-        com.mojang.logging.LogUtils.getLogger().debug("Switched {} columns ({} rails put up or taken down) in {} ticks", columns.length,
+        rejoinRails(level, changed, site);
+        LogUtils.getLogger().debug("Switched {} columns ({} rails put up or taken down) in {} ticks", columns.length,
                 changed.size(), ticks);
         onDone.run();
         return true;

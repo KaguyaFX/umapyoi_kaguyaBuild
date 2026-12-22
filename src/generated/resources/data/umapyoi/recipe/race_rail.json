@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "tag": "minecraft:wooden_fences"
+    },
+    "G": {
+      "item": "minecraft:green_dye"
+    },
+    "W": {
+      "item": "minecraft:white_dye"
+    }
+  },
+  "pattern": [
+    "W",
+    "F",
+    "G"
+  ],
+  "result": {
+    "count": 1,
+    "id": "umapyoi:race_rail"
+  }
+}

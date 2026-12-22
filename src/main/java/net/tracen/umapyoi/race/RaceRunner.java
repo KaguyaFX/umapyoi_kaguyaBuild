@@ -1,7 +1,12 @@
 package net.tracen.umapyoi.race;
 
+import java.util.List;
+
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.utils.Aptitude;
 import net.tracen.umapyoi.utils.Position;
@@ -19,6 +24,12 @@ final class RaceRunner {
     private final RaceSetup setup;
     private final RaceStats stats;
     private final RaceLayout layout;
+    private RaceSlope slope;
+    /** From skills: times the speed an uphill takes, and times the extra stamina it costs. */
+    private double climbSpeed = 1;
+    private double climbCost = 1;
+    @Nullable
+    private double[] sprintSums;
     /** The plain player's sprint, in blocks per second: converts accelerations to RaceMotion's unit. */
     private final double plainSprint;
     /** Null until the gates open. */
@@ -48,9 +59,16 @@ final class RaceRunner {
     private double contestCost = 1;
     /** Skill effects running for a few seconds. */
     private final RaceBoosts boosts = new RaceBoosts();
+    private List<ResourceLocation> skills = List.of();
     /** From skills held for the whole race: full speed added (a fraction of the plain sprint), acceleration times. */
     private double sprintAdded;
     private double accelTimes = 1;
+    /** Extra blocks per second while releasing what was saved up. */
+    private double releaseAdded;
+    /** From skills held for the whole race: stamina use times this, and at least this share of full stamina per 100 m. */
+    private double drain = 1;
+    private double earlyDrain = 1;
+    private double cruiseDrain;
     /** What saving up for the last leg is multiplied by right now (a skill may speed it up while it holds). */
     private double chargeTimes = 1;
     /** Where they were in the field when last counted (1 = first), out of how many. */
@@ -69,6 +87,7 @@ final class RaceRunner {
         this.setup = setup;
         this.stats = stats;
         this.layout = layout;
+        this.slope = RaceSlope.of(stats, 1, 1);
         this.plainSprint = plainSprint;
         this.stamina = stats.stamina();
         this.styles = styles;
@@ -80,6 +99,10 @@ final class RaceRunner {
 
     RaceBoosts boosts() {
         return boosts;
+    }
+
+    List<ResourceLocation> skills() {
+        return skills;
     }
 
     /** For the whole race: full speed plus this many blocks per second, acceleration times {@code accel}. */
@@ -94,6 +117,39 @@ final class RaceRunner {
 
     void chargeFloor(double share) {
         chargeFloor = share;
+    }
+
+    void releaseSpeed(double blocksPerSecond) {
+        releaseAdded += blocksPerSecond;
+    }
+
+    void drain(double times) {
+        drain *= times;
+    }
+
+    void earlyDrain(double times) {
+        earlyDrain *= times;
+    }
+
+    /** For the whole race: the speed an uphill takes and the extra stamina it costs, times these. The best skill counts. */
+    void climb(double speed, double cost) {
+        climbSpeed = Math.min(climbSpeed, speed);
+        climbCost = Math.min(climbCost, cost);
+        slope = RaceSlope.of(stats, climbSpeed, climbCost);
+    }
+
+    void cruiseDrain(double share) {
+        cruiseDrain = share;
+    }
+
+    /** Passive stamina costs multiply until the final leg, when the early cost ends. */
+    double drainFactor(RacePhase phase) {
+        return RaceSkills.finalLeg(phase) ? drain : drain * earlyDrain;
+    }
+
+    /** Stamina every block costs at least, even cruising (0 without such a skill). */
+    double floorPerBlock() {
+        return UmapyoiConfig.RACE_METERS_PER_BLOCK.get() / 100 * cruiseDrain * stats.stamina();
     }
 
     void conditionalSpeed(double blocksPerSecond) {
@@ -208,9 +264,11 @@ final class RaceRunner {
     }
 
     /** The gates open: off from just behind (or on) the line. */
-    void start(double progress) {
+    List<RaceSkills.Passive> start(double progress, ItemStack soul) {
         this.motion = new RaceMotion(UmapyoiConfig.RACE_START_SPEED.get());
         this.progress = progress;
+        this.skills = RaceSkills.carried(soul, setup);
+        return RaceSkills.start(this, soul);
     }
 
     boolean started() {
@@ -320,11 +378,28 @@ final class RaceRunner {
         return perPhase(UmapyoiConfig.RACE_PHASE_SPRINT_COST.get(), phase);
     }
 
+    /** Blocks of sprinting at level cost for this stretch, counting each slope at its own rate. */
+    double sprintBlocks(double from, double to) {
+        int blocks = layout.grades.length;
+        if (blocks == 0)
+            return to - from;
+        if (sprintSums == null) {
+            sprintSums = new double[blocks + 1];
+            for (int i = 0; i < blocks; i++)
+                sprintSums[i + 1] = sprintSums[i] + slope.cost(layout.grades[i]);
+        }
+        int start = Math.clamp((int) from, 0, blocks - 1);
+        int end = Math.clamp((int) to, 0, blocks - 1);
+        return Mth.lerp(to - end, sprintSums[end], sprintSums[end + 1])
+                - Mth.lerp(from - start, sprintSums[start], sprintSums[start + 1]);
+    }
+
     /**
      * Full speed = the running style's coefficient for this phase x (1 + the Umamusume bonus left
      * after stamina, times what speed or slowness skills make of it), plus what skills held all race
      * add; cruise is a fraction of it. What sprinting adds over cruising is then scaled by the phase
-     * ({@link #phaseGain}). Exhausted, both drop to about the same, slower speed.
+     * ({@link #phaseGain}). Slopes change both speeds. Uphill also slows acceleration but leaves
+     * the start dash alone. Exhausted, both speeds drop to about the same, slower speed.
      *
      * @param limit the most the runner in front allows, in blocks per second ({@link RaceTraffic#limit})
      */
@@ -338,6 +413,11 @@ final class RaceRunner {
         sprint *= 1 + contestSpeed;
         double accel = stats.accel() * RaceStyle.accel(stats.style(), phase) * setup.ground().accel() * accelTimes * boosts.accelFactor()
                 * (1 + contestAccel);
+        double grade = layout.grade(progress);
+        double speed = slope.speed(grade);
+        sprint *= speed;
+        cruise *= speed;
+        accel *= slope.accel(grade);
         if (exhausted) {
             cruise *= UmapyoiConfig.RACE_EXHAUSTED_SPEED.get();
             sprint = cruise * UmapyoiConfig.RACE_EXHAUSTED_SPRINT.get();
@@ -346,7 +426,7 @@ final class RaceRunner {
         baseSprint = sprint;
         this.cruise = cruise;
         if (releasing())
-            sprint = sprint * (1 + UmapyoiConfig.RACE_CHARGE_SPEED.get()) + boosts.releaseSpeed() / plainSprint;
+            sprint = sprint * (1 + UmapyoiConfig.RACE_CHARGE_SPEED.get()) + (boosts.releaseSpeed() + releaseAdded) / plainSprint;
         double perTick = 1 / (plainSprint * 20);
         return new RaceStatePayload(true, (float) stamina, (float) stats.stamina(), (float) sprint, (float) cruise,
                 (float) (accel * perTick),
@@ -357,7 +437,7 @@ final class RaceRunner {
                 exhausted,
                 (float) (limit / plainSprint),
                 (float) (UmapyoiConfig.RACE_BLOCK_DECEL.get() * perTick),
-                (float) charge, releasing(), lostTouch, (float) stats.lowLine());
+                (float) charge, releasing(), lostTouch, (float) stats.lowLine(), (float) progress());
     }
 
     /** How fast they would like to go, in blocks per second, if nobody were in the way. */
@@ -368,8 +448,9 @@ final class RaceRunner {
     /**
      * Speed above cruising costs stamina: one point per block at full speed (times the phase's
      * {@link #phaseCost}), less while still accelerating, and a little while slowing back down. Running
-     * wide costs more (more blocks), and so does soft ground. Resting brings a little back. What goes beyond full speed comes out of what was
-     * saved up instead.
+     * wide costs more (more blocks), and so does soft ground. Sprinting costs more uphill and less
+     * downhill, with the same minimum per block. Resting brings a little back. What goes beyond
+     * full speed comes out of what was saved up instead.
      *
      * @param moved blocks moved on the ground this tick
      * @return true if this is the moment they ran out
@@ -379,8 +460,14 @@ final class RaceRunner {
             return false;
         double span = baseSprint - state.cruiseSpeed();
         double effort = span <= 0 ? 0 : Math.max(0, Math.min(1, (motion.speed() - state.cruiseSpeed()) / span));
-        if (moved <= MAX_STEP && !boosts.free())
-            stamina -= moved * effort * setup.ground().drain() * (1 - frontSave()) * boosts.drainFactor() * phaseCost(phase()) * contestCost;
+        if (moved <= MAX_STEP) {
+            RacePhase phase = phase();
+            double cost = boosts.free() ? 0 : moved * effort * setup.ground().drain() * (1 - frontSave()) * boosts.drainFactor()
+                    * phaseCost(phase) * contestCost * drainFactor(phase);
+            cost *= slope.cost(layout.grade(progress));
+            cost = Math.max(cost, moved * floorPerBlock());
+            stamina -= cost;
+        }
         if (releasing() && motion.speed() > baseSprint)
             charge = Math.max(0, charge - Math.min(moved, (motion.speed() - baseSprint) * plainSprint / 20) / UmapyoiConfig.RACE_CHARGE_BLOCKS.get());
         stillTicks = moved < 0.01 ? stillTicks + 1 : 0;

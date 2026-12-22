@@ -1,7 +1,5 @@
 {
-  "dirts": [],
+  "country": "us",
   "id": "umapyoi:santa_anita",
-  "left_handed": true,
-  "synthetics": [],
-  "turfs": []
+  "left_handed": true
 }

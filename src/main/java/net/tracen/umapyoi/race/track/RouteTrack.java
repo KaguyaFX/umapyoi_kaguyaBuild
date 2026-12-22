@@ -184,10 +184,15 @@ public final class RouteTrack implements TrackGeometry {
         return wrap(u - finishAt);
     }
 
-    /** How far along the way a progress is. */
-    private double wayAt(double progress) {
+    /** Blocks from the chute's free end, including any extra laps. */
+    public double wayAt(double progress) {
         double u = (finishAt + zero + progress) % lap;
         return u < 0 ? u + lap : u;
+    }
+
+    /** Loop progress for a distance along the way past the chute. */
+    public double loopAt(double u) {
+        return loop.wrap(join + u - chuteLength);
     }
 
     /** Its name: the venue's id, '#', the chute's. */
@@ -256,7 +261,7 @@ public final class RouteTrack implements TrackGeometry {
     @Override
     public double along(double progress, double offset) {
         double u = wayAt(progress);
-        return u < chuteLength ? chute.along(u, offset) : loop.along(loop.wrap(join + u - chuteLength), offset);
+        return u < chuteLength ? chute.along(u, offset) : loop.along(loopAt(u), offset);
     }
 
     @Override
@@ -323,7 +328,7 @@ public final class RouteTrack implements TrackGeometry {
         double u = wayAt(progress);
         if (u < chuteLength)
             return chute.pointAt(u, offset);
-        return loop.pointAt(loop.wrap(join + u - chuteLength), offset);
+        return loop.pointAt(loopAt(u), offset);
     }
 
     @Override

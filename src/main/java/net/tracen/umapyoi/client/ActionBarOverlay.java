@@ -73,6 +73,6 @@ public class ActionBarOverlay implements LayeredDraw.Layer {
         if (UmaSoulUtils.getSkills(soul).isEmpty())
             return 0;
         UmaSkill skill = UmaSkillRegistry.REGISTRY.get(UmaSoulUtils.getSelectedSkill(soul));
-        return skill == null || skill.getType() == SkillType.PASSIVE ? 0 : skill.getActionPoint();
+        return skill == null || skill.getType() == SkillType.PASSIVE || skill.getType() == SkillType.WEAKEN ? 0 : skill.getActionPoint();
     }
 }

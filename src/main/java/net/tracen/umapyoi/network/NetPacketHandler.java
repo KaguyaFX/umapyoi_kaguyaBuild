@@ -7,6 +7,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.race.RaceAccountPayload;
 import net.tracen.umapyoi.race.RaceBetPayload;
+import net.tracen.umapyoi.race.RaceCoursePayload;
 import net.tracen.umapyoi.race.RaceDetailPayload;
 import net.tracen.umapyoi.race.RaceDetailRequestPayload;
 import net.tracen.umapyoi.race.RaceLivePayload;
@@ -68,6 +69,11 @@ public class NetPacketHandler {
                          RaceGatePayload.TYPE,
                          RaceGatePayload.STREAM_CODEC,
                          RaceGatePayload::handle
+                 )
+                 .playToClient(
+                         RaceCoursePayload.TYPE,
+                         RaceCoursePayload.STREAM_CODEC,
+                         RaceCoursePayload::handle
                  )
                  .playToClient(
                          RaceNoticePayload.TYPE,

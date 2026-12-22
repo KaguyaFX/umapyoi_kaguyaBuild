@@ -183,6 +183,6 @@ final class RaceMeetingView {
         Aptitude[] styles = RaceStyle.aptitudes(soul, meeting.level);
         for (int i = 0; i < styles.length; i++)
             aptitudes[RaceMeetingPayload.Form.STYLES + i] = (byte) styles[i].ordinal();
-        return new RaceMeetingPayload.Form(grades, aptitudes, (byte) UmaSoulUtils.getMotivation(soul).ordinal(), List.copyOf(UmaSoulUtils.getSkills(soul)));
+        return new RaceMeetingPayload.Form(grades, aptitudes, (byte) UmaSoulUtils.getMotivation(soul).ordinal(), RaceSkills.carried(soul, setup));
     }
 }

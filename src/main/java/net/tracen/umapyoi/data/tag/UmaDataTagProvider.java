@@ -42,10 +42,12 @@ public class UmaDataTagProvider extends TagsProvider<UmaData> {
             .add(UmaDataRegistry.FUJIMASA_MARCH)
             .add(UmaDataRegistry.AGNES_DIGITAL)
             .add(UmaDataRegistry.STARDUST)
-            .add(UmaDataRegistry.CHRONO_GENESIS);
+            .add(UmaDataRegistry.CHRONO_GENESIS)
+            .add(UmaDataRegistry.WIN_VARIATION);
         this.tag(UmapyoiUmaDataTags.TANNED_SKIN).add(UmaDataRegistry.DARLEY_ARABIAN).add(UmaDataRegistry.HISHI_AMAZON);
         this.tag(UmapyoiUmaDataTags.STUCK_MODEL);
-        this.tag(UmapyoiUmaDataTags.ALTER_MODEL).add(UmaDataRegistry.AGNES_DIGITAL).add(UmaDataRegistry.TRANSCEND).add(UmaDataRegistry.VICTOIRE_PISA);
+        this.tag(UmapyoiUmaDataTags.ALTER_MODEL).add(UmaDataRegistry.AGNES_DIGITAL).add(UmaDataRegistry.TRANSCEND).add(UmaDataRegistry.VICTOIRE_PISA)
+            .add(UmaDataRegistry.LOVES_ONLY_YOU).add(UmaDataRegistry.HISHI_AKEBONO);
     }
 
 }

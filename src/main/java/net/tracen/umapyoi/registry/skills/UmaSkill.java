@@ -1,5 +1,7 @@
 package net.tracen.umapyoi.registry.skills;
 
+import java.util.List;
+
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -21,9 +23,12 @@ public class UmaSkill{
     private final ResourceLocation upperSkill;
     /** What it can evolve into with a strange carrot jewel, or null. */
     private final ResourceLocation evolution;
+    private final List<ResourceLocation> includedSkills;
     private final boolean inheritable;
     private final SkillRarity rarity;
     private final boolean sold;
+    private final boolean bookLoot;
+    private final boolean learnable;
     private String descriptionId;
 
     public static final ResourceKey<Registry<UmaSkill>> REGISTRY_KEY = ResourceKey
@@ -37,14 +42,27 @@ public class UmaSkill{
         this.sound = builder.sound;
         this.upperSkill = builder.upperSkill;
         this.evolution = builder.evolution;
+        this.includedSkills = builder.includedSkills;
         this.inheritable = builder.inheritable;
         this.rarity = builder.rarity != null ? builder.rarity : SkillRarity.ofLevel(builder.level);
         this.sold = builder.sold;
+        this.bookLoot = builder.bookLoot && this.rarity != SkillRarity.EVOLVED;
+        this.learnable = builder.learnable;
     }
 
     /** Whether trainers sell its book (not the computer runners' own skills, nor ones got some other way). */
     public boolean isSold() {
         return sold;
+    }
+
+    /** Whether its book can turn up in random loot. */
+    public boolean isBookLoot() {
+        return bookLoot;
+    }
+
+    /** Whether the skill learning table can teach it. */
+    public boolean isLearnable() {
+        return learnable;
     }
 
     /** Which frame and fire it gets: by its level unless it was said. */
@@ -100,7 +118,8 @@ public class UmaSkill{
     }
 
     public void applySkill(Level level, LivingEntity user) {
-        Umapyoi.getLogger().error(String.format("Wait, %s is an empty skill! Call the dev!", this.toString()));
+        if (!SurvivalSkills.apply(this, level, user))
+            Umapyoi.getLogger().error(String.format("Wait, %s is an empty skill! Call the dev!", this.toString()));
     }
 
     public SoundEvent getSound() {
@@ -113,6 +132,11 @@ public class UmaSkill{
 
     public ResourceLocation getEvolution() {
         return evolution;
+    }
+
+    /** Skills whose survival effects this skill includes directly. */
+    public List<ResourceLocation> getIncludedSkills() {
+        return includedSkills;
     }
     
     public boolean isInheritable() {
@@ -127,9 +151,13 @@ public class UmaSkill{
         private SoundEvent sound = SoundEvents.PLAYER_ATTACK_SWEEP;
         private ResourceLocation upperSkill;
         private ResourceLocation evolution;
+        private List<ResourceLocation> includedSkills = List.of();
         private boolean inheritable = true;
         private SkillRarity rarity;
         private boolean sold = true;
+        private boolean bookLoot = true;
+        private boolean learnable = true;
+
         public Builder type(SkillType type) {
             this.type = type;
             return this;
@@ -155,7 +183,7 @@ public class UmaSkill{
             return this;
         }
         
-        /** A rarity other than its level's (an evolved skill). */
+        /** A rarity other than its level's. */
         public Builder rarity(SkillRarity rarity) {
             this.rarity = rarity;
             return this;
@@ -172,6 +200,23 @@ public class UmaSkill{
             return this;
         }
 
+        /** Keep its book out of random loot. */
+        public Builder noBookLoot() {
+            this.bookLoot = false;
+            return this;
+        }
+
+        /** The skill learning table can't teach it. */
+        public Builder unlearnable() {
+            this.learnable = false;
+            return this;
+        }
+
+        /** Only a race can give this skill. */
+        public Builder raceImposed() {
+            return notSold().nonInheritable().noBookLoot().unlearnable();
+        }
+
         public Builder upperSkill(ResourceLocation upperSkill) {
             this.upperSkill = upperSkill;
             return this;
@@ -179,6 +224,12 @@ public class UmaSkill{
 
         public Builder evolution(ResourceLocation evolution) {
             this.evolution = evolution;
+            return this;
+        }
+
+        /** Also grants these skills' survival effects. */
+        public Builder includes(ResourceLocation... skills) {
+            this.includedSkills = List.of(skills);
             return this;
         }
     }

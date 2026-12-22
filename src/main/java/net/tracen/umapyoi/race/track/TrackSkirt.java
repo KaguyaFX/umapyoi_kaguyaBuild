@@ -9,6 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.tracen.umapyoi.block.CourseSliceBlock;
 import net.tracen.umapyoi.race.terrain.RaceTerrain;
 import net.tracen.umapyoi.race.terrain.RaceTerrainGenerator;
 
@@ -49,19 +50,29 @@ public final class TrackSkirt {
      * @return whether it was placed
      */
     static boolean skirtColumn(ServerLevel level, BlockPos origin, int i, int k, double d, int clearTo, List<TrackScenery.Tree> trees) {
+        return skirtColumn(level, origin, i, k, d, clearTo, trees, 0);
+    }
+
+    /** Fade the remaining course relief into the same hills, with the same bushes and trees as on level venues. */
+    static boolean skirtColumn(ServerLevel level, BlockPos origin, int i, int k, double d, int clearTo, List<TrackScenery.Tree> trees,
+            int cut) {
         if (origin.getY() != RaceTerrain.BASE)
             return false;
         OptionalInt natural = RaceTerrainGenerator.ground(level, origin.getX() + i, origin.getZ() + k);
         if (natural.isEmpty())
             return false;
         double width = skirtWidth(origin, i, k);
-        int top = (int) Math.round((natural.getAsInt() - origin.getY()) * smoothstep(d / width));
+        double blend = smoothstep(d / width);
+        int hill = (int) Math.round((natural.getAsInt() - origin.getY()) * blend);
+        int roll = roll(origin.getX() + i, origin.getZ() + k, BUSH_EVERY_SKIRT * TREE_EVERY);
+        boolean slope = hill > 0 && d < width;
+        boolean bush = slope && roll % BUSH_EVERY_SKIRT == 0;
+        cut = (int) Math.round(cut * (1 - blend));
+        int top = hill + (bush ? (int) Math.round(-cut / 32.0) : CourseRelief.layer(cut));
         for (int h = Math.min(0, top - 3); h < top; h++)
             place(level, origin.offset(i, h, k), h >= top - 3 ? SUBSOIL : STONE);
-        place(level, origin.offset(i, top, k), GROUND);
-        int roll = roll(origin.getX() + i, origin.getZ() + k, BUSH_EVERY_SKIRT * TREE_EVERY);
-        boolean slope = top > 0 && d < width;
-        int bushTop = slope && roll % BUSH_EVERY_SKIRT == 0 ? top + 1 + roll / BUSH_EVERY_SKIRT % 2 : top;
+        place(level, origin.offset(i, top, k), bush ? GROUND : CourseSliceBlock.lower(GROUND, cut));
+        int bushTop = bush ? top + 1 + roll / BUSH_EVERY_SKIRT % 2 : top;
         for (int h = top + 1; h <= clearTo; h++)
             place(level, origin.offset(i, h, k), h <= bushTop ? HEDGE : AIR);
         if (slope && d >= TREES_FROM && roll % TREE_EVERY == 1) {

@@ -1,9 +1,11 @@
 package net.tracen.umapyoi.race;
 
+import java.util.List;
 import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.resources.ResourceLocation;
 import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.Surface;
 
@@ -17,7 +19,12 @@ import net.tracen.umapyoi.utils.Surface;
  *                   set up: {@link CourseLibrary.Venue#choose}); null where there is nothing to choose
  */
 public record RaceSetup(double distanceMeters, Surface surface, boolean leftHanded, RaceWeather weather, Set<Integer> corrected,
-        @Nullable RaceLoop loop) {
+        @Nullable RaceLoop loop, List<ResourceLocation> skills) {
+    /** A race with no skills shared by the field. */
+    public RaceSetup(double distanceMeters, Surface surface, boolean leftHanded, RaceWeather weather, Set<Integer> corrected, @Nullable RaceLoop loop) {
+        this(distanceMeters, surface, leftHanded, weather, corrected, loop, List.of());
+    }
+
     public RaceSetup(double distanceMeters, Surface surface, boolean leftHanded, RaceWeather weather, Set<Integer> corrected) {
         this(distanceMeters, surface, leftHanded, weather, corrected, null);
     }
@@ -27,7 +34,7 @@ public record RaceSetup(double distanceMeters, Surface surface, boolean leftHand
     }
 
     public RaceSetup withLoop(@Nullable RaceLoop loop) {
-        return new RaceSetup(distanceMeters, surface, leftHanded, weather, corrected, loop);
+        return new RaceSetup(distanceMeters, surface, leftHanded, weather, corrected, loop, skills);
     }
 
     public static final RaceSetup DEFAULT = new RaceSetup(2000, Surface.TURF, false, RaceWeather.SUNNY);

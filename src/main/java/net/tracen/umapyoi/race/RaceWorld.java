@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.block.CourseSliceBlock;
 import net.tracen.umapyoi.race.terrain.RaceTerrain;
 import net.tracen.umapyoi.race.terrain.RaceTerrainGenerator;
 import net.tracen.umapyoi.race.track.TrackBuilder;
@@ -214,13 +215,21 @@ public final class RaceWorld {
         RacecourseData data = RacecourseData.get(race);
         OvalTrack previous = data.baseTrack();
         BlockPos origin = data.built() || previous != null ? data.origin() : groundAtCentre(race);
+        VenueSite site;
+        try {
+            site = site(race, venue);
+            if (site != null)
+                site.relief().checkWorldBounds(race, origin);
+        } catch (IllegalArgumentException invalid) {
+            LogUtils.getLogger().error("Cannot build {}: {}", id, invalid.getMessage());
+            return false;
+        }
         RaceWorldEvents.used();
         data.startBuilding(origin);
         String main = venue.main().id();
         List<List<CourseLibrary.Line>> order = venue.order(main);
         List<CourseLibrary.Line> all = new ArrayList<>(venue.loops());
         all.addAll(venue.chutes());
-        VenueSite site = site(venue);
         int[] area = TrackBuilder.venueArea(all.stream().map(CourseLibrary.Line::plan).toList(), site);
         TrackBuilder.startVenue(race, origin, plans(order), surfaces(order, null), all.stream().map(CourseLibrary.Line::plan).toList(), site,
                 poleSpacing(), previous, data.builtArea(), onProgress, result -> {
@@ -234,8 +243,10 @@ public final class RaceWorld {
 
     /** Where the venue's facilities stand, beside its outermost loop; null if it has none. */
     @Nullable
-    private static VenueSite site(CourseLibrary.Venue venue) {
-        return venue.facilities() == null ? null : new VenueSite(venue.facilities(), venue.loops().getFirst().plan().loop());
+    private static VenueSite site(ServerLevel race, CourseLibrary.Venue venue) {
+        if (venue.facilities() == null)
+            return null;
+        return new VenueSite(venue.facilities(), venue.loops().getFirst().plan().loop(), venue.relief(race));
     }
 
     private static List<List<CoursePlan.Line>> plans(List<List<CourseLibrary.Line>> groups) {
@@ -287,7 +298,7 @@ public final class RaceWorld {
         RaceWorldEvents.used();
         data.startLaying(top, paint);
         List<List<CourseLibrary.Line>> order = venue.order(top);
-        TrackBuilder.layVenue(race, data.origin(), plans(order), surfaces(order, paint), touched, site(venue), onProgress, () -> {
+        TrackBuilder.layVenue(race, data.origin(), plans(order), surfaces(order, paint), touched, site(race, venue), onProgress, () -> {
             data.markLaid();
             onDone.run();
         });
@@ -344,7 +355,7 @@ public final class RaceWorld {
         // race progress 0 is the gate, finishAt - distance along the way from the chute's free end; the join is the chute's end
         double mergeAt = line.chute().length() - (line.route().longest() - blocks(setup));
         List<List<CourseLibrary.Line>> from = venue.order(line.follows()), to = venue.order(own.id());
-        VenueSite site = site(venue);
+        VenueSite site = site(race, venue);
         int[][] columns = TrackBuilder.switchColumns(plans(from), plans(to), venue.area(2), site);
         TrackGeometry loop = own.loop();
         TrackGeometry.Point end = line.chute().pointAt(line.chute().length(), 0);
@@ -417,7 +428,8 @@ public final class RaceWorld {
         remember(player);
         TrackGeometry.Point view = track.pointAt(track.homeStraightStart() + 2, track.middle());
         BlockPos origin = data.origin();
-        player.teleportTo(race, origin.getX() + view.x(), origin.getY() + 1, origin.getZ() + view.z(), view.yaw(), 0);
+        double y = CourseSliceBlock.feet(race, origin, view.x(), view.z());
+        player.teleportTo(race, origin.getX() + view.x(), y, origin.getZ() + view.z(), view.yaw(), 0);
     }
 
     /** Sends a player somewhere in the race world, in adventure mode until they leave. */

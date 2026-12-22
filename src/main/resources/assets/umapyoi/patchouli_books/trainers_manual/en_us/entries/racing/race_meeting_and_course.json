@@ -10,11 +10,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Each of the 14 Japanese venues has its own course, and the race world switches to it automatically before a race (the first build takes a while). The URA Finals pick a suitable venue at random by the runner's best surface and distance; overseas races are held at the default venue Nullum for now."
+            "text": "Each of the 14 Japanese venues has its own course, and the race world switches to it automatically before a race (the first build takes a while). The URA Finals are held only at Tokyo, Nakayama, Kyoto, Hanshin, and Hakodate, picking one at random by the runner's best surface and distance."
         },
         {
             "type": "patchouli:text",
-            "text": "Several venues have inner and outer courses, and Niigata has a straight 1000 m. Races such as the Arima Kinen and Takarazuka Kinen switch from outer to inner mid-race; anyone still behind the junction at the switch is disqualified."
+            "text": "Overseas races are held at the default venue Nullum for now.$(p)Several venues have inner and outer courses, and Niigata has a straight 1000 m. Races such as the Arima Kinen and Takarazuka Kinen switch from outer to inner mid-race; anyone still behind the junction at the switch is disqualified."
         },
         {
             "type": "patchouli:text",
@@ -50,7 +50,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Once a race meeting opens, the top status board counts down continuously:$(li)Entries close two minutes before start; no-shows count as withdrawn;$(li)Betting closes one minute before start;$(li)Runners are called to the stalls, and action points (AP) refill upon loading."
+            "text": "Once a race meeting opens, the top status board counts down continuously:$(li)Entries close two minutes before start; no-shows and runners not wearing the soul they entered with count as withdrawn (training or learning skills before close is fine);"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)Betting closes one minute before start;$(li)Runners are called to the stalls, and action points (AP) refill upon loading."
         },
         {
             "type": "patchouli:text",

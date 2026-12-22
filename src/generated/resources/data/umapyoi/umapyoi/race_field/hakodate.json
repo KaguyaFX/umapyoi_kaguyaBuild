@@ -1,8 +1,4 @@
 {
-  "dirts": [],
-  "id": "umapyoi:hakodate",
-  "synthetics": [],
-  "turfs": [
-    "sprint"
-  ]
+  "hosts_adaptive": true,
+  "id": "umapyoi:hakodate"
 }

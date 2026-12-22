@@ -39,6 +39,14 @@
         {
             "type": "patchouli:text",
             "text": "Zodiac Cup computer rivals are $(#f00)far stronger than in the URA Finale$(), carry strong skills, and several have Inquisitive Mind or evolved skills. When you hold and win one, you $(#EB4573)sometimes$() receive a rare Skill Book."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The $(#8B3FBF)$(l)Pattolig Cup$() is another EX race: a long dirt race of about two laps (2900 m) at Nakayama, open in late December of Classic and Senior years. It is not a Major Match, has no extra prerequisites, and its ticket is made with a Diamond at the Race Selection Lectern."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "All runners in this race receive two $(#8B3FBF)Drawback$() effects: \"Malacclimatization\" lowers top speed, and \"Decompensation\" greatly increases stamina drain, causing even cruising to drain stamina continuously."
         }
     ]
 }

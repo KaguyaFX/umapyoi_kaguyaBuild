@@ -540,8 +540,14 @@ public class RacePhoneScreen extends Screen {
                 Component skill = UmaSkillRegistry.REGISTRY.get(passive.skill()).getDescription();
                 this.detailLine(switch (passive.bonus()) {
                     case SPEED -> Component.translatable("gui.umapyoi.phone.detail.speed", skill, Component.translatable("gui.umapyoi.phone.stat.speed"),
-                            String.format("%.2f", passive.amount()));
+                            String.format("%+.2f", passive.amount()));
                     case CHARGE_FLOOR -> Component.translatable("gui.umapyoi.phone.detail.charge", skill, String.format("%.0f", passive.amount() * 100));
+                    case DRAIN -> Component.translatable("gui.umapyoi.phone.detail.drain", skill, String.valueOf(passive.amount()));
+                    case CRUISE_DRAIN -> Component.translatable("gui.umapyoi.phone.detail.cruise_drain", skill, String.format("%.0f", passive.amount() * 100));
+                    case RELEASE -> Component.translatable("gui.umapyoi.phone.detail.release", skill, String.format("%+.2f", passive.amount()));
+                    case EARLY_DRAIN -> Component.translatable("gui.umapyoi.phone.detail.early_drain", skill, String.format("%.2f", passive.amount()));
+                    case UPHILL_SPEED -> Component.translatable("gui.umapyoi.phone.detail.uphill_speed", skill, String.format("%.2f", passive.amount()));
+                    case UPHILL_DRAIN -> Component.translatable("gui.umapyoi.phone.detail.uphill_drain", skill, String.format("%.2f", passive.amount()));
                 });
             }
         }

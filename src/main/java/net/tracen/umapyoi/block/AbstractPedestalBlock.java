@@ -58,6 +58,7 @@ public abstract class AbstractPedestalBlock extends BaseEntityBlock
             if (checkBook && stack.is(Items.BOOK)) {
                 transformOnBook(level, pos);
                 UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.SUPPORT_PEDESTAL);
+                return ItemInteractionResult.CONSUME;
             }
             else if (blockEntity.addItem(player.getAbilities().instabuild ? stack.copy() : stack)) {
                 level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), SoundEvents.END_PORTAL_FRAME_FILL,

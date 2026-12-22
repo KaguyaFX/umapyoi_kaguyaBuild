@@ -37,11 +37,19 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Skills are divided into four tiers by strength, distinguished by different frames on the HUD and Race Phone:$(li)$(l)Normal$()$(li)$(#FFAE1F)$(l)Upper$(): upgraded version of a lower skill$(li)$(#FF8AAF)$(l)Evolved$(): evolved using a \"Strange Carat\"$(li)$(#EB4573)$(l)Special / Unique$(): the rarest skills"
+            "text": "Skills are distinguished by different frames on the HUD and Race Phone:$(li)$(l)Normal$()$(li)$(#FFAE1F)$(l)Upper$(): upgraded version of a lower skill$(li)$(#FF8AAF)$(l)Evolved$(): evolved using a \"Strange Carat\"$(li)$(#EB4573)$(l)Special / Unique$(): the rarest skills"
         },
         {
             "type": "patchouli:text",
-            "text": "When activated in a race, the skill box burns with flames: gold for Normal and Upper, pink for Evolved, and rainbow for Special and Unique."
+            "text": "$(li)$(#8B3FBF)$(l)Drawback$(): negative effects forced on all runners by a race; cannot be learned or inherited$(p)When activated in a race, the skill box burns with flames: gold for Normal and Upper, pink for Evolved, and rainbow for Special and Unique."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "You can tell Skill Books apart by their cover and bookmark:$(li)$(l)Cover color$() shows type: orange for Buff, blue for Recovery, red for Debuff, and green for Passive.$(li)$(l)Bookmark color$() shows rarity: white for Normal, gold for Upper, pink for Evolved, and rainbow for Special and Unique."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Hover over a Skill Book to see its learning requirements and survival effects; hold $(l)Shift$() to see its race effects."
         },
         {
             "type": "patchouli:image",

@@ -1,14 +1,5 @@
 {
-  "dirts": [
-    "sprint",
-    "mile"
-  ],
+  "hosts_adaptive": true,
   "id": "umapyoi:tokyo",
-  "left_handed": true,
-  "synthetics": [],
-  "turfs": [
-    "medium",
-    "sprint",
-    "mile"
-  ]
+  "left_handed": true
 }

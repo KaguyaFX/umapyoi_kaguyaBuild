@@ -46,7 +46,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "To build your own racecourse in the Overworld, craft 3-block-tall $(l)Gates$() and redstone-controlled $(l)Gate Doors$()."
+            "text": "To build your own racecourse in the Overworld, craft 3-block-tall $(l)Gates$(), redstone-controlled $(l)Gate Doors$(), and $(l)Race Rails$() with white rails and green posts. Race Rails connect only to each other and cannot be jumped over, like fences."
         },
         {
             "type": "patchouli:crafting",
@@ -56,6 +56,10 @@
         {
             "type": "patchouli:crafting",
             "recipe": "umapyoi:gate_door"
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:race_rail"
         }
     ]
 }

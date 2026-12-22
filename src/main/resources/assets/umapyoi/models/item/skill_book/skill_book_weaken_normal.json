@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "umapyoi:item/skill_book_weaken",
+    "layer1": "umapyoi:item/skill_book_tab_white"
+  }
+}

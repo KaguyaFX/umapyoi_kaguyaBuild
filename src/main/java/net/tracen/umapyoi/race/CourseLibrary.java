@@ -7,9 +7,13 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.DoubleUnaryOperator;
+import java.util.function.Supplier;
+import java.util.zip.CRC32;
 
 import javax.annotation.Nullable;
 
+import com.google.common.base.Suppliers;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -17,9 +21,12 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.tracen.umapyoi.race.track.CoursePlan;
+import net.tracen.umapyoi.race.track.CourseRelief;
 import net.tracen.umapyoi.race.track.Facilities;
+import net.tracen.umapyoi.race.track.HeightProfile;
 import net.tracen.umapyoi.race.track.OpenLine;
 import net.tracen.umapyoi.race.track.PathTrack;
 import net.tracen.umapyoi.race.track.RouteTrack;
@@ -45,12 +52,13 @@ public final class CourseLibrary {
      * One running line of a venue: a loop, or a chute (with the way a race runs from it: down the chute and round the
      * loop it runs into).
      *
+     * @param heights the line's own height profile, or null if the file gives none
      * @param follows for a chute drawn on another loop's own stretch (Nakayama's Arima Kinen: the outer course from the
      *                gate to where it meets the inner one), that loop: the race is laid out as that loop's until everyone
      *                is past the join ({@link RaceSession}), then as its own loop's; else null
      */
     public record Line(String id, Surface surface, int width, @Nullable PathTrack loop, @Nullable OpenLine chute, @Nullable String into,
-            @Nullable RouteTrack route, @Nullable String follows) {
+            @Nullable RouteTrack route, @Nullable String follows, @Nullable HeightProfile heights) {
         public CoursePlan.Line plan() {
             return new CoursePlan.Line(id, surface == Surface.DIRT, loop, chute, route == null ? 0 : route.extraLaps());
         }
@@ -75,7 +83,14 @@ public final class CourseLibrary {
      * @param checksum   of its file (and of {@link #BUILT_AS}): a venue built from another version of it is out of date
      */
     public record Venue(ResourceLocation id, List<Line> loops, List<Line> chutes, List<Start> starts, @Nullable Facilities facilities,
-            long checksum, double scale) {
+            long checksum, double scale, Supplier<CourseRelief> terrain) {
+        /** The ground shared by all layouts, built once on the server thread when first needed. */
+        public CourseRelief relief(ServerLevel level) {
+            if (!level.getServer().isSameThread())
+                throw new IllegalStateException("Only the server thread may build course relief");
+            return terrain.get();
+        }
+
         /** Blocks the venue's loops (this far round them) and chutes (with their rails) cover: min X, max X, min Z, max Z. */
         public double[] area(double beyond) {
             double[] box = { Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE };
@@ -264,9 +279,10 @@ public final class CourseLibrary {
     private static final Map<String, Venue> LOADED = new HashMap<>();
     /**
      * How venues are built, folded into each venue's checksum: raise it when building changes, and venues built the old
-     * way are built again before their next race (2: with their facilities; 3: with their poles, lights, lamps and trees; 4: cherry trees only where their crowns stay clear).
+     * way are built again before their next race (2: with their facilities; 3: with their poles, lights, lamps and trees; 4: cherry trees only where their crowns stay clear;
+     * 5: the racecourse rail and the new deck; 6: trees on slopes and the original hill boundary).
      */
-    private static final int BUILT_AS = 4;
+    private static final int BUILT_AS = 6;
     /** What separates a venue's id and a line's in a loop's name ({@link PathTrack#course()}). */
     private static final char LINE = '#';
 
@@ -311,11 +327,41 @@ public final class CourseLibrary {
      */
     @Nullable
     public static TrackGeometry track(String name, double metersPerBlock) {
+        Line line = line(name, metersPerBlock);
+        return line == null ? null : line.track();
+    }
+
+    @Nullable
+    private static Line line(String name, double metersPerBlock) {
         int at = name.indexOf(LINE);
         ResourceLocation id = at < 0 ? null : ResourceLocation.tryParse(name.substring(0, at));
         Venue venue = id == null ? null : venue(id, metersPerBlock);
-        Line line = venue == null ? null : venue.line(name.substring(at + 1));
-        return line == null ? null : line.track();
+        return venue == null ? null : venue.line(name.substring(at + 1));
+    }
+
+    /**
+     * Metres above the finish along a race's track (a venue's loop or a chute's way, as the race shifts it), by blocks from
+     * the race's start; null if its lines have no heights (the stadium, a level venue).
+     */
+    @Nullable
+    public static DoubleUnaryOperator heights(TrackGeometry track) {
+        double scale = scaleOf(track);
+        if (scale == 0)
+            return null;
+        HeightProfile own = line(name(track), scale).heights();
+        if (own == null)
+            return null;
+        if (track instanceof PathTrack path)
+            return progress -> own.height(path.wrap(progress + path.zero()));
+        RouteTrack route = (RouteTrack) track;
+        HeightProfile loop = line(name(route.loop()), scale).heights();
+        if (loop == null)
+            return null;
+        double join = route.chute().length();
+        return progress -> {
+            double way = route.wayAt(progress);
+            return way < join ? own.height(way) : loop.height(route.loopAt(way));
+        };
     }
 
     /** The venue, or null if there is no such file (or it can't be read: logged). */
@@ -330,7 +376,7 @@ public final class CourseLibrary {
             if (in == null)
                 return null;
             byte[] bytes = in.readAllBytes();
-            java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+            CRC32 crc = new CRC32();
             crc.update(bytes);
             crc.update(BUILT_AS);
             JsonObject json = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -351,14 +397,18 @@ public final class CourseLibrary {
                     default -> Surface.TURF;
                 };
                 int width = line.get("width").getAsInt();
-                if (line.get("closed").getAsBoolean()) {
-                    loops.add(new Line(lineId, surface, width, PathTrack.course(id.toString() + LINE + lineId, xs, zs, width), null, null, null, null));
+                boolean closed = line.get("closed").getAsBoolean();
+                HeightProfile heights = line.has("heights_m")
+                        ? new HeightProfile(line.getAsJsonArray("heights_m"), metersPerBlock, closed) : null;
+                if (closed) {
+                    PathTrack loop = PathTrack.course(id.toString() + LINE + lineId, xs, zs, width);
+                    loops.add(new Line(lineId, surface, width, loop, null, null, null, null, heights));
                 } else {
                     boolean outerRight = !line.has("outer") || !"left".equals(line.get("outer").getAsString());
                     JsonElement into = line.get("into"), follows = line.get("follows");
                     drawn.add(new Line(lineId, surface, width, null, new OpenLine(lineId, xs, zs, width, outerRight),
                             into == null || into.isJsonNull() ? null : into.getAsString(), null,
-                            follows == null || follows.isJsonNull() ? null : follows.getAsString()));
+                            follows == null || follows.isJsonNull() ? null : follows.getAsString(), heights));
                 }
             }
             if (loops.isEmpty())
@@ -386,7 +436,8 @@ public final class CourseLibrary {
                     if (start.line().equals(chute.id()))
                         longest = Math.max(longest, start.meters() / metersPerBlock);
                 RouteTrack route = new RouteTrack(id.toString() + LINE + chute.id(), chute.chute(), into.loop(), longest);
-                chutes.add(new Line(chute.id(), chute.surface(), chute.width(), null, chute.chute(), chute.into(), route, chute.follows()));
+                chutes.add(new Line(chute.id(), chute.surface(), chute.width(), null, chute.chute(), chute.into(), route,
+                        chute.follows(), chute.heights()));
             }
             Map<String, double[]> boxes = new HashMap<>();
             if (json.has("facilities"))
@@ -396,7 +447,16 @@ public final class CourseLibrary {
                             box.get("z0").getAsDouble(), box.get("z1").getAsDouble() });
                 }
             Facilities facilities = Facilities.fromBoxes(boxes.get("stand"), boxes.get("deck"), boxes.get("screen"), metersPerBlock);
-            Venue venue = new Venue(id, List.copyOf(loops), List.copyOf(chutes), List.copyOf(starts), facilities, crc.getValue(), metersPerBlock);
+            List<CourseRelief.Line> slopes = new ArrayList<>();
+            for (List<Line> lines : List.of(loops, chutes))
+                for (Line line : lines)
+                    if (line.heights() != null)
+                        slopes.add(new CourseRelief.Line(line.plan(), line.heights()));
+            TrackGeometry main = loops.getFirst().loop();
+            Supplier<CourseRelief> relief = Suppliers.memoize(
+                    () -> CourseRelief.build(id, main, slopes, facilities, metersPerBlock));
+            Venue venue = new Venue(id, List.copyOf(loops), List.copyOf(chutes), List.copyOf(starts), facilities,
+                    crc.getValue(), metersPerBlock, relief);
             LOADED.put(key, venue);
             return venue;
         } catch (Exception e) {

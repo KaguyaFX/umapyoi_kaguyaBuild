@@ -1,7 +1,5 @@
 {
-  "dirts": [],
+  "country": "au",
   "id": "umapyoi:flemington",
-  "left_handed": true,
-  "synthetics": [],
-  "turfs": []
+  "left_handed": true
 }

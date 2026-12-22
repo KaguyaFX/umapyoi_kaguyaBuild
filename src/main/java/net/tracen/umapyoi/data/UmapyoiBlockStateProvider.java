@@ -3,6 +3,7 @@ package net.tracen.umapyoi.data;
 import cn.mcmod_mmf.mmlib.data.AbstractBlockStateProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -10,6 +11,7 @@ import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.block.BlockRegistry;
 import net.tracen.umapyoi.block.Gate;
 import net.tracen.umapyoi.block.JukeboxBlock;
+import net.tracen.umapyoi.block.RaceRailBlock;
 
 public class UmapyoiBlockStateProvider extends AbstractBlockStateProvider {
 
@@ -80,6 +82,38 @@ public class UmapyoiBlockStateProvider extends AbstractBlockStateProvider {
                 models().getExistingFile(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "block/factor_research_table")));
         horizontalBlock(BlockRegistry.FACTOR_DECOMPOSE_TABLE.get(),
                 models().getExistingFile(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "block/factor_decompose_table")));
+        getVariantBuilder(BlockRegistry.RACE_RAIL.get()).forAllStatesExcept(this::raceRail, BlockStateProperties.WATERLOGGED);
+    }
+
+    /**
+     * The rail by the sides it joins: a straight run with or without a post, a corner (with a post if one falls there),
+     * and for an end, a junction or one alone, a post with a half rail to each side joined. Each model is drawn joining
+     * west and east, or north and east for the corner, or west for the end, or west, east and north for the T, and turned.
+     */
+    private ConfiguredModel[] raceRail(BlockState state) {
+        boolean n = state.getValue(BlockStateProperties.NORTH), e = state.getValue(BlockStateProperties.EAST),
+                s = state.getValue(BlockStateProperties.SOUTH), w = state.getValue(BlockStateProperties.WEST);
+        boolean post = state.getValue(RaceRailBlock.POST);
+        int joined = (n ? 1 : 0) + (e ? 1 : 0) + (s ? 1 : 0) + (w ? 1 : 0);
+        String model;
+        int y;
+        if (joined == 2 && (e && w || n && s)) {
+            model = post ? "race_rail" : "race_rail_span";
+            y = e ? 0 : 90;
+        } else if (joined == 2) {
+            model = post ? "race_rail_corner_post" : "race_rail_corner";
+            y = n && e ? 0 : e && s ? 90 : s && w ? 180 : 270;
+        } else if (joined == 1) {
+            model = "race_rail_end";
+            y = w ? 0 : n ? 90 : e ? 180 : 270;
+        } else if (joined == 3) {
+            model = "race_rail_tee";
+            y = !s ? 0 : !w ? 90 : !n ? 180 : 270;
+        } else {
+            model = joined == 4 ? "race_rail_cross" : "race_rail_post";
+            y = 0;
+        }
+        return ConfiguredModel.builder().modelFile(models().getExistingFile(modLoc("block/" + model))).rotationY(y).build();
     }
 
 }

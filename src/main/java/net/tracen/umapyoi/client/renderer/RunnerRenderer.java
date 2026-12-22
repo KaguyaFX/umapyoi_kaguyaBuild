@@ -48,7 +48,12 @@ public class RunnerRenderer extends LivingEntityRenderer<RunnerEntity, PlayerMod
     @Nullable
     @Override
     protected RenderType getRenderType(RunnerEntity entity, boolean bodyVisible, boolean translucent, boolean glowing) {
-        return null;
+        if (entity.seated() || !entity.isAddedToLevel())
+            return null;
+        // Like a player wearing a soul, hide the parts but let animation mods pose them during the
+        // model render pass. UmaLayer copies that pose afterwards.
+        this.model.setAllVisible(false);
+        return super.getRenderType(entity, bodyVisible, translucent, glowing);
     }
 
     @Override

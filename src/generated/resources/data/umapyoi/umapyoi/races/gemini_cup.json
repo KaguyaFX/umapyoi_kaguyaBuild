@@ -26,7 +26,6 @@
         2,
         6
       ],
-      "runners": 9,
       "skills": [
         "umapyoi:conqueror_of_stars",
         "umapyoi:galaxy_destroyer"
@@ -39,6 +38,9 @@
   "length": 3200,
   "ranking": "ex",
   "reference_level": 30,
+  "rules": {
+    "runners": 9
+  },
   "surface": "turf",
   "tags": [],
   "texture_predicate_override": "champions",

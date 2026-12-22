@@ -489,13 +489,13 @@
 					"rotation": [5, 0, 0]
 				},
 				{
-					"name": "long_hair_sp",
+					"name": "hair",
 					"parent": "hair3",
 					"pivot": [1.01, 31.9517, 3.99012]
 				},
 				{
 					"name": "hair5",
-					"parent": "long_hair_sp",
+					"parent": "hair",
 					"pivot": [0, 32, 4],
 					"rotation": [2.5, 0, 0],
 					"cubes": [

@@ -18,7 +18,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "\"Serene\" is now the lower skill of \"Iron Will,\" and \"Highlander\" is the lower skill of \"Mountaintop.\" Once an upper or evolved version of a skill is learned, its lower skill can no longer be learned."
+            "text": "\"Serene\" is now the lower skill of \"Iron Will,\" and \"Highlander\" is the lower skill of \"Mountaintop\" (both ease the burden of going uphill in races). Once an upper or evolved version of a skill is learned, its lower skill can no longer be learned."
         },
         {
             "type": "patchouli:text",

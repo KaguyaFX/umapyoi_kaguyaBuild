@@ -1,7 +1,9 @@
 package net.tracen.umapyoi.race;
 
+import java.util.function.DoubleUnaryOperator;
 
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.race.track.HeightProfile;
 import net.tracen.umapyoi.race.track.TrackGeometry;
 import net.tracen.umapyoi.race.track.TrackGeometry.Section;
 
@@ -26,6 +28,8 @@ public final class RaceLayout {
     private final double finalStraightFrom;
     private final double finalStraightTo;
     private final double finalCornerFrom;
+    /** Grade at the middle of each block, empty on a course without heights. */
+    final double[] grades;
 
     public RaceLayout(TrackGeometry track, double distance) {
         this.track = track;
@@ -53,6 +57,23 @@ public final class RaceLayout {
                 corner = Math.max(corner, start + laps * lap);
         }
         this.finalCornerFrom = Math.max(0, corner == Double.NEGATIVE_INFINITY ? finalStraightFrom : corner);
+
+        DoubleUnaryOperator heights = CourseLibrary.heights(track);
+        if (heights == null) {
+            grades = new double[0];
+        } else {
+            double scale = CourseLibrary.scaleOf(track);
+            grades = new double[(int) Math.ceil(distance)];
+            for (int i = 0; i < grades.length; i++) {
+                double grade = HeightProfile.grade(heights, i + 0.5, scale);
+                grades[i] = Math.abs(grade) < HeightProfile.FLAT_LIMIT ? 0 : grade;
+            }
+        }
+    }
+
+    /** Grade in percent, holding the first and last grades beyond the ends. */
+    public double grade(double progress) {
+        return grades.length == 0 ? 0 : grades[Math.clamp((int) progress, 0, grades.length - 1)];
     }
 
     /** Where the final straight starts. */

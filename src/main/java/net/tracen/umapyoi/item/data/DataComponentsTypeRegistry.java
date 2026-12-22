@@ -102,6 +102,10 @@ public class DataComponentsTypeRegistry {
 			DATA_COMPONENTS.registerComponentType("retire_seed",
 					builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
 
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RACE_MEETING =
+			DATA_COMPONENTS.registerComponentType("race_meeting",
+					builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
+
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<LineageParent>>> LINEAGE =
 			DATA_COMPONENTS.registerComponentType("lineage",
 					builder -> builder.persistent(LineageParent.CODEC.listOf(0, 2))

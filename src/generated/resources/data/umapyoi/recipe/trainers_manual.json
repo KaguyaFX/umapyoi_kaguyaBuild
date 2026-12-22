@@ -9,7 +9,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "minecraft:bookshelf_books"
+      "item": "minecraft:book"
     },
     {
       "item": "umapyoi:jewel"

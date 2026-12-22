@@ -1,7 +1,5 @@
 {
-  "dirts": [],
+  "country": "fr",
   "id": "umapyoi:deauville",
-  "left_handed": true,
-  "synthetics": [],
-  "turfs": []
+  "left_handed": true
 }

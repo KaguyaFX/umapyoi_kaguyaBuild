@@ -2,6 +2,7 @@ package net.tracen.umapyoi.race;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleUnaryOperator;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -22,9 +23,13 @@ public final class RaceClientState {
      * sprinting, so rolling along never wakes a sprint up.
      */
     public static final float COAST_INPUT = 0.79F;
+    /** A race whose ground never leaves the finish's height by this much (metres) is level. */
+    private static final double LEVEL_METERS = 0.01;
 
     @Nullable
     private static RaceStatePayload state;
+    @Nullable
+    private static Course course;
     @Nullable
     private static RaceMotion motion;
     /** How the selected skill stands, while in a race (from the stalls on). */
@@ -62,6 +67,7 @@ public final class RaceClientState {
 
     public static void reset() {
         state = null;
+        course = null;
         motion = null;
         skill = null;
         effects(RaceEffectsPayload.EMPTY);
@@ -116,6 +122,29 @@ public final class RaceClientState {
         return state != null;
     }
 
+    /** The course sent at the gates, with its heights only if the race leaves level ground somewhere. */
+    public record Course(CourseShape shape, float distance, @Nullable DoubleUnaryOperator heights) {
+    }
+
+    static void course(RaceCoursePayload payload) {
+        CourseShape shape = payload.shape();
+        DoubleUnaryOperator heights = CourseLibrary.heights(shape.track());
+        course = new Course(shape, payload.distance(), heights != null && slopes(heights, payload.distance()) ? heights : null);
+    }
+
+    /** Looked at every block from the start to the finish. */
+    private static boolean slopes(DoubleUnaryOperator heights, double distance) {
+        for (double progress = 0; progress <= distance; progress++)
+            if (Math.abs(heights.applyAsDouble(progress)) >= LEVEL_METERS)
+                return true;
+        return false;
+    }
+
+    @Nullable
+    public static Course course() {
+        return course;
+    }
+
     static void skill(RaceSkillPayload payload) {
         skill = payload;
     }
@@ -130,13 +159,16 @@ public final class RaceClientState {
         if (payload.rows().isEmpty())
             effectScale = BASE_SCALE;
         recent.removeIf(cast -> payload.rows().stream().noneMatch(row -> row.cast() == cast));
+        int permanent = 0;
         for (Row row : payload.rows()) {
             effectScale = Math.max(effectScale, row.total());
             Row old = effects.rows().stream().filter(r -> r.cast() == row.cast()).findFirst().orElse(null);
             if (old == null || row.total() > 0 && (old.total() != row.total() || tookOver(row, old))) {
                 recent.remove(Integer.valueOf(row.cast()));
-                recent.add(0, row.cast());
+                recent.add(permanent, row.cast());
             }
+            if (row.left() < 0)
+                permanent++;
         }
         effects = payload;
     }
@@ -153,7 +185,7 @@ public final class RaceClientState {
         return effects;
     }
 
-    /** New hits, casts and effects that just took over have first claim on space, still in cast order. */
+    /** After race-wide skills, new hits, casts and effects that just took over have first claim on space. */
     public static boolean showEffect(Row row, int limit) {
         return effects.rows().size() <= limit || recent.indexOf(row.cast()) < limit;
     }

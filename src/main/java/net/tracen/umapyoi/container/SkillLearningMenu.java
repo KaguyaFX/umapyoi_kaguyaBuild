@@ -170,7 +170,9 @@ public class SkillLearningMenu extends AbstractContainerMenu {
         boolean wisdomOk = UmaSoulUtils.getProperty(soul).wisdom() >= skill.getRequiredWisdom();
         boolean jewelsOk = this.jewels() >= cost;
         Component problem = null;
-        if (skill.getRarity() == SkillRarity.EVOLVED)
+        if (!skill.isLearnable())
+            problem = Component.translatable("gui.umapyoi.skill_table.cannot_learn");
+        else if (skill.getRarity() == SkillRarity.EVOLVED)
             problem = Component.translatable("gui.umapyoi.skill_table.evolved_only");
         else if (UmaSkillUtils.hasLearnedSkill(soul, id))
             problem = Component.translatable("gui.umapyoi.skill_table.learned");
@@ -217,6 +219,8 @@ public class SkillLearningMenu extends AbstractContainerMenu {
             return new Evolve(null, null, false, Component.translatable("gui.umapyoi.skill_table.pick"));
         if (into == null)
             return new Evolve(from, null, false, Component.translatable("gui.umapyoi.skill_table.cannot_evolve", skillName(from)));
+        if (!into.isLearnable())
+            return new Evolve(from, into, false, Component.translatable("gui.umapyoi.skill_table.cannot_learn"));
         boolean wisdomOk = UmaSoulUtils.getProperty(soul).wisdom() >= into.getRequiredWisdom();
         Component problem = UmaSkillUtils.hasLearnedSkill(soul, skill.getEvolution())
                 ? Component.translatable("gui.umapyoi.skill_table.learned") : null;
@@ -229,7 +233,8 @@ public class SkillLearningMenu extends AbstractContainerMenu {
         if (!this.hasStrangeJewel() || index < 0 || index >= skills.size())
             return false;
         UmaSkill skill = UmaSkillRegistry.REGISTRY.get(skills.get(index));
-        return skill != null && skill.getEvolution() != null && !UmaSkillUtils.hasLearnedSkill(this.soul(), skill.getEvolution());
+        return skill != null && skill.getEvolution() != null && UmaSkillRegistry.REGISTRY.get(skill.getEvolution()).isLearnable()
+                && !UmaSkillUtils.hasLearnedSkill(this.soul(), skill.getEvolution());
     }
 
     // ---- doing it

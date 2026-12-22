@@ -33,9 +33,8 @@ import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.data.tag.UmapyoiItemTags;
 import net.tracen.umapyoi.inventory.CommonItemHandler;
-import net.tracen.umapyoi.item.ItemRegistry;
+import net.tracen.umapyoi.item.FadedUmaSoulItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
-import net.tracen.umapyoi.item.data.DataLocation;
 import net.tracen.umapyoi.registry.umadata.UmaData;
 import net.tracen.umapyoi.utils.ClientUtils;
 import net.tracen.umapyoi.utils.GachaRanking;
@@ -142,10 +141,7 @@ public class UmaPedestalBlockEntity extends AbstractPedestalBlockEntity implemen
         ResourceLocation holder = keys.stream().skip(keys.isEmpty() ? 0 : rand.nextInt(keys.size())).findFirst()
                 .orElse(UmaData.DEFAULT_UMA_ID);
 
-        ItemStack result = ItemRegistry.BLANK_UMA_SOUL.get().getDefaultInstance();
-        result.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(holder));
-
-        return result;
+        return FadedUmaSoulItem.genUmaSoul(holder, registry.getOptional(holder).orElse(UmaData.DEFAULT_UMA));
     }
 
     private boolean canWork() {

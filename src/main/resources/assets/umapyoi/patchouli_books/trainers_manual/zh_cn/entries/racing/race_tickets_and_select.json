@@ -10,11 +10,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "在比赛自选登记台放入一张$(l)出道赛券$()和对应的材料，就能从 312 场正式比赛中任选一场制券：$(li)Pre-OP：铜锭$(li)OP：铁锭$(li)GIII：金锭$(li)GII：绿宝石"
+            "text": "在比赛自选登记台放入一张$(l)出道赛券$()和对应的材料，就能从 322 场正式比赛中任选一场制券：$(li)Pre-OP：铜锭$(li)OP：铁锭$(li)GIII：金锭$(li)GII：绿宝石"
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)GI 与 URA 决赛（EX）：钻石$(li)十二星座杯（EX）：末影之眼$(p)点左侧的页签可以切换到「$(l:racing/custom_races)自定比赛$(/l)」页，不用材料就能定制一场比赛。"
+            "text": "$(li)GI、URA 决赛与帕托立格杯（EX）：钻石$(li)十二星座杯（EX）：末影之眼$(p)点左侧的页签可以切换到「$(l:racing/custom_races)自定比赛$(/l)」页，不用材料就能定制一场比赛。"
         },
         {
             "type": "patchouli:crafting",

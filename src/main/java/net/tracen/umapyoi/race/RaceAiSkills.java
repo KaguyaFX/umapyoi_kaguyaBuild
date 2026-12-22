@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -12,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.tracen.umapyoi.Umapyoi;
+import net.tracen.umapyoi.race.RaceSkills.Kind;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.utils.Surface;
@@ -36,19 +35,11 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  * </ul>
  */
 final class RaceAiSkills {
-    private enum Kind {
-        SPEED, REST, HINDER, CHARGE, SURGE
-    }
-
-    private record Usable(ResourceLocation id, RaceSkills.Active active, int cost, Kind kind) {
+    private record Usable(ResourceLocation id, RaceSkills.Active active, int cost) {
     }
 
     /** A skill that gives stamina back is used this far above her low line or below. */
     private static final double REST_ABOVE_LINE = 0.15;
-    private static final Set<String> REST = Set.of("deep_breaths", "cooldown", "nutritional_supplements", "big_eater");
-    private static final Set<String> HINDER = Set.of("tether", "dominator", "requiem");
-    private static final Set<String> CHARGE = Set.of("conqueror_of_stars");
-    private static final Set<String> SURGE = Set.of("galaxy_destroyer");
     /** Conqueror of Stars is used once the final leg is this many seconds away. */
     private static final double CHARGE_BEFORE = 8;
     /** Galaxy Destroyer is used once the finish is this many seconds away (it lasts six). */
@@ -74,10 +65,7 @@ final class RaceAiSkills {
             UmaSkill skill = UmaSkillRegistry.REGISTRY.get(id);
             if (active == null || skill == null)
                 continue;
-            String name = id.getPath();
-            Kind kind = REST.contains(name) ? Kind.REST : HINDER.contains(name) ? Kind.HINDER : CHARGE.contains(name) ? Kind.CHARGE
-                    : SURGE.contains(name) ? Kind.SURGE : Kind.SPEED;
-            skills.add(new Usable(id, active, skill.getActionPoint(), kind));
+            skills.add(new Usable(id, active, skill.getActionPoint()));
         }
         this.reserve = skills.stream().filter(RaceAiSkills::forTheFinish).mapToInt(Usable::cost).max().orElse(0);
         int wisdom = UmaSoulUtils.getProperty(soul).wisdom();
@@ -100,7 +88,7 @@ final class RaceAiSkills {
             return null;
         double take = 0.03 + 0.17 * sharp;
         double waste = 0.004 * (1 - sharp);
-        boolean late = late(user.runner());
+        boolean late = RaceSkills.finalLeg(user.runner().phase());
         for (Usable skill : skills) {
             if (points < skill.cost() || readyAt.getOrDefault(skill.id(), 0) > ticks || !skill.active().when().holds(user))
                 continue;
@@ -110,7 +98,7 @@ final class RaceAiSkills {
             if (random.nextDouble() >= (good(skill, user, late) ? take : waste))
                 continue;
             points -= skill.cost();
-            readyAt.put(skill.id(), ticks + Math.max(20, skill.active().apply(user, skill.id())));
+            readyAt.put(skill.id(), ticks + RaceSkills.rest(skill.active().apply(user, skill.id())));
             return skill.id();
         }
         return null;
@@ -118,11 +106,11 @@ final class RaceAiSkills {
 
     private static boolean good(Usable skill, RaceSkills.User user, boolean late) {
         RaceRunner runner = user.runner();
-        return switch (skill.kind()) {
+        return switch (skill.active().kind()) {
             case SPEED -> runner.heldTicks() == 0 && runner.boosts().speedLevel() == 0 && !runner.exhausted()
                     && (late || skill.active().when() != RaceSkills.When.ANY);
             case REST -> runner.staminaFraction() < runner.stats().lowLine() + REST_ABOVE_LINE;
-            case HINDER -> late && user.near(skill.id().getPath().equals("requiem") ? RaceSkills.REQUIEM_REACH : RaceSkills.REACH) > 0;
+            case HINDER -> late && user.near(skill.active().reach()) > 0;
             case CHARGE -> late ? runner.releasing()
                     : runner.phase() == RacePhase.MIDDLE && runner.layout().finalFrom() - runner.progress() <= runner.speed() * CHARGE_BEFORE;
             case SURGE -> late && runner.sprinting() && runner.heldTicks() == 0
@@ -130,23 +118,12 @@ final class RaceAiSkills {
         };
     }
 
-    private static boolean late(RaceRunner runner) {
-        return runner.phase() == RacePhase.FINAL || runner.phase() == RacePhase.LAST_SPURT;
-    }
-
     /** A speed skill she can use in the final leg (any but the mid-race ones). */
     private static boolean forTheFinish(Usable skill) {
-        return skill.kind() == Kind.SPEED && skill.active().when() != RaceSkills.When.MIDDLE;
+        return skill.active().kind() == Kind.SPEED && skill.active().when() != RaceSkills.When.MIDDLE;
     }
 
     // ---- what they get
-
-    /** Ordinary skills a computer runner may have, and which ones they become at the upper level. */
-    private static final List<String> COMMON = List.of("last_leg", "rapid", "low_health_buff", "deep_breaths", "nutritional_supplements",
-            "low_health_heal", "tether", "turf_runner", "dirt_runner", "serene");
-    private static final Map<String, String> UPPER = Map.of("last_leg", "heart_and_soul", "rapid", "divine_speed", "low_health_buff", "adv_low_health_buff",
-            "deep_breaths", "cooldown", "nutritional_supplements", "big_eater", "low_health_heal", "adv_low_health_heal", "tether", "dominator",
-            "serene", "steel_will");
 
     /**
      * Gives a computer runner skills besides her own, by how good the field is: none or one in the easiest
@@ -158,17 +135,17 @@ final class RaceAiSkills {
     static void handOut(ItemStack soul, int level, Surface surface, List<ResourceLocation> rare, RandomSource random) {
         int count = level <= 4 ? random.nextInt(2) : level <= 9 ? 1 : level <= 11 ? 2 : 2 + random.nextInt(2);
         double upper = Mth.clamp((level - 6) / 10.0, 0, 0.8);
-        List<ResourceLocation> pool = new ArrayList<>();
-        for (String name : COMMON)
-            if (!(name.equals("turf_runner") && surface != Surface.TURF || name.equals("dirt_runner") && surface != Surface.DIRT))
-                pool.add(id(name));
+        List<ResourceLocation> pool = RaceSkills.common(surface);
         pool.addAll(rare);
         for (int i = 0; i < count && !pool.isEmpty(); i++) {
             ResourceLocation id = pool.remove(random.nextInt(pool.size()));
-            if (rare.contains(id))
+            if (rare.contains(id)) {
                 pool.removeAll(rare);
-            else if (UPPER.containsKey(id.getPath()) && random.nextDouble() < upper)
-                id = id(UPPER.get(id.getPath()));
+            } else {
+                ResourceLocation upgrade = UmaSkillRegistry.REGISTRY.get(id).getUpperSkill();
+                if (upgrade != null && random.nextDouble() < upper)
+                    id = upgrade;
+            }
             if (!UmaSoulUtils.hasSkill(soul, id))
                 UmaSoulUtils.addSkill(soul, id);
         }
@@ -179,9 +156,5 @@ final class RaceAiSkills {
         List<ResourceLocation> left = rare.stream().filter(id -> !UmaSoulUtils.hasSkill(soul, id)).toList();
         if (!left.isEmpty())
             UmaSoulUtils.addSkill(soul, left.get(random.nextInt(left.size())));
-    }
-
-    private static ResourceLocation id(String name) {
-        return ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, name);
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.tracen.umapyoi.block.CourseSliceBlock;
 import net.tracen.umapyoi.race.track.TrackBuilder.Result;
 import net.tracen.umapyoi.utils.Surface;
 
@@ -44,6 +45,7 @@ final class VenueBuild implements TrackBuilder.Work {
     private final long startNanos = System.nanoTime();
     /** The venue's own area: its plan inside, the hills blended down to it outside. */
     private final int[] own;
+    private final boolean replacingVenue;
     /** Over its area and its skirt, and what stood here before (with its skirt). */
     private final ColumnSweep sweep;
     /** Columns of the own area where a line has something in any layout, or a facility stands. */
@@ -68,6 +70,7 @@ final class VenueBuild implements TrackBuilder.Work {
         this.poleSpacing = poleSpacing;
         this.onDone = onDone;
         this.own = TrackBuilder.venueArea(allLines, site);
+        this.replacingVenue = oldArea != null;
         this.taken = new boolean[(own[1] - own[0]) * (own[3] - own[2])];
         int[] span = grown(own, SKIRT);
         if (previous != null) // the stadium that stood here, with its skirt
@@ -113,15 +116,18 @@ final class VenueBuild implements TrackBuilder.Work {
 
     /** One column: the stand's or paddock's, the plan's, the skirt's, or plain ground where something stood before. */
     private void column(int i, int k) {
+        if (replacingVenue)
+            restoreColumn(level, origin, i, k);
         boolean inside = inside(i, k);
         if (inside && buildFacility(i, k)) {
             taken[index(i, k)] = true;
             return;
         }
-        if (!inside && skirtColumn(level, origin, i, k, beyond(own, i, k), CLEAR_TOP, skirtTrees))
+        if (!inside && skirtColumn(level, origin, i, k, beyond(own, i, k), CLEAR_TOP, skirtTrees,
+                site == null ? 0 : site.relief().cut(i, k)))
             return;
         CoursePlan.Cell cell = inside ? CoursePlan.layered(order, i, k) : PLAIN;
-        venueColumn(level, origin, i, k, cell, lines, surfaces, inside && site != null && site.apron(i, k), true, CLEAR_TOP, connect::add);
+        venueColumn(level, origin, i, k, cell, lines, surfaces, site, true, CLEAR_TOP, connect::add);
         if (inside && (cell.kind() != CoursePlan.Kind.GROUND || chuteAt(i, k)))
             taken[index(i, k)] = true;
     }
@@ -175,35 +181,54 @@ final class VenueBuild implements TrackBuilder.Work {
      * up to {@code clearTo}.
      *
      * @param lines the lines in the order the cell counts them (all the groups in order)
-     * @param apron whether the ground here, if no line has it, is the apron in front of the stand
+     * @param site the facilities and ground shared by all layouts, or null for level ground without facilities
      * @param rails told of every rail the plan has here, put up or kept (to join them up afterwards)
      */
     static void venueColumn(ServerLevel level, BlockPos origin, int i, int k, CoursePlan.Cell cell, List<CoursePlan.Line> lines,
-            List<Surface> surfaces, boolean apron, boolean subsoil, int clearTo, Consumer<BlockPos> rails) {
+            List<Surface> surfaces, @Nullable VenueSite site, boolean subsoil, int clearTo, Consumer<BlockPos> rails) {
         CoursePlan.Kind kind = cell.kind();
         BlockState surface = switch (kind) {
             case SURFACE_A -> stripes(surfaces.get(cell.line()))[0];
             case SURFACE_B -> stripes(surfaces.get(cell.line()))[1];
             case FINISH -> FINISH;
-            default -> apron ? APRON : GROUND;
+            default -> site != null && site.apron(i, k) ? APRON : GROUND;
         };
         BlockState above = switch (kind) {
             case RAIL -> RAIL;
             case HEDGE -> hedge(lines, cell, i, k);
             default -> null;
         };
-        if (subsoil)
-            place(level, origin.offset(i, -1, k), SUBSOIL);
-        place(level, origin.offset(i, 0, k), surface);
-        for (int h = 1; h <= clearTo; h++) {
+
+        int cut = site == null ? 0 : site.relief().cut(i, k);
+        int courseLayer = CourseRelief.layer(cut);
+        boolean hedge = kind == CoursePlan.Kind.HEDGE;
+        boolean retainingWall = hedge && surface == APRON && cut != 0;
+
+        // Hedges and flowers need a whole block. In front of the stand the wall keeps them level with the apron.
+        int groundLayer = courseLayer;
+        if (hedge)
+            groundLayer = retainingWall ? 0 : (int) Math.round(-cut / 32.0);
+
+        // Support raised ground down to the usual soil layer. A new build also lays soil under a cut.
+        if (subsoil || cut != 0 || hedge)
+            for (int h = -1; h < groundLayer; h++)
+                place(level, origin.offset(i, h, k), retainingWall ? APRON : SUBSOIL);
+        if (subsoil && groundLayer < 0)
+            place(level, origin.offset(i, groundLayer - 1, k), SUBSOIL);
+        place(level, origin.offset(i, groundLayer, k), hedge ? surface : CourseSliceBlock.lower(surface, cut));
+
+        // Clear through the usual rail height too, even where a hedge stands lower.
+        int aboveGround = groundLayer + 1;
+        int ceiling = Math.max(clearTo, Math.max(aboveGround, courseLayer + 1));
+        for (int h = aboveGround; h <= ceiling; h++) {
             BlockPos at = origin.offset(i, h, k);
             // A rail that stays keeps how it is joined to its neighbours (a fresh one would stand alone).
-            if (h == 1 && above == RAIL && level.getBlockState(at).is(RAIL.getBlock()))
+            if (h == aboveGround && above == RAIL && level.getBlockState(at).is(RAIL.getBlock()))
                 continue;
-            place(level, at, h == 1 && above != null ? above : AIR);
+            place(level, at, h == aboveGround && above != null ? above : AIR);
         }
         if (above == RAIL)
-            rails.accept(origin.offset(i, 1, k));
+            rails.accept(origin.offset(i, aboveGround, k));
     }
 
     /** A loop's hedge, but flowers by its finish (as the stadium's). */

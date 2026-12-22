@@ -187,6 +187,8 @@ public class UmapyoiCreativeGroup {
 
     private static void fillSkillBook(CreativeModeTab.Output output) {
         for (ResourceLocation skill : UmaSkillRegistry.REGISTRY.keySet()) {
+            if (!UmaSkillRegistry.REGISTRY.get(skill).isLearnable())
+                continue;
             ItemStack result = ItemRegistry.SKILL_BOOK.get().getDefaultInstance();
             result.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(skill));
             output.accept(result);

@@ -1,0 +1,663 @@
+{
+	"credit": "Made with Blockbench",
+	"parent": "block/block",
+	"ambientocclusion": false,
+	"textures": {
+		"0": "umapyoi:block/race_rail",
+		"particle": "umapyoi:block/race_rail"
+	},
+	"elements": [
+		{
+			"name": "north_rail_body",
+			"from": [
+				6,
+				13.45,
+				0
+			],
+			"to": [
+				10,
+				15.5,
+				4.82843
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						4,
+						2
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						5,
+						2
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						4,
+						2
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						5,
+						2
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						5,
+						6
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						6,
+						5,
+						7
+					],
+					"rotation": 90,
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "north_rail_crown",
+			"from": [
+				6.375,
+				15.5,
+				0
+			],
+			"to": [
+				9.625,
+				15.875,
+				4.6731
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						0,
+						7,
+						1
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						4,
+						0,
+						7,
+						1
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						5,
+						5
+					],
+					"rotation": 90,
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "north_rail_return",
+			"from": [
+				6.375,
+				13,
+				0
+			],
+			"to": [
+				9.625,
+				13.45,
+				4.6731
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						5,
+						3,
+						6
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0,
+						5,
+						5,
+						6
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						5,
+						3,
+						6
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						5,
+						5,
+						6
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						6,
+						5,
+						7
+					],
+					"rotation": 90,
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "elbow_rail_body",
+			"from": [
+				6.34315,
+				13.43438,
+				4
+			],
+			"to": [
+				13.65685,
+				15.51563,
+				8
+			],
+			"rotation": {
+				"angle": -45,
+				"axis": "y",
+				"origin": [
+					10,
+					14.5,
+					6
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						7,
+						2
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						4,
+						2
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						7,
+						2
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						4,
+						2
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						7,
+						6
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						6,
+						7,
+						7
+					],
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "elbow_rail_crown",
+			"from": [
+				6.49848,
+				15.48438,
+				4.375
+			],
+			"to": [
+				13.50152,
+				15.89063,
+				7.625
+			],
+			"rotation": {
+				"angle": -45,
+				"axis": "y",
+				"origin": [
+					10,
+					14.5,
+					6
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						7,
+						1
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						4,
+						0,
+						7,
+						1
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						7,
+						1
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						4,
+						0,
+						7,
+						1
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						7,
+						5
+					],
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "elbow_rail_return",
+			"from": [
+				6.49848,
+				12.98438,
+				4.375
+			],
+			"to": [
+				13.50152,
+				13.46563,
+				7.625
+			],
+			"rotation": {
+				"angle": -45,
+				"axis": "y",
+				"origin": [
+					10,
+					14.5,
+					6
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						5,
+						7,
+						6
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0,
+						5,
+						3,
+						6
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						5,
+						7,
+						6
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						5,
+						3,
+						6
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						6,
+						7,
+						7
+					],
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "east_rail_body",
+			"from": [
+				11.17157,
+				13.45,
+				6
+			],
+			"to": [
+				16,
+				15.5,
+				10
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						5,
+						2
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						4,
+						2
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						5,
+						2
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						4,
+						2
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						5,
+						6
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						6,
+						5,
+						7
+					],
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "east_rail_crown",
+			"from": [
+				11.3269,
+				15.5,
+				6.375
+			],
+			"to": [
+				16,
+				15.875,
+				9.625
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						4,
+						0,
+						7,
+						1
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						4,
+						0,
+						7,
+						1
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						5,
+						5
+					],
+					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "east_rail_return",
+			"from": [
+				11.3269,
+				13,
+				6.375
+			],
+			"to": [
+				16,
+				13.45,
+				9.625
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						5,
+						5,
+						6
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0,
+						5,
+						3,
+						6
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0,
+						5,
+						5,
+						6
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						5,
+						3,
+						6
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						6,
+						5,
+						7
+					],
+					"texture": "#0"
+				}
+			}
+		}
+	]
+}

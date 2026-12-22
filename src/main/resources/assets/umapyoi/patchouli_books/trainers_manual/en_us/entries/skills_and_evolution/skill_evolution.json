@@ -18,7 +18,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(#FF8AAF)$(l)Prepared to Die → Determination$(): Unleashes extreme speed in the final leg at the cost of rapid stamina drain.$(li)$(#FF8AAF)$(l)Mountaintop → I Haven't Lost Yet!$(): Allows saving up regardless of placement and surges faster when behind."
+            "text": "$(li)$(#FF8AAF)$(l)Prepared to Die → Determination$(): Unleashes extreme speed in the final leg at the cost of rapid stamina drain.$(li)$(#FF8AAF)$(l)Mountaintop → I Haven't Lost Yet!$(): Eases the burden of going uphill, allows saving up regardless of placement, and surges faster when behind."
         }
     ]
 }

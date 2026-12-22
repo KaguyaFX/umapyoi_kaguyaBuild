@@ -30,7 +30,9 @@ public class UmapyoiBlockTagProvider extends BlockTagsProvider {
 
         this.tag(BlockTags.MINEABLE_WITH_AXE).add(BlockRegistry.DISASSEMBLY_BLOCK.get()).add(BlockRegistry.SKILL_LEARNING_TABLE.get())
                 .add(BlockRegistry.REGISTER_LECTERN.get()).add(BlockRegistry.UMA_SELECT_BLOCK.get())
-                .add(BlockRegistry.JUKEBOX.get()).add(BlockRegistry.JUKEBOX_UPPER.get());
+                .add(BlockRegistry.JUKEBOX.get()).add(BlockRegistry.JUKEBOX_UPPER.get()).add(BlockRegistry.RACE_RAIL.get());
+        // A fence to anything that jumps or paths round fences; not a wooden one, so wooden fences don't join it.
+        this.tag(BlockTags.FENCES).add(BlockRegistry.RACE_RAIL.get());
 
         this.tag(UmapyoiBlockTags.TRACK_TURF)
                 .add(Blocks.GRASS_BLOCK)

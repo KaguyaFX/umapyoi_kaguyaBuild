@@ -9,7 +9,9 @@ public enum SkillRarity {
     /** A skill evolved from another one: cherry pink. */
     EVOLVED,
     /** A unique skill (level 3): flowing rainbow, with the unique icon. */
-    UNIQUE;
+    UNIQUE,
+    /** A drawback imposed by a race: purple. */
+    WEAKEN;
 
     /** What a skill's level makes it when nothing else is said. */
     public static SkillRarity ofLevel(int level) {

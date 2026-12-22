@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 /**
  * The small viewing deck outside the middle of the back straight, and the underground passage between it and
  * the stand: a dark doorway in the east wall of the stand's middle tunnel, and one in the deck's back wall.
+ * The steps line up with the passage. Open sides keep the view clear along the straight.
  * Walking into either comes out at the other ({@code RacePassage}). Built on the course as built (right-handed).
  * <pre>
  *  rows outward from the outer edge:  3-4 walkway | 5 seat | 6 floor | 7 seat | 8 floor | 9 seat | 10 top | 11 back wall | 12 doorway
@@ -38,9 +39,15 @@ public final class TrackDeck {
     private static final BlockState FLOOR = Blocks.SMOOTH_QUARTZ.defaultBlockState();
     private static final BlockState DARK = Blocks.BLACK_CONCRETE.defaultBlockState();
     private static final BlockState SEAT = Blocks.MANGROVE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH);
-    private static final BlockState RAILING = Blocks.GLASS_PANE.defaultBlockState();
+    private static final BlockState STEP = Blocks.QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH);
+    private static final BlockState RAILING = Blocks.SPRUCE_FENCE.defaultBlockState();
+    private static final BlockState TIMBER = Blocks.SPRUCE_PLANKS.defaultBlockState();
+    private static final BlockState TRIM = Blocks.DARK_PRISMARINE.defaultBlockState();
+    private static final BlockState WINDOW = Blocks.CYAN_STAINED_GLASS.defaultBlockState();
+    private static final BlockState LIGHT = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
     private static final BlockState ROOF_SLAB = Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
-    private static final BlockState LIGHT = Blocks.SEA_LANTERN.defaultBlockState();
+    private static final BlockState SOFFIT = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+    private static final BlockState FASCIA = Blocks.DARK_PRISMARINE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
 
     private TrackDeck() {
     }
@@ -52,7 +59,7 @@ public final class TrackDeck {
 
     // ---- building
 
-    /** @param connect gets the glass panes, which join their neighbours once all is built */
+    /** @param connect gets the side fences, which join their neighbours once all is built */
     static void build(ServerLevel level, CourseLayout layout, List<BlockPos> connect) {
         build(level, layout.origin(), layout.facilities(), connect);
     }
@@ -84,52 +91,87 @@ public final class TrackDeck {
         sign(level, origin.offset(x - 1, 2, front + STAND_DOOR_ROW + 2), Direction.WEST, "umapyoi.race.passage.to_deck");
     }
 
-    /** One block of the deck; null where the ground is left as it is. */
+    /** One block of the deck; null outside it. */
     @Nullable
     private static BlockState deckBlock(int i, int out, int h) {
-        boolean door = i >= DOOR_X && i <= DOOR_X + 1;
-        boolean opening = door && h >= DOOR_FLOOR && h < DOOR_FLOOR + 3;
-        if (Math.abs(i) > HALF + 1)
+        boolean aisle = i == DOOR_X || i == DOOR_X + 1;
+        boolean side = Math.abs(i) == HALF + 1;
+        if (Math.abs(i) > HALF + 1 || side && out > BACK)
             return null;
-        // Behind the back wall: the doorway's dark end, and a second wall either side of it.
-        if (out == NICHE + 1)
-            return door && h >= DOOR_FLOOR && h < DOOR_FLOOR + 3 ? DARK : door && h > 0 && h < ROOF ? WALL : null;
-        if (out == NICHE) {
-            if (Math.abs(i) > HALF)
+
+        // The two-block dark end and the return target stay exactly where Facilities expects them.
+        if (out == NICHE + 1) {
+            if (!aisle || h == 0)
                 return null;
-            if (h == 0)
-                return FLOOR;
-            return opening ? AIR : door && h < DOOR_FLOOR ? FLOOR : h < ROOF ? WALL : null;
+            if (h >= ROOF)
+                return AIR;
+            return h >= DOOR_FLOOR && h < DOOR_FLOOR + 3 ? DARK : WALL;
         }
+        if (h == 0)
+            return FLOOR;
         if (h > ROOF)
             return AIR;
-        boolean side = Math.abs(i) == HALF + 1;
-        if (side) {
-            if (h == ROOF)
-                return AIR;
-            if (out <= WALKWAY + 1)
-                return h == 0 ? FLOOR : h == 1 ? RAILING : AIR;
-            return h == 0 ? FLOOR : WALL;
-        }
         if (h == ROOF)
-            return out == 6 && Math.floorMod(i, 6) == 3 ? LIGHT : ROOF_SLAB;
-        if (out == BACK)
-            return opening ? AIR : door && h < DOOR_FLOOR ? FLOOR : WALL;
-        if (Math.abs(i) == HALF && out == WALKWAY && h >= 1)
+            return roof(i, out, side);
+        if (out >= BACK)
+            return backWall(i, out, h, aisle, side);
+
+        // The eaves cantilever from the back. Nothing at eye level at either front corner.
+        if (h == ROOF - 1) {
+            if (out == WALKWAY || side)
+                return FASCIA;
+            if (out <= TOP - 2) {
+                if (out == 5 && Math.floorMod(i, 6) == 3)
+                    return LIGHT;
+                return SOFFIT;
+            }
+            return AIR;
+        }
+        if (side && out == TOP && h == ROOF - 2)
+            return TIMBER;
+
+        // One block of rise per pair of rows. Only the two outer edges carry a fence.
+        int top = (out - WALKWAY) / 2;
+        if (side)
+            return h <= top ? WALL : h == top + 1 ? RAILING : AIR;
+        if (h < top)
             return WALL;
-        // Walkway, then a seat and a floor a block higher each time, up to the top row.
-        int top = switch (out) {
-            case 5, 6 -> 1;
-            case 7, 8 -> 2;
-            case 9, 10 -> 3;
-            default -> 0;
-        };
-        boolean seat = out == 5 || out == 7 || out == 9;
-        if (h < top || h == 0)
+        if (h > top)
+            return AIR;
+        if (out % 2 == 0)
             return FLOOR;
-        if (h == top)
-            return seat ? SEAT : FLOOR;
-        return AIR;
+        return aisle ? STEP : SEAT;
+    }
+
+    private static BlockState roof(int i, int out, boolean side) {
+        if (side || out == WALKWAY || out >= BACK)
+            return ROOF_SLAB;
+        // Raising the timber lining over the last two rows leaves four full blocks of headroom.
+        if (out == TOP || out == TOP - 1)
+            return Math.abs(i) == 6 && out == TOP - 1 ? LIGHT : TIMBER;
+        return ROOF_SLAB;
+    }
+
+    /** The back wall: glass set one block behind the sill, and a wooden jamb by the doorway for its sign. */
+    private static BlockState backWall(int i, int out, int h, boolean aisle, boolean side) {
+        if (aisle) {
+            if (h < DOOR_FLOOR)
+                return FLOOR;
+            if (h < DOOR_FLOOR + 3)
+                return AIR;
+            return out == BACK ? LIGHT : TIMBER;
+        }
+        if (side)
+            return h < DOOR_FLOOR ? WALL : TIMBER;
+        if (i == DOOR_X - 1 || i == DOOR_X + 2)
+            return TIMBER;
+        if (h == DOOR_FLOOR)
+            return TRIM;
+        if (h == ROOF - 1)
+            return TIMBER;
+        if (h > DOOR_FLOOR && Math.abs(i) < HALF && Math.abs(i) != 6)
+            return out == BACK ? AIR : WINDOW;
+        return WALL;
     }
 
     private static void sign(ServerLevel level, BlockPos pos, Direction facing, String key) {

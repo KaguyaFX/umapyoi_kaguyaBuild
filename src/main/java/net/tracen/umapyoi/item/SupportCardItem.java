@@ -2,6 +2,7 @@ package net.tracen.umapyoi.item;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -9,17 +10,17 @@ import com.google.common.base.Suppliers;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.tracen.umapyoi.Umapyoi;
-import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.data.tag.UmapyoiItemTags;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
@@ -28,7 +29,6 @@ import net.tracen.umapyoi.registry.training.SupportStack;
 import net.tracen.umapyoi.registry.training.SupportType;
 import net.tracen.umapyoi.registry.training.card.SupportCard;
 import net.tracen.umapyoi.registry.umadata.UmaData;
-import net.tracen.umapyoi.utils.ClientUtils;
 import net.tracen.umapyoi.utils.GachaRanking;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
@@ -66,29 +66,22 @@ public class SupportCardItem extends Item implements SupportContainer {
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip,
 			TooltipFlag tooltipFlag) {
 		super.appendHoverText(stack, context, tooltip, tooltipFlag);
-		ResourceLocation cardID = this.getSupportCardID(stack);
-		if (isEmptyCard(context.level(), cardID))
-			return;
-		if (Screen.hasShiftDown() || !UmapyoiConfig.TOOLTIP_SWITCH.get()) {
-			tooltip.add(Component.translatable("tooltip.umapyoi.supports").withStyle(ChatFormatting.AQUA));
-			this.getSupports(context.level(), stack)
-					.forEach(support -> tooltip.add(support.getDescription().copy().withStyle(ChatFormatting.GRAY)));
-		} else {
-			tooltip.add(Component.translatable("tooltip.umapyoi.support_card.press_shift_for_supports")
-					.withStyle(ChatFormatting.AQUA));
-		}
+		if (context.registries() != null)
+			tooltip.addAll(this.searchLines(context.registries(), stack));
+	}
 
-		List<ResourceLocation> supporters = ClientUtils.getClientSupportCardRegistry().get(cardID).getSupporters();
-		if (!supporters.isEmpty()) {
-			if (Screen.hasControlDown() || !UmapyoiConfig.TOOLTIP_SWITCH.get()) {
-				tooltip.add(Component.translatable("tooltip.umapyoi.supporters").withStyle(ChatFormatting.AQUA));
-				supporters.forEach(name -> tooltip
-						.add(UmaSoulUtils.getTranslatedUmaName(name).copy().withStyle(ChatFormatting.GRAY)));
-			} else {
-				tooltip.add(Component.translatable("tooltip.umapyoi.support_card.press_ctrl_for_supporters")
-						.withStyle(ChatFormatting.AQUA));
-			}
-		}
+	/** The card's effects and supporters as text, for searching; the tooltip draws them its own way. */
+	public List<Component> searchLines(HolderLookup.Provider registries, ItemStack stack) {
+		ResourceKey<SupportCard> key = ResourceKey.create(SupportCard.REGISTRY_KEY, this.getSupportCardID(stack));
+		SupportCard card = UmapyoiAPI.getSupportCardRegistry(registries).get(key).map(Reference::value).orElse(SupportCard.EMPTY);
+		Stream<Component> supports = card.getSupportStacks().stream().map(SupportStack::getDescription);
+		return Stream.concat(supports, card.getSupporters().stream().map(UmaSoulUtils::getTranslatedUmaName))
+				.<Component>map(line -> line.copy().withStyle(ChatFormatting.GRAY)).toList();
+	}
+
+	@Override
+	public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+		return this.getSupportCardID(stack).equals(SupportCard.EMPTY_ID) ? Optional.empty() : Optional.of(new SupportCardTooltip(stack));
 	}
 
 	public ResourceLocation getSupportCardID(ItemStack stack) {

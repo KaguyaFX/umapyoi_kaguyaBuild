@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.race.track.TrackGeometry;
 import net.tracen.umapyoi.utils.Position;
@@ -183,17 +184,17 @@ final class RaceAi {
      * @param fresh  a new runner with the same stats each time, not started
      * @param offset how far off the reference line they mean to run
      */
-    void plan(Supplier<RaceRunner> fresh, TrackGeometry track, double offset) {
+    void plan(Supplier<RaceRunner> fresh, ItemStack soul, TrackGeometry track, double offset) {
         planned = true;
         earlyUntil = Math.min(earlyUntil, fresh.get().stats().stamina() * EARLY_STAMINA);
         double low = earlyUntil;
         double high = distance;
-        if (lasts(fresh.get(), track, offset, low)) {
+        if (lasts(fresh.get(), soul, track, offset, low)) {
             high = low; // strong enough to sprint all the way
         } else {
             for (int i = 0; i < SEARCH_STEPS; i++) {
                 double middle = (low + high) / 2;
-                if (lasts(fresh.get(), track, offset, middle))
+                if (lasts(fresh.get(), soul, track, offset, middle))
                     high = middle;
                 else
                     low = middle;
@@ -203,9 +204,10 @@ final class RaceAi {
     }
 
     /** Whether stamina lasts to the finish when the last sprint starts at {@code from}. */
-    private boolean lasts(RaceRunner runner, TrackGeometry track, double offset, double from) {
-        runner.start(0);
+    private boolean lasts(RaceRunner runner, ItemStack soul, TrackGeometry track, double offset, double from) {
+        runner.start(0, soul);
         for (int tick = 0; tick < 20 * 600 && runner.progress() < distance; tick++) {
+            RaceSkills.charge(runner, soul);
             step(runner, track, offset, runner.progress() < earlyUntil || runner.progress() >= from, RaceTraffic.FREE);
             if (runner.exhausted())
                 return false;
@@ -344,7 +346,7 @@ final class RaceAi {
         }
         if (progress >= finalFrom)
             return doing(Doing.WAIT, Move.CRUISE);
-        double reserve = toFinish(runner, finalFrom) * keep + endKeep;
+        double reserve = toFinish(runner, finalFrom) * keep + endKeep + toCruise(runner, progress, finalFrom);
         keeping = full <= 0 ? 0 : reserve / full;
         boolean spare = stamina > reserve;
         RaceTraffic.Body leader = pace == null ? null : pace.current();
@@ -471,16 +473,27 @@ final class RaceAi {
         return doing(front(style) ? Doing.KEEP_LEAD : Doing.MOVE_UP, Move.SPRINT);
     }
 
-    /** Stamina it takes to sprint from {@code from} to the finish, at each phase's price. */
+    /** Stamina it takes to sprint from {@code from} to the finish, counting each phase and slope. */
     static double toFinish(RaceRunner runner, double from) {
         double distance = runner.layout().distance();
         double[] edges = { 0, distance * UmapyoiConfig.RACE_PHASE_MIDDLE_FROM.get(), distance * UmapyoiConfig.RACE_PHASE_FINAL_FROM.get(),
                 distance * UmapyoiConfig.RACE_PHASE_SPURT_FROM.get(), distance };
         RacePhase[] phases = { RacePhase.OPENING, RacePhase.MIDDLE, RacePhase.FINAL, RacePhase.LAST_SPURT };
         double need = 0;
-        for (int i = 0; i < phases.length; i++)
-            need += Math.max(0, Math.min(distance, edges[i + 1]) - Math.max(from, edges[i])) * RaceRunner.phaseCost(phases[i]);
-        return need * runner.setup().ground().drain();
+        for (int i = 0; i < phases.length; i++) {
+            double start = Math.max(from, edges[i]);
+            double end = Math.min(distance, edges[i + 1]);
+            if (end <= start)
+                continue;
+            double cost = RaceRunner.phaseCost(phases[i]) * runner.setup().ground().drain() * runner.drainFactor(phases[i]);
+            need += Math.max(runner.sprintBlocks(start, end) * cost, (end - start) * runner.floorPerBlock());
+        }
+        return need;
+    }
+
+    /** Stamina that only cruising from {@code from} to {@code to} still costs (a skill held all race can make cruising cost). */
+    private static double toCruise(RaceRunner runner, double from, double to) {
+        return Math.max(0, to - from) * runner.floorPerBlock();
     }
 
     /**
@@ -492,7 +505,8 @@ final class RaceAi {
         if (over <= 0)
             return 0;
         double blocks = (runner.speed() + runner.cruise()) / 2 * over / UmapyoiConfig.RACE_DECEL.get();
-        return blocks / 2 * RaceRunner.phaseCost(runner.phase()) * runner.setup().ground().drain();
+        RacePhase phase = runner.phase();
+        return blocks / 2 * RaceRunner.phaseCost(phase) * runner.setup().ground().drain() * runner.drainFactor(phase);
     }
 
     /** In the last spurt, somebody who was close behind her a tick ago is now just ahead. Keeps count of who's behind every tick. */

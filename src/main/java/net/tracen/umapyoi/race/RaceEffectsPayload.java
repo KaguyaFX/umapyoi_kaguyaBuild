@@ -13,7 +13,7 @@ import net.tracen.umapyoi.Umapyoi;
 /** Server to one runner when the effects on her change, in cast order. */
 public record RaceEffectsPayload(long time, double bonusFactor, List<Row> rows) implements CustomPacketPayload {
     public enum Kind {
-        SPEED, SLOW, ACCEL, FLAT, RELEASE, CHARGE, DRAIN, FREE, NO_TOUCH, KEEP_BONUS, STAMINA_BACK
+        SPEED, SLOW, ACCEL, FLAT, RELEASE, CHARGE, DRAIN, FREE, NO_TOUCH, KEEP_BONUS, STAMINA_BACK, UPHILL
     }
 
     public record Effect(Kind kind, double amount, double grow, int left, boolean untilSpent, boolean overshadowed) {
@@ -31,7 +31,7 @@ public record RaceEffectsPayload(long time, double bonusFactor, List<Row> rows) 
         }
     }
 
-    /** Gate zero is the runner herself. A row with no time left is only a reminder. */
+    /** Gate zero is the runner herself. Zero ticks left means a reminder, negative means the whole race. */
     public record Row(int cast, ResourceLocation skill, int gate, int left, int total, List<Effect> effects) {
         private static Row read(FriendlyByteBuf buf) {
             return new Row(buf.readVarInt(), buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),

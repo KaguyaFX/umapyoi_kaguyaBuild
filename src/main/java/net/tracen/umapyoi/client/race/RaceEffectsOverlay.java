@@ -23,9 +23,10 @@ import net.tracen.umapyoi.registry.UmaSkillRegistry;
 /** One row per cast on the local runner. */
 public final class RaceEffectsOverlay implements LayeredDraw.Layer {
     public static final RaceEffectsOverlay INSTANCE = new RaceEffectsOverlay();
-    private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/gui/race_effects.png");
+    public static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/gui/race_effects.png");
     private static final int WHITE = 0xFFFFFFFF, LIME = 0xFF9AE22C, RED = 0xFFF86658, GREY = 0xFF929BA5;
-    private static final int WIDTH = 84, ROW = 18;
+    static final int WIDTH = 84;
+    private static final int ROW = 18;
     private static final String[] LEVEL = { "", "I", "II", "III", "IV", "V" };
 
     private RaceEffectsOverlay() {
@@ -33,11 +34,13 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
 
     @Override
     public void render(GuiGraphics graphics, DeltaTracker tracker) {
-        Minecraft minecraft = Minecraft.getInstance();
         RaceEffectsPayload panel = RaceClientState.effects();
-        if (minecraft.options.hideGui || !RaceClientState.active() || panel.rows().isEmpty()
-                || minecraft.player == null || minecraft.player.isSpectator())
+        if (panel.rows().isEmpty())
             return;
+        RacePanels panels = RacePanels.layout(graphics);
+        if (panels == null || panels.effectsBottom() - panels.clearY() < 21 + ROW)
+            return;
+        Minecraft minecraft = Minecraft.getInstance();
         int age = (int) Math.max(0, minecraft.player.level().getGameTime() - panel.time());
         boolean wind = false, cutoff = false;
         for (Row row : panel.rows())
@@ -47,14 +50,10 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
                     cutoff |= effect.untilSpent();
                 }
 
-        boolean small = graphics.guiWidth() < 640 || graphics.guiHeight() < 360;
-        int x = small ? 6 : 8;
-        // Leave four pixels above the stamina percentage at the top of a full bar.
-        int bottom = graphics.guiHeight() - 64 - 128 - 3 - 4;
-        if (bottom < 21 + ROW)
-            return;
-        int y = Math.min(small ? 24 : 46, bottom - 21 - ROW);
-        int limit = Math.min(small ? 3 : 5, (bottom - y - 6) / ROW);
+        int x = panels.x();
+        int bottom = panels.effectsBottom();
+        int y = Math.min(panels.top(), bottom - 21 - ROW);
+        int limit = Math.min(panels.small() ? 3 : 5, (bottom - y - 6) / ROW);
         boolean header = wind || panel.rows().size() > limit;
         if (header)
             limit = Math.min(limit, (bottom - y - 21) / ROW);
@@ -134,7 +133,7 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
         return switch (effect.kind()) {
             case SPEED, SLOW -> LEVEL[(int) amount];
             case ACCEL, CHARGE, DRAIN -> compact ? (amount > 1 ? "↑" : "↓") : "×" + amount;
-            case FLAT, RELEASE -> "+" + Math.round(amount * 100) / 100.0;
+            case FLAT, RELEASE -> (amount < 0 ? "" : "+") + Math.round(amount * 100) / 100.0;
             case STAMINA_BACK -> "+" + Math.round(amount * 100) + "%";
             default -> "";
         };
@@ -179,8 +178,8 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
             graphics.drawString(font, "+" + hidden, x, y + 1, WHITE);
     }
 
-    private static void icon(GuiGraphics graphics, int x, int y, Effect effect) {
-        int tile = switch (effect.kind()) {
+    public static int tile(Kind kind) {
+        return switch (kind) {
             case SPEED -> 0;
             case SLOW -> 1;
             case ACCEL -> 2;
@@ -192,7 +191,12 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
             case NO_TOUCH -> 9;
             case RELEASE -> 10;
             case KEEP_BONUS -> 11;
+            case UPHILL -> 14;
         };
+    }
+
+    private static void icon(GuiGraphics graphics, int x, int y, Effect effect) {
+        int tile = tile(effect.kind());
         // Those that can be beaten have their own grey, struck-out picture: tinting one and drawing over it comes out wrong when HUD drawing is batched.
         if (effect.overshadowed())
             tile = switch (effect.kind()) {
@@ -206,7 +210,7 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
     }
 
     /** Preserve the stepped corners and stretch just the plain pixel at (3, 5). */
-    private static void frame(GuiGraphics graphics, int x, int y, int w, int h, int u, int v, int sw, int sh) {
+    static void frame(GuiGraphics graphics, int x, int y, int w, int h, int u, int v, int sw, int sh) {
         RenderSystem.enableBlend();
         band(graphics, x, y, w, 3, u, v, sw, 3);
         band(graphics, x, y + 3, w, h - 6, u, v + 5, sw, 1);

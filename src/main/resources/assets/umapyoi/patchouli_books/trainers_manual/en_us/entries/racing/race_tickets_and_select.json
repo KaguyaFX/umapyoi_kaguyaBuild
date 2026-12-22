@@ -14,11 +14,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Place a $(l)Debut Race Ticket$() and the matching material into a Race Selection Lectern to make a ticket for any of the 312 official races:$(li)Pre-OP: Copper Ingot$(li)OP: Iron Ingot$(li)GIII: Gold Ingot$(li)GII: Emerald"
+            "text": "Place a $(l)Debut Race Ticket$() and the matching material into a Race Selection Lectern to make a ticket for any of the 322 official races:$(li)Pre-OP: Copper Ingot$(li)OP: Iron Ingot$(li)GIII: Gold Ingot$(li)GII: Emerald"
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)GI & URA Finale (EX): Diamond$(li)Twelve Zodiac Cups (EX): Eye of Ender$(p)Click the tab on the left to switch to the \"$(l:racing/custom_races)Custom race$(/l)\" page and customize a race with no extra materials."
+            "text": "$(li)GI, URA Finale, and Pattolig Cup (EX): Diamond$(li)Twelve Zodiac Cups (EX): Eye of Ender$(p)Click the tab on the left to switch to the \"$(l:racing/custom_races)Custom race$(/l)\" page and customize a race with no extra materials."
         },
         {
             "type": "patchouli:crafting",
