@@ -27,6 +27,7 @@ import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.race.track.TrackGeometry;
 import net.tracen.umapyoi.registry.umadata.Motivations;
 import net.tracen.umapyoi.registry.umadata.UmaData;
+import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.GachaRanking;
 import net.tracen.umapyoi.utils.Position;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
@@ -157,21 +158,33 @@ final class RaceOpponent implements RaceSkills.User {
         Registry<UmaData> registry = UmapyoiAPI.getUmaDataRegistry(level);
         List<ItemStack> souls = new ArrayList<>();
         List<ItemStack> suited = new ArrayList<>();
+        List<ItemStack> byLength = new ArrayList<>();
+        List<ItemStack> bySurface = new ArrayList<>();
         List<ItemStack> others = new ArrayList<>();
-        for (Map.Entry<ResourceKey<UmaData>, UmaData> entry : registry.entrySet()) {
+        // In a medium or long race what the distance does to speed weighs more than what the surface does to
+        // acceleration: when too few suit both, those suited to the distance come first, then those suited to the surface.
+        boolean lengthFirst = setup.category() == Distance.MEDIUM || setup.category() == Distance.LONG;
+        // In id order, so the same random draws give the same field.
+        for (Map.Entry<ResourceKey<UmaData>, UmaData> entry : registry.entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
             ResourceLocation id = entry.getKey().location();
             if (id.equals(UmaData.DEFAULT_UMA_ID) || entry.getValue().ranking() == GachaRanking.EASTER_EGG
                     || !net.tracen.umapyoi.utils.GachaUtils.inPool(id))
                 continue;
             ItemStack soul = UmaSoulUtils.initUmaSoul(ItemRegistry.UMA_SOUL.get().getDefaultInstance(), id, entry.getValue());
-            double aptitude = Math.min(setup.surface().GetMultiplier(soul), setup.category().GetMultiplier(soul));
-            (aptitude >= WELL_SUITED ? souls : aptitude >= SUITED ? suited : others).add(soul);
+            double surface = setup.surface().GetMultiplier(soul), length = setup.category().GetMultiplier(soul);
+            double aptitude = Math.min(surface, length);
+            (aptitude >= WELL_SUITED ? souls : aptitude >= SUITED ? suited : !lengthFirst ? others
+                    : length >= SUITED ? byLength : surface >= SUITED ? bySurface : others).add(soul);
         }
         shuffle(souls, random);
         shuffle(suited, random);
+        shuffle(byLength, random);
+        shuffle(bySurface, random);
         shuffle(others, random);
         // When there aren't enough of the best, the next fill up.
         souls.addAll(suited);
+        souls.addAll(byLength);
+        souls.addAll(bySurface);
         souls.addAll(others);
         // The same Umamusume has several entries, one per outfit: each runs once.
         Set<ResourceLocation> taken = new HashSet<>();
@@ -254,7 +267,7 @@ final class RaceOpponent implements RaceSkills.User {
     boolean plan(RaceSetup setup, double plainSprint, TrackGeometry track) {
         if (ai.planned() || ai.pacing())
             return false;
-        ai.plan(() -> new RaceRunner(setup, runner.stats(), runner.layout(), plainSprint, runner.styles()), track, lane);
+        ai.plan(() -> new RaceRunner(setup, runner.stats(), runner.layout(), plainSprint, runner.styles()), soul, track, lane);
         return true;
     }
 
@@ -384,8 +397,7 @@ final class RaceOpponent implements RaceSkills.User {
             return;
         if (!runner.started()) {
             gate = lane(track) + 1;
-            runner.start(start);
-            RaceSkills.start(runner, soul, runner.setup());
+            runner.start(start, soul);
         }
         double before = runner.progress();
         RaceTraffic.Body me = body();
@@ -422,7 +434,7 @@ final class RaceOpponent implements RaceSkills.User {
         }
         steer(track, sinceOpen, wanted, me, all);
         if (entity != null && !entity.isRemoved())
-            entity.show(runner.progress(), offset, runner.speed());
+            entity.show(runner.progress(), offset, runner.speed(), sprint && !finished());
     }
 
     /**

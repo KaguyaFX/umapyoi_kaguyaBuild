@@ -1,11 +1,4 @@
 {
-  "dirts": [
-    "sprint",
-    "mile"
-  ],
-  "id": "umapyoi:nakayama",
-  "synthetics": [],
-  "turfs": [
-    "medium"
-  ]
+  "hosts_adaptive": true,
+  "id": "umapyoi:nakayama"
 }

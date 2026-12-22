@@ -8,7 +8,12 @@ import static net.tracen.umapyoi.race.track.TrackBlocks.grow;
  * Where a venue's facilities stand, and the loop they face: the outermost, from whose outside the apron runs to the
  * stand (on the stand's side of the venue).
  */
-public record VenueSite(Facilities facilities, TrackGeometry outer) {
+public record VenueSite(Facilities facilities, TrackGeometry outer, CourseRelief relief) {
+    /** A venue on level ground. */
+    public VenueSite(Facilities facilities, TrackGeometry outer) {
+        this(facilities, outer, CourseRelief.FLAT);
+    }
+
     /** Apron kept behind a venue's stand, as on the stadium. */
     static final int BEHIND_STAND = 3;
 

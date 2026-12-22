@@ -1,0 +1,27 @@
+{
+  "attribute_correction": [
+    1,
+    4
+  ],
+  "difficulty": 4,
+  "field": "umapyoi:nakayama",
+  "id": "umapyoi:pattolig_cup",
+  "length": 2900,
+  "ranking": "ex",
+  "reference_level": 35,
+  "rules": {
+    "flag": "au",
+    "runners": 9,
+    "skills": [
+      "umapyoi:malacclimatization",
+      "umapyoi:decompensation"
+    ]
+  },
+  "surface": "dirt",
+  "tags": [],
+  "time": 24,
+  "year": [
+    "senior",
+    "classic"
+  ]
+}

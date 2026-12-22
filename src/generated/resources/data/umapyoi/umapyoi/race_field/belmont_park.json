@@ -1,7 +1,5 @@
 {
-  "dirts": [],
+  "country": "us",
   "id": "umapyoi:belmont_park",
-  "left_handed": true,
-  "synthetics": [],
-  "turfs": []
+  "left_handed": true
 }

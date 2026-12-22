@@ -46,11 +46,31 @@ final class RaceBoosts {
     private final List<Boost> running = new ArrayList<>();
     /** Instant effects and short-lived casts. Never used in the race calculations. */
     private final List<Boost> reminders = new ArrayList<>();
+    private final List<Row> permanent = new ArrayList<>();
     private Source current;
     private int casts;
     private int time;
     private boolean changed;
     private int shownFlat;
+
+    /** The player's race-wide effects stay on the panel from the opening of the gates. */
+    void showPassives(RaceSetup setup, List<RaceSkills.Passive> passives) {
+        for (RaceSkills.Passive passive : passives) {
+            if (!setup.skills().contains(passive.skill()))
+                continue;
+            Kind kind;
+            switch (passive.bonus()) {
+                case SPEED -> kind = Kind.FLAT;
+                case DRAIN -> kind = Kind.DRAIN;
+                default -> {
+                    continue;
+                }
+            }
+            Effect effect = new Effect(kind, passive.amount(), 0, 0, false, false);
+            permanent.add(new Row(++casts, passive.skill(), 0, -1, 0, List.of(effect)));
+            changed = true;
+        }
+    }
 
     int cast(ResourceLocation skill, int gate, IntSupplier effect) {
         return withSource(new Source(skill, gate, ++casts, time), effect);
@@ -235,7 +255,7 @@ final class RaceBoosts {
             groups.computeIfAbsent(boost.source(), key -> new ArrayList<>()).add(boost);
         for (Boost boost : reminders)
             groups.computeIfAbsent(boost.source(), key -> new ArrayList<>()).add(boost);
-        List<Row> rows = new ArrayList<>();
+        List<Row> rows = new ArrayList<>(permanent);
         groups.forEach((source, boosts) -> {
             int left = 0, total = 0;
             List<Effect> effects = new ArrayList<>();

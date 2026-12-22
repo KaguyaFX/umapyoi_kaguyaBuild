@@ -26,6 +26,8 @@ import net.tracen.umapyoi.events.ApplyUmasoulAttributeEvent;
 import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.UmapyoiAttributesRegistry;
+import net.tracen.umapyoi.registry.skills.SurvivalSkills;
+import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 @EventBusSubscriber
@@ -46,11 +48,12 @@ public class PassiveSkillEvents {
     @SubscribeEvent
     public static void testPassiveSkill_im(ApplyUmasoulAttributeEvent event) {
         var soul = event.getUmaSoul();
-        if (UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.INQUISITIVE_MIND.getId())) {
-        	var speedFlag = UmaSoulUtils.getProperty(soul).speed() >= 12;
-        	var wisdomFlag = UmaSoulUtils.getProperty(soul).wisdom() >= 12;
-        	event.getAttributes().put(Attributes.ATTACK_SPEED, new AttributeModifier(SKILL_IM,
-        			speedFlag && wisdomFlag ? 0.075D :0.05D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (UmaSkillUtils.hasSkillEffect(soul, UmaSkillRegistry.INQUISITIVE_MIND.getId())) {
+            var stats = UmaSoulUtils.getProperty(soul);
+            boolean better = stats.speed() >= SurvivalSkills.ATTACK_SPEED_THRESHOLD
+                    && stats.wisdom() >= SurvivalSkills.ATTACK_SPEED_THRESHOLD;
+            double bonus = better ? SurvivalSkills.BETTER_ATTACK_SPEED : SurvivalSkills.ATTACK_SPEED;
+            event.getAttributes().put(Attributes.ATTACK_SPEED, new AttributeModifier(SKILL_IM, bonus, Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
     
@@ -58,8 +61,8 @@ public class PassiveSkillEvents {
     public static void testPassiveSkill_att(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
         var soul = UmapyoiAPI.getUmaSoul(player);
-        if (UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.DIG_SPEED.getId()))
-            event.setNewSpeed(event.getOriginalSpeed() * 1.1F);
+        if (UmaSkillUtils.hasSkillEffect(soul, UmaSkillRegistry.DIG_SPEED.getId()))
+            event.setNewSpeed(event.getOriginalSpeed() * SurvivalSkills.DIG_SPEED);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -106,16 +109,14 @@ public class PassiveSkillEvents {
     public static void passiveStepHeight(PlayerTickEvent.Post event) {
         var player = event.getEntity();
         AttributeInstance stepHeight = player.getAttribute(Attributes.STEP_HEIGHT);
-        var heightModifier = new AttributeModifier(SKILL_HEIGHT
-                , 0.5D, Operation.ADD_VALUE);
+        var heightModifier = new AttributeModifier(SKILL_HEIGHT, SurvivalSkills.STEP_HEIGHT, Operation.ADD_VALUE);
         if (UmapyoiAPI.getUmaSoul(player).isEmpty()) {
             stepHeight.removeModifier(heightModifier);
             return;
         }
         
         ItemStack soul = UmapyoiAPI.getUmaSoul(player);
-        if (UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.MOUNTAIN_CLIMBER.getId()) || UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.MOUNTAINTOP.getId())
-                || UmaSoulUtils.hasSkill(soul, UmaSkillRegistry.HAVENT_LOST_YET.getId())) {
+        if (UmaSkillUtils.hasSkillEffect(soul, UmaSkillRegistry.MOUNTAIN_CLIMBER.getId())) {
             if (!stepHeight.hasModifier(SKILL_HEIGHT))
                 stepHeight.addTransientModifier(heightModifier);
         } else {
@@ -133,7 +134,7 @@ public class PassiveSkillEvents {
         var player = event.getEntity();
         AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 
-        var test_speed = new AttributeModifier(SKILL_TURF, 0.1D, Operation.ADD_MULTIPLIED_TOTAL);
+        var test_speed = new AttributeModifier(SKILL_TURF, SurvivalSkills.TERRAIN_SPEED, Operation.ADD_MULTIPLIED_TOTAL);
         if (UmapyoiAPI.getUmaSoul(player).isEmpty() || RaceWorld.isRaceWorld(player.level())) {
             movementSpeed.removeModifier(test_speed);
             return;
@@ -142,7 +143,7 @@ public class PassiveSkillEvents {
         BlockPos groundPos = player.getY() % 1 < 0.5 ? player.blockPosition().below() : player.blockPosition();
         BlockState groundBlock = player.level().getBlockState(groundPos);
 
-        if (UmaSoulUtils.hasSkill(UmapyoiAPI.getUmaSoul(player), UmaSkillRegistry.TURF_RUNNER.getId())) {
+        if (UmaSkillUtils.hasSkillEffect(UmapyoiAPI.getUmaSoul(player), UmaSkillRegistry.TURF_RUNNER.getId())) {
             handleMovementModifier(movementSpeed, test_speed, groundBlock, UmapyoiBlockTags.TRACK_TURF);
         }
     }
@@ -152,7 +153,7 @@ public class PassiveSkillEvents {
         var player = event.getEntity();
         AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 
-        var test_speed = new AttributeModifier(SKILL_DIRT, 0.1D, Operation.ADD_MULTIPLIED_TOTAL);
+        var test_speed = new AttributeModifier(SKILL_DIRT, SurvivalSkills.TERRAIN_SPEED, Operation.ADD_MULTIPLIED_TOTAL);
         if (UmapyoiAPI.getUmaSoul(player).isEmpty() || RaceWorld.isRaceWorld(player.level())) {
             movementSpeed.removeModifier(test_speed);
             return;
@@ -161,7 +162,7 @@ public class PassiveSkillEvents {
         BlockPos groundPos = player.getY() % 1 < 0.5 ? player.blockPosition().below() : player.blockPosition();
         BlockState groundBlock = player.level().getBlockState(groundPos);
 
-        if (UmaSoulUtils.hasSkill(UmapyoiAPI.getUmaSoul(player), UmaSkillRegistry.DIRT_RUNNER.getId())) {
+        if (UmaSkillUtils.hasSkillEffect(UmapyoiAPI.getUmaSoul(player), UmaSkillRegistry.DIRT_RUNNER.getId())) {
             handleMovementModifier(movementSpeed, test_speed, groundBlock, UmapyoiBlockTags.TRACK_DIRT);
         }
     }
@@ -171,7 +172,7 @@ public class PassiveSkillEvents {
     	var player = event.getEntity();
         AttributeInstance movementSpeed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 
-        var test_speed = new AttributeModifier(SKILL_SNOW, 0.1D, Operation.ADD_MULTIPLIED_TOTAL);
+        var test_speed = new AttributeModifier(SKILL_SNOW, SurvivalSkills.TERRAIN_SPEED, Operation.ADD_MULTIPLIED_TOTAL);
         if (UmapyoiAPI.getUmaSoul(player).isEmpty() || RaceWorld.isRaceWorld(player.level())) {
             movementSpeed.removeModifier(test_speed);
             return;
@@ -180,7 +181,7 @@ public class PassiveSkillEvents {
         BlockPos groundPos = player.getY() % 1 < 0.5 ? player.blockPosition().below() : player.blockPosition();
         BlockState groundBlock = player.level().getBlockState(groundPos);
 
-        if (UmaSoulUtils.hasSkill(UmapyoiAPI.getUmaSoul(player), UmaSkillRegistry.SNOW_RUNNER.getId())) {
+        if (UmaSkillUtils.hasSkillEffect(UmapyoiAPI.getUmaSoul(player), UmaSkillRegistry.SNOW_RUNNER.getId())) {
             handleMovementModifier(movementSpeed, test_speed, groundBlock, player.getBlockStateOn(), UmapyoiBlockTags.TRACK_SNOW);
         }
     }

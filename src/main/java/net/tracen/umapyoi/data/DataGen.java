@@ -67,7 +67,7 @@ public class DataGen {
         final RegistrySetBuilder raceTagBuilder = new RegistrySetBuilder().add(RaceTag.REGISTRY_KEY,
                 RaceTagRegistry::registerAll);
 
-        dataGenerator.addProvider(event.includeServer(),
+        DatapackBuiltinEntriesProvider umaData = dataGenerator.addProvider(event.includeServer(),
                 new DatapackBuiltinEntriesProvider(
                 		packOutput, 
                 		lookupProvider, 
@@ -132,7 +132,7 @@ public class DataGen {
         dataGenerator.addProvider(event.includeServer(), new CosmeticDataTagProvider(packOutput,
                 lookupProvider.thenApply(r -> append(CostumeBuilder)), existingFileHelper));
         dataGenerator.addProvider(event.includeServer(), new UmapyoiPOITagsProvider(packOutput, lookupProvider, existingFileHelper));
-        dataGenerator.addProvider(event.includeServer(), new UmapyoiRecipeProvider(packOutput, lookupProvider));
+        dataGenerator.addProvider(event.includeServer(), new UmapyoiRecipeProvider(packOutput, umaData.getRegistryProvider()));
 
     }
 

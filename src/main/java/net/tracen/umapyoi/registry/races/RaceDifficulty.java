@@ -24,13 +24,9 @@ import net.minecraft.util.StringRepresentable;
  * once per race); every computer runner then has each stat at least {@code floor} and {@code rise}
  * grades more on top (drawn per stat), never past 39 (MAX). Major Matches are only run for real, and
  * only a win in one's own meeting counts as having passed it.
- * <p>
- * An ordinary race can also say how many run in it, players included: {@code "difficulty": { "runners": 18 }}
- * (the Melbourne Cup). Without it, race meetings run as many as configured.
  *
  * @param strength grades added to the usual ones for the race's grade (not used by a Major Match)
- * @param runners  how many run in an ordinary race meeting, players included; 0 = as configured (a Major
- *                 Match has its own, in {@link Major#runners})
+ * @param runners  legacy runner count for races without a count in {@link RaceRules}
  */
 public record RaceDifficulty(int strength, Optional<Major> major, int runners) {
     public static final RaceDifficulty NONE = new RaceDifficulty(0, Optional.empty(), 0);
@@ -71,7 +67,7 @@ public record RaceDifficulty(int strength, Optional<Major> major, int runners) {
 
     /**
      * @param skills  what every computer runner gets on top, of those that suit the race's length
-     * @param runners how many run, players included; 0 = as configured
+     * @param runners legacy Major Match runner count, see {@link Race#runners()}
      * @param rareSkills  {@code rareRunners} computer runners carry one of these on top; the rest may draw one in their ordinary roll
      */
     public record Major(int floor, Range above, Range rise, Moods moods, boolean announce, List<ResourceLocation> skills, int runners,
@@ -94,10 +90,6 @@ public record RaceDifficulty(int strength, Optional<Major> major, int runners) {
 
         public Major withSkills(List<ResourceLocation> skills) {
             return new Major(floor, above, rise, moods, announce, List.copyOf(skills), runners, rareSkills, rareRunners);
-        }
-
-        public Major withRunners(int runners) {
-            return new Major(floor, above, rise, moods, announce, skills, runners, rareSkills, rareRunners);
         }
 
         public Major withRare(List<ResourceLocation> rareSkills, int rareRunners) {

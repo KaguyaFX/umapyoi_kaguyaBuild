@@ -5,44 +5,65 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.tracen.umapyoi.Umapyoi;
+import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.race.CourseLibrary;
 import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.Surface;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 
-/** @param leftHanded races there are run counter-clockwise */
-public record RaceField(ResourceLocation id, Set<Distance> turfs, Set<Distance> dirts, Set<Distance> synthetics, boolean leftHanded) implements Comparable<RaceField> {
+/**
+ * @param leftHanded    races there are run counter-clockwise
+ * @param hostsAdaptive adaptive races (URA Finals) may be held here
+ */
+public record RaceField(ResourceLocation id, Set<Distance> turfs, Set<Distance> dirts, Set<Distance> synthetics,
+                        boolean leftHanded, String country, boolean hostsAdaptive) implements Comparable<RaceField> {
+    public static final String DEFAULT_COUNTRY = "jp";
+    private static final Codec<Set<Distance>> DISTANCES = Distance.CODEC.listOf().xmap(Set::copyOf, ArrayList::new);
     public static final Codec<RaceField> CODEC = RecordCodecBuilder.create(instance -> instance
             .group(
                     ResourceLocation.CODEC.fieldOf("id").forGetter(RaceField::id),
-                    Distance.CODEC.listOf().xmap(Set::copyOf, ArrayList::new).fieldOf("turfs").forGetter(RaceField::turfs),
-                    Distance.CODEC.listOf().xmap(Set::copyOf, ArrayList::new).fieldOf("dirts").forGetter(RaceField::dirts),
-                    Distance.CODEC.listOf().xmap(Set::copyOf, ArrayList::new).fieldOf("synthetics").forGetter(RaceField::synthetics),
-                    Codec.BOOL.optionalFieldOf("left_handed", false).forGetter(RaceField::leftHanded)
+                    DISTANCES.optionalFieldOf("turfs", Set.of()).forGetter(RaceField::turfs),
+                    DISTANCES.optionalFieldOf("dirts", Set.of()).forGetter(RaceField::dirts),
+                    DISTANCES.optionalFieldOf("synthetics", Set.of()).forGetter(RaceField::synthetics),
+                    Codec.BOOL.optionalFieldOf("left_handed", false).forGetter(RaceField::leftHanded),
+                    Codec.STRING.optionalFieldOf("country", DEFAULT_COUNTRY).forGetter(RaceField::country),
+                    Codec.BOOL.optionalFieldOf("hosts_adaptive", false).forGetter(RaceField::hostsAdaptive)
             ).apply(instance, RaceField::new));
 
     public static final ResourceKey<Registry<RaceField>> REGISTRY_KEY = ResourceKey
             .createRegistryKey(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_field"));
 
+    /** The closest distance class, with one point added for another surface, or -1 where adaptive races aren't held. */
     public int compareToAbs(Distance distance, Surface surface) {
-        AtomicInteger eval = new AtomicInteger(-1);
+        if (!hostsAdaptive)
+            return -1;
+        CourseLibrary.Venue venue = CourseLibrary.venue(id, UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
+        Map<Surface, Set<Distance>> classes = new EnumMap<>(Surface.class);
+        if (venue == null) {
+            classes.put(Surface.TURF, turfs);
+            classes.put(Surface.DIRT, dirts);
+            classes.put(Surface.SYNTHETIC, synthetics);
+        } else {
+            for (CourseLibrary.Start start : venue.starts()) {
+                Surface ground = venue.line(start.line()).surface();
+                classes.computeIfAbsent(ground, key -> EnumSet.noneOf(Distance.class)).add(Distance.match((int) start.meters()));
+            }
+        }
 
-        this.turfs.stream().map(exist -> Mth.abs(exist.compareTo(distance))).min(Comparator.naturalOrder())
-                .ifPresent(val -> eval.set(val + ((surface == Surface.TURF) ? 0 : 1)));
-        this.dirts.stream().map(exist -> Mth.abs(exist.compareTo(distance))).min(Comparator.naturalOrder())
-                .map(i -> i + (surface == Surface.DIRT ? 0 : 1))
-                .ifPresent(val -> {if (eval.get() == -1 || eval.get() > val) eval.set(val + ((surface == Surface.TURF) ? 0 : 1));});
-        this.synthetics.stream().map(exist -> Mth.abs(exist.compareTo(distance))).min(Comparator.naturalOrder())
-                .map(i -> i + (surface == Surface.SYNTHETIC ? 0 : 1))
-                .ifPresent(val -> {if (eval.get() == -1 || eval.get() > val) eval.set(val + ((surface == Surface.SYNTHETIC) ? 0 : 1));});
-
-        return eval.get();
+        int best = Integer.MAX_VALUE;
+        for (var entry : classes.entrySet()) {
+            int penalty = entry.getKey() == surface ? 0 : 1;
+            for (Distance available : entry.getValue())
+                best = Math.min(best, Math.abs(available.compareTo(distance)) + penalty);
+        }
+        return best == Integer.MAX_VALUE ? -1 : best;
     }
 
     @Override

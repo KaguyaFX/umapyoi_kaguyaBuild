@@ -30,7 +30,7 @@ public class ShapedCostumeRecipe extends ShapedRecipe {
 
     private static ItemStack getResultItem(ResourceLocation outputBlade) {
         Item bladeItem = BuiltInRegistries.ITEM.containsKey(outputBlade) ? BuiltInRegistries.ITEM.get(outputBlade)
-                : ItemRegistry.BLANK_UMA_SOUL.get();
+                : ItemRegistry.UMA_COSTUME.get();
 
         return bladeItem.getDefaultInstance();
     }

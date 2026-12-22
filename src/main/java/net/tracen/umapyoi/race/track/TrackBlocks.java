@@ -1,16 +1,25 @@
 package net.tracen.umapyoi.race.track;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.tracen.umapyoi.block.BlockRegistry;
+import net.tracen.umapyoi.block.CourseSliceBlock;
+import net.tracen.umapyoi.block.RaceRailBlock;
 import net.tracen.umapyoi.utils.Surface;
 
 /**
@@ -43,7 +52,8 @@ final class TrackBlocks {
     private static final BlockState[] SYNTHETIC = { Blocks.BROWN_TERRACOTTA.defaultBlockState(), Blocks.BLACK_TERRACOTTA.defaultBlockState() };
     static final BlockState GROUND = Blocks.GRASS_BLOCK.defaultBlockState();
     static final BlockState SUBSOIL = Blocks.DIRT.defaultBlockState();
-    static final BlockState RAIL = Blocks.BIRCH_FENCE.defaultBlockState();
+    /** The racecourse rail (its posts are spaced once a run is joined up, {@link #joinUp}). */
+    static final BlockState RAIL = BlockRegistry.RACE_RAIL.get().defaultBlockState();
     static final BlockState HEDGE = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
     static final BlockState FINISH = Blocks.WHITE_CONCRETE.defaultBlockState();
     static final BlockState APRON = Blocks.SMOOTH_STONE.defaultBlockState();
@@ -64,16 +74,64 @@ final class TrackBlocks {
     private TrackBlocks() {
     }
 
+    /** Fill cuts left by an earlier venue and clear any ground that reaches above the usual clearing height. */
+    static void restoreColumn(ServerLevel level, BlockPos origin, int i, int k) {
+        BlockPos ground = origin.offset(i, 0, k);
+        int x = ground.getX();
+        int z = ground.getZ();
+        // A canopy can hide a cut from the heightmap. Look down from normal ground, including buried tree bases.
+        BlockPos floor = ground.below();
+        while (floor.getY() >= level.getMinBuildHeight()) {
+            BlockState state = level.getBlockState(floor);
+            if (!state.isAir() && !(state.getBlock() instanceof RaceRailBlock) && !(state.getBlock() instanceof CourseSliceBlock)
+                    && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES))
+                break;
+            floor = floor.below();
+        }
+        if (floor.getY() >= level.getMinBuildHeight())
+            for (int y = floor.getY() + 1; y < ground.getY(); y++)
+                place(level, new BlockPos(x, y, z), SUBSOIL);
+        if (!level.getBlockState(ground.above(CLEAR_TOP)).isAir()) {
+            int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+            for (int y = ground.getY() + CLEAR_TOP + 1; y <= top; y++)
+                place(level, new BlockPos(x, y, z), AIR);
+        }
+    }
+
+    /** Rejoin rails beside those put up or taken down, then space the posts along the affected runs. */
+    static void rejoinRails(ServerLevel level, Set<BlockPos> changed, @Nullable VenueSite site) {
+        boolean sloping = site != null && site.relief() != CourseRelief.FLAT;
+        Set<BlockPos> around = new HashSet<>();
+        for (BlockPos pos : changed) {
+            around.add(pos);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos next = pos.relative(side);
+                around.add(next);
+                if (sloping) {
+                    around.add(next.above());
+                    around.add(next.below());
+                }
+            }
+        }
+        for (BlockPos pos : around) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(RAIL.getBlock()))
+                level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), TrackBuilder.FLAGS);
+        }
+        RaceRailBlock.spacePosts(level, around, TrackBuilder.FLAGS);
+    }
+
     /** Places a block unless it's already there. */
     static void place(ServerLevel level, BlockPos pos, BlockState state) {
         if (level.getBlockState(pos) != state)
             level.setBlock(pos, state, TrackBuilder.FLAGS);
     }
 
-    /** Joins fences, panes and walls to their neighbours, once those are all there. */
+    /** Joins fences, panes and walls to their neighbours, once those are all there, and spaces the rails' posts. */
     static void joinUp(ServerLevel level, List<BlockPos> connect) {
         for (BlockPos pos : connect)
             level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), TrackBuilder.FLAGS);
+        RaceRailBlock.spacePosts(level, connect, TrackBuilder.FLAGS);
     }
 
     /** A number from 0 to {@code range} - 1 for a column, the same every time (where a bush goes, and the like). */

@@ -41,10 +41,12 @@ import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.advancements.trigger.UmapyoiActionTrigger;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.block.BlockRegistry;
+import net.tracen.umapyoi.block.CourseSliceBlock;
 import net.tracen.umapyoi.block.Gate;
 import net.tracen.umapyoi.block.GateDoor;
 import net.tracen.umapyoi.events.SkillEvent;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
+import net.tracen.umapyoi.registry.skills.SkillType;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.race.track.TrackBuilder;
 import net.tracen.umapyoi.race.track.TrackGeometry;
@@ -592,10 +594,13 @@ final class RaceSession {
         wait = (int) Math.round((min + level.getRandom().nextDouble() * (max - min)) * 20);
         int allowed = UmapyoiConfig.RACE_START_FIDGETS.get();
         int late = (int) Math.round(UmapyoiConfig.RACE_START_LATE_SECONDS.get() * 20);
+        RaceCoursePayload course = new RaceCoursePayload(CourseShape.of(track), (float) distance);
         for (ServerPlayer player : level.players()) {
             Racer racer = racer(player);
-            if (racer != null)
+            if (racer != null) {
                 PacketDistributor.sendToPlayer(player, new RaceGatePayload(racer.door(), allowed, late));
+                PacketDistributor.sendToPlayer(player, course);
+            }
         }
     }
 
@@ -664,7 +669,8 @@ final class RaceSession {
         StartingStall body = RaceEntities.STARTING_STALL.get().create(level);
         if (body == null)
             return;
-        body.moveTo(origin.getX() + stall.x(), origin.getY() + 1, origin.getZ() + stall.z(), stall.yaw(), 0);
+        body.moveTo(origin.getX() + stall.x(), CourseSliceBlock.feet(level, origin, stall.x(), stall.z()),
+                origin.getZ() + stall.z(), stall.yaw(), 0);
         level.addFreshEntity(body);
         stallBodies.add(body);
     }
@@ -701,6 +707,7 @@ final class RaceSession {
         private final RaceRunner runner;
         private final GameType previousMode;
         private final double stallX;
+        private final double stallY;
         private final double stallZ;
         private double lastX;
         private double lastZ;
@@ -746,10 +753,11 @@ final class RaceSession {
             BlockPos cell = cell(stall);
             // In a stall entity: just where it stands; in a stall of blocks: the middle of its block.
             this.stallX = stallEntities ? origin.getX() + stall.x() : cell.getX() + 0.5;
+            this.stallY = stallEntities ? CourseSliceBlock.feet(level, origin, stall.x(), stall.z()) : origin.getY() + 1;
             this.stallZ = stallEntities ? origin.getZ() + stall.z() : cell.getZ() + 0.5;
             if (previousMode != GameType.ADVENTURE)
                 player.setGameMode(GameType.ADVENTURE);
-            player.teleportTo(level, stallX, origin.getY() + 1, stallZ, stall.yaw(), 0);
+            player.teleportTo(level, stallX, stallY, stallZ, stall.yaw(), 0);
             player.setDeltaMovement(0, 0, 0);
         }
 
@@ -766,7 +774,7 @@ final class RaceSession {
         void hold() {
             tellSkill();
             if (Math.hypot(player.getX() - stallX, player.getZ() - stallZ) > 0.35)
-                player.connection.teleport(stallX, origin.getY() + 1, stallZ, player.getYRot(), player.getXRot());
+                player.connection.teleport(stallX, stallY, stallZ, player.getYRot(), player.getXRot());
         }
 
         void open() {
@@ -776,9 +784,12 @@ final class RaceSession {
             lastSpot = spot.progress();
             offset = spot.offset();
             // Standing just behind the line: a little below zero.
-            runner.start(spot.progress() > track.lap() / 2 ? spot.progress() - track.lap() : spot.progress());
-            RaceSkills.start(runner, soul(), setup);
+            double progress = spot.progress() > track.lap() / 2 ? spot.progress() - track.lap() : spot.progress();
+            List<RaceSkills.Passive> passives = runner.start(progress, soul());
+            runner.boosts().showPassives(setup, passives);
             PacketDistributor.sendToPlayer(player, runner.state(RaceTraffic.FREE));
+            if (runner.boosts().changed())
+                PacketDistributor.sendToPlayer(player, runner.boosts().snapshot(level.getGameTime()));
         }
 
         void tick(int sinceOpen, List<RaceTraffic.Body> everyone) {
@@ -880,7 +891,7 @@ final class RaceSession {
                 return null;
             ResourceLocation id = UmaSoulUtils.getSelectedSkill(soul);
             UmaSkill skill = UmaSkillRegistry.REGISTRY.get(id);
-            boolean passive = RaceSkills.passive(id);
+            boolean passive = RaceSkills.passive(id) || skill != null && skill.getType() == SkillType.WEAKEN;
             int cost = skill == null || passive ? 0 : skill.getActionPoint();
             if (passive && openTick >= 0)
                 return new RaceSkillPayload(RaceSkillPayload.READY, cost, 0, 0);
@@ -933,7 +944,7 @@ final class RaceSession {
                 player.playNotifySound(skill.getSound(), SoundSource.PLAYERS, 1.0F, 1.0F);
             caught = -1;
             int lasts = active.apply(this, id);
-            readyAt.put(id, ticks + Math.max(20, lasts));
+            readyAt.put(id, ticks + RaceSkills.rest(lasts));
             ran.put(id, lasts);
             notice(player, (caught >= 0 ? Component.translatable("umapyoi.race.skill.caught", name, caught)
                     : Component.translatable("umapyoi.race.skill.used", name)).withStyle(ChatFormatting.GOLD));

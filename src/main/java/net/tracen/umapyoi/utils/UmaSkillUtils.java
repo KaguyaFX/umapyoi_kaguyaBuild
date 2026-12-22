@@ -1,5 +1,6 @@
 package net.tracen.umapyoi.utils;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.resources.ResourceLocation;
@@ -69,6 +70,24 @@ public class UmaSkillUtils {
     public static boolean hasLearnedSkill(ItemStack stack, ResourceLocation skill) {
         List<ResourceLocation> skills = UmaSoulUtils.getSkills(stack);
         return skills.contains(skill);
+    }
+
+    /** Whether the soul has this survival effect directly or through any chain of included skills. */
+    public static boolean hasSkillEffect(ItemStack soul, ResourceLocation skill) {
+        List<ResourceLocation> skills = new ArrayList<>(UmaSoulUtils.getSkills(soul));
+        for (int i = 0; i < skills.size(); i++) {
+            ResourceLocation id = skills.get(i);
+            if (id.equals(skill))
+                return true;
+            // A soul may still carry a skill that no longer exists.
+            UmaSkill known = UmaSkillRegistry.REGISTRY.get(id);
+            if (known == null)
+                continue;
+            for (ResourceLocation included : known.getIncludedSkills())
+                if (!skills.contains(included))
+                    skills.add(included);
+        }
+        return false;
     }
     
     public static int getLowerSkillIndex(ItemStack stack, ResourceLocation skill) {

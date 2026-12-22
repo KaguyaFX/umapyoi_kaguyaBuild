@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -23,16 +24,24 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class SkillBookItem extends Item {
     public SkillBookItem() {
         super(Umapyoi.defaultItemProperties().stacksTo(1));
+    }
 
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        return Optional.of(new SkillBookCard(stack));
+    }
+
+    public static List<Component> searchLines(UmaSkill skill, TooltipFlag flag) {
+        Component name = skill.getDescription().copy().withStyle(ChatFormatting.GRAY);
+        if (flag.isAdvanced() || UmapyoiConfig.DISPLAY_DETAIL.get())
+            return List.of(name, skill.getDescriptionDetail().copy().withStyle(ChatFormatting.DARK_GRAY));
+        return List.of(name);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(this.getSkill(stack).getDescription().copy().withStyle(ChatFormatting.GRAY));
-        if(tooltipFlag.isAdvanced() || UmapyoiConfig.DISPLAY_DETAIL.get()) {
-            tooltipComponents.add(this.getSkill(stack).getDescriptionDetail().copy().withStyle(ChatFormatting.DARK_GRAY));
-        }
+        tooltipComponents.addAll(searchLines(getSkill(stack), tooltipFlag));
     }
 
     @Override

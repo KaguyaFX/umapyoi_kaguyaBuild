@@ -80,6 +80,8 @@ public class ItemRegistry {
 
     public static final DeferredItem<Item> GATE = register("gate", () -> new BlockItem(BlockRegistry.GATE.get(), Umapyoi.defaultItemProperties()));
 
+    public static final DeferredItem<Item> RACE_RAIL = register("race_rail", () -> new BlockItem(BlockRegistry.RACE_RAIL.get(), Umapyoi.defaultItemProperties()));
+
     public static final DeferredItem<Item> BLANK_UMA_SOUL = register("blank_uma_soul", FadedUmaSoulItem::new);
     public static final DeferredItem<Item> UMA_SOUL_DISPLAY = register("uma_soul_display", ItemRegistry::newMaterial);
     public static final DeferredItem<Item> UMA_SOUL = register("uma_soul", UmaSoulItem::new);

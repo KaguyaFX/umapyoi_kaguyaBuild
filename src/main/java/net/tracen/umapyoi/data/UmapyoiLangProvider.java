@@ -92,6 +92,105 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add(ItemRegistry.LARGE_ENERGY_DRINK.get(), "Vital 65");
 
         add(ItemRegistry.SKILL_BOOK.get(), "Skill Book");
+        add("tooltip.umapyoi.skill_book.ap", "AP %s");
+        add("tooltip.umapyoi.skill_book.passive", "Passive");
+        add("tooltip.umapyoi.skill_book.wisdom", "Wit");
+        add("tooltip.umapyoi.skill_book.from_lower", "Upgrade of %s");
+        add("tooltip.umapyoi.skill_book.from_evolved", "Evolved from %s");
+        add("tooltip.umapyoi.skill_book.hold_shift", "Hold [Shift] for race details");
+        add("tooltip.umapyoi.skill_book.release_shift", "Release [Shift] for survival effects");
+        add("tooltip.umapyoi.skill_book.phase.last40", "Last 40%");
+        add("tooltip.umapyoi.skill_book.phase.passive", "Always on");
+        add("tooltip.umapyoi.skill_book.phase.none", "No race effect");
+        add("tooltip.umapyoi.skill_book.phase.rest", "Rest %s s");
+        add("tooltip.umapyoi.skill_book.condition", "Needs");
+        add("tooltip.umapyoi.skill_book.join", "%s · %s");
+        add("tooltip.umapyoi.skill_book.or", "%s / %s");
+        add("tooltip.umapyoi.skill_book.survival.effect", "%s %s");
+        add("tooltip.umapyoi.skill_book.survival.others", "%s on others");
+        add("tooltip.umapyoi.skill_book.survival.seconds", "%s s");
+        add("tooltip.umapyoi.skill_book.survival.instant", "Instant");
+        add("tooltip.umapyoi.skill_book.survival.range", "Within %s blocks");
+        add("tooltip.umapyoi.skill_book.survival.scaled", "%s %s or higher gives %s");
+        add("tooltip.umapyoi.skill_book.survival.health", "Below %s%% health, %s instead");
+        add("tooltip.umapyoi.skill_book.survival.check.health", "Below %s%% health");
+        add("tooltip.umapyoi.skill_book.survival.motivation", "Improve mood");
+        add("tooltip.umapyoi.skill_book.survival.cure", "Remove %s");
+        add("tooltip.umapyoi.skill_book.survival.terrain_turf", "Speed on turf");
+        add("tooltip.umapyoi.skill_book.survival.terrain_dirt", "Speed on dirt");
+        add("tooltip.umapyoi.skill_book.survival.terrain_snow", "Speed on snow");
+        add("tooltip.umapyoi.skill_book.survival.plus_percent", "+%s%%");
+        add("tooltip.umapyoi.skill_book.survival.outside_races", "Outside the race world");
+        add("tooltip.umapyoi.skill_book.survival.step_height", "Step height");
+        add("tooltip.umapyoi.skill_book.survival.blocks", "+%s blocks");
+        add("tooltip.umapyoi.skill_book.survival.dig_speed", "Digging speed");
+        add("tooltip.umapyoi.skill_book.survival.times", "×%s");
+        add("tooltip.umapyoi.skill_book.survival.attack_speed", "Attack speed");
+        add("tooltip.umapyoi.skill_book.survival.better", "%s gives %s");
+        add("tooltip.umapyoi.skill_book.survival.stat", "%s %s or higher");
+        add("tooltip.umapyoi.skill_book.survival.race_only", "Only usable in races");
+        add("tooltip.umapyoi.skill_book.survival.none", "No survival effect");
+
+        add("tooltip.umapyoi.skill_book.when.final_middle_ranks", "Ranked %s%% to %s%% from the front");
+        add("tooltip.umapyoi.skill_book.when.final_corner", "On a corner in a medium or long race");
+        add("tooltip.umapyoi.skill_book.when.final_middle_distance", "Medium races");
+        add("tooltip.umapyoi.skill_book.when.medium_long", "Medium or long races");
+        add("tooltip.umapyoi.skill_book.when.sprint_mile", "Sprint or mile races");
+        add("tooltip.umapyoi.skill_book.when.guts_above_a", "Guts A or higher");
+        add("tooltip.umapyoi.skill_book.when.stamina_above_a", "Stamina A or higher");
+        add("tooltip.umapyoi.skill_book.when.final_speed_stamina_above_s", "Speed and stamina S or higher, except in long races");
+        add("tooltip.umapyoi.skill_book.when.closer_last_40", "Late surger or end closer");
+        add("tooltip.umapyoi.skill_book.when.front_middle", "Runaway, front runner or pace chaser");
+        add("tooltip.umapyoi.skill_book.when.straight_above_low_line", "On a straight with stamina at or above the low line");
+
+        add("tooltip.umapyoi.skill_book.race.speed", "Target speed");
+        add("tooltip.umapyoi.skill_book.race.slow_self", "Slow yourself");
+        add("tooltip.umapyoi.skill_book.race.accel", "Acceleration");
+        add("tooltip.umapyoi.skill_book.race.flat", "Top speed");
+        add("tooltip.umapyoi.skill_book.race.release", "Speed while using saved energy");
+        add("tooltip.umapyoi.skill_book.race.charge", "Saving rate");
+        add("tooltip.umapyoi.skill_book.race.drain", "Stamina use");
+        add("tooltip.umapyoi.skill_book.race.free", "No stamina use");
+        add("tooltip.umapyoi.skill_book.race.keep_bonus", "Keep full speed bonus");
+        add("tooltip.umapyoi.skill_book.race.rest", "Restore stamina");
+        add("tooltip.umapyoi.skill_book.race.spend", "Maximum stamina cost");
+        add("tooltip.umapyoi.skill_book.race.all_ap", "Spend all remaining AP");
+        add("tooltip.umapyoi.skill_book.race.hinder", "Slow nearby runners");
+        add("tooltip.umapyoi.skill_book.race.charge_floor", "Extra saving (share of last-place rate)");
+        add("tooltip.umapyoi.skill_book.race.cruise_drain", "Minimum stamina use per 100 m");
+        add("tooltip.umapyoi.skill_book.race.early_drain", "Stamina use before the final leg");
+        add("tooltip.umapyoi.skill_book.race.uphill_speed", "Speed lost uphill");
+        add("tooltip.umapyoi.skill_book.race.uphill_drain", "Extra stamina use uphill");
+
+        add("tooltip.umapyoi.skill_book.race.level_seconds", "%s, %s s");
+        add("tooltip.umapyoi.skill_book.race.times_seconds", "×%s, %s s");
+        add("tooltip.umapyoi.skill_book.race.bps_seconds", "%s blocks/s, %s s");
+        add("tooltip.umapyoi.skill_book.race.seconds", "%s s");
+        add("tooltip.umapyoi.skill_book.race.percent", "%s%%");
+        add("tooltip.umapyoi.skill_book.race.bps", "%s blocks/s");
+        add("tooltip.umapyoi.skill_book.race.times", "×%s");
+
+        add("tooltip.umapyoi.skill_book.race.ramp", "Gains %s blocks/s each second");
+        add("tooltip.umapyoi.skill_book.race.spend_floor", "Stops at %s%% stamina");
+        add("tooltip.umapyoi.skill_book.race.reach", "Within %s blocks");
+        add("tooltip.umapyoi.skill_book.race.reach_ring", "Over %s and up to %s blocks away");
+        add("tooltip.umapyoi.skill_book.race.hinder_drain", "Their stamina use ×%s");
+        add("tooltip.umapyoi.skill_book.race.lose_touch", "They lose touch");
+        add("tooltip.umapyoi.skill_book.race.lose_touch_cruising", "Cruising runners lose touch");
+        add("tooltip.umapyoi.skill_book.race.steal", "Take %s%% of what they saved");
+        add("tooltip.umapyoi.skill_book.race.until_spent", "Ends early if stamina runs out");
+        add("tooltip.umapyoi.skill_book.race.scaled", "%s %s or higher gives %s");
+        add("tooltip.umapyoi.skill_book.race.either", "%s, %s instead");
+        add("tooltip.umapyoi.skill_book.race.later", "After %s s if %s");
+        add("tooltip.umapyoi.skill_book.race.better", "%s gives %s");
+        add("tooltip.umapyoi.skill_book.race.check.final_leg", "In the final leg");
+        add("tooltip.umapyoi.skill_book.race.check.below_half", "Below half stamina");
+        add("tooltip.umapyoi.skill_book.race.check.straight", "on a straight");
+        add("tooltip.umapyoi.skill_book.race.cond.surface", "On %s");
+        add("tooltip.umapyoi.skill_book.race.cond.closer", "Late surger or end closer");
+        add("tooltip.umapyoi.skill_book.race.cond.stat", "%s %s or higher");
+        add("tooltip.umapyoi.skill_book.race.cond.held_back", "Held up in the back %s%%, end closer aptitude A or higher");
+        add("tooltip.umapyoi.skill_book.race.cond.final_back", "In the final leg, in the back %s%%");
 
         add(ItemRegistry.BLANK_TICKET.get(), "Blank Ticket");
 
@@ -142,6 +241,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add(BlockRegistry.FACTOR_RESEARCH_TABLE.get(), "Factor Research Table");
         add(BlockRegistry.GATE_DOOR.get(), "Gate Door");
         add(BlockRegistry.GATE.get(), "Gate");
+        add(BlockRegistry.RACE_RAIL.get(), "Race Rail");
+        add(BlockRegistry.COURSE_SLICE.get(), "Racecourse Ground");
 
         add(ItemRegistry.SWIMSUIT.get(), "Tracen Swimsuit");
 
@@ -397,15 +498,21 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("gui.umapyoi.phone.detail.bonus", "Speed bonus +%s%%");
         add("gui.umapyoi.phone.detail.charge", "%s: Save an extra %s%% of the last runner's rate");
         add("gui.umapyoi.phone.detail.corrected", "Race modifier: %s ↑");
+        add("gui.umapyoi.phone.detail.cruise_drain", "%s: at least %s%% stamina per 100 m");
+        add("gui.umapyoi.phone.detail.drain", "%s: stamina use ×%s");
+        add("gui.umapyoi.phone.detail.early_drain", "%s: stamina use ×%s before the final leg");
         add("gui.umapyoi.phone.detail.empty", "Kept at empty %s%%");
         add("gui.umapyoi.phone.detail.ground", "Ground: Accel. ×%s  Stamina drain ×%s");
         add("gui.umapyoi.phone.detail.mood", "Mood %s ×%s");
         add("gui.umapyoi.phone.detail.passives", "Passive Skills");
         add("gui.umapyoi.phone.detail.race", "Race");
+        add("gui.umapyoi.phone.detail.release", "%s: %s b/s while releasing");
         add("gui.umapyoi.phone.detail.result", "Result");
-        add("gui.umapyoi.phone.detail.speed", "%s: %s +%s b/s");
+        add("gui.umapyoi.phone.detail.speed", "%s: %s %s b/s");
         add("gui.umapyoi.phone.detail.stamina", "Stamina %s");
         add("gui.umapyoi.phone.detail.uma", "Umamusume");
+        add("gui.umapyoi.phone.detail.uphill_drain", "%s: extra stamina use uphill ×%s");
+        add("gui.umapyoi.phone.detail.uphill_speed", "%s: speed lost uphill ×%s");
         add("gui.umapyoi.phone.gate", "No.");
         add("gui.umapyoi.phone.runner", "Runner");
         add("gui.umapyoi.phone.tips", "Tips");
@@ -513,6 +620,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.meeting.gave_up", "%s has given up.");
         add("umapyoi.meeting.missed", "%s wasn't back in time and has withdrawn.");
         add("umapyoi.meeting.missed_self", "You weren't back when entries closed, so you've withdrawn. You can still watch.");
+        add("umapyoi.meeting.wrong_soul", "%s isn't wearing the soul they entered with and has withdrawn.");
+        add("umapyoi.meeting.wrong_soul_self", "You're not wearing the soul you entered with, so you've withdrawn. You can still watch.");
         add("umapyoi.meeting.entries_closed", "Entries are closed. The race starts in %s.");
         add("umapyoi.meeting.loading", "The runners are going into the stalls.");
         add("umapyoi.meeting.nobody", "%s: nobody came, so it ended early.");
@@ -781,11 +890,18 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addTooltip(".support_card.name", "Support Card:%s");
         addTooltip(".umafactor.data", "Has %s and %d more factors.");
 
-        addTooltip(".supports", "Supports:");
-        addTooltip(".supporters", "Supporters:");
-
-        addTooltip(".support_card.press_shift_for_supports", "Press Shift Button for support details.");
-        addTooltip(".support_card.press_ctrl_for_supporters", "Press Ctrl Button for supporter details.");
+        addTooltip(".support_card.type.speed", "Speed Support");
+        addTooltip(".support_card.type.stamina", "Stamina Support");
+        addTooltip(".support_card.type.strength", "Power Support");
+        addTooltip(".support_card.type.guts", "Guts Support");
+        addTooltip(".support_card.type.wisdom", "Wit Support");
+        addTooltip(".support_card.type.friendship", "Friend Support");
+        addTooltip(".support_card.type.group", "Group Support");
+        addTooltip(".support_card.durability", "Uses %s/%s");
+        addTooltip(".support_card.unknown_entry", "Unknown effect: %s");
+        addTooltip(".support_card.unregistered_card", "Unregistered card: %s");
+        addTooltip(".support_card.supporters", "Supporters: %s");
+        addTooltip(".support_card.supporters_more", "Supporters: %s and more (%s in all)");
         addTooltip(".uma_soul.soul_details", "Umamusume Soul Status:");
         addTooltip(".press_shift_for_details", "Press Shift Button for details.");
         addTooltip(".factors.opened", "Extractions: %s");
@@ -906,6 +1022,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addSkill(UmaSkillRegistry.TURF_RUNNER, "Turf Runner");
         addSkill(UmaSkillRegistry.DIRT_RUNNER, "Dirt Runner");
         addSkill(UmaSkillRegistry.SNOW_RUNNER, "Snow Runner");
+        addSkill(UmaSkillRegistry.IMPULSE, "Impulse");
 
         addSkill(UmaSkillRegistry.RAPID, "Rapid");
         addSkill(UmaSkillRegistry.DIVINE_SPEED, "Divine Speed");
@@ -921,6 +1038,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addSkill(UmaSkillRegistry.TRINITAS, "Trinitas");
         addSkill(UmaSkillRegistry.DETERMINATION, "Determination");
         addSkill(UmaSkillRegistry.HAVENT_LOST_YET, "I Haven't Lost Yet!");
+        addSkill(UmaSkillRegistry.MALACCLIMATIZATION, "Malacclimatization");
+        addSkill(UmaSkillRegistry.DECOMPENSATION, "Decompensation");
 
         addSkillDetail(UmaSkillRegistry.BASIC_PACE, "Slightly increase speed.");
         addSkillDetail(UmaSkillRegistry.LAST_LEG, "Slightly increase speed and power.");
@@ -946,6 +1065,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addSkillDetail(UmaSkillRegistry.TURF_RUNNER, "Increase speed on turf blocks.");
         addSkillDetail(UmaSkillRegistry.DIRT_RUNNER, "Increase speed on dirt blocks.");
         addSkillDetail(UmaSkillRegistry.SNOW_RUNNER, "Increase speed on snow blocks.");
+        addSkillDetail(UmaSkillRegistry.IMPULSE, "A small lift to everything, and lets her desire loose in the final leg.");
 
         addSkillDetail(UmaSkillRegistry.RAPID, "Slightly increase speed and recover endurance.");
         addSkillDetail(UmaSkillRegistry.DIVINE_SPEED, "Increase speed and recover endurance.");
@@ -961,6 +1081,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addSkillDetail(UmaSkillRegistry.TRINITAS, "Borrows the power of three gods to restore and strengthen yourself.");
         addSkillDetail(UmaSkillRegistry.DETERMINATION, "Greatly raises speed, and power bursts out at the extremes.");
         addSkillDetail(UmaSkillRegistry.HAVENT_LOST_YET, "Greatly improves your stride, and never gives up.");
+        addSkillDetail(UmaSkillRegistry.MALACCLIMATIZATION, "Not used to the local ground and climate: lower top speed.");
+        addSkillDetail(UmaSkillRegistry.DECOMPENSATION, "Uses far more stamina, and keeps using it even while cruising.");
 
         addTooltip(".race.time.junior", "Junior");
         addTooltip(".race.time.classic", "Classic");
@@ -1012,6 +1134,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("gui.umapyoi.skill_table.no_soul", "Put a soul in first");
         add("gui.umapyoi.skill_table.no_strange", "Needs a strange carat");
         add("gui.umapyoi.skill_table.evolved_only", "Only got by evolving");
+        add("gui.umapyoi.skill_table.cannot_learn", "Can't learn this");
         add("gui.umapyoi.skill_table.learned", "Already learned");
         add("gui.umapyoi.skill_table.has_better", "Has %s already");
         add("gui.umapyoi.skill_table.needs_lower", "Needs %s first");
@@ -1552,6 +1675,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addRace(RaceRegistry.MAKE_DEBUT, "Twinkle Series Debut");
         addRace(RaceRegistry.URA_FINALS, "URA Finale");
         addRace(RaceRegistry.JERICHO_CUP, "Jericho Cup");
+        addRace(RaceRegistry.PATTOLIG_CUP, "Pattolig Cup");
         addRace(RaceRegistry.MELBOURNE_CUP, "Melbourne Cup");
         addRace(RaceRegistry.COX_PLATE, "Cox Plate");
         addRace(RaceRegistry.BELMONT_STAKES, "Belmont Stakes");

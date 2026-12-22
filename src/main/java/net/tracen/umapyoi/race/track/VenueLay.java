@@ -8,14 +8,10 @@ import java.util.function.IntConsumer;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import net.tracen.umapyoi.utils.Surface;
 
 import static net.tracen.umapyoi.race.track.TrackBlocks.*;
-import static net.tracen.umapyoi.race.track.TrackBuilder.FLAGS;
 import static net.tracen.umapyoi.race.track.VenueBuild.venueColumn;
 
 /**
@@ -52,18 +48,7 @@ final class VenueLay implements TrackBuilder.Work {
     public boolean step(int budget) {
         if (!sweep.step(budget, System.nanoTime() + TICK_NANOS, this::column))
             return false;
-        // Rails beside a rail put up or taken down join up anew.
-        Set<BlockPos> around = new HashSet<>();
-        for (BlockPos pos : changed) {
-            around.add(pos);
-            for (Direction side : Direction.Plane.HORIZONTAL)
-                around.add(pos.relative(side));
-        }
-        for (BlockPos pos : around) {
-            BlockState state = level.getBlockState(pos);
-            if (state.is(RAIL.getBlock()))
-                level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), FLAGS);
-        }
+        rejoinRails(level, changed, site);
         onDone.run();
         return true;
     }
@@ -73,10 +58,11 @@ final class VenueLay implements TrackBuilder.Work {
         if (!touches(i, k))
             return;
         CoursePlan.Cell cell = CoursePlan.layered(order, i, k);
-        BlockPos pos = origin.offset(i, 1, k);
+        int layer = site == null ? 0 : CourseRelief.layer(site.relief().cut(i, k));
+        BlockPos pos = origin.offset(i, layer + 1, k);
         if (level.getBlockState(pos).is(RAIL.getBlock()) != (cell.kind() == CoursePlan.Kind.RAIL))
             changed.add(pos);
-        venueColumn(level, origin, i, k, cell, lines, surfaces, site != null && site.apron(i, k), false, 1, rail -> {
+        venueColumn(level, origin, i, k, cell, lines, surfaces, site, false, 1, rail -> {
         });
     }
 

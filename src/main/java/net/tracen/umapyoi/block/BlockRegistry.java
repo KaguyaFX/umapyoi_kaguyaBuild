@@ -1,6 +1,8 @@
 package net.tracen.umapyoi.block;
 
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -64,4 +66,11 @@ public class BlockRegistry {
 	public static final DeferredBlock<GateDoor> GATE_DOOR = BLOCKS.register("gate_door", GateDoor::new);
 
 	public static final DeferredBlock<Gate> GATE = BLOCKS.register("gate", Gate::new);
+
+	/** The racecourse rail, as sturdy as a birch fence. */
+	public static final DeferredBlock<RaceRailBlock> RACE_RAIL = BLOCKS.register("race_rail",
+			() -> new RaceRailBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BIRCH_FENCE).dynamicShape()));
+	/** A tile of the racecourse ground, with its own surface and height. */
+	public static final DeferredBlock<CourseSliceBlock> COURSE_SLICE = BLOCKS.register("course_slice",
+			CourseSliceBlock::new);
 }

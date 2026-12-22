@@ -2093,6 +2093,23 @@ public class RaceRegistry {
                     ::create
     );
 
+    public static final ResourceKey<Race> PATTOLIG_CUP = simpleRegister("pattolig_cup",
+            new RaceBuilder().setTime(12, true)
+                    .addYear(Year.CLASSIC, Year.SENIOR)
+                    .setRanking(RaceRanking.EX)
+                    .setField(NAKAYAMA)
+                    .setSurface(Surface.DIRT)
+                    .setLength(2900)
+                    .addAttr(1, 4)
+                    .setStrength(4)
+                    .setRunners(9)
+                    .setFlag("au")
+                    .setSkills(List.of(
+                            ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "malacclimatization"),
+                            ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "decompensation")))
+                    ::create
+    );
+
     public static final ResourceKey<Race> TOKYO_DAISHOTEN = simpleRegister("tokyo_daishoten",
             new RaceBuilder().setTime(12, true)
                     .addYear(Year.CLASSIC, Year.SENIOR)

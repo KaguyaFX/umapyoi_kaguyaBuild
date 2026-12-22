@@ -31,7 +31,8 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  */
 public class SkillLearningScreen extends AbstractContainerScreen<SkillLearningMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/gui/skill_learning_table.png");
-    private static final int TEX_W = 512, TEX_H = 256;
+    private static final int TEX_W = 512, TEX_H = 320;
+    private static final int WEAKEN_V = 256;
     private static final int DARK = 0x404040, GOOD = 0x2E8B2E, BAD = 0xC03030;
     private static final int RIGHT = 180;
     /** The list: rows of 24 from y 44, seven shown; the plate sits 2 in from its row's frame. */
@@ -105,7 +106,12 @@ public class SkillLearningScreen extends AbstractContainerScreen<SkillLearningMe
             case RARE -> 42;
             case EVOLVED -> 84;
             case UNIQUE -> 126;
+            case WEAKEN -> WEAKEN_V;
         };
+    }
+
+    private static int smallCardV(UmaSkill skill) {
+        return skill != null && skill.getRarity() == SkillRarity.WEAKEN ? WEAKEN_V : 226;
     }
 
     private void learnCard(GuiGraphics graphics, int left, int top) {
@@ -139,7 +145,7 @@ public class SkillLearningScreen extends AbstractContainerScreen<SkillLearningMe
         int x = left + 30, y = top + 96;
         SkillLearningMenu.Evolve evolve = this.menu.evolveCheck();
         UmaSkill into = this.menu.hasStrangeJewel() ? evolve.into() : null;
-        graphics.blit(TEXTURE, x, y, into == null ? 96 : 0, 226, 94, 24, TEX_W, TEX_H);
+        graphics.blit(TEXTURE, x, y, into == null ? 96 : 0, smallCardV(into), 94, 24, TEX_W, TEX_H);
         if (into == null) {
             Component hint = this.menu.hasStrangeJewel() ? Component.translatable("gui.umapyoi.skill_table.pick")
                     : Component.translatable("gui.umapyoi.skill_table.put_strange");
@@ -184,7 +190,7 @@ public class SkillLearningScreen extends AbstractContainerScreen<SkillLearningMe
             graphics.drawString(this.font, this.fit(name(skill), 74 - apWidth - 4), rx + 22, ry + 8, DARK, false);
             graphics.drawString(this.font, ap, rx + 96 - apWidth, ry + 8, DARK, false);
             if (index == this.menu.picked())
-                graphics.blit(TEXTURE, rx, ry, 192, 226, 100, 24, TEX_W, TEX_H);
+                graphics.blit(TEXTURE, rx, ry, 192, smallCardV(skill), 100, 24, TEX_W, TEX_H);
             else if (this.menu.canEvolve(index))
                 graphics.blit(TEXTURE, rx, ry, 400, 226, 100, 24, TEX_W, TEX_H);
         }

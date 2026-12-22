@@ -40,11 +40,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "During a race, the top-left shows the skill effect panel; the left shows the stamina bar, the gold saving-up bar beside it, and speed; the top shows the race meeting status board, and message cards slide in from the top-right; active skills burn with flames on the bottom-right box."
+            "text": "During a race, the top-left shows the skill effect panel; the left shows the stamina bar, the gold saving-up bar beside it, and speed. On sloped courses, a slope meter also appears above them, showing the slope underfoot and the terrain ahead and behind."
         },
         {
             "type": "patchouli:text",
-            "text": "If anything blocks your view, press $(k:key.umapyoi.configure) to adjust positions."
+            "text": "The top shows the race meeting status board, and message cards slide in from the top-right; active skills burn with flames on the bottom-right box.$(p)If anything blocks your view, press $(k:key.umapyoi.configure) to adjust positions."
         }
     ]
 }

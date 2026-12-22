@@ -26,7 +26,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Stat grades range from G- to MAX, with gains scaling more slowly past SS+."
+            "text": "On slopes, Power reduces uphill speed loss, Guts reduces uphill stamina drain, and Wisdom makes going downhill faster and easier on stamina.$(p)Stat grades range from G- to MAX, with gains scaling more slowly past SS+."
         },
         {
             "type": "patchouli:text",

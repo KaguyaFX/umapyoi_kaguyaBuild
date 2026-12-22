@@ -255,17 +255,18 @@ final class RaceCast {
 
     /** How long she takes by herself, pacing herself as well as she can. */
     private double time(ItemStack soul, double trim) {
-        return alone(stats(soul, trim), RaceStyle.aptitudes(soul, level));
+        return alone(soul, stats(soul, trim), RaceStyle.aptitudes(soul, level));
     }
 
-    private double alone(RaceStats stats, Aptitude[] styles) {
+    private double alone(ItemStack soul, RaceStats stats, Aptitude[] styles) {
         RaceAi ai = RaceAi.exact(stats.style(), distance);
         double lane = track.inner() + 0.5;
-        ai.plan(() -> new RaceRunner(setup, stats, layout, plainSprint, styles), track, lane);
+        ai.plan(() -> new RaceRunner(setup, stats, layout, plainSprint, styles), soul, track, lane);
         RaceRunner runner = new RaceRunner(setup, stats, layout, plainSprint, styles);
-        runner.start(RaceSession.START);
+        runner.start(RaceSession.START, soul);
         for (int tick = 1; tick < 20 * 600; tick++) {
             double before = runner.progress();
+            RaceSkills.charge(runner, soul);
             RaceAi.step(runner, track, lane, ai.sprint(runner), RaceTraffic.FREE);
             if (runner.progress() >= distance)
                 return (tick - 1 + (distance - before) / (runner.progress() - before)) / 20;

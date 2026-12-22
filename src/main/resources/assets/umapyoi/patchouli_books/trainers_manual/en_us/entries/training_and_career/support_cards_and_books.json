@@ -26,6 +26,10 @@
         },
         {
             "type": "patchouli:text",
+            "text": "Hover over a support card to see its rarity, type, remaining uses, stat bonuses, skills, other effects, and Supporters directly. When a card has more than three Supporters, hold Ctrl to show the full list."
+        },
+        {
+            "type": "patchouli:text",
             "text": "Because of conflict reactions, two different support cards featuring the same character cannot be used together, nor can two identical support cards.$(p)If a support card has no Supporters listed, it can be used alongside any other support card except another copy of itself."
         },
         {

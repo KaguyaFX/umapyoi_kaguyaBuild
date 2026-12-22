@@ -20,10 +20,11 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  * +5% as in survival) and the speed stat, capped at {@code race_speed_max_bonus} instead of
  * survival's 0.84, times the aptitude for the race's distance.</li>
  * <li>Stamina: blocks of sprinting, from the stamina stat.</li>
- * <li>Power: acceleration, in blocks per second per second, times the aptitude for the surface; and how fast
- * they get away from the gates.</li>
- * <li>Guts: how low the stamina line is (below it the speed bonus drops), and how much of the bonus is left when stamina runs out.</li>
- * <li>Wisdom: how fast skill action points come back in the race world.</li>
+ * <li>Power: acceleration, in blocks per second per second, times the aptitude for the surface; how fast
+ * they get away from the gates; and how little speed and acceleration they lose uphill.</li>
+ * <li>Guts: how low the stamina line is (below it the speed bonus drops), how much of the bonus is left when stamina runs out,
+ * and how little more sprinting costs uphill.</li>
+ * <li>Wisdom: how fast skill action points come back in the race world, and how much they gain downhill.</li>
  * </ul>
  *
  * @param bonusRatio     the Umamusume bonus as a fraction of the plain sprint (0.4 = 40% faster)
@@ -36,10 +37,12 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  * @param mood           the race mood multiplier
  * @param startDash      extra acceleration out of the gates, more with power, in blocks per second per second
  * @param lowLine        below this fraction of the bar the speed bonus drops: lower with more guts
- * @param guts           guts, 0 to 1 (the highest): how much fights for position and duels give
+ * @param guts           guts, 0 to 1 (the highest): how much fights for position and duels give, and stamina uphill
+ * @param power          power, 0 to 1 (the highest): speed and acceleration uphill
+ * @param wisdom         wisdom, 0 to 1 (the highest): speed and stamina downhill
  */
 public record RaceStats(Position style, double bonusRatio, double stamina, double accel, double apRegen, double emptyFloor,
-        double distanceFactor, double surfaceFactor, double mood, double startDash, double lowLine, double guts) {
+        double distanceFactor, double surfaceFactor, double mood, double startDash, double lowLine, double guts, double power, double wisdom) {
     private static final int SPEED = 0, STAMINA = 1, POWER = 2, GUTS = 3, WISDOM = 4;
     /** Races count half of a soul's growth rate. */
     private static final double RACE_GROWTH_SHARE = 0.5;
@@ -65,7 +68,7 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         if (!UmaSoulUtils.hasSoulData(soul))
             return new RaceStats(style, 0, UmapyoiConfig.RACE_STAMINA_BASE.get(),
                     UmapyoiConfig.RACE_ACCEL_BASE.get(), apMin, lowBonus, 1, 1, 1, UmapyoiConfig.RACE_START_DASH.get(),
-                    UmapyoiConfig.RACE_LOW_STAMINA.get(), 0);
+                    UmapyoiConfig.RACE_LOW_STAMINA.get(), 0, 0, 0);
         double distanceFactor = distance == null ? 1 : distance.GetMultiplier(soul);
         double surfaceFactor = surface.GetMultiplier(soul);
         double mood = mood(soul);
@@ -74,11 +77,14 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         double stamina = UmapyoiConfig.RACE_STAMINA_BASE.get() + UmapyoiConfig.RACE_STAMINA_SCALE.get() * boost * curve(soul, STAMINA, corrected);
         double accel = (UmapyoiConfig.RACE_ACCEL_BASE.get() + UmapyoiConfig.RACE_ACCEL_SCALE.get() * boost * curve(soul, POWER, corrected)) * surfaceFactor;
         double floorMax = UmapyoiConfig.RACE_GUTS_FLOOR_MAX.get();
-        double guts = Math.min(1, boost * curve(soul, GUTS, corrected) / curveMax());
+        double guts = share(soul, GUTS, boost, corrected);
+        double power = share(soul, POWER, boost, corrected);
+        double wisdom = share(soul, WISDOM, boost, corrected);
         double emptyFloor = lowBonus + (floorMax - lowBonus) * guts;
         double lowLine = Math.max(0, UmapyoiConfig.RACE_LOW_STAMINA.get() - UmapyoiConfig.RACE_GUTS_LOW_LINE.get() * guts);
         double startDash = UmapyoiConfig.RACE_START_DASH.get() + UmapyoiConfig.RACE_START_DASH_POWER.get() * boost * curve(soul, POWER, corrected);
-        return new RaceStats(style, bonus, stamina, accel, apRegen(soul, corrected), emptyFloor, distanceFactor, surfaceFactor, mood, startDash, lowLine, guts);
+        return new RaceStats(style, bonus, stamina, accel, apRegen(soul, corrected), emptyFloor, distanceFactor, surfaceFactor, mood,
+                startDash, lowLine, guts, power, wisdom);
     }
 
     /** Acceleration on this ground before phase and skill effects. */
@@ -110,6 +116,11 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         List<? extends Integer> rule = UmapyoiConfig.RACE_STAT_CORRECTION.get();
         int below = rule.size() > 0 ? rule.get(0) : 2, above = rule.size() > 1 ? rule.get(1) : 1, from = rule.size() > 2 ? rule.get(2) : 19;
         return Math.min(39, level + (level >= from ? above : below));
+    }
+
+    /** A stat as a share of the highest, from 0 to 1. */
+    private static double share(ItemStack soul, int stat, double boost, Set<Integer> corrected) {
+        return Math.min(1, boost * curve(soul, stat, corrected) / curveMax());
     }
 
     /** The best any stat reaches on the survival curve (level 39). */

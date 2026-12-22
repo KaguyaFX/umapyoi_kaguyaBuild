@@ -1,9 +1,11 @@
 package net.tracen.umapyoi.client.tooltip;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -31,6 +33,7 @@ import net.tracen.umapyoi.race.RaceLoop;
 import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.registry.races.field.RaceField;
 import net.tracen.umapyoi.registry.races.field.RaceFieldRegistry;
+import net.tracen.umapyoi.utils.ClientUtils;
 import net.tracen.umapyoi.utils.Distance;
 
 /**
@@ -51,18 +54,9 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
     public static final ResourceLocation TEX = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/gui/race_ticket_card.png");
     /** Flags in the art's flag rows, by index. */
     public static final int JP = 0, TRACEN = 1, FR = 2, GB = 3, US = 4, HK = 5, AE = 6, AU = 7;
-    /** Which flag a racecourse flies. Every racecourse not listed is in Japan. */
-    private static final Map<ResourceLocation, Integer> FLAGS = Map.ofEntries(
-            Map.entry(RaceFieldRegistry.CONST_ADAPTIVE, TRACEN),
-            Map.entry(RaceFieldRegistry.WARRNAMBOOL.location(), AU),
-            Map.entry(RaceFieldRegistry.FLEMINGTON.location(), AU),
-            Map.entry(RaceFieldRegistry.MOONEE_VALLEY.location(), AU),
-            Map.entry(RaceFieldRegistry.BELMONT_PARK.location(), US),
-            Map.entry(RaceFieldRegistry.CHURCHILL_DOWNS.location(), US),
-            Map.entry(RaceFieldRegistry.SANTA_ANITA.location(), US),
-            Map.entry(RaceFieldRegistry.DEAUVILLE.location(), FR),
-            Map.entry(RaceFieldRegistry.LONGCHAMP.location(), FR),
-            Map.entry(RaceFieldRegistry.CHANTILLY.location(), FR));
+    private static final Map<String, Integer> FLAGS = Map.of(
+            "jp", JP, "tracen", TRACEN, "fr", FR, "gb", GB, "us", US, "hk", HK, "ae", AE, "au", AU);
+    private static final Set<String> WARNED_FLAGS = new HashSet<>();
 
     private static final int MIN_WIDTH = 154, CUSTOM_WIDTH = 158, ONE_ROW_TAGS = 178;
     /** The distance class written after the racecourse, a dark shade of its pill: sprint, mile, medium, long. */
@@ -90,7 +84,7 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
         this.p = UmaRaceTicketItem.pieces(stack);
         Font font = Minecraft.getInstance().font;
         this.grade = p.race().ranking.ordinal();
-        this.flag = flag(p.fieldId());
+        this.flag = flag(p.race(), p.fieldId());
         this.distance = p.distanceKind() == Distance.ADAPTIVE ? Component.translatable("tooltip.umapyoi.race.distance.adaptive")
                 : Component.literal(p.meters() + "m");
         // As wide as the ink plus an even margin, so the text sits in the middle to the pixel.
@@ -162,9 +156,14 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
         return Math.max(0, font.width(text) - 1);
     }
 
-    /** Which flag a racecourse flies, as an index into the art's flag rows. */
-    public static int flag(ResourceLocation field) {
-        return FLAGS.getOrDefault(field, JP);
+    /** The flag shared by the ticket card and its icon. */
+    public static int flag(Race race, ResourceLocation field) {
+        String country = field.equals(RaceFieldRegistry.CONST_ADAPTIVE) ? "tracen"
+                : ClientUtils.getRaceFieldRegistry().getOptional(field).map(RaceField::country).orElse(RaceField.DEFAULT_COUNTRY);
+        String code = race.custom() ? country : race.rules().flag().orElse(country);
+        if (!FLAGS.containsKey(code) && WARNED_FLAGS.add(code))
+            Umapyoi.getLogger().warn("Unknown ticket flag '{}' for race {}, using the racecourse flag", code, race.id());
+        return FLAGS.getOrDefault(code, FLAGS.getOrDefault(country, JP));
     }
 
     /** @return null where the racecourse isn't known here or has no fixed way round */
@@ -292,7 +291,7 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
             CustomRace custom = race.custom() ? stack.get(DataComponentsTypeRegistry.CUSTOM_RACE) : null;
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
-            g.blit(TEX, x, y, flag(custom != null ? custom.field() : race.field) * 20, 172, 7, 5);
+            g.blit(TEX, x, y, flag(race, custom != null ? custom.field() : race.field) * 20, 172, 7, 5);
             g.pose().popPose();
             return false;
         });

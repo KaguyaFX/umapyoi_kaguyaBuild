@@ -38,6 +38,7 @@ import net.tracen.umapyoi.registry.races.RaceDifficulty;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
+import net.tracen.umapyoi.block.CourseSliceBlock;
 import net.tracen.umapyoi.data.builtin.UmaDataRegistry;
 import net.tracen.umapyoi.item.UmaRaceTicketItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
@@ -48,6 +49,10 @@ import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.registry.races.RaceRegistry;
 import net.tracen.umapyoi.registry.races.field.RaceField;
+import net.tracen.umapyoi.registry.umadata.Motivations;
+import net.tracen.umapyoi.registry.umadata.UmaDataAptitude;
+import net.tracen.umapyoi.registry.umadata.UmaDataBasicStatus;
+import net.tracen.umapyoi.utils.Aptitude;
 import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.Surface;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
@@ -105,6 +110,7 @@ public final class RaceMeeting {
         String playerName = "";
         /** The runner's soul: the player's, as far as known, or hers. */
         ItemStack soul;
+        private OddsFingerprint oddsFingerprint;
         /** The player gave up after entries closed: the stall stays empty. */
         boolean scratched;
 
@@ -126,6 +132,11 @@ public final class RaceMeeting {
         }
     }
 
+    /** What the odds were last worked out with for one runner. */
+    private record OddsFingerprint(ResourceLocation name, Motivations mood, UmaDataBasicStatus stats,
+            List<ResourceLocation> skills, UmaDataAptitude aptitudes, List<Aptitude> styles) {
+    }
+
     private record Finisher(UUID player, int place, ItemStack soul) {
     }
 
@@ -133,6 +144,7 @@ public final class RaceMeeting {
     private static RaceMeeting current;
 
     private final MinecraftServer server;
+    private final int meetingId;
     final ServerLevel level;
     final Race race;
     final RaceSetup setup;
@@ -182,6 +194,7 @@ public final class RaceMeeting {
     private RaceMeeting(ServerPlayer applicant, ServerLevel level, Race race, RaceSetup setup, @Nullable CustomRace custom,
             ResourceLocation field, boolean applicantRuns, ItemStack ticket) {
         this.server = applicant.server;
+        this.meetingId = level.getRandom().nextInt();
         this.level = level;
         this.race = race;
         this.setup = setup;
@@ -254,7 +267,7 @@ public final class RaceMeeting {
         } else {
             RaceField field = race.field(level, soul);
             fieldId = field != null ? field.id() : race.field();
-            setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather, race.attrCorr);
+            setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather, race.attrCorr, null, race.rules().skills());
         }
         // a venue with two loops of the race's surface (Kyoto's turf): which one, decided once for the whole meeting
         CourseLibrary.Venue venue = RaceWorld.venueFor(fieldId);
@@ -381,9 +394,7 @@ public final class RaceMeeting {
         });
         session.loopSwitch(RaceWorld.loopSwitch(level, setup));
         boolean trial = custom != null && custom.trial();
-        int runners = custom != null ? custom.runners()
-                : race.difficulty().major().map(RaceDifficulty.Major::runners).filter(n -> n > 0)
-                        .orElse(race.difficulty().runners() > 0 ? race.difficulty().runners() : UmapyoiConfig.RACE_MEETING_RUNNERS.get());
+        int runners = custom != null ? custom.runners() : race.runners();
         runners = Mth.clamp(runners, trial ? 1 : 2, RaceSession.stalls(track));
         // A time trial has every stall ready: players who come when it's full take a spare one.
         int made = trial ? RaceSession.stalls(track) : runners;
@@ -461,13 +472,13 @@ public final class RaceMeeting {
             return;
         // After the call, keep the soul she raced with.
         ItemStack soul = current.loaded ? slot.soul : UmapyoiAPI.getUmaSoul(player);
-        if (!UmaSoulUtils.hasSoulData(soul))
+        if (!current.enteredSoul(soul))
             soul = slot.soul;
         RaceSetup setup = current.setup;
         RaceStats stats = RaceStats.of(soul, RaceStyle.of(soul, current.level), setup, 1);
         RaceGround ground = setup.ground();
         PacketDistributor.sendToPlayer(player, new RaceDetailPayload(current.race.id(), slot.lane + 1, current.view.form(soul), stats.style(),
-                stats.mood(), ground.accel(), ground.drain(), List.copyOf(setup.corrected()), RaceSkills.passives(soul, setup),
+                stats.mood(), ground.accel(), ground.drain(), List.copyOf(setup.corrected()), RaceSkills.passives(soul, setup, stats.style()),
                 stats.bonusRatio(), stats.accelOn(ground), stats.stamina(), stats.emptyFloor()));
     }
 
@@ -493,6 +504,7 @@ public final class RaceMeeting {
             bets.giveBack(slot.lane);
             slot.player = player.getUUID();
             slot.playerName = player.getScoreboardName();
+            soul.set(DataComponentsTypeRegistry.RACE_MEETING, meetingId);
             slot.soul = soul.copy();
             session.remove(slot.opponent);
             Component entered = Component.translatable("umapyoi.meeting.entered", player.getDisplayName(), UmaSoulUtils.getTranslatedUmaName(slot.soul), slot.lane + 1);
@@ -568,23 +580,35 @@ public final class RaceMeeting {
     private List<RaceOdds.Entry> entries() {
         refreshSouls();
         RaceAccounts accounts = RaceAccounts.get(server);
-        return slots.stream().filter(Slot::runs).map(slot -> new RaceOdds.Entry(slot.lane, slot.soul.copy(),
-                slot.player == null ? slot.opponent.trim() : 1, slot.player != null, slot.player == null ? 0 : accounts.edge(slot.player))).toList();
+        List<RaceOdds.Entry> entries = new ArrayList<>();
+        for (Slot slot : slots) {
+            if (!slot.runs())
+                continue;
+            slot.oddsFingerprint = fingerprint(slot.soul);
+            entries.add(new RaceOdds.Entry(slot.lane, slot.soul.copy(), slot.player == null ? slot.opponent.trim() : 1,
+                    slot.player != null, slot.player == null ? 0 : accounts.edge(slot.player)));
+        }
+        return entries;
     }
 
-    /** What the players who run look like now. @return whether anything that counts is different */
-    boolean refreshSouls() {
-        boolean different = false;
+    private OddsFingerprint fingerprint(ItemStack soul) {
+        return new OddsFingerprint(UmaSoulUtils.getName(soul), UmaSoulUtils.getMotivation(soul), UmaSoulUtils.getProperty(soul),
+                List.copyOf(UmaSoulUtils.getSkills(soul)), soul.getOrDefault(DataComponentsTypeRegistry.UMADATA_APTITUDE, UmaDataAptitude.DEFAULT),
+                List.of(RaceStyle.aptitudes(soul, level)));
+    }
+
+    private boolean enteredSoul(ItemStack soul) {
+        return UmaSoulUtils.hasSoulData(soul) && Integer.valueOf(meetingId).equals(soul.get(DataComponentsTypeRegistry.RACE_MEETING));
+    }
+
+    /** What the players who run look like now. */
+    void refreshSouls() {
         for (Slot slot : slots) {
             ServerPlayer player = slot.player == null ? null : server.getPlayerList().getPlayer(slot.player);
             ItemStack soul = player == null ? ItemStack.EMPTY : UmapyoiAPI.getUmaSoul(player);
-            if (!UmaSoulUtils.hasSoulData(soul))
-                continue;
-            different |= !UmaSoulUtils.getName(soul).equals(UmaSoulUtils.getName(slot.soul)) || UmaSoulUtils.getMotivation(soul) != UmaSoulUtils.getMotivation(slot.soul)
-                    || !Arrays.equals(UmaSoulUtils.getProperty(soul).toArray(), UmaSoulUtils.getProperty(slot.soul).toArray());
-            slot.soul = soul.copy();
+            if (enteredSoul(soul))
+                slot.soul = soul.copy();
         }
-        return different;
     }
 
     /** Ticks until no more bets are taken. */
@@ -731,7 +755,8 @@ public final class RaceMeeting {
 
     private void arrive(ServerPlayer player, TrackGeometry.Point at, BlockPos origin, int height) {
         visitors.add(player.getUUID());
-        RaceWorld.visit(player, level, new Vec3(origin.getX() + at.x(), origin.getY() + height, origin.getZ() + at.z()), at.yaw());
+        double y = height == 1 ? CourseSliceBlock.feet(level, origin, at.x(), at.z()) : origin.getY() + height;
+        RaceWorld.visit(player, level, new Vec3(origin.getX() + at.x(), y, origin.getZ() + at.z()), at.yaw());
         if (RaceWorld.isRaceWorld(player.level()) && !bound(player))
             RaceKit.give(player);
         bets.tell(player, betTicks());
@@ -906,26 +931,33 @@ public final class RaceMeeting {
         }
     }
 
-    /** Entries close: whoever isn't there has withdrawn. */
+    /** Entries close: runners must be there wearing the soul they entered with. */
     private void close() {
         stage = Stage.CLOSED;
-        boolean different = refreshSouls();
+        boolean withdrawn = false;
         for (Slot slot : slots) {
             if (slot.player == null)
                 continue;
             ServerPlayer player = server.getPlayerList().getPlayer(slot.player);
             boolean there = player != null && player.level() == level;
-            if (there && problem(race, UmapyoiAPI.getUmaSoul(player)) == null)
+            ItemStack soul = there ? UmapyoiAPI.getUmaSoul(player) : ItemStack.EMPTY;
+            if (there && !enteredSoul(soul)) {
+                tell(RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.wrong_soul", slot.playerName));
+                card(player, RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.wrong_soul_self"));
+            } else if (there && problem(race, soul) == null) {
+                slot.soul = soul.copy();
                 continue;
-            tell(RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.missed", slot.playerName));
-            if (player != null && !there)
-                card(player, RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.missed_self"));
+            } else {
+                tell(RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.missed", slot.playerName));
+                if (player != null && !there)
+                    card(player, RaceCardPayload.BAD, Component.translatable("umapyoi.meeting.missed_self"));
+            }
             free(slot);
-            different = true;
+            withdrawn = true;
             if (there)
                 sendToStand(player);
         }
-        if (different)
+        if (withdrawn || slots.stream().filter(Slot::runs).anyMatch(slot -> !fingerprint(slot.soul).equals(slot.oddsFingerprint)))
             bets.field(entries());
         tell(RaceCardPayload.MEETING, Component.translatable("umapyoi.meeting.entries_closed", clock(left)));
         sync();

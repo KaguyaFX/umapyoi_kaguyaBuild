@@ -41,6 +41,14 @@
         },
         {
             "type": "patchouli:text",
+            "text": "Most Japanese venues have hills, and steeper slopes have a stronger effect:$(li)$(l)Uphill$(): lowers speed and acceleration (less with higher Power), and sprinting drains more stamina (less with higher Guts); cruising uses no stamina."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Downhill$(): slightly raises speed and makes sprinting use less stamina (more noticeable with higher Wisdom).$(p)The $(l)slope meter$() on the left shows the slope underfoot. Where you can, get over a hill first and sprint after it. Some venues have a hill right before the finish, so save stamina for it."
+        },
+        {
+            "type": "patchouli:text",
             "text": "Check race conditions beforehand with the Race Phone or terminal: $(l)distance aptitude$() affects speed, and $(l)surface aptitude$() affects acceleration."
         },
         {

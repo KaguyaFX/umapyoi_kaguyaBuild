@@ -1,6 +1,7 @@
 package net.tracen.umapyoi.registry.races;
 
 import com.google.common.base.Functions;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.Util;
@@ -14,6 +15,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.tracen.umapyoi.Umapyoi;
+import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.career.CareerState;
 import net.tracen.umapyoi.career.UmaCareerData;
@@ -61,7 +63,9 @@ public class Race {
                     Codec.INT.optionalFieldOf("later_then", 0).forGetter(Race::laterThen),
                     ResourceLocation.CODEC.listOf().optionalFieldOf("after_race", List.of()).forGetter((r) -> r.afterRace.stream().toList()),
                     Codec.STRING.optionalFieldOf("texture_predicate_override").forGetter(r -> Optional.ofNullable(r.texturePredicateOverride)),
-                    RaceDifficulty.CODEC.optionalFieldOf("difficulty", RaceDifficulty.NONE).forGetter(Race::difficulty)
+                    Codec.mapPair(RaceDifficulty.CODEC.optionalFieldOf("difficulty", RaceDifficulty.NONE),
+                            RaceRules.CODEC.codec().optionalFieldOf("rules", RaceRules.NONE))
+                            .forGetter(r -> Pair.of(r.difficulty(), r.rules()))
             ).apply(instance, Race::new)
     );
 
@@ -131,11 +135,26 @@ public class Race {
     public RaceDifficulty difficulty() {
         return this.difficulty;
     }
+    private final RaceRules rules;
+
+    /** The rules shared by every runner in this race. */
+    public RaceRules rules() {
+        return this.rules;
+    }
+
+    /** How many run, players included, with older races taking their count from difficulty. */
+    public int runners() {
+        if (rules.runners() > 0) return rules.runners();
+        int legacy = difficulty.major().map(RaceDifficulty.Major::runners).filter(n -> n > 0).orElse(difficulty.runners());
+        return legacy > 0 ? legacy : UmapyoiConfig.RACE_MEETING_RUNNERS.get();
+    }
+
     public Race(ResourceLocation id, RaceRanking ranking, int length, int time, Set<Year> year, Surface surface,
                 Set<ResourceLocation> tags, ResourceLocation field, Set<Integer> attrCorr, int referenceLevel, Set<String> allowStatus,
-                boolean exclusive, int laterThen, Set<ResourceLocation> afterRace, String texturePredicateOverride, RaceDifficulty difficulty) {
+                boolean exclusive, int laterThen, Set<ResourceLocation> afterRace, String texturePredicateOverride, RaceDifficulty difficulty, RaceRules rules) {
         this.id = id;
         this.difficulty = difficulty;
+        this.rules = rules;
         this.ranking = ranking;
         this.length = length;
         this.time = time;
@@ -160,9 +179,9 @@ public class Race {
         this.texturePredicateOverride = texturePredicateOverride;
     }
 
-    public Race(ResourceLocation id, RaceRanking ranking, int length, int time, List<Year> year, Surface surface,
+    private Race(ResourceLocation id, RaceRanking ranking, int length, int time, List<Year> year, Surface surface,
                 List<ResourceLocation> tags, ResourceLocation field, List<Integer> attrCorr, int referenceLevel, List<String> allowStatus,
-                boolean exclusive, int laterThen, List<ResourceLocation> afterRace, Optional<String> texture, RaceDifficulty difficulty) {
+                boolean exclusive, int laterThen, List<ResourceLocation> afterRace, Optional<String> texture, Pair<RaceDifficulty, RaceRules> settings) {
         this(id, ranking, length, time,
                 new HashSet<>(year),
                 surface,
@@ -171,7 +190,7 @@ public class Race {
                 new HashSet<>(attrCorr),
                 referenceLevel,
                 new HashSet<>(allowStatus),
-                exclusive, laterThen, new HashSet<>(afterRace), texture.orElse(null), difficulty
+                exclusive, laterThen, new HashSet<>(afterRace), texture.orElse(null), settings.getFirst(), settings.getSecond()
         );
     }
 
@@ -427,6 +446,7 @@ public class Race {
         private Set<ResourceLocation> afterRace;
         private String texturePredicateOverride;
         private RaceDifficulty difficulty = RaceDifficulty.NONE;
+        private RaceRules rules = RaceRules.NONE;
 
         public RaceBuilder() {
             this.ranking = RaceRanking.DEBUT;
@@ -556,12 +576,21 @@ public class Race {
             return this;
         }
 
-        /** How many run in this race, players included: a Major Match's own number, or an ordinary race's (call it
-         *  after {@link #setMajor} for a Major Match). */
+        /** How many run in this race, players included. */
         public RaceBuilder setRunners(int runners) {
-            this.difficulty = this.difficulty.isMajor()
-                    ? new RaceDifficulty(this.difficulty.strength(), this.difficulty.major().map(major -> major.withRunners(runners)))
-                    : new RaceDifficulty(this.difficulty.strength(), this.difficulty.major(), runners);
+            this.rules = new RaceRules(runners, rules.flag(), rules.skills());
+            return this;
+        }
+
+        /** Which flag the ticket shows in place of the racecourse's. */
+        public RaceBuilder setFlag(String flag) {
+            this.rules = new RaceRules(rules.runners(), Optional.of(flag), rules.skills());
+            return this;
+        }
+
+        /** Skills every runner carries in this race. */
+        public RaceBuilder setSkills(List<ResourceLocation> skills) {
+            this.rules = new RaceRules(rules.runners(), rules.flag(), List.copyOf(skills));
             return this;
         }
 
@@ -581,7 +610,7 @@ public class Race {
                             case GII -> 30;
                             case GI, EX -> 35;
                         }
-            ), this.allowStatus, this.exclusive, this.later, this.afterRace, this.texturePredicateOverride, this.difficulty);
+            ), this.allowStatus, this.exclusive, this.later, this.afterRace, this.texturePredicateOverride, this.difficulty, this.rules);
         }
     }
 }

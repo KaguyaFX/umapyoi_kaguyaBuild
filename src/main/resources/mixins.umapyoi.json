@@ -13,6 +13,7 @@
     "client.ElytraLayerMixin",
     "client.HumanoidArmorLayerMixin",
     "client.ItemInHandLayerMixin",
+    "client.SlopeCameraMixin",
     "client.ClientPacketListenerMixin"
   ],
   "injectors": {

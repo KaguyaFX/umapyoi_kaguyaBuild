@@ -41,6 +41,7 @@ public class UmapyoiItemModelProvider extends AbstractItemModelProvider {
                     item == ItemRegistry.HACHIMI_BIG ||
                     item == ItemRegistry.GATE_DOOR ||
                     item == ItemRegistry.GATE ||
+                    item == ItemRegistry.RACE_RAIL || // hand-written: the block model, shown as blocks are
                     item == ItemRegistry.CAREER_KEEPSAKE // hand-written: drawn by CareerKeepsakeItemRenderer
             ) return;
 
@@ -62,6 +63,13 @@ public class UmapyoiItemModelProvider extends AbstractItemModelProvider {
             if (item == ItemRegistry.SILVER_UMA_PEDESTAL) {
                 withExistingParent(blockName(BlockRegistry.SILVER_UMA_PEDESTAL),
                         ResourceLocation.parse("umapyoi:block/silver_pedestal"));
+                return;
+            }
+
+            if (item == ItemRegistry.SKILL_BOOK) {
+                withExistingParent(item.getId().getPath(), mcLoc("item/generated"))
+                        .texture("layer0", modLoc("item/skill_book_passive"))
+                        .texture("layer1", modLoc("item/skill_book_tab_white"));
                 return;
             }
 

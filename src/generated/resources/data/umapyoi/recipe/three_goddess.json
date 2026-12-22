@@ -7,14 +7,11 @@
     },
     "J": {
       "item": "umapyoi:jewel"
-    },
-    "L": {
-      "item": "minecraft:quartz_block"
     }
   },
   "pattern": [
     " J ",
-    "JLJ",
+    "JAJ",
     "AAA"
   ],
   "result": {

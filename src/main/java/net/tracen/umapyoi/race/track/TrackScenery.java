@@ -8,11 +8,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.tracen.umapyoi.block.CourseSliceBlock;
 
 /**
  * The things placed one by one after the ground is laid: the goal post and distance poles, lamp
@@ -230,7 +232,17 @@ final class TrackScenery {
 
     /** Grows a tree the way a sapling would. */
     static void grow(ServerLevel level, Tree tree) {
-        level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(tree.kind())
-                .ifPresent(feature -> feature.value().place(level, level.getChunkSource().getGenerator(), RandomSource.create(tree.seed()), tree.pos()));
+        level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(tree.kind()).ifPresent(feature -> {
+            BlockPos soil = tree.pos().below();
+            boolean partial = CourseSliceBlock.cut(level, soil) != 0;
+            if (!feature.value().place(level, level.getChunkSource().getGenerator(), RandomSource.create(tree.seed()), tree.pos()))
+                return;
+            // Vanilla puts a full dirt block under the trunk. Extend the trunk through that step on sloping ground.
+            if (partial) {
+                BlockState trunk = level.getBlockState(tree.pos());
+                if (trunk.is(BlockTags.LOGS))
+                    TrackBlocks.place(level, soil, trunk);
+            }
+        });
     }
 }

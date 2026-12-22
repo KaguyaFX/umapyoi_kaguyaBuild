@@ -83,9 +83,10 @@ public class SupportCard{
         return maxDamage;
     }
 
+    /** The card's effects that exist here: one of an addon that isn't installed is left out. */
     public List<SupportStack> getSupportStacks() {
         List<SupportStack> result = Lists.newArrayList();
-        this.getSupports().forEach(
+        this.getSupports().stream().filter(sp -> TrainingSupportRegistry.REGISTRY.containsKey(sp.getFactor())).forEach(
                 sp -> result.add(new SupportStack(TrainingSupportRegistry.REGISTRY.get(sp.getFactor()),
                         sp.getLevel(), sp.getTag())));
         return result;

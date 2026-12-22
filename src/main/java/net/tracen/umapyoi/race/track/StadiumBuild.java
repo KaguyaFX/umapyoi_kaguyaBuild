@@ -59,6 +59,7 @@ final class StadiumBuild implements TrackBuilder.Work {
     private final List<TrackScenery.Tree> skirtTrees = new ArrayList<>();
     private int grown;
     private int phase;
+    private final boolean replacingVenue;
 
     /**
      * @param previous the stadium that stood here before (its area is cleared too), or null
@@ -72,6 +73,7 @@ final class StadiumBuild implements TrackBuilder.Work {
         this.track = layout.track();
         this.facilities = layout.facilities();
         this.previous = previous;
+        this.replacingVenue = oldVenue != null;
         this.poleSpacing = poleSpacing;
         this.onDone = onDone;
         this.hills = new TrackHills(layout);
@@ -116,6 +118,8 @@ final class StadiumBuild implements TrackBuilder.Work {
     }
 
     private void column(int i, int k) {
+        if (replacingVenue)
+            restoreColumn(level, layout.origin(), i, k);
         double outside = beyond(own, i, k);
         if (outside > 0 && skirtColumn(level, layout.origin(), i, k, outside, CLEAR_TOP, skirtTrees))
             return;

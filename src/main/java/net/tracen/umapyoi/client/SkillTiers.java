@@ -14,16 +14,12 @@ import net.tracen.umapyoi.registry.skills.UmaSkill;
  * plate on the phone. A unique skill's plate has light flowing through it, in step with its fire.
  */
 public final class SkillTiers {
-    /**
-     * 256 x 256: plates of 96 x 20 at (0, row * 20), the four rarities then the same greyed; icons of 16 x 16
-     * at (column * 16, 160 + rarity * 16), buff, hinder, heal, passive, then the same greyed (columns 5 to 8),
-     * the unique row with the unique icons; the unique plate's light, 12 frames at (160, frame * 20).
-     */
+    /** Plates above icons, with the unique plate's flowing light on the right. */
     public static final ResourceLocation SHEET = texture("skill_tiers");
-    public static final int SHEET_SIZE = 256;
+    public static final int SHEET_SIZE = 512;
     /** The fire alone, 12 frames of 112 x 36; the plate sits at (8, 12) in each. Gold for plain and upper skills. */
     private static final ResourceLocation[] FIRE = { texture("skill_flame_gold"), texture("skill_flame_gold"), texture("skill_flame_pink"),
-            texture("skill_flame_rainbow") };
+            texture("skill_flame_rainbow"), texture("skill_flame_purple") };
     private static final int FIRE_FRAMES = 12, FIRE_W = 112, FIRE_H = 36;
     private static final int FLOW_FRAMES = 12;
     /** 128 x 192: plates of 61 x 11 at (0, rarity * 11); the unique plate's light, 16 frames at (64, frame * 11). */
@@ -49,7 +45,7 @@ public final class SkillTiers {
     public static int plateV(SkillRarity rarity, boolean dim) {
         if (rarity == SkillRarity.UNIQUE && !dim)
             return frame(FLOW_FRAMES) * 20;
-        return (rarity.ordinal() + (dim ? 4 : 0)) * 20;
+        return (rarity.ordinal() + (dim ? 5 : 0)) * 20;
     }
 
     /** By what the skill does; its rarity's row has the frames (and for a unique skill, its own icons). */
@@ -59,17 +55,40 @@ public final class SkillTiers {
             case HINDER -> 1;
             case HEAL -> 2;
             case PASSIVE -> 3;
+            case WEAKEN -> 4;
         };
         return (column + (dim ? 5 : 0)) * 16;
     }
 
     public static int iconV(UmaSkill skill) {
-        return 160 + skill.getRarity().ordinal() * 16;
+        return 200 + skill.getRarity().ordinal() * 16;
     }
 
     /** The 96 x 20 plate. */
     public static void plate(GuiGraphics graphics, SkillRarity rarity, int x, int y, boolean dim) {
         graphics.blit(SHEET, x, y, plateU(rarity, dim), plateV(rarity, dim), 96, 20, SHEET_SIZE, SHEET_SIZE);
+    }
+
+    /** The plate stretched to {@code width}: its ends as they are, the middle drawn wider. */
+    public static void plate(GuiGraphics g, SkillRarity rarity, int x, int y, int width) {
+        plate(g, rarity, x, y, width, 20, false);
+    }
+
+    /** The plate at any size, its edges as they are. */
+    public static void plate(GuiGraphics g, SkillRarity rarity, int x, int y, int width, int height, boolean dim) {
+        stretch(g, SHEET, SHEET_SIZE, SHEET_SIZE, x, y, width, height, plateU(rarity, dim), plateV(rarity, dim), 96, 20, 6, 3);
+    }
+
+    /** Draws a piece of a sheet at another size: {@code side} pixels left and right and {@code cap} above and below stay as they are. */
+    private static void stretch(GuiGraphics g, ResourceLocation sheet, int sheetW, int sheetH, int x, int y, int width, int height, int u, int v,
+            int w, int h, int side, int cap) {
+        int[] rows = { 0, cap, height - cap, height }, fromRows = { 0, cap, h - cap, h };
+        for (int i = 0; i < 3; i++) {
+            int top = y + rows[i], tall = rows[i + 1] - rows[i], from = v + fromRows[i], fromTall = fromRows[i + 1] - fromRows[i];
+            g.blit(sheet, x, top, side, tall, u, from, side, fromTall, sheetW, sheetH);
+            g.blit(sheet, x + side, top, width - 2 * side, tall, u + side, from, w - 2 * side, fromTall, sheetW, sheetH);
+            g.blit(sheet, x + width - side, top, side, tall, u + w - side, from, side, fromTall, sheetW, sheetH);
+        }
     }
 
     /** The icon, drawn {@code size} pixels square. */
@@ -87,7 +106,13 @@ public final class SkillTiers {
 
     /** The phone's 61 x 11 plate. */
     public static void phonePlate(GuiGraphics graphics, SkillRarity rarity, int x, int y) {
+        phonePlate(graphics, rarity, x, y, 61, 11);
+    }
+
+    /** The phone's plate at any size, its edges as they are. */
+    public static void phonePlate(GuiGraphics graphics, SkillRarity rarity, int x, int y, int width, int height) {
         boolean flowing = rarity == SkillRarity.UNIQUE;
-        graphics.blit(PHONE, x, y, flowing ? 64 : 0, flowing ? frame(PHONE_FLOW_FRAMES) * 11 : rarity.ordinal() * 11, 61, 11, 128, 192);
+        stretch(graphics, PHONE, 128, 192, x, y, width, height, flowing ? 64 : 0, flowing ? frame(PHONE_FLOW_FRAMES) * 11 : rarity.ordinal() * 11,
+                61, 11, 4, 2);
     }
 }

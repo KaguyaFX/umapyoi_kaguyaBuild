@@ -12,6 +12,7 @@ import org.lwjgl.opengl.GL30;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -25,10 +26,12 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -75,10 +78,11 @@ public final class RaceScreenRenderer {
     /** How far in front of the black faces the pictures are, to stay clear of them however far away. */
     private static final double PROUD = 0.25;
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_screen");
+    private static final ResourceLocation COURSE = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_screen_course");
 
     private static final int NAVY = 0xFF101826, NAVY2 = 0xFF1A2638, PAPER = 0xFF07090C, PAPER2 = 0xFF0F141B, GOLD = 0xFFD8B04A;
     private static final int WHITE = 0xFFF2F2F2, AMBER = 0xFFFFAE1A, RED = 0xFFE2342B, GREY = 0xFF7A8494, LINE = 0xFF2A3340;
-    private static final int TURF = 0xFF2F8A3A, DIRT = 0xFF9A7A4A, RAIL = 0xFFC8C2AF;
+    private static final int TURF = 0xFF288641, TURF_LIGHT = 0xFF349548, DIRT = 0xFF9A7A4A, DIRT_LIGHT = 0xFFAA8958;
     private static final int LIGHT = LightTexture.FULL_BRIGHT;
 
     @Nullable
@@ -87,10 +91,13 @@ public final class RaceScreenRenderer {
     private static long paintedIn = -1;
     /** Whether there's a picture to put up this frame. */
     private static boolean ready;
-    /** The course whose surface is worked out, and the surface (see surface()). */
+
+    /** The projection and colours of the single cached course texture. */
+    private record CoursePicture(RaceMeetingPayload.Course course, Surface surface, RaceScreenTrack map) {
+    }
+
     @Nullable
-    private static TrackGeometry surfaceOf;
-    private static List<int[]> surfaceRuns = List.of();
+    private static CoursePicture coursePicture;
 
     private RaceScreenRenderer() {
     }
@@ -331,63 +338,44 @@ public final class RaceScreenRenderer {
         }
     }
 
-    /**
-     * The course's surface on the screen, pixel by pixel as on the phone's map, as runs (row, from, to): wider
-     * than tall, the turns need their width across, not the straights' height. Worked out once per course.
-     */
-    private static List<int[]> surface(TrackGeometry track, double sx, double sz, double cx, double cy) {
-        if (!track.equals(surfaceOf)) {
-            List<int[]> runs = new ArrayList<>();
-            for (int y = 0; y < H; y++) {
-                int from = -1;
-                for (int x = 0; x <= W; x++) {
-                    boolean on = x < W && track.onSurface(track.locate((x + 0.5 - cx) / sx, (y + 0.5 - cy) / sz).offset());
-                    if (on && from < 0)
-                        from = x;
-                    else if (!on && from >= 0) {
-                        runs.add(new int[] { y, from, x });
-                        from = -1;
-                    }
+    /** Paint the fixed part once at the texture's full resolution, before the LED grid is laid over it. */
+    private static RaceScreenTrack course(RaceMeetingPayload held, TrackGeometry track) {
+        Surface surface = held.surfaceNow();
+        if (coursePicture == null || !coursePicture.course().equals(held.course()) || coursePicture.surface() != surface) {
+            RaceScreenTrack map = new RaceScreenTrack(track, W);
+            boolean dirt = surface == Surface.DIRT;
+            int[] pixels = map.picture(TEXELS, dirt ? DIRT : TURF, dirt ? DIRT_LIGHT : TURF_LIGHT);
+            NativeImage image = new NativeImage(W * TEXELS, RaceScreenTrack.HEIGHT * TEXELS, false);
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int pixel = pixels[y * image.getWidth() + x];
+                    image.setPixelRGBA(x, y, FastColor.ABGR32.fromArgb32(pixel == 0 ? PAPER : pixel));
                 }
             }
-            surfaceRuns = runs;
-            surfaceOf = track;
+            Minecraft.getInstance().getTextureManager().register(COURSE, new DynamicTexture(image));
+            coursePicture = new CoursePicture(held.course(), surface, map);
         }
-        return surfaceRuns;
+        return coursePicture.map();
     }
 
     private static void during(Painter paint, RaceMeetingPayload held) {
         paint.rect(0, 0, W, H, PAPER);
         TrackGeometry track = held.track();
         if (track != null) {
-            TrackGeometry.Bounds box = track.bounds(0);
-            double half = box.halfX();
-            double tall = box.halfZ();
-            // As if seen from the stand, a little from above: as wide as the screen, squashed to fit its height.
-            double sx = (W - 24) / (2 * half), sz = Math.min(sx, 84 / (2 * tall));
-            // centred on the course's box: shift the screen's centre by the box's middle
-            double cx = W / 2.0 - box.centerX() * sx, cy = 72 - box.centerZ() * sz;
-            double lap = track.lap();
-            int band = Math.max(2, (int) Math.round(track.width() * sz));
-            int turf = held.surfaceNow() == Surface.DIRT ? DIRT : TURF;
-            paint.graphics.drawManaged(() -> {
-                for (int k = 0; k < 720; k++) {
-                    TrackGeometry.Point outer = track.pointAt(lap * k / 720, track.outer());
-                    paint.rect((int) Math.round(cx + outer.x() * sx) - 1, (int) Math.round(cy + outer.z() * sz) - 1, 2, 2, RAIL);
-                }
-            });
-            paint.graphics.drawManaged(() -> {
-                for (int[] run : surface(track, sx, sz, cx, cy))
-                    paint.rect(run[1], run[0], run[2] - run[1], 1, turf);
-            });
-            TrackGeometry.Point line = track.pointAt(track.wrap(held.course().distance()), track.middle());
-            paint.rect((int) Math.round(cx + line.x() * sx), (int) Math.round(cy + line.z() * sz) - band, 1, band * 2, WHITE);
+            RaceScreenTrack map = course(held, track);
+            int h = RaceScreenTrack.HEIGHT;
+            paint.graphics.blit(COURSE, 0, RaceScreenTrack.TOP, W, h, 0, 0, W * TEXELS, h * TEXELS, W * TEXELS, h * TEXELS);
+            RaceScreenTrack.Pixel line = map.runner(held.course().distance(), track.middle());
+            int x = (int) Math.round(line.x()), y = (int) Math.round(line.y());
+            paint.rect(x, y - 9, 1, 18, WHITE);
+            paint.rect(x - 1, y - 9, 3, 2, RED);
+            paint.rect(x - 1, y + 7, 3, 2, RED);
             List<Spot> spots = new ArrayList<>(RaceMeetingClient.spots());
             spots.sort(Comparator.comparingDouble(Spot::progress));
             int field = held.rows().size();
             for (Spot spot : spots) {
-                TrackGeometry.Point at = track.pointAt(track.wrap(spot.progress()), spot.offset());
-                paint.chip((int) Math.round(cx + at.x() * sx) - 5, (int) Math.round(cy + at.z() * sz) - 5, 11, 9, spot.gate(), field, true);
+                RaceScreenTrack.Pixel at = map.runner(spot.progress(), spot.offset());
+                paint.chip((int) Math.round(at.x()) - 5, (int) Math.round(at.y()) - 5, 11, 9, spot.gate(), field, true);
             }
         }
         // what a broadcast lays over the pictures

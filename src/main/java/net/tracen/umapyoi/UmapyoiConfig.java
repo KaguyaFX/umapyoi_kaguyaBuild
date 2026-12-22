@@ -198,6 +198,11 @@ public class UmapyoiConfig {
     public static ModConfigSpec.DoubleValue RACE_GUTS_LOW_LINE;
     public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_PHASE_SPRINT_GAIN;
     public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_PHASE_SPRINT_COST;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_SLOPE_UP_SPEED;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_SLOPE_UP_ACCEL;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_SLOPE_UP_COST;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_SLOPE_DOWN_SPEED;
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends Double>> RACE_SLOPE_DOWN_COST;
     public static ModConfigSpec.BooleanValue RACE_AI_PACING;
     public static ModConfigSpec.BooleanValue RACE_AI_DEBUG;
     public static ModConfigSpec.BooleanValue RACE_AI_FINAL_LANES;
@@ -624,6 +629,21 @@ public class UmapyoiConfig {
         RACE_PHASE_SPRINT_COST = COMMON_BUILDER.comment("Race stamina: what sprinting costs is multiplied by these in the opening, the middle and the final leg.")
                 .defineList("race_phase_sprint_cost", java.util.List.of(1.0, 0.85, 1.3), () -> 1.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10);
+        RACE_SLOPE_UP_SPEED = COMMON_BUILDER.comment("Race slopes: percent of full speed and cruise lost per 1% of grade uphill, at the lowest and the highest power.")
+                .defineList("race_slope_up_speed", java.util.List.of(3.0, 0.8), () -> 0.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
+        RACE_SLOPE_UP_ACCEL = COMMON_BUILDER.comment("Race slopes: percent of acceleration lost per 1% of grade uphill, at the lowest and the highest power (at least 30% is left).")
+                .defineList("race_slope_up_accel", java.util.List.of(25.0, 8.0), () -> 0.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
+        RACE_SLOPE_UP_COST = COMMON_BUILDER.comment("Race slopes: how many percent more sprinting costs per 1% of grade uphill, at the lowest and the highest guts.")
+                .defineList("race_slope_up_cost", java.util.List.of(60.0, 30.0), () -> 0.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
+        RACE_SLOPE_DOWN_SPEED = COMMON_BUILDER.comment("Race slopes: percent of full speed and cruise gained per 1% of grade downhill, at the lowest and the highest wisdom.")
+                .defineList("race_slope_down_speed", java.util.List.of(0.2, 0.5), () -> 0.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
+        RACE_SLOPE_DOWN_COST = COMMON_BUILDER.comment("Race slopes: how many percent less sprinting costs per 1% of grade downhill, at the lowest and the highest wisdom (at least 40% is left).")
+                .defineList("race_slope_down_cost", java.util.List.of(5.0, 20.0), () -> 0.0,
+                        value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100);
         RACE_LOW_BONUS_START = COMMON_BUILDER.comment("Race stamina: the bonus drops at once to this fraction when stamina falls below the line above...")
                 .defineInRange("race_low_bonus_start", 0.8, 0.0, 1.0);
         RACE_LOW_BONUS_END = COMMON_BUILDER.comment("...and keeps falling to this fraction at empty.")

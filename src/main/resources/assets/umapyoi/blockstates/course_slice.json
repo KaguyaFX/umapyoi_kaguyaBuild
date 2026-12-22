@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "finish=turf":  { "model": "minecraft:block/grass_block" },
+    "finish=moss":  { "model": "minecraft:block/moss_block" },
+    "finish=dirt":  { "model": "minecraft:block/coarse_dirt" },
+    "finish=root":  { "model": "minecraft:block/rooted_dirt" },
+    "finish=brown": { "model": "minecraft:block/brown_terracotta" },
+    "finish=black": { "model": "minecraft:block/black_terracotta" },
+    "finish=white": { "model": "minecraft:block/white_concrete" },
+    "finish=apron": { "model": "minecraft:block/smooth_stone" }
+  }
+}

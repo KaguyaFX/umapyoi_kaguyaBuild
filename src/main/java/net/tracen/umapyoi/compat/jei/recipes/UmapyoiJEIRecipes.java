@@ -9,9 +9,8 @@ import com.google.common.collect.Lists;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.tracen.umapyoi.item.FadedUmaSoulItem;
 import net.tracen.umapyoi.item.ItemRegistry;
-import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
-import net.tracen.umapyoi.item.data.DataLocation;
 import net.tracen.umapyoi.registry.training.card.SupportCard;
 import net.tracen.umapyoi.utils.ClientUtils;
 import net.tracen.umapyoi.utils.GachaRanking;
@@ -26,9 +25,7 @@ public final class UmapyoiJEIRecipes {
         Collections.addAll(input, ingredient.getItems());
         List<ItemStack> output = Lists.newArrayList();
         keys.stream().filter(net.tracen.umapyoi.utils.GachaUtils::inPool).filter(UmapyoiJEIRecipes.umaSoulRanking(list)).forEach(key->{
-            ItemStack result = ItemRegistry.BLANK_UMA_SOUL.get().getDefaultInstance();
-            result.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(key));
-            output.add(result);
+            output.add(FadedUmaSoulItem.genUmaSoul(key, registry.get(key)));
         });
         return new JEISimpleRecipe(input, output);
     }

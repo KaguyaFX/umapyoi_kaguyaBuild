@@ -19,6 +19,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.tracen.umapyoi.block.CourseSliceBlock;
 import net.tracen.umapyoi.race.track.TrackGeometry;
 
 /**
@@ -39,6 +41,8 @@ public class RunnerEntity extends LivingEntity {
     private static final EntityDataAccessor<Float> OFFSET = SynchedEntityData.defineId(RunnerEntity.class, EntityDataSerializers.FLOAT);
     /** Blocks per second. */
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(RunnerEntity.class, EntityDataSerializers.FLOAT);
+    /** Vanilla Entity's sprint bit, read by animation mods through isSprinting(). */
+    private static final int SPRINT_FLAG = 3;
     /** The skill she used last, and when (the level's game time). */
     private static final EntityDataAccessor<String> SKILL = SynchedEntityData.defineId(RunnerEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> SKILL_AT = SynchedEntityData.defineId(RunnerEntity.class, EntityDataSerializers.INT);
@@ -129,7 +133,7 @@ public class RunnerEntity extends LivingEntity {
         if (track == null || Double.isNaN(shownProgress))
             return null;
         TrackGeometry.Point point = track.pointAt(track.wrap(shownProgress + ahead), offset);
-        return new net.minecraft.world.phys.Vec3(origin.getX() + point.x(), origin.getY() + 1, origin.getZ() + point.z());
+        return new Vec3(origin.getX() + point.x(), ground(point), origin.getZ() + point.z());
     }
 
     /** How far off the reference line the server last put her. */
@@ -183,10 +187,22 @@ public class RunnerEntity extends LivingEntity {
     }
 
     void show(double progress, double offset, double speed) {
+        show(progress, offset, speed, false);
+    }
+
+    void show(double progress, double offset, double speed, boolean sprinting) {
         entityData.set(PROGRESS, (float) progress);
         entityData.set(OFFSET, (float) offset);
         entityData.set(SPEED, (float) speed);
+        // Sync the pose without LivingEntity.setSprinting's movement speed modifier.
+        if (sprinting != isSprinting())
+            setSharedFlag(SPRINT_FLAG, sprinting);
         stand(progress, offset);
+    }
+
+    @Override
+    public boolean canSpawnSprintParticle() {
+        return false;
     }
 
     /** Only to look at: an Umamusume who isn't anywhere. */
@@ -201,11 +217,19 @@ public class RunnerEntity extends LivingEntity {
 
     // ---- moving
 
+    /** Height of the drawn surface under the runner, or level ground on a stadium track. */
+    private double ground(TrackGeometry.Point point) {
+        if (CourseLibrary.name(track) == null)
+            return origin.getY() + 1;
+        return CourseSliceBlock.shownTop(level(), origin, point.x(), point.z());
+    }
+
     private void stand(double progress, double offset) {
         if (track == null)
             return;
         TrackGeometry.Point point = track.pointAt(track.wrap(progress), offset);
-        setPos(origin.getX() + point.x(), origin.getY() + 1 + (seated() ? SEAT_DROP : 0), origin.getZ() + point.z());
+        setPos(origin.getX() + point.x(), ground(point) + (seated() ? SEAT_DROP : 0), origin.getZ() + point.z());
+        setOnGround(true);
         float facing = entityData.get(FACING);
         float yaw = Float.isNaN(facing) ? point.yaw() : facing;
         setYRot(yaw);
@@ -248,7 +272,6 @@ public class RunnerEntity extends LivingEntity {
             shownOffset += (offset - shownOffset) * CATCH_UP;
         }
         stand(shownProgress, shownOffset);
-        setOnGround(true);
         calculateEntityAnimation(false);
         for (Player player : level().players())
             if (player.isLocalPlayer() && RaceClientState.active())

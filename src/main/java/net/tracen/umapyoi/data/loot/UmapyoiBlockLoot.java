@@ -32,6 +32,7 @@ public class UmapyoiBlockLoot extends AbstartctBlockLoot {
         dropSelf(BlockRegistry.GATE.get());
         dropSelf(BlockRegistry.GATE_DOOR.get());
         dropSelf(BlockRegistry.RACE_REGISTER_BLOCK.get());
+        dropSelf(BlockRegistry.RACE_RAIL.get());
         add(BlockRegistry.GATE.get(), block -> createSinglePropConditionTable(block, ThreeBlockPart.PART, ThreeBlockPart.LOWER));
     }
 

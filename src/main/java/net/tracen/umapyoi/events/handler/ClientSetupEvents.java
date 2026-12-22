@@ -1,14 +1,12 @@
 package net.tracen.umapyoi.events.handler;
 
 import cn.mcmod_mmf.mmlib.client.model.BedrockModelResourceLoader;
-import cn.mcmod_mmf.mmlib.client.model.DynamicItemBakedModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -18,6 +16,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.block.entity.BlockEntityRegistry;
 import net.tracen.umapyoi.client.ActionBarOverlay;
@@ -26,22 +25,25 @@ import net.tracen.umapyoi.client.StaminaOverlay;
 import net.tracen.umapyoi.client.race.RaceEffectsOverlay;
 import net.tracen.umapyoi.client.race.RacePhoneOverlay;
 import net.tracen.umapyoi.client.race.RacePlate;
+import net.tracen.umapyoi.client.race.RaceSlopeOverlay;
 import net.tracen.umapyoi.client.CareerOverlay;
 import net.tracen.umapyoi.client.MotivationOverlay;
 import net.tracen.umapyoi.client.SkillOverlay;
 import net.tracen.umapyoi.client.key.SkillKeyMapping;
-import net.tracen.umapyoi.client.model.SupportCardItemModel;
-import net.tracen.umapyoi.client.model.UmaCostumeItemModel;
-import net.tracen.umapyoi.client.model.UmaRaceTicketItemModel;
+import net.tracen.umapyoi.client.model.VariantItemModel;
 import net.tracen.umapyoi.client.renderer.*;
 import net.tracen.umapyoi.client.renderer.blockentity.*;
 import net.tracen.umapyoi.item.ItemRegistry;
+import net.tracen.umapyoi.item.UmaCostumeItem;
+import net.tracen.umapyoi.item.UmaRaceTicketItem;
+import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.race.RaceEntities;
+import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
-import java.util.Map;
-import java.util.function.BiFunction;
-import java.util.stream.Stream;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
 import net.tracen.umapyoi.client.renderer.blockentity.CareerKeepsakeRenderer;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -88,45 +90,60 @@ public class ClientSetupEvents {
         event.registerEntityRenderer(RaceEntities.STARTING_STALL.get(), StartingStallRenderer::new);
     }
 
+    /** An item's model folder and the name of each stack's variant within it. */
+    private record Variant(DeferredItem<?> item, String folder, Function<ItemStack, ResourceLocation> lookup) {
+        private static Variant suffixed(DeferredItem<?> item, Function<ItemStack, String> suffix) {
+            ResourceLocation id = item.getId();
+            return new Variant(item, "item/" + id.getPath(), stack -> {
+                String value = suffix.apply(stack);
+                return value == null ? null : id.withSuffix("_" + value);
+            });
+        }
+
+        private ResourceLocation modelId(ResourceLocation name) {
+            return name == null ? null : name.withPrefix(folder + "/");
+        }
+    }
+
+    private static final List<Variant> VARIANTS = List.of(
+            new Variant(ItemRegistry.UMA_COSTUME, "item/costume", UmaCostumeItem::getCostumeID),
+            Variant.suffixed(ItemRegistry.UMA_RACE_TICKET, stack -> {
+                var race = UmaRaceTicketItem.getRace(stack);
+                if (race == null) return null;
+                return race.texturePredicateOverride == null ? race.ranking.textureSuffix : race.texturePredicateOverride;
+            }),
+            Variant.suffixed(ItemRegistry.SUPPORT_CARD, stack -> {
+                var rank = stack.get(DataComponentsTypeRegistry.GACHA_RANKING);
+                return rank == null ? null : rank.ranking().name().toLowerCase(Locale.ROOT);
+            }),
+            Variant.suffixed(ItemRegistry.SKILL_BOOK, stack -> {
+                var data = stack.get(DataComponentsTypeRegistry.DATA_LOCATION);
+                if (data == null || !UmaSkillRegistry.REGISTRY.containsKey(data.name())) return null;
+                var skill = UmaSkillRegistry.REGISTRY.get(data.name());
+                return (skill.getType().name() + "_" + skill.getRarity().name()).toLowerCase(Locale.ROOT);
+            })
+    );
+
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
-        FileToIdConverter.json("models/item/costume")
-                .listMatchingResources(Minecraft.getInstance().getResourceManager()).forEach((location, resource) -> {
-                    Umapyoi.getLogger().info("Found resource:{}", location.toString());
-                    event.register(resolveCostumeLocation(location));
-                });
-
-        Stream.of("race_ticket", "support_card")
-                .forEachOrdered((domain) -> FileToIdConverter.json("models/item/" + domain)
-                        .listMatchingResources(Minecraft.getInstance().getResourceManager())
-                        .keySet()
-                        .stream()
-                        .map(loc -> resolveLocationGeneric(domain, loc))
-                        .forEach(event::register));
-    }
-
-    public static ModelResourceLocation resolveLocationGeneric(String name, ResourceLocation location) {
-        return new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(location.getNamespace(),
-                "item/" + name + "/" + location.getPath().substring(13 + name.length() ,location.getPath().length() - 5)), "standalone");
-    }
-
-    public static ModelResourceLocation resolveCostumeLocation(ResourceLocation location) {
-        return new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(location.getNamespace(),
-                "item/costume/" + location.getPath().substring(20,location.getPath().length()-5)), "standalone");
-    }
-
-    public static void onBakedModelSub(ModelEvent.BakingCompleted event, ModelResourceLocation origin,
-                                       BiFunction<BakedModel, ModelBakery, DynamicItemBakedModel> constructor) {
-        Map<ModelResourceLocation, BakedModel> bakedTopLevelModels = event.getModelBakery().getBakedTopLevelModels();
-        bakedTopLevelModels.put(origin,
-                constructor.apply(bakedTopLevelModels.get(origin), event.getModelBakery()));
+        var resources = Minecraft.getInstance().getResourceManager();
+        for (Variant variant : VARIANTS) {
+            var files = FileToIdConverter.json("models/" + variant.folder());
+            for (ResourceLocation file : files.listMatchingResources(resources).keySet()) {
+                event.register(ModelResourceLocation.standalone(variant.modelId(files.fileToId(file))));
+            }
+        }
     }
 
     @SubscribeEvent
     public static void onBakedModel(ModelEvent.BakingCompleted event) {
-        onBakedModelSub(event, new ModelResourceLocation(ItemRegistry.UMA_COSTUME.getId(), "inventory"), UmaCostumeItemModel::new);
-        onBakedModelSub(event, new ModelResourceLocation(ItemRegistry.UMA_RACE_TICKET.getId(), "inventory"), UmaRaceTicketItemModel::new);
-        onBakedModelSub(event, new ModelResourceLocation(ItemRegistry.SUPPORT_CARD.getId(), "inventory"), SupportCardItemModel::new);
+        var bakery = event.getModelBakery();
+        var models = bakery.getBakedTopLevelModels();
+        for (Variant variant : VARIANTS) {
+            var origin = ModelResourceLocation.inventory(variant.item().getId());
+            var lookup = variant.lookup().andThen(variant::modelId);
+            models.put(origin, new VariantItemModel(models.get(origin), bakery, lookup));
+        }
     }
 
     @SubscribeEvent
@@ -175,6 +192,7 @@ public class ClientSetupEvents {
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "action_bar"), ActionBarOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "stamina_bar"), StaminaOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_effects"), RaceEffectsOverlay.INSTANCE);
+        event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_slope"), RaceSlopeOverlay.INSTANCE);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "career_calendar"), CareerOverlay.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_phone"), RacePhoneOverlay.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_start"), RaceStart.READOUT);

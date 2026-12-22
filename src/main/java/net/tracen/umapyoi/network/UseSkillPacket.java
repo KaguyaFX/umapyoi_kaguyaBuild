@@ -19,6 +19,7 @@ import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.events.SkillEvent;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
+import net.tracen.umapyoi.registry.skills.SkillType;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
@@ -61,6 +62,8 @@ public record UseSkillPacket(String message) implements CustomPacketPayload
                         );
                         return;
                     }
+                    if (selectedSkill.getType() == SkillType.WEAKEN)
+                        return;
                     SkillEvent.UseSkillEvent evt = new SkillEvent.UseSkillEvent(selectedSkillName, player.level(), player, selectedSkill.getActionPoint());
                     if (NeoForge.EVENT_BUS.post(evt).isCanceled()) {
                         return;

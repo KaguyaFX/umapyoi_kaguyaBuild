@@ -5,6 +5,7 @@
     "umapyoi:register_lectern",
     "umapyoi:uma_select_block",
     "umapyoi:jukebox",
-    "umapyoi:jukebox_upper"
+    "umapyoi:jukebox_upper",
+    "umapyoi:race_rail"
   ]
 }
