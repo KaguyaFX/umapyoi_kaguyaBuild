@@ -217,6 +217,16 @@ public class RunnerEntity extends LivingEntity {
 
     // ---- moving
 
+    // Entity Model Features adds these methods to Entity when installed. Give its animations the
+    // same course datum at both ends of the tick: following a slope is neither a jump nor a landing.
+    public double emf$getY() {
+        return CourseLibrary.name(track) == null ? getY() : origin.getY() + 1.0;
+    }
+
+    public double emf$prevY() {
+        return CourseLibrary.name(track) == null ? yo : origin.getY() + 1.0;
+    }
+
     /** Height of the drawn surface under the runner, or level ground on a stadium track. */
     private double ground(TrackGeometry.Point point) {
         if (CourseLibrary.name(track) == null)
