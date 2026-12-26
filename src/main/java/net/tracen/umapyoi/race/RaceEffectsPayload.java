@@ -13,7 +13,7 @@ import net.tracen.umapyoi.Umapyoi;
 /** Server to one runner when the effects on her change, in cast order. */
 public record RaceEffectsPayload(long time, double bonusFactor, List<Row> rows) implements CustomPacketPayload {
     public enum Kind {
-        SPEED, SLOW, ACCEL, FLAT, RELEASE, CHARGE, DRAIN, FREE, NO_TOUCH, KEEP_BONUS, STAMINA_BACK, UPHILL
+        SPEED, SLOW, ACCEL, FLAT, RELEASE, CHARGE, DRAIN, FREE, NO_TOUCH, KEEP_BONUS, STAMINA_BACK, UPHILL, LASTING
     }
 
     public record Effect(Kind kind, double amount, double grow, int left, boolean untilSpent, boolean overshadowed) {
@@ -32,15 +32,15 @@ public record RaceEffectsPayload(long time, double bonusFactor, List<Row> rows) 
     }
 
     /** Gate zero is the runner herself. Zero ticks left means a reminder, negative means the whole race. */
-    public record Row(int cast, ResourceLocation skill, int gate, int left, int total, List<Effect> effects) {
+    public record Row(int cast, RaceSkillInfo skill, int gate, int left, int total, List<Effect> effects) {
         private static Row read(FriendlyByteBuf buf) {
-            return new Row(buf.readVarInt(), buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+            return new Row(buf.readVarInt(), RaceSkillInfo.STREAM.decode(buf), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                     buf.readCollection(ArrayList::new, Effect::read));
         }
 
         private static void write(FriendlyByteBuf buf, Row row) {
             buf.writeVarInt(row.cast);
-            buf.writeResourceLocation(row.skill);
+            RaceSkillInfo.STREAM.encode(buf, row.skill);
             buf.writeVarInt(row.gate);
             buf.writeVarInt(row.left);
             buf.writeVarInt(row.total);

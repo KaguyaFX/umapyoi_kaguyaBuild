@@ -11,10 +11,12 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import net.tracen.umapyoi.Umapyoi;
+import net.tracen.umapyoi.client.screen.SkillLearningScreen;
 import net.tracen.umapyoi.compat.jei.category.JEIDisassemblyCategory;
 import net.tracen.umapyoi.compat.jei.category.JEIGachaCategory;
 import net.tracen.umapyoi.compat.jei.recipes.JEISimpleRecipe;
@@ -88,6 +90,12 @@ public class JEIPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(SkillLearningScreen.class, new IGuiContainerHandler<SkillLearningScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(SkillLearningScreen screen) {
+                return List.of(screen.tabArea());
+            }
+        });
         // the custom race page's inner / outer panel sticks out on the right: keep JEI's list off it
         registration.addGuiContainerHandler(net.tracen.umapyoi.client.screen.RaceCustomScreen.class,
                 new IGuiContainerHandler<net.tracen.umapyoi.client.screen.RaceCustomScreen>() {

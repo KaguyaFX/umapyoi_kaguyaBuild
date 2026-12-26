@@ -1,0 +1,26 @@
+{
+  "parent": "umapyoi:cup_self",
+  "display": {
+    "icon": {
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.cup_nightmare.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.cup_nightmare.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "action": {
+      "trigger": "umapyoi:action",
+      "conditions": {
+        "action": "cup_nightmare"
+      }
+    }
+  }
+}

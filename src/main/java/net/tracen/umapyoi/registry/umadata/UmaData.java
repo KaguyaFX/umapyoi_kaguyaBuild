@@ -46,7 +46,7 @@ public record UmaData(
                             .forGetter(UmaData::maxProperty),
                     Codec.INT_STREAM.xmap(IntStream::toArray, Arrays::stream).optionalFieldOf("propertyRate", EMPTY_PROPERTY_RATE)
                             .forGetter(UmaData::propertyRate),
-                    ResourceLocation.CODEC.optionalFieldOf("uniqueSkill", UmaSkillRegistry.BASIC_PACE.getId()).forGetter(UmaData::uniqueSkill),
+                    ResourceLocation.CODEC.optionalFieldOf("uniqueSkill", UmaSkillRegistry.CUSTOM_SKILL.getId()).forGetter(UmaData::uniqueSkill),
                     Aptitude.CODEC.listOf().xmap((lst) -> lst.toArray(Aptitude[]::new), Arrays::asList).optionalFieldOf("surface_aptitude", DEFAULT_SURFACE_APTITUDE).forGetter(UmaData::surfaceAptitude),
                     Aptitude.CODEC.listOf().xmap((lst) -> lst.toArray(Aptitude[]::new), Arrays::asList).optionalFieldOf("distance_aptitude", DEFAULT_DISTANCE_APTITUDE).forGetter(UmaData::distanceAptitude),
                     Position.CODEC.optionalFieldOf("position", DEFAULT_POSITION).forGetter(UmaData::position),
@@ -98,6 +98,6 @@ public record UmaData(
         Aptitude[] distanceAptitude = new Aptitude[4];
         System.arraycopy(aptitudes, aptitudes.length - 4, distanceAptitude, 0, 4);
         return new UmaData(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, name), ranking, DEFAULT_PROPERTY,
-                DEFAULT_MAX_PROPERTY, rate, ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "basic_pace"), surfaceAptitude, distanceAptitude, pos, styles);
+                DEFAULT_MAX_PROPERTY, rate, UmaSkillRegistry.CUSTOM_SKILL.getId(), surfaceAptitude, distanceAptitude, pos, styles);
     }
 }

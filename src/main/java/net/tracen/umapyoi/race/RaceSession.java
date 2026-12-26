@@ -24,6 +24,8 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.tracen.umapyoi.registry.SoundRegistry;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -51,6 +53,7 @@ import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.race.track.TrackBuilder;
 import net.tracen.umapyoi.race.track.TrackGeometry;
 import net.tracen.umapyoi.utils.ThreeBlockPart;
+import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 /**
@@ -103,7 +106,7 @@ final class RaceSession {
         }
 
         /** A player left, or ran out of time. */
-        default void gaveUp(ServerPlayer player) {
+        default void gaveUp(ServerPlayer player, boolean timedOut) {
         }
     }
 
@@ -144,6 +147,8 @@ final class RaceSession {
     /** Ticks from the call to stand still until the gates open; below zero until the call. */
     private int wait = -1;
     private int openTick = -1;
+    /** The favourite's stall when betting closed, or -1 without a popularity order. */
+    private int favourite = -1;
     /** Whom the computer runners pace on; picked when the gates open. */
     @Nullable
     private RacePacemaker pacemaker;
@@ -241,6 +246,14 @@ final class RaceSession {
         return layout;
     }
 
+    void setFavourite(int lane) {
+        favourite = lane;
+    }
+
+    boolean isFavourite(int lane) {
+        return lane == favourite;
+    }
+
     boolean opened() {
         return openTick >= 0;
     }
@@ -321,7 +334,7 @@ final class RaceSession {
         racer.release();
         if (openTick < 0)
             racers.remove(racer);
-        listener.gaveUp(player);
+        listener.gaveUp(player, over);
         return true;
     }
 
@@ -375,10 +388,10 @@ final class RaceSession {
         List<RaceLivePayload.Spot> spots = new ArrayList<>();
         for (Racer racer : racers)
             spots.add(new RaceLivePayload.Spot(racer.lane + 1, (float) racer.runner.progress(), (float) racer.offset,
-                    racer.out ? RaceLivePayload.OUT : racer.time >= 0 ? RaceLivePayload.HOME : RaceLivePayload.RUNNING));
+                    racer.out ? RaceLivePayload.OUT : racer.time >= 0 ? RaceLivePayload.HOME : RaceLivePayload.RUNNING, racer.runner.usedUp()));
         for (RaceOpponent opponent : opponents)
             spots.add(new RaceLivePayload.Spot(opponent.lane(track) + 1, (float) opponent.runner().progress(), (float) opponent.offset(),
-                    opponent.finished() ? RaceLivePayload.HOME : RaceLivePayload.RUNNING));
+                    opponent.finished() ? RaceLivePayload.HOME : RaceLivePayload.RUNNING, opponent.runner().usedUp()));
         return spots;
     }
 
@@ -450,12 +463,16 @@ final class RaceSession {
         return runners;
     }
 
-    /** Everyone saves up for the last leg, by their place in the field. */
-    static void chargeUp(List<RaceRunner> running) {
+    /**
+     * Everyone saves up for the last leg, by their place in the field.
+     *
+     * @param home how many have crossed the line: ahead of all of these
+     */
+    static void chargeUp(List<RaceRunner> running, int home) {
         List<RaceRunner> order = new ArrayList<>(running);
         order.sort(Comparator.comparingDouble(RaceRunner::progress).reversed());
         for (int i = 0; i < order.size(); i++)
-            order.get(i).chargeUp(i + 1, order.size(), i == 0 ? 0 : order.get(i - 1).progress() - order.get(i).progress());
+            order.get(i).chargeUp(home + i + 1, home + order.size(), i == 0 ? 0 : order.get(i - 1).progress() - order.get(i).progress());
     }
 
     // ---- running it
@@ -494,7 +511,7 @@ final class RaceSession {
 
         List<RaceTraffic.Body> everyone = bodies();
         List<RaceTraffic.Body> finished = finishedBodies();
-        chargeUp(runners());
+        chargeUp(runners(), (int) (racers.stream().filter(racer -> racer.time >= 0).count() + opponents.stream().filter(RaceOpponent::finished).count()));
         if (pacemaker != null)
             pacemaker.update(everyone);
         if (contests != null)
@@ -582,15 +599,26 @@ final class RaceSession {
         openTick = ticks;
         pacemaker = RacePacemaker.pick(opponents, setup.distanceMeters(), level.getRandom());
         contests = new RaceContests(layout);
-        for (Racer racer : racers)
+        for (RaceOpponent opponent : opponents)
+            opponent.runner().favourite = isFavourite(opponent.lane(track));
+        for (Racer racer : racers) {
+            racer.runner.favourite = isFavourite(racer.lane);
             racer.open();
+        }
         listener.opened();
+    }
+
+    /** The configured minimum, capped by a race's own maximum. */
+    static double minimumWait(int gateWait) {
+        double min = UmapyoiConfig.RACE_START_WAIT_MIN.get();
+        return gateWait == 0 ? min : Math.min(min, gateWait);
     }
 
     /** Everyone is in: from now on the runners should keep still, and the gates open at a moment nobody knows. */
     private void callStill() {
-        double min = UmapyoiConfig.RACE_START_WAIT_MIN.get();
-        double max = Math.max(min, UmapyoiConfig.RACE_START_WAIT_MAX.get());
+        int gateWait = setup.twists().gateWait();
+        double min = minimumWait(gateWait);
+        double max = gateWait == 0 ? Math.max(min, UmapyoiConfig.RACE_START_WAIT_MAX.get()) : gateWait;
         wait = (int) Math.round((min + level.getRandom().nextDouble() * (max - min)) * 20);
         int allowed = UmapyoiConfig.RACE_START_FIDGETS.get();
         int late = (int) Math.round(UmapyoiConfig.RACE_START_LATE_SECONDS.get() * 20);
@@ -706,6 +734,8 @@ final class RaceSession {
         private final RaceStats stats;
         private final RaceRunner runner;
         private final GameType previousMode;
+        @Nullable
+        private final MobEffectInstance fog;
         private final double stallX;
         private final double stallY;
         private final double stallZ;
@@ -745,7 +775,7 @@ final class RaceSession {
             this.lane = lane;
             this.previousMode = player.gameMode.getGameModeForPlayer();
             ItemStack soul = UmapyoiAPI.getUmaSoul(player);
-            this.stats = RaceStats.of(soul, RaceStyle.of(soul, level), setup, 1);
+            this.stats = RaceStats.of(soul, RaceStyle.of(soul, level), setup, 1, false);
             this.runner = new RaceRunner(setup, stats, layout, PLAIN_SPRINT, RaceStyle.aptitudes(soul, level));
             if (UmaSoulUtils.hasSoulData(soul))
                 UmaSoulUtils.setActionPoint(soul, UmaSoulUtils.getMaxActionPoint(soul));
@@ -759,6 +789,15 @@ final class RaceSession {
                 player.setGameMode(GameType.ADVENTURE);
             player.teleportTo(level, stallX, stallY, stallZ, stall.yaw(), 0);
             player.setDeltaMovement(0, 0, 0);
+            fog = setup.twists().fog()
+                    ? new MobEffectInstance(MobEffects.DARKNESS, MobEffectInstance.INFINITE_DURATION, 0, false, false, false) : null;
+            if (fog != null)
+                player.addEffect(fog);
+        }
+
+        private void clearFog() {
+            if (fog != null && player.getEffect(MobEffects.DARKNESS) == fog)
+                player.removeEffect(MobEffects.DARKNESS);
         }
 
         boolean running() {
@@ -891,25 +930,36 @@ final class RaceSession {
                 return null;
             ResourceLocation id = UmaSoulUtils.getSelectedSkill(soul);
             UmaSkill skill = UmaSkillRegistry.REGISTRY.get(id);
-            boolean passive = RaceSkills.passive(id) || skill != null && skill.getType() == SkillType.WEAKEN;
-            int cost = skill == null || passive ? 0 : skill.getActionPoint();
+            boolean passive = RaceSkills.passive(id) || skill != null && UmaSkillUtils.type(soul, id) == SkillType.WEAKEN;
+            int cost = skill == null || passive ? 0 : UmaSkillUtils.actionPoints(soul, id);
+            if (skill != null && !setup.twists().allows(soul, id))
+                return new RaceSkillPayload(RaceSkillPayload.NOT_NOW, cost, 0, 0);
             if (passive && openTick >= 0)
                 return new RaceSkillPayload(RaceSkillPayload.READY, cost, 0, 0);
-            RaceSkills.Active active = RaceSkills.active(id);
-            if (openTick < 0 || active == null)
-                return new RaceSkillPayload(RaceSkillPayload.NOT_NOW, cost, 0, 0);
             int left = readyAt.getOrDefault(id, 0) - ticks;
             int lasts = ran.getOrDefault(id, 0);
             if (left > 0 && lasts > 0)
                 return new RaceSkillPayload(RaceSkillPayload.RUNNING, cost, left, lasts);
-            boolean ready = left <= 0 && active.when().holds(this) && UmaSoulUtils.getActionPoint(soul) >= cost;
+            if (openTick < 0 || runner.usedUp(id))
+                return new RaceSkillPayload(RaceSkillPayload.NOT_NOW, cost, 0, 0);
+            RaceSkills.Active active = RaceSkills.active(soul, id);
+            boolean ready = active != null && left <= 0 && active.holds(this) && UmaSoulUtils.getActionPoint(soul) >= taken(soul, id, cost);
             return new RaceSkillPayload(ready ? RaceSkillPayload.READY : RaceSkillPayload.NOT_NOW, cost, 0, 0);
+        }
+
+        private int taken(ItemStack soul, ResourceLocation id, int cost) {
+            return UmaSkillUtils.taken(soul, id, cost, UmapyoiAPI.getUmaDataRegistry(player.level()));
         }
 
         /** Uses a skill the race way: only when it may be, while there are action points for it. */
         void useSkill(ResourceLocation id, int cost) {
             UmaSkill skill = UmaSkillRegistry.REGISTRY.get(id);
-            Component name = skill == null ? Component.literal(id.toString()) : skill.getDescription();
+            ItemStack soul = soul();
+            Component name = UmaSkillUtils.name(soul, id);
+            if (skill != null && !setup.twists().allows(soul, id)) {
+                notice(player, Component.translatable("umapyoi.race.skill.locked", name).withStyle(ChatFormatting.YELLOW));
+                return;
+            }
             if (openTick < 0) {
                 notice(player, Component.translatable("umapyoi.race.skill.not_started", name).withStyle(ChatFormatting.YELLOW));
                 return;
@@ -918,9 +968,13 @@ final class RaceSession {
                 notice(player, Component.translatable("umapyoi.race.skill.passive", name).withStyle(ChatFormatting.GRAY));
                 return;
             }
-            RaceSkills.Active active = RaceSkills.active(id);
+            RaceSkills.Active active = RaceSkills.active(soul, id);
             if (active == null) {
                 notice(player, Component.translatable("umapyoi.race.skill.none", name).withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            if (runner.usedUp(id)) {
+                notice(player, Component.translatable("umapyoi.race.skill.used_up", name).withStyle(ChatFormatting.YELLOW));
                 return;
             }
             int wait = readyAt.getOrDefault(id, 0) - ticks;
@@ -929,17 +983,17 @@ final class RaceSession {
                         .withStyle(ChatFormatting.YELLOW));
                 return;
             }
-            if (!active.when().holds(this)) {
-                notice(player, active.when().why(name, this).withStyle(ChatFormatting.YELLOW));
+            var refusal = active.refusal(name, this);
+            if (refusal != null) {
+                notice(player, refusal.withStyle(ChatFormatting.YELLOW));
                 return;
             }
-            ItemStack soul = soul();
-            int points = UmaSoulUtils.getActionPoint(soul);
-            if (points < cost) {
-                notice(player, Component.translatable("umapyoi.race.skill.no_points", name, cost).withStyle(ChatFormatting.YELLOW));
+            int points = UmaSoulUtils.getActionPoint(soul), taken = taken(soul, id, cost);
+            if (points < taken) {
+                notice(player, Component.translatable("umapyoi.race.skill.no_points", name, taken).withStyle(ChatFormatting.YELLOW));
                 return;
             }
-            UmaSoulUtils.setActionPoint(soul, points - cost);
+            UmaSoulUtils.setActionPoint(soul, points - taken);
             if (skill != null)
                 player.playNotifySound(skill.getSound(), SoundSource.PLAYERS, 1.0F, 1.0F);
             caught = -1;
@@ -949,7 +1003,7 @@ final class RaceSession {
             notice(player, (caught >= 0 ? Component.translatable("umapyoi.race.skill.caught", name, caught)
                     : Component.translatable("umapyoi.race.skill.used", name)).withStyle(ChatFormatting.GOLD));
             // Everyone else sees it over their head, as they do the computer runners'.
-            PacketDistributor.sendToPlayersInDimension(player.serverLevel(), new RacePlayerSkillPayload(player.getUUID(), id));
+            PacketDistributor.sendToPlayersInDimension(player.serverLevel(), new RacePlayerSkillPayload(player.getUUID(), RaceSkillInfo.of(soul, id)));
             NeoForge.EVENT_BUS.post(new SkillEvent.ApplySkillEvent(id, player.level(), player));
         }
 
@@ -981,6 +1035,7 @@ final class RaceSession {
 
         void finish() {
             told = true;
+            clearFog();
             int rank = rank();
             boolean alone = fieldSize() == 1;
             // The result card: at once, but the winner's waits a moment for the second, to show the margin.
@@ -999,6 +1054,7 @@ final class RaceSession {
             if (released)
                 return;
             released = true;
+            clearFog();
             if (player.hasDisconnected())
                 return;
             PacketDistributor.sendToPlayer(player, RaceStatePayload.INACTIVE);

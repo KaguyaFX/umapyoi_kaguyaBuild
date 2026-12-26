@@ -26,7 +26,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "If your chosen Umamusume changes, withdraws, the race meeting is canceled, or the server stops unexpectedly, your bet is refunded in full; in a Custom Race, all stakes are refunded afterward."
+            "text": "If your chosen Umamusume changes, withdraws, the race meeting is canceled, or the server stops unexpectedly, your bet is refunded in full; in Custom Races and $(l:racing/race_circuit)Race Circuits$(/l), all stakes are refunded afterward."
         }
     ]
 }

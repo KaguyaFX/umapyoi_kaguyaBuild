@@ -1,12 +1,17 @@
 package net.tracen.umapyoi.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.Util;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.tracen.umapyoi.Umapyoi;
+import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.SkillRarity;
+import net.tracen.umapyoi.registry.skills.SkillType;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 
 /**
@@ -50,7 +55,11 @@ public final class SkillTiers {
 
     /** By what the skill does; its rarity's row has the frames (and for a unique skill, its own icons). */
     public static int iconU(UmaSkill skill, boolean dim) {
-        int column = switch (skill.getType()) {
+        return iconU(skill.getType(), dim);
+    }
+
+    public static int iconU(SkillType type, boolean dim) {
+        int column = switch (type) {
             case BUFF -> 0;
             case HINDER -> 1;
             case HEAL -> 2;
@@ -62,6 +71,13 @@ public final class SkillTiers {
 
     public static int iconV(UmaSkill skill) {
         return 200 + skill.getRarity().ordinal() * 16;
+    }
+
+    /** Fit even twelve wide characters between the icon and the right edge of a standard plate. */
+    public static void placeName(PoseStack pose, Font font, UmaSkill skill, Component name, int x, int y) {
+        pose.translate(x, y, 0);
+        if (skill == UmaSkillRegistry.CUSTOM_SKILL.get())
+            pose.scale(70F / Math.max(70, font.width(name)), 1, 1);
     }
 
     /** The 96 x 20 plate. */
@@ -80,7 +96,7 @@ public final class SkillTiers {
     }
 
     /** Draws a piece of a sheet at another size: {@code side} pixels left and right and {@code cap} above and below stay as they are. */
-    private static void stretch(GuiGraphics g, ResourceLocation sheet, int sheetW, int sheetH, int x, int y, int width, int height, int u, int v,
+    public static void stretch(GuiGraphics g, ResourceLocation sheet, int sheetW, int sheetH, int x, int y, int width, int height, int u, int v,
             int w, int h, int side, int cap) {
         int[] rows = { 0, cap, height - cap, height }, fromRows = { 0, cap, h - cap, h };
         for (int i = 0; i < 3; i++) {
@@ -93,7 +109,11 @@ public final class SkillTiers {
 
     /** The icon, drawn {@code size} pixels square. */
     public static void icon(GuiGraphics graphics, UmaSkill skill, int x, int y, int size, boolean dim) {
-        graphics.blit(SHEET, x, y, size, size, iconU(skill, dim), iconV(skill), 16, 16, SHEET_SIZE, SHEET_SIZE);
+        icon(graphics, skill, skill.getType(), x, y, size, dim);
+    }
+
+    public static void icon(GuiGraphics graphics, UmaSkill skill, SkillType type, int x, int y, int size, boolean dim) {
+        graphics.blit(SHEET, x, y, size, size, iconU(type, dim), iconV(skill), 16, 16, SHEET_SIZE, SHEET_SIZE);
     }
 
     /** The fire round a plate at (x, y), dying down with {@code strength} (1 = full). */

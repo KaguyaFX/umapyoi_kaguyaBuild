@@ -1,6 +1,8 @@
 package net.tracen.umapyoi.race;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -8,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.utils.Aptitude;
 import net.tracen.umapyoi.utils.Position;
 
@@ -60,11 +63,17 @@ final class RaceRunner {
     /** Skill effects running for a few seconds. */
     private final RaceBoosts boosts = new RaceBoosts();
     private List<ResourceLocation> skills = List.of();
+    /** Only a runner in the actual race can be the favourite. */
+    boolean favourite;
+    /** The skills she can use only once and has. */
+    private final Set<ResourceLocation> usedUp = new HashSet<>();
     /** From skills held for the whole race: full speed added (a fraction of the plain sprint), acceleration times. */
     private double sprintAdded;
     private double accelTimes = 1;
     /** Extra blocks per second while releasing what was saved up. */
     private double releaseAdded;
+    /** From skills held for the whole race: how many times the blocks what was saved up is worth. */
+    private double lasting = 1;
     /** From skills held for the whole race: stamina use times this, and at least this share of full stamina per 100 m. */
     private double drain = 1;
     private double earlyDrain = 1;
@@ -101,6 +110,24 @@ final class RaceRunner {
         return boosts;
     }
 
+    void used(ResourceLocation id) {
+        if (UmaSkillRegistry.REGISTRY.get(id).isOncePerRace())
+            usedUp.add(id);
+    }
+
+    boolean usedUp(ResourceLocation id) {
+        return usedUp.contains(id);
+    }
+
+    /** One bit for each of {@link #skills()}, in their order. */
+    int usedUp() {
+        int bits = 0;
+        for (int i = 0; i < Math.min(skills.size(), Integer.SIZE); i++)
+            if (usedUp.contains(skills.get(i)))
+                bits |= 1 << i;
+        return bits;
+    }
+
     List<ResourceLocation> skills() {
         return skills;
     }
@@ -121,6 +148,10 @@ final class RaceRunner {
 
     void releaseSpeed(double blocksPerSecond) {
         releaseAdded += blocksPerSecond;
+    }
+
+    void lasting(double times) {
+        lasting *= times;
     }
 
     void drain(double times) {
@@ -244,7 +275,7 @@ final class RaceRunner {
         lostTouch = !over && (gap > UmapyoiConfig.RACE_CHARGE_GAP.get() || boosts.touchLost());
         if (field < 2 || over || UmapyoiConfig.RACE_CHARGE_BLOCKS.get() <= 0)
             return;
-        double share = lostTouch ? 0 : (rank - 1) / (double) (field - 1) * zoneAptitude().distanceFactor * chargeTimes * boosts.chargeFactor();
+        double share = lostTouch ? 0 : (rank - 1) / (double) (field - 1) * zoneAptitude().distanceFactor * chargeTimes;
         charge = Math.min(1, charge + done / layout.finalFrom() * (share + chargeFloor));
     }
 
@@ -469,7 +500,8 @@ final class RaceRunner {
             stamina -= cost;
         }
         if (releasing() && motion.speed() > baseSprint)
-            charge = Math.max(0, charge - Math.min(moved, (motion.speed() - baseSprint) * plainSprint / 20) / UmapyoiConfig.RACE_CHARGE_BLOCKS.get());
+            charge = Math.max(0, charge - Math.min(moved, (motion.speed() - baseSprint) * plainSprint / 20)
+                    / (UmapyoiConfig.RACE_CHARGE_BLOCKS.get() * lasting * boosts.lasting()));
         stillTicks = moved < 0.01 ? stillTicks + 1 : 0;
         if (stillTicks >= UmapyoiConfig.RACE_REST_SECONDS.get() * 20)
             stamina += stats.stamina() * UmapyoiConfig.RACE_STAMINA_REGEN_PERCENT.get() / 100 / 20;

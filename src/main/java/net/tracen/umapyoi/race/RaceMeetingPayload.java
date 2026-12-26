@@ -63,7 +63,7 @@ public record RaceMeetingPayload(boolean active, ResourceLocation race, Resource
      * @param mood      a {@link Motivations}
      * @param skills    what the runner may use in this race: a player's own, or what a computer runner was given for it
      */
-    public record Form(byte[] stats, byte[] aptitudes, byte mood, List<ResourceLocation> skills) {
+    public record Form(byte[] stats, byte[] aptitudes, byte mood, List<RaceSkillInfo> skills) {
         public static final int STATS = 5, SURFACE = 0, DISTANCE = 1, STYLES = 2, APTITUDES = 6;
 
         public int stat(int index) {
@@ -83,14 +83,14 @@ public record RaceMeetingPayload(boolean active, ResourceLocation race, Resource
         }
 
         static Form read(FriendlyByteBuf buf) {
-            return new Form(buf.readByteArray(STATS), buf.readByteArray(APTITUDES), buf.readByte(), buf.readCollection(ArrayList::new, FriendlyByteBuf::readResourceLocation));
+            return new Form(buf.readByteArray(STATS), buf.readByteArray(APTITUDES), buf.readByte(), buf.readCollection(ArrayList::new, RaceSkillInfo.STREAM));
         }
 
         static void write(FriendlyByteBuf buf, Form form) {
             buf.writeByteArray(form.stats);
             buf.writeByteArray(form.aptitudes);
             buf.writeByte(form.mood);
-            buf.writeCollection(form.skills, FriendlyByteBuf::writeResourceLocation);
+            buf.writeCollection(form.skills, RaceSkillInfo.STREAM);
         }
     }
 

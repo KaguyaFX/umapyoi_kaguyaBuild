@@ -14,11 +14,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Every Spirit always has one blue, one red, and one green factor, plus white factors (hold Shift to view white factors):$(li)$(#57C3F9)Blue$(): a base stat; higher stats are more likely to appear."
+            "text": "Every Spirit always has one blue and one red factor, plus white factors (hold Shift to view white factors):$(li)$(#57C3F9)Blue$(): a base stat; higher stats are more likely to appear."
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(#FE6C55)Red$(): likely an aptitude (drawn from aptitudes at A or better), with a small chance of Physique, Talent, Memory, or Action Points.$(li)$(#23E0A7)Green$(): the unique skill (level I).$(li)White: stat experiences, Effective Learning, Action Planning, and inheritable skills."
+            "text": "$(li)$(#FE6C55)Red$(): likely an aptitude (drawn from aptitudes at A or better), with a small chance of Physique, Talent, Memory, or Action Points.$(li)$(#23E0A7)Green$(): the built-in unique skill of an add-on's Umamusume; others have none.$(li)White: stat experiences, Effective Learning, Action Planning, and inheritable skills."
         },
         {
             "type": "patchouli:text",

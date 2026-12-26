@@ -1,10 +1,12 @@
 package net.tracen.umapyoi.utils;
 
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -113,6 +115,28 @@ public class UmaSoulUtils {
     	return stack.getOrDefault(DataComponentsTypeRegistry.UMADATA_SKILLS, UmaDataSkills.DEFAULT).skills();
     }
     
+    /**
+     * Her own skill, wherever it stands among the others: the one that is put together, else the one her data give her. Basic Pace is
+     * nobody's own.
+     *
+     * @return null if she has none
+     */
+    @Nullable
+    public static ResourceLocation ownSkill(ItemStack soul, Level level) {
+        return ownSkill(soul, UmapyoiAPI.getUmaDataRegistry(level));
+    }
+
+    @Nullable
+    public static ResourceLocation ownSkill(ItemStack soul, Registry<UmaData> registry) {
+        List<ResourceLocation> skills = getSkills(soul);
+        ResourceLocation custom = UmaSkillRegistry.CUSTOM_SKILL.getId();
+        if (skills.contains(custom))
+            return custom;
+        UmaData data = registry.get(getName(soul));
+        return data != null && !data.uniqueSkill().equals(UmaSkillRegistry.BASIC_PACE.getId()) && skills.contains(data.uniqueSkill())
+                ? data.uniqueSkill() : null;
+    }
+
     public static boolean hasSkill(ItemStack stack, ResourceLocation skill) {
     	for(var loc : stack.getOrDefault(DataComponentsTypeRegistry.UMADATA_SKILLS, UmaDataSkills.DEFAULT).skills()) {
     		if(skill.equals(loc))
@@ -149,6 +173,16 @@ public class UmaSoulUtils {
     public static void setSelectedSkill(ItemStack stack, int slot) {
     	stack.update(DataComponentsTypeRegistry.UMADATA_SKILLS, UmaDataSkills.DEFAULT, 
         		data->new UmaDataSkills(data.skillSlot(), slot, data.skills()));
+    }
+
+    /** Takes the skill at this place away; the selected one stays selected if it's another. */
+    public static void removeSkill(ItemStack stack, int index) {
+        stack.update(DataComponentsTypeRegistry.UMADATA_SKILLS, UmaDataSkills.DEFAULT, data -> {
+            List<ResourceLocation> skills = new ArrayList<>(data.skills());
+            skills.remove(index);
+            int selected = data.selectedSkill() > index ? data.selectedSkill() - 1 : data.selectedSkill();
+            return new UmaDataSkills(data.skillSlot(), Math.min(selected, skills.size() - 1), skills);
+        });
     }
 
     public static ResourceLocation getSelectedSkill(ItemStack stack) {

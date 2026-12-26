@@ -1,0 +1,26 @@
+{
+  "parent": "umapyoi:cup_finish",
+  "display": {
+    "icon": {
+      "id": "minecraft:stonecutter"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.cup_locks.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.cup_locks.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "action": {
+      "trigger": "umapyoi:action",
+      "conditions": {
+        "action": "cup_locks"
+      }
+    }
+  }
+}

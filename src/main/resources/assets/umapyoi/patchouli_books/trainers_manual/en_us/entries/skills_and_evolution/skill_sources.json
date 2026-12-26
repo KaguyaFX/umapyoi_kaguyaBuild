@@ -10,7 +10,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)Support card training, or per-turn skill checks during a career (ignoring Wisdom);$(li)Factor Inheritance, or picking 1 of 6 free skills when starting a career."
+            "text": "$(li)Support card training, or per-turn skill checks during a career (ignoring Wit);$(li)Factor Inheritance, or picking 1 of 6 free skills when starting a career."
         },
         {
             "type": "patchouli:text",

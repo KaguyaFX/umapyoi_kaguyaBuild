@@ -11,6 +11,8 @@ import java.util.List;
 
 import com.mojang.logging.LogUtils;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -43,10 +46,10 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 /**
  * What players leave at the door of the race world. Whoever arrives there, by whatever means, has
- * everything they carry taken into safe keeping (inventory, armor, every Curios slot but the soul's,
- * status effects, experience, health and food) and gets full health; whoever leaves gets it back as it
- * was, and what they picked up inside is gone. So nothing from survival counts in a race. The outfit they
- * wear is put back on as a copy, so they race in it; the one in keeping is what comes back.
+ * everything they carry taken into safe keeping (inventory, armor, Curios, status effects, experience,
+ * health and food) and gets full health. Whoever leaves gets it back as it was, and what they picked up
+ * inside is gone. They wear a copy of their outfit. The soul stays on unless the circuit lends one:
+ * then the soul's slots go into keeping too.
  * <p>
  * It is kept in a file of its own. Nothing may be lost or doubled if the game stops at any moment, and
  * the player's own save is what decides: it carries a mark exactly as long as their things are in
@@ -68,11 +71,13 @@ public final class RaceStash {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String MARK = "umapyoi_race_stash";
     private static final String SOUL_SLOT = "uma_soul";
+    /** The copy can end up in the inventory when Curios loads a player. */
+    private static final String LOAN = "umapyoi_race_loan";
     private static final String OUTFIT_SLOT = "uma_suit";
     /** Equipment changes reach max health a tick or two later, so health is set once more after this long. */
     private static final int SETTLE_TICKS = 3;
 
-    /** Ticks at least between two saves. */
+    /** Ticks between routine saves. */
     private static final int SAVE_EVERY = 60;
 
     private static final List<Later> LATER = new ArrayList<>();
@@ -137,7 +142,8 @@ public final class RaceStash {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        save(event.getServer());
+        if (saveDue && event.getServer().getTickCount() - lastSave >= SAVE_EVERY)
+            save(event.getServer());
         if (LATER.isEmpty())
             return;
         List<Later> due = new ArrayList<>();
@@ -167,8 +173,6 @@ public final class RaceStash {
     }
 
     private static void save(MinecraftServer server) {
-        if (!saveDue || server.getTickCount() - lastSave < SAVE_EVERY)
-            return;
         saveDue = false;
         lastSave = server.getTickCount();
         server.saveEverything(true, false, false);
@@ -189,18 +193,22 @@ public final class RaceStash {
             giveBack(player);
         if (marked(player))
             return false;
+        Path file = file(player);
+        ItemStack loan = RaceMeeting.loan(player);
+        List<Runnable> wear = new ArrayList<>();
         try {
-            write(file(player), snapshot(player));
+            // A quick return: the last player save may still refer to the previous stash.
+            if (DELETE_AFTER_SAVE.contains(file))
+                save(player.server);
+            write(file, snapshot(player, loan, wear));
         } catch (IOException | RuntimeException e) {
             LOGGER.error("Couldn't put {}'s things in keeping for the race world; they keep them", player.getScoreboardName(), e);
             RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.take_failed"));
             return false;
         }
-        DELETE_AFTER_SAVE.remove(file(player));
         RaceKit.noteBrought(player);
-        List<Runnable> outfit = outfitCopy(player);
-        strip(player);
-        outfit.forEach(Runnable::run);
+        strip(player, !loan.isEmpty());
+        wear.forEach(Runnable::run);
         mark(player, true);
         saveDue = true;
         player.setHealth(player.getMaxHealth());
@@ -215,23 +223,28 @@ public final class RaceStash {
     static void giveBack(ServerPlayer player) {
         Path file = file(player);
         CompoundTag stash;
+        List<Curio> worn = new ArrayList<>();
+        if (!Files.exists(file)) {
+            LOGGER.error("{} should get things back from the race world, but {} is missing", player.getScoreboardName(), file);
+            discardLoan(player);
+            mark(player, false);
+            RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.give_failed"));
+            return;
+        }
         try {
-            if (!Files.exists(file)) {
-                LOGGER.error("{} should get things back from the race world, but {} is missing", player.getScoreboardName(), file);
-                mark(player, false);
-                RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.give_failed"));
-                return;
-            }
             stash = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+            for (Tag tag : stash.getList("curios", Tag.TAG_COMPOUND))
+                worn.add(Curio.read((CompoundTag) tag, player.registryAccess()));
         } catch (IOException | RuntimeException e) {
             // Keep the mark and the file: the next login tries again.
+            discardLoan(player);
             LOGGER.error("Couldn't give {} their things back from {}; they stay in keeping", player.getScoreboardName(), file, e);
             RaceCardPayload.send(player, RaceCardPayload.WHIM_FAILED, Component.translatable("umapyoi.notice.stash"), Component.translatable("umapyoi.race.stash.give_failed"));
             return;
         }
         List<ItemStack> souls = looseSouls(player);
-        strip(player);
-        fill(player, stash);
+        strip(player, worn.stream().anyMatch(entry -> entry.slot().equals(SOUL_SLOT)));
+        fill(player, stash, worn);
         rescue(player, souls);
         mark(player, false);
         RaceKit.forgetBrought(player);
@@ -258,7 +271,7 @@ public final class RaceStash {
     }
 
     /** Everything on the player, without touching it. */
-    private static CompoundTag snapshot(ServerPlayer player) {
+    private static CompoundTag snapshot(ServerPlayer player, ItemStack loan, List<Runnable> wear) {
         CompoundTag stash = new CompoundTag();
         stash.putString("player", player.getScoreboardName());
         stash.put("inventory", player.getInventory().save(new ListTag()));
@@ -272,16 +285,7 @@ public final class RaceStash {
             addItem(player, loose, grid.getItem(slot));
         stash.put("loose", loose);
 
-        ListTag curios = new ListTag();
-        eachCurio(player, (id, index, cosmetic, slots) -> {
-            CompoundTag entry = new CompoundTag();
-            entry.putString("slot", id);
-            entry.putInt("index", index);
-            entry.putBoolean("cosmetic", cosmetic);
-            entry.put("item", slots.getStackInSlot(index).save(player.registryAccess()));
-            curios.add(entry);
-        });
-        stash.put("curios", curios);
+        stashCurios(player, stash, loan, wear);
 
         ListTag effects = new ListTag();
         for (MobEffectInstance effect : player.getActiveEffects())
@@ -305,31 +309,50 @@ public final class RaceStash {
             into.add(stack.save(player.registryAccess()));
     }
 
+    /** A filled Curios slot, decoded before any belongings are handed back. */
+    private record Curio(String slot, int index, boolean cosmetic, ItemStack item) {
+        static Curio read(CompoundTag entry, HolderLookup.Provider registries) {
+            ItemStack stack = ItemStack.parse(registries, entry.getCompound("item")).orElseThrow();
+            return new Curio(entry.getString("slot"), entry.getInt("index"), entry.getBoolean("cosmetic"), stack);
+        }
+
+        CompoundTag save(HolderLookup.Provider registries) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("slot", slot);
+            entry.putInt("index", index);
+            entry.putBoolean("cosmetic", cosmetic);
+            entry.put("item", item.save(registries));
+            return entry;
+        }
+    }
+
+    /** The real equipment goes in the file. Only after it is written may the copies go on. */
+    private static void stashCurios(ServerPlayer player, CompoundTag stash, ItemStack loan, List<Runnable> wear) {
+        ListTag curios = new ListTag();
+        eachCurio(player, !loan.isEmpty(), (id, index, cosmetic, slots) -> {
+            ItemStack stack = slots.getStackInSlot(index);
+            curios.add(new Curio(id, index, cosmetic, stack).save(player.registryAccess()));
+            if (id.equals(OUTFIT_SLOT)) {
+                ItemStack copy = stack.copy();
+                wear.add(() -> slots.setStackInSlot(index, copy));
+            } else if (id.equals(SOUL_SLOT) && !cosmetic && index == 0) {
+                CustomData.update(DataComponents.CUSTOM_DATA, loan, tag -> tag.putBoolean(LOAN, true));
+                wear.add(() -> slots.setStackInSlot(index, loan));
+            }
+        });
+        if (!loan.isEmpty() && !borrowed(loan))
+            throw new IllegalStateException("No equipped soul to put in keeping");
+        stash.put("curios", curios);
+    }
+
     private interface CurioSlot {
         void accept(String id, int index, boolean cosmetic, IDynamicStackHandler slots);
     }
 
-    /** Puts a copy of what is worn in the outfit slots back where it was, once run. */
-    private static List<Runnable> outfitCopy(ServerPlayer player) {
-        List<Runnable> putBack = new ArrayList<>();
-        CuriosApi.getCuriosInventory(player).map(handler -> handler.getCurios().get(OUTFIT_SLOT)).ifPresent(kind -> {
-            for (boolean cosmetic : new boolean[] { false, true }) {
-                IDynamicStackHandler slots = cosmetic ? kind.getCosmeticStacks() : kind.getStacks();
-                for (int index = 0; index < slots.getSlots(); index++) {
-                    ItemStack worn = slots.getStackInSlot(index).copy();
-                    int at = index;
-                    if (!worn.isEmpty())
-                        putBack.add(() -> slots.setStackInSlot(at, worn));
-                }
-            }
-        });
-        return putBack;
-    }
-
-    /** Every filled Curios slot except the soul's. */
-    private static void eachCurio(ServerPlayer player, CurioSlot action) {
+    /** Every filled Curios slot in keeping, including cosmetic slots. */
+    private static void eachCurio(ServerPlayer player, boolean includeSoul, CurioSlot action) {
         CuriosApi.getCuriosInventory(player).ifPresent(handler -> handler.getCurios().forEach((id, kind) -> {
-            if (id.equals(SOUL_SLOT))
+            if (!includeSoul && id.equals(SOUL_SLOT))
                 return;
             for (boolean cosmetic : new boolean[] { false, true }) {
                 IDynamicStackHandler slots = cosmetic ? kind.getCosmeticStacks() : kind.getStacks();
@@ -340,13 +363,28 @@ public final class RaceStash {
         }));
     }
 
-    /** Souls that aren't where they belong. What is picked up inside doesn't come along, but a soul is too much to lose. */
+    static boolean borrowed(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(LOAN);
+    }
+
+    /** A failed read leaves the real soul in keeping. The copy still has to stay behind. */
+    private static void discardLoan(ServerPlayer player) {
+        eachCurio(player, true, (id, index, cosmetic, slots) -> {
+            if (borrowed(slots.getStackInSlot(index)))
+                slots.setStackInSlot(index, ItemStack.EMPTY);
+        });
+        player.getInventory().clearOrCountMatchingItems(RaceStash::borrowed, -1, player.inventoryMenu.getCraftSlots());
+    }
+
+    /** A soul dislodged into the inventory comes back too, unless it was lent for a meeting. */
     private static List<ItemStack> looseSouls(ServerPlayer player) {
         List<ItemStack> souls = new ArrayList<>();
         Inventory inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++)
-            if (UmaSoulUtils.hasSoulData(inventory.getItem(slot)))
-                souls.add(inventory.getItem(slot).copy());
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (UmaSoulUtils.hasSoulData(stack) && !borrowed(stack))
+                souls.add(stack.copy());
+        }
         return souls;
     }
 
@@ -362,14 +400,14 @@ public final class RaceStash {
         }
     }
 
-    /** Takes everything off the player but the soul. */
-    private static void strip(ServerPlayer player) {
+    /** Clears the slots covered by the stash. */
+    private static void strip(ServerPlayer player, boolean includeSoul) {
         player.containerMenu.setCarried(ItemStack.EMPTY);
         player.inventoryMenu.getCraftSlots().clearContent();
         if (player.containerMenu != player.inventoryMenu)
             player.closeContainer();
         player.getInventory().clearContent();
-        eachCurio(player, (id, index, cosmetic, slots) -> slots.setStackInSlot(index, ItemStack.EMPTY));
+        eachCurio(player, includeSoul, (id, index, cosmetic, slots) -> slots.setStackInSlot(index, ItemStack.EMPTY));
         player.removeAllEffects();
         player.setAbsorptionAmount(0);
         experience(player, 0, 0, 0);
@@ -377,7 +415,7 @@ public final class RaceStash {
     }
 
     /** Puts back what is in a snapshot; the player has nothing on them. */
-    private static void fill(ServerPlayer player, CompoundTag stash) {
+    private static void fill(ServerPlayer player, CompoundTag stash, List<Curio> worn) {
         Inventory inventory = player.getInventory();
         inventory.load(stash.getList("inventory", Tag.TAG_COMPOUND));
         inventory.selected = stash.getInt("selected");
@@ -386,16 +424,14 @@ public final class RaceStash {
         for (Tag tag : stash.getList("loose", Tag.TAG_COMPOUND))
             loose.add(ItemStack.parseOptional(player.registryAccess(), (CompoundTag) tag));
         var curios = CuriosApi.getCuriosInventory(player);
-        for (Tag tag : stash.getList("curios", Tag.TAG_COMPOUND)) {
-            CompoundTag entry = (CompoundTag) tag;
-            ItemStack stack = ItemStack.parseOptional(player.registryAccess(), entry.getCompound("item"));
-            ICurioStacksHandler slots = curios.map(handler -> handler.getCurios().get(entry.getString("slot"))).orElse(null);
-            IDynamicStackHandler stacks = slots == null ? null : entry.getBoolean("cosmetic") ? slots.getCosmeticStacks() : slots.getStacks();
-            int index = entry.getInt("index");
+        for (Curio entry : worn) {
+            ICurioStacksHandler slots = curios.map(handler -> handler.getCurios().get(entry.slot())).orElse(null);
+            IDynamicStackHandler stacks = slots == null ? null : entry.cosmetic() ? slots.getCosmeticStacks() : slots.getStacks();
+            int index = entry.index();
             if (stacks != null && index < stacks.getSlots() && stacks.getStackInSlot(index).isEmpty())
-                stacks.setStackInSlot(index, stack);
+                stacks.setStackInSlot(index, entry.item());
             else
-                loose.add(stack); // the slot isn't there right now
+                loose.add(entry.item()); // the slot isn't there right now
         }
         // Into free slots, or at the player's feet if there are none.
         for (ItemStack stack : loose)

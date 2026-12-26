@@ -39,6 +39,8 @@ public class UmapyoiBlockStateProvider extends AbstractBlockStateProvider {
                 models().getExistingFile(ResourceLocation.parse("umapyoi:block/race_register")));
         horizontalBlock(BlockRegistry.RACE_SELECT_BLOCK.get(),
                 models().getExistingFile(ResourceLocation.parse("umapyoi:block/race_select_block")));
+        horizontalBlock(BlockRegistry.CUP_MACHINE.get(),
+                models().getExistingFile(ResourceLocation.parse("umapyoi:block/cup_machine")));
 
         getVariantBuilder(BlockRegistry.GATE.get()).forAllStates(state ->
                 ConfiguredModel.builder()

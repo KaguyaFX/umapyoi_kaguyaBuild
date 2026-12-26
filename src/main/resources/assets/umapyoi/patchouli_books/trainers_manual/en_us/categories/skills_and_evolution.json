@@ -1,6 +1,6 @@
 {
     "name": "Skills & Evolution",
-    "description": "Skill types, rarities, the new Skill Learning Table, and limit-breaking skill evolution.",
+    "description": "Skill types, rarities, the new Skill Learning Table, unique skills, and limit-breaking skill evolution.",
     "icon": "umapyoi:skill_learning_table",
     "sortnum": 4
 }

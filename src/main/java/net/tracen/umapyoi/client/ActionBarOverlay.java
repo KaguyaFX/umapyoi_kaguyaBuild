@@ -15,7 +15,7 @@ import net.tracen.umapyoi.race.RaceClientState;
 import net.tracen.umapyoi.race.RaceSkillPayload;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.SkillType;
-import net.tracen.umapyoi.registry.skills.UmaSkill;
+import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -72,7 +72,10 @@ public class ActionBarOverlay implements LayeredDraw.Layer {
     private static int cost(ItemStack soul) {
         if (UmaSoulUtils.getSkills(soul).isEmpty())
             return 0;
-        UmaSkill skill = UmaSkillRegistry.REGISTRY.get(UmaSoulUtils.getSelectedSkill(soul));
-        return skill == null || skill.getType() == SkillType.PASSIVE || skill.getType() == SkillType.WEAKEN ? 0 : skill.getActionPoint();
+        ResourceLocation id = UmaSoulUtils.getSelectedSkill(soul);
+        if (UmaSkillRegistry.REGISTRY.get(id) == null)
+            return 0;
+        SkillType type = UmaSkillUtils.type(soul, id);
+        return type == SkillType.PASSIVE || type == SkillType.WEAKEN ? 0 : UmaSkillUtils.actionPoints(soul, id);
     }
 }

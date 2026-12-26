@@ -104,13 +104,14 @@ public class RaceContainer extends AbstractContainerMenu {
         Component problem = null;
         switch (id) {
             case BUTTON_CREATE, BUTTON_CREATE_RUN -> {
-                ItemStack ticket = getMeetingTicket();
-                if (!ticket.is(ItemRegistry.UMA_RACE_TICKET.get()))
+                if (!getMeetingTicket().is(ItemRegistry.UMA_RACE_TICKET.get()))
                     return false;
+                // Out first: with the course ready the applicant leaves at once, and what is still in here goes back to them.
+                ItemStack ticket = meetingTicket.removeItem(0, 1);
                 problem = RaceMeeting.apply(serverPlayer, ticket, id == BUTTON_CREATE_RUN);
-                if (problem == null) {
-                    ticket.shrink(1);
-                    meetingTicket.setChanged();
+                if (problem != null) {
+                    ticket.grow(getMeetingTicket().getCount());
+                    meetingTicket.setItem(0, ticket);
                 }
             }
             case BUTTON_ENTER -> problem = RaceMeeting.enter(serverPlayer);

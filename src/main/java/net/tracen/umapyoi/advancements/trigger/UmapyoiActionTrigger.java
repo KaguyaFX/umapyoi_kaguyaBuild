@@ -69,6 +69,20 @@ public class UmapyoiActionTrigger extends SimpleCriterionTrigger<UmapyoiActionTr
     public static final String WON_UNTIRED = "won_untired";
     /** Won the Arima Kinen as Haru Urara. */
     public static final String URARA_ARIMA = "urara_arima";
+    /** Finished all five races of a circuit, neither knocked out nor given up. */
+    public static final String CUP_FINISH = "cup_finish";
+    /** The same with a hidden schedule. */
+    public static final String CUP_HIDDEN = "cup_hidden";
+    /** Won all five beside a copy of one's own horse, against rivals of SS+ or above, as the next two. */
+    public static final String CUP_SELF = "cup_self";
+    /** Won all five with every skill lock on. */
+    public static final String CUP_LOCKS = "cup_locks";
+    /** Won all five on both surfaces and every distance, none of it moved to synthetic ground. */
+    public static final String CUP_ALL_ROUND = "cup_all_round";
+    /** Knocked out by sudden death in the fifth race. */
+    public static final String CUP_QUIT = "cup_quit";
+    /** Won all five as Nameless against MAX rivals. */
+    public static final String CUP_NIGHTMARE = "cup_nightmare";
 
     @Override
     public Codec<Instance> codec() {

@@ -14,7 +14,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(#FFAE1F)Power$(): Mining blocks (harder blocks give more) and dealing melee damage$(li)$(#FF8AAF)Guts$(): Taking damage, blocking with a shield, and having negative status effects$(li)$(#23E0A7)Wisdom$(): Picking up XP, spending levels at an Enchanting Table or Anvil, and taking potions from a Brewing Stand"
+            "text": "$(li)$(#FFAE1F)Power$(): Mining blocks (harder blocks give more) and dealing melee damage$(li)$(#FF8AAF)Guts$(): Taking damage, blocking with a shield, and having negative status effects$(li)$(#23E0A7)Wit$(): Picking up XP, spending levels at an Enchanting Table or Anvil, and taking potions from a Brewing Stand"
         },
         {
             "type": "patchouli:text",

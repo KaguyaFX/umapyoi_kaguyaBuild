@@ -34,9 +34,12 @@ final class RaceOdds {
     /**
      * A runner.
      *
-     * @param edge seconds per kilometre she takes longer than worked out
+     * @param boost  what her stats are multiplied by
+     * @param steady that is all; the others get what every computer runner gets on top, and their form of the day
+     * @param rival  not a player
+     * @param edge   seconds per kilometre she takes longer than worked out
      */
-    record Entry(int lane, ItemStack soul, double trim, boolean player, double edge) {
+    record Entry(int lane, ItemStack soul, double boost, boolean steady, boolean rival, double edge) {
     }
 
     /**
@@ -120,8 +123,8 @@ final class RaceOdds {
         List<RaceOpponent> field = new ArrayList<>();
         for (Entry entry : entries) {
             double stall = RaceSession.stallOffset(track, entry.lane());
-            field.add(entry.player() ? RaceOpponent.of(registry, track, setup, layout, distance, RaceSession.PLAIN_SPRINT, entry.soul(), 1, 1.0, stall, random)
-                    : RaceOpponent.of(registry, track, setup, layout, distance, RaceSession.PLAIN_SPRINT, entry.soul(), entry.trim(), stall, random));
+            field.add(entry.steady() ? RaceOpponent.of(registry, track, setup, layout, distance, RaceSession.PLAIN_SPRINT, entry.soul(), 1, entry.boost(), entry.rival(), stall, random)
+                    : RaceOpponent.of(registry, track, setup, layout, distance, RaceSession.PLAIN_SPRINT, entry.soul(), entry.boost(), stall, random));
         }
         for (RaceOpponent runner : field)
             runner.plan(setup, RaceSession.PLAIN_SPRINT, track);
@@ -136,7 +139,7 @@ final class RaceOdds {
                     if (runner.runner().started())
                         running.add(runner.runner());
                 }
-            RaceSession.chargeUp(running);
+            RaceSession.chargeUp(running, field.size() - all.size());
             pacemaker.update(all);
             contests.update(all);
             for (RaceOpponent runner : field)

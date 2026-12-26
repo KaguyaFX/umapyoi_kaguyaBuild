@@ -6,8 +6,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
+import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
+import net.tracen.umapyoi.utils.UmaSkillUtils;
 
 public abstract class SkillEvent extends Event implements ICancellableEvent{
     private final ResourceLocation skill;
@@ -50,7 +52,7 @@ public abstract class SkillEvent extends Event implements ICancellableEvent{
 
         @Deprecated
         public UseSkillEvent(ResourceLocation skill, Level level, Player user) {
-            this(skill, level, user, UmaSkillRegistry.REGISTRY.get(skill).getActionPoint());
+            this(skill, level, user, UmaSkillUtils.actionPoints(UmapyoiAPI.getUmaSoul(user), skill));
         }
 
         public Level getLevel() {

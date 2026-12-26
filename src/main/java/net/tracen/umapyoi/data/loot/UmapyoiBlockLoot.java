@@ -16,6 +16,7 @@ public class UmapyoiBlockLoot extends AbstartctBlockLoot {
     public void addTables() {
         dropSelf(BlockRegistry.THREE_GODDESS.get());
         dropSelf(BlockRegistry.REGISTER_LECTERN.get());
+        dropSelf(BlockRegistry.CUP_MACHINE.get());
         dropSelf(BlockRegistry.SKILL_LEARNING_TABLE.get());
         dropSelf(BlockRegistry.TRAINING_FACILITY.get());
         dropSelf(BlockRegistry.SELF_TRAINING_TERMINAL.get());
@@ -23,6 +24,7 @@ public class UmapyoiBlockLoot extends AbstartctBlockLoot {
         dropSelf(BlockRegistry.SILVER_UMA_PEDESTAL.get());
         dropSelf(BlockRegistry.DISASSEMBLY_BLOCK.get());
         dropSelf(BlockRegistry.UMA_SELECT_BLOCK.get());
+        dropSelf(BlockRegistry.RACE_SELECT_BLOCK.get());
         dropSelf(BlockRegistry.UMA_STATUES.get());
         dropSelf(BlockRegistry.JUKEBOX.get());
         dropOther(BlockRegistry.SUPPORT_ALBUM_PEDESTAL.get(), ItemRegistry.UMA_PEDESTAL.get());

@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.tracen.umapyoi.api.TargetSelector;
 import net.tracen.umapyoi.api.UmapyoiAPI;
@@ -231,9 +232,19 @@ public final class SurvivalSkills {
                 text("better", both, plusPercent(BETTER_ATTACK_SPEED)));
     }
 
+    private static Definition custom(ItemStack soul) {
+        CustomSkill skill = CustomSkill.of(soul);
+        if (skill == CustomSkill.PLAIN)
+            return DEFINITIONS.get(UmaSkillRegistry.BASIC_PACE.getId());
+        Definition definition = new Definition();
+        definition.active(self(skill.survival().effect, 1, skill.survival().ticks));
+        return definition;
+    }
+
     /** Applies the skill's parts in order; false if it has none here (an addon's own skill, say). */
     static boolean apply(UmaSkill skill, Level level, LivingEntity user) {
-        Definition definition = DEFINITIONS.get(UmaSkillRegistry.REGISTRY.getKey(skill));
+        Definition definition = skill == UmaSkillRegistry.CUSTOM_SKILL.get() ? custom(UmapyoiAPI.getUmaSoul(user))
+                : DEFINITIONS.get(UmaSkillRegistry.REGISTRY.getKey(skill));
         if (definition == null)
             return false;
         Use use = new Use(level, user);
@@ -245,21 +256,26 @@ public final class SurvivalSkills {
     /** The skill's effects followed by each included skill's effects once, in inclusion order; null if none. */
     @Nullable
     public static List<Line> card(ResourceLocation skill) {
+        return card(ItemStack.EMPTY, skill);
+    }
+
+    @Nullable
+    public static List<Line> card(ItemStack soul, ResourceLocation skill) {
         List<Line> lines = new ArrayList<>();
-        describe(skill, new HashSet<>(), lines);
+        describe(soul, skill, new HashSet<>(), lines);
         return lines.isEmpty() ? null : List.copyOf(lines);
     }
 
-    private static void describe(ResourceLocation id, Set<ResourceLocation> seen, List<Line> lines) {
+    private static void describe(ItemStack soul, ResourceLocation id, Set<ResourceLocation> seen, List<Line> lines) {
         if (!seen.add(id))
             return;
-        Definition definition = DEFINITIONS.get(id);
+        Definition definition = id.equals(UmaSkillRegistry.CUSTOM_SKILL.getId()) ? custom(soul) : DEFINITIONS.get(id);
         if (definition != null)
             definition.describe(lines);
         UmaSkill skill = UmaSkillRegistry.REGISTRY.get(id);
         if (skill != null)
             for (ResourceLocation included : skill.getIncludedSkills())
-                describe(included, seen, lines);
+                describe(soul, included, seen, lines);
     }
 
     /** Regeneration and nutrition last longer with wisdom. */

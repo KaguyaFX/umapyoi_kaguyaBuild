@@ -19,7 +19,12 @@ import net.tracen.umapyoi.utils.Surface;
  *                   set up: {@link CourseLibrary.Venue#choose}); null where there is nothing to choose
  */
 public record RaceSetup(double distanceMeters, Surface surface, boolean leftHanded, RaceWeather weather, Set<Integer> corrected,
-        @Nullable RaceLoop loop, List<ResourceLocation> skills) {
+        @Nullable RaceLoop loop, List<ResourceLocation> skills, RaceTwists twists) {
+    public RaceSetup(double distanceMeters, Surface surface, boolean leftHanded, RaceWeather weather, Set<Integer> corrected,
+            @Nullable RaceLoop loop, List<ResourceLocation> skills) {
+        this(distanceMeters, surface, leftHanded, weather, corrected, loop, skills, RaceTwists.NONE);
+    }
+
     /** A race with no skills shared by the field. */
     public RaceSetup(double distanceMeters, Surface surface, boolean leftHanded, RaceWeather weather, Set<Integer> corrected, @Nullable RaceLoop loop) {
         this(distanceMeters, surface, leftHanded, weather, corrected, loop, List.of());
@@ -34,7 +39,7 @@ public record RaceSetup(double distanceMeters, Surface surface, boolean leftHand
     }
 
     public RaceSetup withLoop(@Nullable RaceLoop loop) {
-        return new RaceSetup(distanceMeters, surface, leftHanded, weather, corrected, loop, skills);
+        return new RaceSetup(distanceMeters, surface, leftHanded, weather, corrected, loop, skills, twists);
     }
 
     public static final RaceSetup DEFAULT = new RaceSetup(2000, Surface.TURF, false, RaceWeather.SUNNY);

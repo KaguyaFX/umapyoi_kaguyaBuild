@@ -34,7 +34,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Support cards come in different types. Alongside stat cards for the five base stats—Speed, Stamina, Power, Guts, and Wisdom—there are also Friend cards and Team cards.$(p)Among these, only Team cards have multiple Supporters."
+            "text": "Support cards come in different types. Alongside stat cards for the five base stats—Speed, Stamina, Power, Guts, and Wit—there are also Friend cards and Team cards.$(p)Among these, only Team cards have multiple Supporters."
         },
         {
             "type": "patchouli:text",

@@ -39,6 +39,7 @@ import net.tracen.umapyoi.item.UmaRaceTicketItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.race.RaceEntities;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
+import net.tracen.umapyoi.registry.skills.SkillRarity;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
 import java.util.List;
@@ -120,6 +121,7 @@ public class ClientSetupEvents {
                 var data = stack.get(DataComponentsTypeRegistry.DATA_LOCATION);
                 if (data == null || !UmaSkillRegistry.REGISTRY.containsKey(data.name())) return null;
                 var skill = UmaSkillRegistry.REGISTRY.get(data.name());
+                if (skill.getRarity() == SkillRarity.WEAKEN) return "weaken"; // one picture, no bookmark
                 return (skill.getType().name() + "_" + skill.getRarity().name()).toLowerCase(Locale.ROOT);
             })
     );

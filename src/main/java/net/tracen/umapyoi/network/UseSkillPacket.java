@@ -21,6 +21,7 @@ import net.tracen.umapyoi.events.SkillEvent;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.SkillType;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
+import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -62,14 +63,16 @@ public record UseSkillPacket(String message) implements CustomPacketPayload
                         );
                         return;
                     }
-                    if (selectedSkill.getType() == SkillType.WEAKEN)
+                    if (UmaSkillUtils.type(umaSoul, selectedSkillName) == SkillType.WEAKEN)
                         return;
-                    SkillEvent.UseSkillEvent evt = new SkillEvent.UseSkillEvent(selectedSkillName, player.level(), player, selectedSkill.getActionPoint());
+                    SkillEvent.UseSkillEvent evt = new SkillEvent.UseSkillEvent(selectedSkillName, player.level(), player,
+                            UmaSkillUtils.actionPoints(umaSoul, selectedSkillName));
                     if (NeoForge.EVENT_BUS.post(evt).isCanceled()) {
                         return;
                     }
                     int ap = UmaSoulUtils.getActionPoint(umaSoul);
-                    if (ap >= evt.getAp()) {
+                    int taken = UmaSkillUtils.taken(umaSoul, selectedSkillName, evt.getAp(), UmapyoiAPI.getUmaDataRegistry(player.level()));
+                    if (ap >= taken) {
                         player.connection.send(new ClientboundSoundPacket(
                                 BuiltInRegistries.SOUND_EVENT.getHolder(
                                         selectedSkill.getSound().getLocation()).get(),
@@ -78,7 +81,7 @@ public record UseSkillPacket(String message) implements CustomPacketPayload
                                 player.getRandom().nextLong()
                         ));
                         selectedSkill.applySkill(player.level(), player);
-                        UmaSoulUtils.setActionPoint(umaSoul, ap - evt.getAp());
+                        UmaSoulUtils.setActionPoint(umaSoul, ap - taken);
                         NeoForge.EVENT_BUS.post(
                                 new SkillEvent.ApplySkillEvent(
                                         UmaSkillRegistry.REGISTRY.getKey(selectedSkill),

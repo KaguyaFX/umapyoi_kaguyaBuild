@@ -27,5 +27,5 @@ public record UmaDataSkills(int skillSlot, int selectedSkill, List<ResourceLocat
 			UmaDataSkills::new
 	);
 	
-	public static final UmaDataSkills DEFAULT = new UmaDataSkills(5, 0, Lists.newArrayList(UmaSkillRegistry.BASIC_PACE.getId()));
+	public static final UmaDataSkills DEFAULT = new UmaDataSkills(5, 0, Lists.newArrayList(UmaSkillRegistry.CUSTOM_SKILL.getId()));
 }

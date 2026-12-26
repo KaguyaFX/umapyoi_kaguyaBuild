@@ -39,6 +39,7 @@ import net.tracen.umapyoi.race.RaceMeetingPayload;
 import net.tracen.umapyoi.race.RaceMeetingPayload.Form;
 import net.tracen.umapyoi.race.RaceMeetingPayload.Row;
 import net.tracen.umapyoi.race.RaceOddsPayload;
+import net.tracen.umapyoi.race.RaceSkillInfo;
 import net.tracen.umapyoi.race.RaceStyle;
 import net.tracen.umapyoi.race.RunnerEntity;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
@@ -427,7 +428,7 @@ public class RacePhoneScreen extends Screen {
         Component skills = Component.translatable("gui.umapyoi.phone.skills");
         graphics.drawString(this.font, skills, x + 4, y + 138, RaceArt.GREEN, false);
         graphics.fill(x + 7 + this.font.width(skills), y + 142, x + W - 4, y + 143, 0xFFC8DCAE);
-        List<UmaSkill> known = form.skills().stream().map(UmaSkillRegistry.REGISTRY::get).filter(java.util.Objects::nonNull).toList();
+        List<RaceSkillInfo> known = form.skills().stream().filter(info -> UmaSkillRegistry.REGISTRY.get(info.id()) != null).toList();
         if (known.isEmpty()) {
             RaceArt.line(graphics, Component.translatable("gui.umapyoi.phone.skills.none"),
                     x + 4, y + 149, W - 8, 0xFF9A9A9A);
@@ -435,12 +436,12 @@ public class RacePhoneScreen extends Screen {
         }
         int shown = known.size() > 6 ? 5 : known.size();
         for (int i = 0; i < shown; i++)
-            this.skill(graphics, known.get(i), x + 4 + i % 2 * 63, y + 148 + i / 2 * 12, mouseX, mouseY);
+            this.skill(graphics, known.get(i), RaceMeetingClient.usedUp(row.gate(), form.skills().indexOf(known.get(i))), x + 4 + i % 2 * 63, y + 148 + i / 2 * 12, mouseX, mouseY);
         if (shown < known.size()) {
             int sx = x + 4 + 63, sy = y + 148 + 24;
             graphics.drawString(this.font, "+" + (known.size() - shown), sx + 2, sy + 2, RaceArt.GRAY, false);
             if (mouseX >= sx && mouseX < sx + 61 && mouseY >= sy && mouseY < sy + 11)
-                this.tooltip = known.subList(shown, known.size()).stream().map(UmaSkill::getDescription).toList();
+                this.tooltip = known.subList(shown, known.size()).stream().map(RaceSkillInfo::name).toList();
         }
     }
 
@@ -452,12 +453,17 @@ public class RacePhoneScreen extends Screen {
         return w + 6;
     }
 
-    private void skill(GuiGraphics graphics, UmaSkill skill, int x, int y, int mouseX, int mouseY) {
+    private void skill(GuiGraphics graphics, RaceSkillInfo info, boolean used, int x, int y, int mouseX, int mouseY) {
+        UmaSkill skill = UmaSkillRegistry.REGISTRY.get(info.id());
         SkillTiers.phonePlate(graphics, skill.getRarity(), x, y);
-        SkillTiers.icon(graphics, skill, x + 2, y + 1, 9, false);
-        RaceArt.line(graphics, skill.getDescription(), x + 13, y + 2, 47, RaceArt.DARK);
-        if (mouseX >= x && mouseX < x + 61 && mouseY >= y && mouseY < y + 11)
-            this.tooltip = List.of(skill.getDescription(), skill.getDescriptionDetail().copy().withStyle(ChatFormatting.GRAY));
+        SkillTiers.icon(graphics, skill, info.type(), x + 2, y + 1, 9, used);
+        RaceArt.line(graphics, info.name(), x + 13, y + 2, 47, used ? RaceArt.GRAY : RaceArt.DARK);
+        if (mouseX >= x && mouseX < x + 61 && mouseY >= y && mouseY < y + 11) {
+            Component detail = skill.getDescriptionDetail().copy().withStyle(ChatFormatting.GRAY);
+            this.tooltip = skill.isOncePerRace() ? List.of(info.name(), detail, used
+                    ? Component.translatable("umapyoi.race.skill.used_up", info.name()).withStyle(ChatFormatting.YELLOW)
+                    : Component.translatable("tooltip.umapyoi.skill_book.phase.once")) : List.of(info.name(), detail);
+        }
     }
 
     @Nullable
@@ -545,6 +551,7 @@ public class RacePhoneScreen extends Screen {
                     case DRAIN -> Component.translatable("gui.umapyoi.phone.detail.drain", skill, String.valueOf(passive.amount()));
                     case CRUISE_DRAIN -> Component.translatable("gui.umapyoi.phone.detail.cruise_drain", skill, String.format("%.0f", passive.amount() * 100));
                     case RELEASE -> Component.translatable("gui.umapyoi.phone.detail.release", skill, String.format("%+.2f", passive.amount()));
+                    case LASTING -> Component.translatable("gui.umapyoi.phone.detail.lasting", skill, String.valueOf(passive.amount()));
                     case EARLY_DRAIN -> Component.translatable("gui.umapyoi.phone.detail.early_drain", skill, String.format("%.2f", passive.amount()));
                     case UPHILL_SPEED -> Component.translatable("gui.umapyoi.phone.detail.uphill_speed", skill, String.format("%.2f", passive.amount()));
                     case UPHILL_DRAIN -> Component.translatable("gui.umapyoi.phone.detail.uphill_drain", skill, String.format("%.2f", passive.amount()));

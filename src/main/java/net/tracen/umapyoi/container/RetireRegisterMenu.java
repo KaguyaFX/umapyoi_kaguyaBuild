@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import com.google.common.collect.Lists;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -201,10 +202,13 @@ public class RetireRegisterMenu extends AbstractContainerMenu {
         Random rand = new Random(inputSoul.get(DataComponentsTypeRegistry.RETIRE_SEED));
         UmaFactorStack blue = drawStatus(inputSoul, rand);
         UmaFactorStack red = new UmaFactorStack(drawRed(inputSoul, rand), rand.nextInt(ranking > 18 ? 3 : 2) + 1);
-        UmaFactorStack uniqueFactor = new UmaFactorStack(UmaFactorRegistry.UNIQUE_SKILL_FACTOR.get(), 1);
-        uniqueFactor.getOrCreateTag().putString("skill", UmaSoulUtils.getSkills(inputSoul).get(0).toString());
-
-        List<UmaFactorStack> stackList = Lists.newArrayList(blue, red, uniqueFactor);
+        List<UmaFactorStack> stackList = Lists.newArrayList(blue, red);
+        ResourceLocation own = UmaSoulUtils.ownSkill(inputSoul, this.player.level());
+        if (own != null && !own.equals(UmaSkillRegistry.CUSTOM_SKILL.getId())) {
+            UmaFactorStack uniqueFactor = new UmaFactorStack(UmaFactorRegistry.UNIQUE_SKILL_FACTOR.get(), 1);
+            uniqueFactor.getOrCreateTag().putString("skill", own.toString());
+            stackList.add(uniqueFactor);
+        }
 
         UmaFactorRegistry.REGISTRY.stream()
                 .filter(fac -> fac.getFactorType() == FactorType.OTHER && !(fac instanceof SkillFactor))
@@ -214,7 +218,7 @@ public class RetireRegisterMenu extends AbstractContainerMenu {
                         stackList.add(new UmaFactorStack(fac, level));
                 });
 
-        UmaSoulUtils.getSkills(inputSoul).stream().skip(1).forEach(skill -> {
+        UmaSoulUtils.getSkills(inputSoul).stream().filter(skill -> !skill.equals(own)).forEach(skill -> {
             if (!UmaSkillRegistry.REGISTRY.containsKey(skill) || !UmaSkillRegistry.REGISTRY.get(skill).isInheritable())
                 return;
             int level = rand.nextInt(4);

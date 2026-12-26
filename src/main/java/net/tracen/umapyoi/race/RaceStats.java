@@ -6,6 +6,7 @@ import java.util.Set;
 import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.curios.UmaSoulCuriosWrapper;
+import net.tracen.umapyoi.utils.Aptitude;
 import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.Position;
 import net.tracen.umapyoi.utils.Surface;
@@ -51,9 +52,13 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         return of(soul, style, surface, distance, 1);
     }
 
-    /** In a race: its surface, distance and the stats it corrects. */
-    public static RaceStats of(ItemStack soul, Position style, RaceSetup setup, double boost) {
-        return of(soul, style, setup.surface(), setup.category(), boost, setup.corrected());
+    /**
+     * In a race: its surface, distance and the stats it corrects.
+     *
+     * @param rival a computer runner, not a player
+     */
+    public static RaceStats of(ItemStack soul, Position style, RaceSetup setup, double boost, boolean rival) {
+        return of(soul, style, setup.surface(), setup.category(), boost, setup.corrected(), setup.twists().aptitudeShift(rival));
     }
 
     /** @param boost multiplies every stat, like the mood does (computer runners get a little) */
@@ -63,14 +68,34 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
 
     /** @param corrected the stats the race counts a little higher ({@code race_stat_correction}) */
     public static RaceStats of(ItemStack soul, Position style, Surface surface, Distance distance, double boost, Set<Integer> corrected) {
+        return of(soul, style, surface, distance, boost, corrected, 0);
+    }
+
+    static Aptitude surfaceGrade(ItemStack soul, Surface surface, int shift) {
+        if (surface == Surface.ADAPTIVE)
+            surface = Surface.AdaptiveCollapse(soul);
+        return grade(UmaSoulUtils.getSurfaceAptitude(soul)[surface.ordinal()], shift);
+    }
+
+    static Aptitude distanceGrade(ItemStack soul, Distance distance, int shift) {
+        if (distance == Distance.ADAPTIVE)
+            distance = Distance.AdaptiveEvaluation(soul);
+        return grade(UmaSoulUtils.getDistanceAptitude(soul)[distance.ordinal()], shift);
+    }
+
+    private static Aptitude grade(Aptitude aptitude, int shift) {
+        return Aptitude.values()[Math.clamp(aptitude.ordinal() + shift, Aptitude.G.ordinal(), Aptitude.S.ordinal())];
+    }
+
+    private static RaceStats of(ItemStack soul, Position style, Surface surface, Distance distance, double boost, Set<Integer> corrected, int shift) {
         double lowBonus = UmapyoiConfig.RACE_LOW_BONUS_END.get();
         double apMin = UmapyoiConfig.RACE_ACTION_POINT_REGEN.get();
         if (!UmaSoulUtils.hasSoulData(soul))
             return new RaceStats(style, 0, UmapyoiConfig.RACE_STAMINA_BASE.get(),
                     UmapyoiConfig.RACE_ACCEL_BASE.get(), apMin, lowBonus, 1, 1, 1, UmapyoiConfig.RACE_START_DASH.get(),
                     UmapyoiConfig.RACE_LOW_STAMINA.get(), 0, 0, 0);
-        double distanceFactor = distance == null ? 1 : distance.GetMultiplier(soul);
-        double surfaceFactor = surface.GetMultiplier(soul);
+        double distanceFactor = distance == null ? 1 : distanceGrade(soul, distance, shift).distanceFactor;
+        double surfaceFactor = surfaceGrade(soul, surface, shift).surfaceFactor;
         double mood = mood(soul);
         double bonus = ((1 + UmapyoiConfig.UMA_BASE_SPEED.get())
                 * (1 + UmapyoiConfig.RACE_SPEED_MAX_BONUS.get() * boost * curve(soul, SPEED, corrected)) - 1) * distanceFactor;

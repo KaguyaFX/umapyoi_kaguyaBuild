@@ -66,6 +66,9 @@ public class ItemRegistry {
     public static final DeferredItem<Item> RACE_SELECT_BLOCK = register("race_select_block",
             () -> new BlockItem(BlockRegistry.RACE_SELECT_BLOCK.get(), Umapyoi.defaultItemProperties()));
 
+    public static final DeferredItem<Item> CUP_MACHINE = register("cup_machine",
+            () -> new BlockItem(BlockRegistry.CUP_MACHINE.get(), Umapyoi.defaultItemProperties()));
+
     public static final DeferredItem<Item> RACE_REGISTER_BLOCK = register("race_register",
             () -> new BlockItem(BlockRegistry.RACE_REGISTER_BLOCK.get(), Umapyoi.defaultItemProperties()));
 

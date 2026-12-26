@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.IntSupplier;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.race.RaceEffectsPayload.Effect;
 import net.tracen.umapyoi.race.RaceEffectsPayload.Kind;
@@ -22,9 +22,9 @@ import net.tracen.umapyoi.race.RaceEffectsPayload.Row;
  * only the highest level running counts, as with Minecraft's effects.</li>
  * <li>Acceleration is multiplied by every boost to it that is running.</li>
  * <li>Full speed plus so many blocks a second, and the same on top while what was saved up is being used:
- * of each, the highest running.</li>
- * <li>Saving up and stamina use are multiplied by every boost to them that is running; stamina use can also
- * stop altogether.</li>
+ * of each, the highest running. What was saved up lasting longer (more blocks for the same share of it): the
+ * highest running too.</li>
+ * <li>Stamina use is multiplied by every boost to it that is running; it can also stop altogether.</li>
  * <li>A runner can be made to lose touch (save nothing up) for a while, however close she is, or keep her whole
  * speed bonus below half stamina for a while.</li>
  * <li>Some effects end at once when she runs out of stamina.</li>
@@ -33,7 +33,7 @@ import net.tracen.umapyoi.race.RaceEffectsPayload.Row;
 final class RaceBoosts {
     private static final int SHOW_TICKS = 40;
 
-    private record Source(ResourceLocation skill, int gate, int cast, int start) {
+    private record Source(RaceSkillInfo skill, int gate, int cast, int start) {
     }
 
     /**
@@ -67,12 +67,12 @@ final class RaceBoosts {
                 }
             }
             Effect effect = new Effect(kind, passive.amount(), 0, 0, false, false);
-            permanent.add(new Row(++casts, passive.skill(), 0, -1, 0, List.of(effect)));
+            permanent.add(new Row(++casts, RaceSkillInfo.of(ItemStack.EMPTY, passive.skill()), 0, -1, 0, List.of(effect)));
             changed = true;
         }
     }
 
-    int cast(ResourceLocation skill, int gate, IntSupplier effect) {
+    int cast(RaceSkillInfo skill, int gate, IntSupplier effect) {
         return withSource(new Source(skill, gate, ++casts, time), effect);
     }
 
@@ -86,7 +86,7 @@ final class RaceBoosts {
         }
     }
 
-    ResourceLocation skill() {
+    RaceSkillInfo skill() {
         return current.skill();
     }
 
@@ -124,9 +124,9 @@ final class RaceBoosts {
         add(Kind.RELEASE, blocksPerSecond, ticks);
     }
 
-    /** Saving up for the last leg goes {@code times} as fast. */
-    void charge(double times, int ticks) {
-        add(Kind.CHARGE, times, ticks);
+    /** What was saved up is spent as if it were worth {@code times} the blocks: no faster, but for longer. */
+    void lasting(double times, int ticks) {
+        add(Kind.LASTING, times, ticks);
     }
 
     /** Stamina is used {@code times} as fast. */
@@ -263,7 +263,7 @@ final class RaceBoosts {
             boosts.sort(Comparator.comparing(boost -> boost.kind() == Kind.DRAIN));
             for (Boost boost : boosts) {
                 boolean overshadowed = boost.ticks() > 0 && switch (boost.kind()) {
-                    case SPEED, SLOW, FLAT, RELEASE -> winner(boost.kind()) != boost;
+                    case SPEED, SLOW, FLAT, RELEASE, LASTING -> winner(boost.kind()) != boost;
                     default -> false;
                 };
                 effects.add(new Effect(boost.kind(), boost.amount(), boost.grow(), boost.ticks(), boost.untilSpent(), overshadowed));
@@ -303,8 +303,9 @@ final class RaceBoosts {
         return highest(Kind.RELEASE);
     }
 
-    double chargeFactor() {
-        return product(Kind.CHARGE);
+    /** How many times the blocks what is spent now of what was saved up is worth. */
+    double lasting() {
+        return Math.max(1, highest(Kind.LASTING));
     }
 
     double drainFactor() {

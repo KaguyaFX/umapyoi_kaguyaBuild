@@ -25,8 +25,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.client.race.RaceHeads;
 import net.tracen.umapyoi.race.RunnerEntity;
-import net.tracen.umapyoi.registry.UmaSkillRegistry;
-import net.tracen.umapyoi.registry.skills.UmaSkill;
+import net.tracen.umapyoi.race.RaceSkillInfo;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 import top.theillusivec4.curios.api.SlotContext;
 
@@ -63,10 +62,9 @@ public class RunnerRenderer extends LivingEntityRenderer<RunnerEntity, PlayerMod
             RaceHeads.tag(poseStack, buffer, getFont(), this.entityRenderDispatcher.cameraOrientation(), entity.getBbHeight() + RaceHeads.TAG_ABOVE,
                     entity.gate(), RaceHeads.field(), UmaSoulUtils.getMotivation(entity.soul()));
         ResourceLocation used = entity.skillShown();
-        UmaSkill skill = used == null ? null : UmaSkillRegistry.REGISTRY.get(used);
-        if (skill != null)
+        if (used != null)
             RaceHeads.skill(poseStack, buffer, getFont(), this.entityRenderDispatcher.cameraOrientation(), entity.getBbHeight() + RaceHeads.SKILL_ABOVE,
-                    skill, entity.skillTicksLeft());
+                    RaceSkillInfo.of(entity.soul(), used), entity.skillTicksLeft());
         net.tracen.umapyoi.client.race.RaceDebugDraw.runner(entity, partialTick, poseStack, buffer, getFont(), this.entityRenderDispatcher.cameraOrientation());
     }
 

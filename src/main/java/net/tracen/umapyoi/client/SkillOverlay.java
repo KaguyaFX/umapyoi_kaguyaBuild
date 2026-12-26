@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,7 @@ import net.tracen.umapyoi.race.RaceClientState;
 import net.tracen.umapyoi.race.RaceSkillPayload;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
+import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 import javax.annotation.Nullable;
@@ -48,19 +50,20 @@ public class SkillOverlay implements LayeredDraw.Layer {
         if (player.isSpectator())
             return;
 
-        if (!UmapyoiAPI.getUmaSoul(player).isEmpty()) {
+        ItemStack soul = UmapyoiAPI.getUmaSoul(player);
+        if (!soul.isEmpty()) {
             int fx = x + UmapyoiConfig.TOPLEFT_COORD_SKILL_X.get();
             int fy = y + UmapyoiConfig.TOPLEFT_COORD_SKILL_Y.get();
             // In a race: greyed when it can't be used now, burning while it is the one running.
             RaceSkillPayload race = RaceClientState.skill();
             boolean dim = race != null && race.status() == RaceSkillPayload.NOT_NOW;
             boolean burning = race != null && race.status() == RaceSkillPayload.RUNNING;
-            UmaSkill skill = UmaSkillRegistry.REGISTRY.get(UmaSoulUtils.getSelectedSkill(UmapyoiAPI.getUmaSoul(player)));
+            UmaSkill skill = UmaSkillRegistry.REGISTRY.get(UmaSoulUtils.getSelectedSkill(soul));
             renderFrame(skill, guiGraphics, fx, fy, dim && !burning);
             // The fire dies down over the last second.
             if (skill != null && burning)
                 SkillTiers.fire(guiGraphics, skill.getRarity(), fx, fy, Math.min(1F, race.left() / (float) FADE_TICKS));
-            renderSkill(skill, minecraft.font, guiGraphics, fx, fy, dim);
+            renderSkill(soul, skill, minecraft.font, guiGraphics, fx, fy, dim);
         }
     }
 
@@ -74,11 +77,20 @@ public class SkillOverlay implements LayeredDraw.Layer {
         renderSkill(skill, font, guiGraphics, x, y, false);
     }
 
-    /** The skill's icon and name on its frame; greyed if it can't be used now. */
     public static void renderSkill(@Nullable UmaSkill skill, Font font, GuiGraphics guiGraphics, int x, int y, boolean dim) {
+        renderSkill(ItemStack.EMPTY, skill, font, guiGraphics, x, y, dim);
+    }
+
+    /** The skill's icon and name on its frame; greyed if it can't be used now. */
+    private static void renderSkill(ItemStack soul, @Nullable UmaSkill skill, Font font, GuiGraphics guiGraphics, int x, int y, boolean dim) {
         if (skill != null) {
-            SkillTiers.icon(guiGraphics, skill, x + 3, y + 2, 16, dim);
-            guiGraphics.drawString(font, skill.getDescription(), x + 22, y + 6, dim ? TEXT_DIM : TEXT);
+            ResourceLocation id = UmaSkillRegistry.REGISTRY.getKey(skill);
+            SkillTiers.icon(guiGraphics, skill, UmaSkillUtils.type(soul, id), x + 3, y + 2, 16, dim);
+            Component name = UmaSkillUtils.name(soul, id);
+            guiGraphics.pose().pushPose();
+            SkillTiers.placeName(guiGraphics.pose(), font, skill, name, x + 22, y + 6);
+            guiGraphics.drawString(font, name, 0, 0, dim ? TEXT_DIM : TEXT);
+            guiGraphics.pose().popPose();
         } else {
             guiGraphics.blit(HUD, x, y, 0, 20, 96, 20, 128, 64);
         }

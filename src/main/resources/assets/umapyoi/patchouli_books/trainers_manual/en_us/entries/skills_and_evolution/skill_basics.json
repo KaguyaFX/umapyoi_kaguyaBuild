@@ -29,11 +29,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Using skills consumes action points (AP); if you do not have enough AP, you cannot use a skill.$(p)Your max AP is directly tied to your Wisdom, and raising Wisdom grants a large increase to max AP. Likewise, some support cards offer training programs that raise your max AP."
+            "text": "Using skills consumes action points (AP); if you do not have enough AP, you cannot use a skill.$(p)Your max AP is directly tied to your Wit, and raising Wit grants a large increase to max AP. Likewise, some support cards offer training programs that raise your max AP."
         },
         {
             "type": "patchouli:text",
-            "text": "There is a limit to how many skills an Umamusume can learn. Once the number of skills reaches that limit, no more skills can be learned.$(p)$(#f00)$(l)Skills cannot be unlearned, so choose them carefully and plan wisely.$()"
+            "text": "There is a limit to how many skills an Umamusume can learn. Once the number of skills reaches that limit, no more skills can be learned.$(p)Skills you don't need can be forgotten at the $(l:skills_and_evolution/skill_learning_table)Skill Learning Table$(/l), but $(#f00)what you paid to learn them is not returned$()."
         },
         {
             "type": "patchouli:text",
