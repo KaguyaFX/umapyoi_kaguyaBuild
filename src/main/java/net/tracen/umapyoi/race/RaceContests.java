@@ -18,9 +18,10 @@ import net.tracen.umapyoi.utils.Position;
  * beside the leading front runner (runaways among runaways) fight her for the lead: faster, and dearer in stamina,
  * for a while (more with guts). Once a race each; it's over at three eighths of the race, or when she's dropped
  * away from the others.</li>
- * <li>Duel (追い比べ): on the final straight, a runner side by side with somebody in the front half of the field,
- * going about as fast, for two seconds, duels: faster and quicker to accelerate (more with guts) until nobody is
- * beside her any more or she's nearly out of stamina. Not with less than 15% stamina; over below 5%.</li>
+ * <li>Duel (追い比べ): on the final straight, a runner side by side with somebody in the front half of the field
+ * for a second and a half duels: faster and quicker to accelerate (more with guts) until nobody is beside her any
+ * more or she's nearly out of stamina. Not with less than 15% stamina; over below 5%. The original also wants them
+ * about as fast as each other; here skills set runners much further apart, and staying together says enough.</li>
  * </ul>
  */
 final class RaceContests {
@@ -36,10 +37,9 @@ final class RaceContests {
     private static final double FIGHT_ALONG = 1.2, FIGHT_ACROSS = 2;
     private static final double RUNAWAY_ALONG = 1.6, RUNAWAY_ACROSS = 4;
     private static final double FIGHT_DROPPED = 1.6, RUNAWAY_DROPPED = 2.5;
-    /** Side by side for a duel (blocks along, across), going about as fast (blocks per second), for this many ticks. */
-    private static final double DUEL_ALONG = 1.0, DUEL_ACROSS = 2.5, DUEL_SPEEDS = 0.2;
-    private static final int DUEL_AFTER = 40;
-    /** Somebody this close along keeps a duel going. */
+    /** Side by side for a duel (how close: {@code race_duel_range}), for this many ticks. */
+    private static final int DUEL_AFTER = 30;
+    /** Somebody this close along (and not too far across, {@code race_duel_range}) keeps a duel going. */
     private static final double DUEL_KEPT = 2.5;
     private static final double DUEL_FROM_STAMINA = 0.15, DUEL_UNTIL_STAMINA = 0.05;
 
@@ -75,8 +75,8 @@ final class RaceContests {
         for (RaceTraffic.Body body : running) {
             RaceRunner runner = body.runner();
             double guts = runner.stats().guts();
-            if (dueling.contains(runner))
-                runner.contest(Kind.DUEL, at(duel, 0, 0.04) * guts, at(duel, 1, 0.3) * guts, 1);
+            if (dueling.contains(runner) || RaceDebug.dueling(body.who()))
+                runner.contest(Kind.DUEL, at(duel, 0, 0.14) * guts, at(duel, 1, 0.3) * guts, 1);
             else if (fighting.containsKey(runner))
                 runner.contest(Kind.FIGHT, at(fight, 0, 0.02) * guts, 0,
                         runner.stats().style() == Position.RUNAWAY ? at(fight, 4, 2.5) : at(fight, 3, 1.4));
@@ -147,6 +147,8 @@ final class RaceContests {
 
     private void duels(List<RaceTraffic.Body> running) {
         double straight = layout.finalStraightFrom();
+        List<? extends Double> range = UmapyoiConfig.RACE_DUEL_RANGE.get();
+        double along = at(range, 0, 2), across = at(range, 1, 2), keptAcross = at(range, 2, 2.5);
         List<RaceTraffic.Body> order = new ArrayList<>(running);
         order.sort((a, b) -> Double.compare(b.progress(), a.progress()));
         int frontHalf = (order.size() + 1) / 2;
@@ -161,7 +163,8 @@ final class RaceContests {
             if (dueling.contains(runner)) {
                 boolean kept = false;
                 for (RaceTraffic.Body other : running)
-                    if (other != body && Math.abs(other.progress() - body.progress()) <= DUEL_KEPT)
+                    if (other != body && Math.abs(other.progress() - body.progress()) <= DUEL_KEPT
+                            && Math.abs(other.offset() - body.offset()) <= keptAcross)
                         kept = true;
                 if (!kept || stamina < DUEL_UNTIL_STAMINA)
                     dueling.remove(runner);
@@ -171,8 +174,8 @@ final class RaceContests {
             if (stamina >= DUEL_FROM_STAMINA)
                 for (int i = 0; i < Math.min(frontHalf, order.size()); i++) {
                     RaceTraffic.Body other = order.get(i);
-                    if (other != body && Math.abs(other.progress() - body.progress()) < DUEL_ALONG
-                            && Math.abs(other.offset() - body.offset()) < DUEL_ACROSS && Math.abs(other.speed() - body.speed()) < DUEL_SPEEDS)
+                    if (other != body && Math.abs(other.progress() - body.progress()) < along
+                            && Math.abs(other.offset() - body.offset()) < across)
                         rival = true;
                 }
             int ticks = rival ? beside.getOrDefault(runner, 0) + 1 : 0;

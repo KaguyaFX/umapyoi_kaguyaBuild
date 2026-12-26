@@ -11,6 +11,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -18,10 +20,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.career.CareerManager;
 import net.tracen.umapyoi.career.CareerState;
 import net.tracen.umapyoi.career.UmaCareerData;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.race.RaceStyle;
 import net.tracen.umapyoi.registry.umadata.UmaData;
 import net.tracen.umapyoi.registry.umadata.UmaDataBasicStatus;
 import net.tracen.umapyoi.trait.PersonalityTrait;
@@ -131,6 +135,9 @@ public class UmaSoulItem extends Item{
                                     .append(" / ")
                                     .append(Component.translatable("tooltip.umapyoi.uma_soul.aptitude.long", distanceAptitudes[3].styledComponent())))
             );
+            if (context.registries() != null)
+                UmapyoiAPI.getUmaDataRegistry(context.registries()).get(ResourceKey.create(UmaData.REGISTRY_KEY, UmaSoulUtils.getName(stack)))
+                        .ifPresent(uma -> tooltip.add(styleAptitudes(uma.value())));
             tooltip.add(
                     Component.translatable("tooltip.umapyoi.uma_soul.aptitude.strategy", Component.translatable("tooltip.umapyoi.uma_soul.aptitude.strategy." + UmaSoulUtils.getPosition(stack).name().toLowerCase()))
             );
@@ -140,6 +147,12 @@ public class UmaSoulItem extends Item{
                     .withStyle(ChatFormatting.AQUA));
         }
       }
+
+    /** How well an Umamusume runs in each part of the field, from the front to the back. */
+    private static Component styleAptitudes(UmaData uma) {
+        return ComponentUtils.formatList(List.of(Position.FRONT_RUNNER, Position.PACE_CHASER, Position.LATE_SURGER, Position.END_CLOSER), Component.literal(" / "),
+                place -> Component.translatable(RaceStyle.key(place)).append(" ").append(uma.styleAptitude(place).styledComponent()));
+    }
 
     /** Uma traits, personality and food likes; souls without any (old or command-made) show nothing. */
     @OnlyIn(Dist.CLIENT)

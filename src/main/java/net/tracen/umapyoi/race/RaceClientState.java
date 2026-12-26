@@ -8,7 +8,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.race.RaceEffectsPayload.Row;
 
 /**
@@ -23,6 +22,8 @@ public final class RaceClientState {
      * sprinting, so rolling along never wakes a sprint up.
      */
     public static final float COAST_INPUT = 0.79F;
+    /** After letting go of all keys one keeps rolling for this long. Fixed: the player's own machine reads it. */
+    private static final int COAST_TICKS = 20;
     /** A race whose ground never leaves the finish's height by this much (metres) is level. */
     private static final double LEVEL_METERS = 0.01;
 
@@ -104,9 +105,9 @@ public final class RaceClientState {
         return movedOnce && idleTicks > 0;
     }
 
-    /** Still rolling: nothing pressed, but not for longer than race_coast_seconds. */
+    /** Still rolling: nothing pressed, but not for longer than {@link #COAST_TICKS}. */
     public static boolean coasting() {
-        return idle() && idleTicks <= (int) Math.round(UmapyoiConfig.RACE_COAST_SECONDS.get() * 20)
+        return idle() && idleTicks <= COAST_TICKS
                 && (dirX != 0 || dirZ != 0);
     }
 

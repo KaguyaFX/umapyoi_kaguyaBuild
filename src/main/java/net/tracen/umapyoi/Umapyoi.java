@@ -64,8 +64,7 @@ public class Umapyoi {
         GLMRegistry.GLM.register(modEventBus);
         modEventBus.addListener(EventPriority.HIGHEST, this::onEntityAttributeModification);
         modContainer.registerConfig(ModConfig.Type.COMMON, UmapyoiConfig.COMMON_CONFIG);
-        modEventBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Loading.class, UmapyoiConfig::migrate);
-        modEventBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Reloading.class, UmapyoiConfig::migrate);
+        modContainer.registerConfig(ModConfig.Type.COMMON, UmapyoiConfig.CUSTOM_CONFIG, "umapyoi-custom-setting.toml");
         modContainer.registerConfig(ModConfig.Type.CLIENT, UmapyoiConfig.CLIENT_CONFIG);
     }
 

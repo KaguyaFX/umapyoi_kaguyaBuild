@@ -14,7 +14,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.PinkPetalsBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.tracen.umapyoi.block.BlockRegistry;
@@ -65,6 +67,26 @@ final class TrackBlocks {
     /** Unseen, so the paddock can be seen at night. */
     private static final BlockState PADDOCK_LIGHT = Blocks.LIGHT.defaultBlockState();
     private static final BlockState BENCH = Blocks.SPRUCE_STAIRS.defaultBlockState();
+    // Local flower bed, read from north to south, x = -19..18, z = -5..4.
+    // P/W/O: pink tulip, white tulip, oxeye daisy. a..d and A..D: two and three
+    // petals facing N/E/S/W respectively. 4: full petals. The trunk at (0, 0) stays free.
+    private static final String[] PADDOCK_BED = {
+            "....O..............................O..",
+            "...dPWd...........4...............bPW4",
+            "..dP.d.........W...b.O4..........CP.A.",
+            "..............OW.d..cBAa..............",
+            ".....O.........4..44D44.........A.....",
+            ".....W..........bD..AbA.........P.....",
+            ".................4C44cb.O.............",
+            "..O............WP.4.4.WW..........O...",
+            ".APW4............4aBC............4PW..",
+            "cP.4............................cP.b.."
+    };
+    private static final Direction[] PETAL_FACING = { Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST };
+    private static final BlockState BENCH_END = Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true);
+    private static final BlockState PADDOCK_CAP = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+    private static final BlockState PADDOCK_TRIM = Blocks.DARK_PRISMARINE.defaultBlockState();
+    private static final BlockState PADDOCK_LAMP = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
     private static final BlockState[] FLOWERS = {
             Blocks.POPPY.defaultBlockState(), Blocks.DANDELION.defaultBlockState(),
             Blocks.PINK_TULIP.defaultBlockState(), Blocks.CORNFLOWER.defaultBlockState(),
@@ -156,10 +178,8 @@ final class TrackBlocks {
     /** A column of the paddock. */
     static void paddockColumn(ServerLevel level, BlockPos origin, Facilities facilities, int i, int k, TrackPaddock.Part part,
             List<BlockPos> connect) {
-        double x = i + 0.5, z = k + 0.5;
-        TrackPaddock.Spot seat = part == TrackPaddock.Part.LAWN ? TrackPaddock.bench(facilities, x, z) : null;
-        // A seat faced north has its back, the stairs' high side, to the south.
-        Direction bench = seat == null ? null : seat.yaw() == 180 ? Direction.SOUTH : Direction.NORTH;
+        TrackGeometry.Point centre = TrackPaddock.centre(facilities);
+        int dx = i - Mth.floor(centre.x()), dz = k - Mth.floor(centre.z());
         int top = switch (part) {
             case STEP_1 -> 1;
             case STEP_2 -> 2;
@@ -173,18 +193,26 @@ final class TrackBlocks {
             case STEP_1, STEP_2, STEP_3 -> PADDOCK_STEP;
             default -> PADDOCK_FLOOR;
         };
+        // Trim only the two ends of the steps flanking the existing three-wide path.
+        boolean entrance = top > 0 && dz < 0 && Math.abs(dx) == 2;
+        BlockState above = switch (part) {
+            case LAWN -> paddockLawn(facilities, i, k, dx, dz);
+            case RAIL -> RAIL;
+            default -> AIR;
+        };
+        boolean light = part == TrackPaddock.Part.PATH && Math.floorMod(i, 6) == 0 && Math.floorMod(k, 6) == 0;
         place(level, origin.offset(i, -1, k), SUBSOIL);
         for (int h = 0; h <= CLEAR_STAND; h++) {
             BlockState state;
-            if (h <= top)
+            if (h > 0 && h <= top && entrance)
+                state = top == 2 && h == top ? PADDOCK_LAMP : PADDOCK_TRIM;
+            else if (h == 3 && top == 3)
+                state = PADDOCK_CAP;
+            else if (h <= top)
                 state = surface;
-            else if (h == 1 && part == TrackPaddock.Part.RAIL)
-                state = RAIL;
-            else if (h == 1 && bench != null)
-                state = BENCH.setValue(StairBlock.FACING, bench);
-            else if (h == 1 && part == TrackPaddock.Part.LAWN && Math.floorMod(i * 31 + k * 17, 23) == 0 && TrackPaddock.clear(facilities, x, z))
-                state = flower(i, k);
-            else if (h == 4 && part == TrackPaddock.Part.PATH && Math.floorMod(i, 6) == 0 && Math.floorMod(k, 6) == 0)
+            else if (h == 1)
+                state = above;
+            else if (h == 4 && light)
                 state = PADDOCK_LIGHT;
             else
                 state = AIR;
@@ -192,6 +220,50 @@ final class TrackBlocks {
         }
         if (part == TrackPaddock.Part.RAIL)
             connect.add(origin.offset(i, 1, k));
+    }
+
+    /** The two back-to-back benches keep their seats. Thin upright panels sit against their outer ends. */
+    private static BlockState paddockLawn(Facilities facilities, int i, int k, int dx, int dz) {
+        double x = i + 0.5, z = k + 0.5;
+        TrackPaddock.Spot seat = TrackPaddock.bench(facilities, x, z);
+        if (seat != null)
+            return BENCH.setValue(StairBlock.FACING, seat.yaw() == 180 ? Direction.SOUTH : Direction.NORTH);
+        if (dz == -1 || dz == 0) {
+            if (TrackPaddock.bench(facilities, x + 1, z) != null)
+                return BENCH_END.setValue(TrapDoorBlock.FACING, Direction.WEST);
+            if (TrackPaddock.bench(facilities, x - 1, z) != null)
+                return BENCH_END.setValue(TrapDoorBlock.FACING, Direction.EAST);
+        }
+
+        int row = dz + 5, col = dx + 19;
+        if (row < 0 || row >= PADDOCK_BED.length || col < 0 || col >= PADDOCK_BED[row].length())
+            return AIR;
+        char plant = PADDOCK_BED[row].charAt(col);
+        if (plant == '.' || dx == 0 && dz == 0)
+            return AIR;
+        // The cherry is grown later. In its reserved area allow only ground-level petals beside the trunk.
+        boolean underTree = Math.abs(dx + 0.5) < 2 && Math.abs(dz + 0.5) < 2;
+        if (!underTree && !TrackPaddock.clear(facilities, x, z))
+            return AIR;
+        if (plant >= 'a' && plant <= 'd')
+            return petals(2, PETAL_FACING[plant - 'a']);
+        if (plant >= 'A' && plant <= 'D')
+            return petals(3, PETAL_FACING[plant - 'A']);
+        if (plant == '4')
+            return petals(4, Direction.NORTH);
+        if (underTree)
+            return AIR;
+        return switch (plant) {
+            case 'P' -> Blocks.PINK_TULIP.defaultBlockState();
+            case 'W' -> Blocks.WHITE_TULIP.defaultBlockState();
+            case 'O' -> Blocks.OXEYE_DAISY.defaultBlockState();
+            default -> AIR;
+        };
+    }
+
+    private static BlockState petals(int count, Direction facing) {
+        return Blocks.PINK_PETALS.defaultBlockState().setValue(PinkPetalsBlock.AMOUNT, count)
+                .setValue(PinkPetalsBlock.FACING, facing);
     }
 
     /** The flower a column gets (wherever flowers are planted), the same every time. */

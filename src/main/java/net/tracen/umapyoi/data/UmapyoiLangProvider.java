@@ -384,6 +384,9 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.command.race.debug.on", "Race debug overlay on: what each computer runner is doing shows over her head.");
         add("umapyoi.command.race.debug.off", "Race debug overlay off.");
         add("umapyoi.command.race.debug.disabled", "The race debug overlay is turned off in the config (race_ai_debug).");
+        add("umapyoi.command.race.duel.off", "Duel test off.");
+        add("umapyoi.command.race.duel.on", "Duel test on: you duel even with nobody beside you.");
+        add("umapyoi.command.race.duel.turns", "Duel test on: it changes every %s seconds.");
         add("umapyoi.race.trial.cancelled", "Time trial cancelled.");
         add("umapyoi.race.start.settled", "All in the stalls");
         add("umapyoi.race.start.still", "Keep still until the gates open, or you'll be late out");
