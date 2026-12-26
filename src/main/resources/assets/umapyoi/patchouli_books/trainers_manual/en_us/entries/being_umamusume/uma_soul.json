@@ -22,7 +22,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Place an activated Umamusume Soul into the \"Umamusume Soul\" accessory slot to transform into an Umamusume and unlock the dedicated outfit slot.$(p)You can raise several Umamusume Souls at once: stats, traits, career time, and whims are stored per soul. Hold Shift to view soul details."
+            "text": "Place an activated Umamusume Soul into the \"Umamusume Soul\" accessory slot to transform into an Umamusume and unlock the dedicated outfit slot."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "You can raise several Umamusume Souls at once: stats, traits, career time, and whims are stored per soul. Hold Shift to see its stats and its surface, distance, and strategy aptitudes."
         },
         {
             "type": "patchouli:text",

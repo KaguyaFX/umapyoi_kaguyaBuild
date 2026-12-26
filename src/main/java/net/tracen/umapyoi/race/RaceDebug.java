@@ -1,8 +1,10 @@
 package net.tracen.umapyoi.race;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,6 +25,8 @@ public final class RaceDebug {
     /** How often the overlay's numbers go out, in ticks. */
     static final int EVERY = 4;
     private static final Set<UUID> WATCHING = new HashSet<>();
+    /** Who duels whoever is beside them, to try how it feels: so many seconds on and off in turn, 0: all the time. */
+    private static final Map<UUID, Integer> DUELING = new HashMap<>();
 
     private RaceDebug() {
     }
@@ -36,14 +40,31 @@ public final class RaceDebug {
         return on;
     }
 
-    /** Logged out: the overlay is off for them. */
-    static void forget(ServerPlayer player) {
-        WATCHING.remove(player.getUUID());
+    /** A duel without a rival ({@code /umapyoi race duel}), for a player's own races. @return whether it's on now */
+    public static boolean duel(ServerPlayer player, int seconds) {
+        if (seconds == 0 && DUELING.remove(player.getUUID()) != null)
+            return false;
+        DUELING.put(player.getUUID(), seconds);
+        return true;
     }
 
-    /** The server stops: the overlay is off for everyone. */
+    static boolean dueling(Object who) {
+        if (DUELING.isEmpty() || !(who instanceof ServerPlayer player) || !UmapyoiConfig.RACE_AI_DEBUG.get())
+            return false;
+        Integer seconds = DUELING.get(player.getUUID());
+        return seconds != null && (seconds == 0 || player.level().getGameTime() / (20 * seconds) % 2 == 0);
+    }
+
+    /** Logged out: nothing of this is on for them any more. */
+    static void forget(ServerPlayer player) {
+        WATCHING.remove(player.getUUID());
+        DUELING.remove(player.getUUID());
+    }
+
+    /** The server stops: nothing of this is on for anyone. */
     static void clear() {
         WATCHING.clear();
+        DUELING.clear();
     }
 
     /** Sends the overlay's numbers to whoever in the race world has it on (and is still an operator). */

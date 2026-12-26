@@ -39,6 +39,8 @@ import net.tracen.umapyoi.race.track.OvalTrack;
  * <li>/umapyoi race bypass: fly as a spectator anywhere at the racecourse, over the course during a race too, to watch the
  * runners close up; again: back to adventure mode and the usual rules.</li>
  * <li>/umapyoi race debug: show over each computer runner what she's doing and why (race_ai_debug); again: hide it.</li>
+ * <li>/umapyoi race duel [seconds]: duel without a rival, to try how it feels (race_ai_debug), so many seconds on and off in
+ * turn if given; again without seconds: stop.</li>
  * <li>/umapyoi racetrack rebuild [lap_m straight_m width]: rebuild the course from the config or
  * the given sizes, clearing the old one.</li>
  * </ul>
@@ -58,7 +60,10 @@ public class RaceCommand {
                 .then(Commands.literal("skip").executes(ctx -> meeting(ctx.getSource(), RaceMeeting.skip())))
                 .then(Commands.literal("stop").executes(ctx -> meeting(ctx.getSource(), RaceMeeting.stop())))
                 .then(Commands.literal("bypass").executes(ctx -> bypass(ctx.getSource())))
-                .then(Commands.literal("debug").executes(ctx -> debug(ctx.getSource()))));
+                .then(Commands.literal("debug").executes(ctx -> debug(ctx.getSource())))
+                .then(Commands.literal("duel").executes(ctx -> duel(ctx.getSource(), 0))
+                        .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 60))
+                                .executes(ctx -> duel(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds"))))));
         builder.then(Commands.literal("meeting")
                 .then(Commands.literal("enter").executes(ctx -> answer(ctx.getSource(), RaceMeeting.enter(ctx.getSource().getPlayerOrException()))))
                 .then(Commands.literal("watch").executes(ctx -> answer(ctx.getSource(), RaceMeeting.watch(ctx.getSource().getPlayerOrException()))))
@@ -112,6 +117,18 @@ public class RaceCommand {
         }
         boolean on = net.tracen.umapyoi.race.RaceDebug.toggle(source.getPlayerOrException());
         source.sendSuccess(() -> Component.translatable(on ? "umapyoi.command.race.debug.on" : "umapyoi.command.race.debug.off"), false);
+        return 1;
+    }
+
+    private static int duel(CommandSourceStack source, int seconds) throws CommandSyntaxException {
+        if (!UmapyoiConfig.RACE_AI_DEBUG.get()) {
+            source.sendFailure(Component.translatable("umapyoi.command.race.debug.disabled"));
+            return 0;
+        }
+        boolean on = net.tracen.umapyoi.race.RaceDebug.duel(source.getPlayerOrException(), seconds);
+        source.sendSuccess(() -> !on ? Component.translatable("umapyoi.command.race.duel.off")
+                : seconds == 0 ? Component.translatable("umapyoi.command.race.duel.on")
+                : Component.translatable("umapyoi.command.race.duel.turns", seconds), false);
         return 1;
     }
 

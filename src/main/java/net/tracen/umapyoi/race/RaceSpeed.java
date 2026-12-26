@@ -9,7 +9,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.tracen.umapyoi.Umapyoi;
-import net.tracen.umapyoi.UmapyoiConfig;
 
 /**
  * Sets the local player's movement speed during a race from their {@link RaceMotion}: the attribute
@@ -30,6 +29,11 @@ public final class RaceSpeed {
     /** Blocks per second on the ground per point of the movement speed attribute. */
     public static final double BLOCKS_PER_SECOND = 43.17;
     private static final double EPSILON = 1.0E-6;
+    // The player's own machine reads these three: fixed, so that nobody runs by numbers of their own.
+    /** How quickly one slows down with no key pressed: rolling, and once that is over (blocks per second per second). */
+    private static final double COAST_DECEL = 0.8, STOP_DECEL = 8;
+    /** After being slowed down (a wall, a stop), speed can't be more than this far above how fast one really moves (of the plain sprint). */
+    private static final double MOMENTUM_MARGIN = 0.25;
 
     private RaceSpeed() {
     }
@@ -51,13 +55,13 @@ public final class RaceSpeed {
         if (RaceClientState.idle()) {
             // Nothing pressed: rolling for a moment, then braking.
             boolean coasting = RaceClientState.coasting();
-            motion.slow((coasting ? UmapyoiConfig.RACE_COAST_DECEL.get() : UmapyoiConfig.RACE_STOP_DECEL.get()) * perTick);
+            motion.slow((coasting ? COAST_DECEL : STOP_DECEL) * perTick);
             // While rolling, the input the client makes up is under the full push, so the attribute makes up for it.
             apply(player, coasting ? motion.speed() / RaceClientState.COAST_INPUT : motion.speed());
             return;
         }
         double actual = moved < 0 || plain <= 0 ? -1 : moved / (plain * BLOCKS_PER_SECOND / 20);
-        motion.step(state, player.isSprinting(), actual, UmapyoiConfig.RACE_MOMENTUM_MARGIN.get());
+        motion.step(state, player.isSprinting(), actual, MOMENTUM_MARGIN);
         apply(player, motion.speed());
     }
 

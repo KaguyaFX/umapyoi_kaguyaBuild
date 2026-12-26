@@ -38,7 +38,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)Duel$(): running side-by-side with a rival in the front half on the final straight for two seconds triggers a duel, boosting both speed and acceleration until one drops back."
+            "text": "$(li)$(l)Duel$(): running close beside a rival in the front half on the final straight for a second or two starts a duel. Speed and acceleration rise clearly until nobody is beside you."
         },
         {
             "type": "patchouli:text",
