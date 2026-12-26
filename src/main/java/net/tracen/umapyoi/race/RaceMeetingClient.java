@@ -115,6 +115,11 @@ public final class RaceMeetingClient {
         return order;
     }
 
+    /** Whether the runner of this gate can't use this one of her skills again, by its place among them. */
+    public static boolean usedUp(int gate, int skill) {
+        return live != null && live.spots().stream().anyMatch(spot -> spot.gate() == gate && (spot.usedUp() >> skill & 1) != 0);
+    }
+
     /** Where everyone is, gliding between what the server says. */
     public static List<Spot> spots() {
         if (live == null)
@@ -126,7 +131,7 @@ public final class RaceMeetingClient {
         for (Spot now : live.spots()) {
             Spot then = before.spots().stream().filter(spot -> spot.gate() == now.gate()).findFirst().orElse(now);
             spots.add(new Spot(now.gate(), then.progress() + (now.progress() - then.progress()) * part,
-                    then.offset() + (now.offset() - then.offset()) * part, now.state()));
+                    then.offset() + (now.offset() - then.offset()) * part, now.state(), now.usedUp()));
         }
         return spots;
     }

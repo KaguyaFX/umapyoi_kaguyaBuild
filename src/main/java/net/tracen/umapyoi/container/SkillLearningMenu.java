@@ -5,7 +5,6 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -14,10 +13,12 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 import net.tracen.umapyoi.advancements.trigger.UmapyoiActionTrigger;
 import net.tracen.umapyoi.block.BlockRegistry;
@@ -27,6 +28,7 @@ import net.tracen.umapyoi.item.SkillBookItem;
 import net.tracen.umapyoi.item.UmaSoulItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
+import net.tracen.umapyoi.registry.skills.CustomSkill;
 import net.tracen.umapyoi.registry.skills.SkillRarity;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.utils.UmaSkillUtils;
@@ -36,12 +38,13 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  * The skill learning table. A skill book and carrot jewels teach a soul a skill: a plain or special one costs
  * {@link #COST}, an upper one needs its lower skill already and costs {@link #UPPER_COST} (it takes the lower
  * one's place). A strange carrot jewel evolves one of the soul's skills that has an evolution, picked in the
- * list. Both need the wisdom the new skill asks for.
+ * list. Both need the wisdom the new skill asks for. A picked skill can also be forgotten, at no cost.
  */
 public class SkillLearningMenu extends AbstractContainerMenu {
     public static final int BOOK = 0, JEWELS = 1, STRANGE = 2, SOUL = 3;
     public static final int COST = 3, UPPER_COST = 2;
-    public static final int BUTTON_LEARN = 0, BUTTON_EVOLVE = 1, BUTTON_PICK = 10;
+    public static final int BUTTON_LEARN = 0, BUTTON_EVOLVE = 1, BUTTON_FORGET = 2;
+    public static final int BUTTON_TABLE = 3, BUTTON_OWN = 4, BUTTON_PICK = 10;
 
     private final ContainerLevelAccess access;
     private final Container container = new SimpleContainer(4) {
@@ -53,6 +56,8 @@ public class SkillLearningMenu extends AbstractContainerMenu {
     };
     /** The soul's skill picked in the list, or -1. */
     private final DataSlot picked = DataSlot.standalone();
+    private final Level level;
+    private boolean ownPage;
     private ItemStack lastSoul = ItemStack.EMPTY;
 
     public SkillLearningMenu(int id, Inventory inventory) {
@@ -62,19 +67,20 @@ public class SkillLearningMenu extends AbstractContainerMenu {
     public SkillLearningMenu(int id, Inventory inventory, ContainerLevelAccess access) {
         super(ContainerRegistry.SKILL_LEARNING_TABLE.get(), id);
         this.access = access;
-        this.addSlot(new Slot(this.container, BOOK, 9, 27) {
+        this.level = inventory.player.level();
+        this.addSlot(new LearningSlot(BOOK, 27) {
             @Override
             public boolean mayPlace(@Nonnull ItemStack stack) {
                 return stack.getItem() instanceof SkillBookItem;
             }
         });
-        this.addSlot(new Slot(this.container, JEWELS, 9, 49) {
+        this.addSlot(new LearningSlot(JEWELS, 49) {
             @Override
             public boolean mayPlace(@Nonnull ItemStack stack) {
                 return stack.is(ItemRegistry.JEWEL.get());
             }
         });
-        this.addSlot(new Slot(this.container, STRANGE, 9, 101) {
+        this.addSlot(new LearningSlot(STRANGE, 101) {
             @Override
             public boolean mayPlace(@Nonnull ItemStack stack) {
                 return stack.is(ItemRegistry.STRANGE_JEWEL.get());
@@ -93,11 +99,40 @@ public class SkillLearningMenu extends AbstractContainerMenu {
         });
         for (int row = 0; row < 3; row++)
             for (int column = 0; column < 9; column++)
-                this.addSlot(new Slot(inventory, 9 + row * 9 + column, 8 + column * 18, 140 + row * 18));
+                this.addSlot(inventorySlot(inventory, 9 + row * 9 + column, 8 + column * 18, 140 + row * 18));
         for (int column = 0; column < 9; column++)
-            this.addSlot(new Slot(inventory, column, 8 + column * 18, 198));
+            this.addSlot(inventorySlot(inventory, column, 8 + column * 18, 198));
         this.picked.set(-1);
         this.addDataSlot(this.picked);
+    }
+
+    /** Materials stay in the table while the other page is open. */
+    private abstract class LearningSlot extends Slot {
+        LearningSlot(int index, int y) {
+            super(SkillLearningMenu.this.container, index, 9, y);
+        }
+
+        @Override
+        public boolean isActive() {
+            return !ownPage;
+        }
+    }
+
+    private Slot inventorySlot(Inventory inventory, int index, int x, int y) {
+        return new Slot(inventory, index, x, y) {
+            @Override
+            public boolean isActive() {
+                return !ownPage || !canSetOwn();
+            }
+        };
+    }
+
+    public boolean ownPage() {
+        return this.ownPage;
+    }
+
+    public boolean canSetOwn() {
+        return isSoul(this.soul()) && CustomSkill.canSet(this.soul(), this.level);
     }
 
     public static boolean isSoul(ItemStack stack) {
@@ -136,10 +171,6 @@ public class SkillLearningMenu extends AbstractContainerMenu {
 
     // ---- what can be done
 
-    private static Component skillName(ResourceLocation skill) {
-        return Component.translatable(Util.makeDescriptionId("uma_skill", skill));
-    }
-
     @Nullable
     private static ResourceLocation lowerOf(ResourceLocation upper) {
         for (var entry : UmaSkillRegistry.REGISTRY.entrySet())
@@ -177,9 +208,9 @@ public class SkillLearningMenu extends AbstractContainerMenu {
         else if (UmaSkillUtils.hasLearnedSkill(soul, id))
             problem = Component.translatable("gui.umapyoi.skill_table.learned");
         else if (better(soul, id) != null)
-            problem = Component.translatable("gui.umapyoi.skill_table.has_better", skillName(better(soul, id)));
+            problem = Component.translatable("gui.umapyoi.skill_table.has_better", UmaSkillUtils.name(soul, better(soul, id)));
         else if (lower != null && !UmaSkillUtils.hasLearnedSkill(soul, lower))
-            problem = Component.translatable("gui.umapyoi.skill_table.needs_lower", skillName(lower));
+            problem = Component.translatable("gui.umapyoi.skill_table.needs_lower", UmaSkillUtils.name(soul, lower));
         else if (lower == null && !UmaSoulUtils.hasEmptySkillSlot(soul))
             problem = Component.translatable("gui.umapyoi.skill_table.full");
         return new Learn(skill, id, cost, wisdomOk, jewelsOk, problem);
@@ -218,7 +249,7 @@ public class SkillLearningMenu extends AbstractContainerMenu {
         if (from == null)
             return new Evolve(null, null, false, Component.translatable("gui.umapyoi.skill_table.pick"));
         if (into == null)
-            return new Evolve(from, null, false, Component.translatable("gui.umapyoi.skill_table.cannot_evolve", skillName(from)));
+            return new Evolve(from, null, false, Component.translatable("gui.umapyoi.skill_table.cannot_evolve", UmaSkillUtils.name(soul, from)));
         if (!into.isLearnable())
             return new Evolve(from, into, false, Component.translatable("gui.umapyoi.skill_table.cannot_learn"));
         boolean wisdomOk = UmaSoulUtils.getProperty(soul).wisdom() >= into.getRequiredWisdom();
@@ -237,10 +268,32 @@ public class SkillLearningMenu extends AbstractContainerMenu {
                 && !UmaSkillUtils.hasLearnedSkill(this.soul(), skill.getEvolution());
     }
 
+    /** The picked skill, or null. */
+    @Nullable
+    public ResourceLocation pickedSkill() {
+        List<ResourceLocation> skills = isSoul(this.soul()) ? UmaSoulUtils.getSkills(this.soul()) : List.of();
+        return this.picked() >= 0 && this.picked() < skills.size() ? skills.get(this.picked()) : null;
+    }
+
+    /** Whether the picked skill can be forgotten: not her own, nor a unique one, nor the last she has. */
+    public boolean canForget() {
+        ResourceLocation id = this.pickedSkill();
+        if (id == null || UmaSoulUtils.getSkills(this.soul()).size() == 1 || id.equals(UmaSoulUtils.ownSkill(this.soul(), this.level)))
+            return false;
+        UmaSkill skill = UmaSkillRegistry.REGISTRY.get(id);
+        return skill == null || skill.getRarity() != SkillRarity.UNIQUE;
+    }
+
     // ---- doing it
 
     @Override
     public boolean clickMenuButton(@Nonnull Player player, int id) {
+        if (id == BUTTON_TABLE || id == BUTTON_OWN) {
+            this.ownPage = id == BUTTON_OWN;
+            return true;
+        }
+        if (this.ownPage)
+            return false;
         if (id >= BUTTON_PICK) {
             int index = id - BUTTON_PICK;
             int count = isSoul(this.soul()) ? UmaSoulUtils.getSkills(this.soul()).size() : 0;
@@ -251,7 +304,19 @@ public class SkillLearningMenu extends AbstractContainerMenu {
             return this.learn(player);
         if (id == BUTTON_EVOLVE)
             return this.evolve(player);
+        if (id == BUTTON_FORGET)
+            return this.forget(player);
         return false;
+    }
+
+    public void setOwn(Player player, CustomSkill skill) {
+        if (!this.ownPage || !this.canSetOwn() || !this.stillValid(player))
+            return;
+        ItemStack soul = this.soul().copy();
+        if (!CustomSkill.set(soul, skill, this.level))
+            return;
+        this.container.setItem(SOUL, soul);
+        this.access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, player.getSoundSource(), 1F, 1F));
     }
 
     private boolean learn(Player player) {
@@ -290,16 +355,38 @@ public class SkillLearningMenu extends AbstractContainerMenu {
         return true;
     }
 
+    private boolean forget(Player player) {
+        if (!this.canForget())
+            return false;
+        ItemStack soul = this.soul().copy();
+        UmaSoulUtils.removeSkill(soul, this.picked());
+        this.picked.set(-1);
+        this.container.setItem(SOUL, soul);
+        this.access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, player.getSoundSource(), 1F, 0.8F));
+        return true;
+    }
+
     @Override
     public boolean stillValid(@Nonnull Player player) {
         return stillValid(this.access, player, BlockRegistry.SKILL_LEARNING_TABLE.get());
+    }
+
+    @Override
+    public void clicked(int index, int button, ClickType type, Player player) {
+        if (index < 0 || this.slots.get(index).isActive())
+            super.clicked(index, button, type, player);
+    }
+
+    @Override
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return slot.isActive() && super.canTakeItemForPickAll(stack, slot);
     }
 
     @Nonnull
     @Override
     public ItemStack quickMoveStack(@Nonnull Player player, int index) {
         Slot slot = this.slots.get(index);
-        if (!slot.hasItem())
+        if (!slot.isActive() || !slot.hasItem() || this.ownPage && !isSoul(slot.getItem()))
             return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
@@ -307,8 +394,8 @@ public class SkillLearningMenu extends AbstractContainerMenu {
             if (!this.moveItemStackTo(stack, 4, 40, true))
                 return ItemStack.EMPTY;
         } else {
-            int to = stack.getItem() instanceof SkillBookItem ? BOOK : stack.is(ItemRegistry.JEWEL.get()) ? JEWELS
-                    : stack.is(ItemRegistry.STRANGE_JEWEL.get()) ? STRANGE : isSoul(stack) ? SOUL : -1;
+            int to = isSoul(stack) ? SOUL : stack.getItem() instanceof SkillBookItem ? BOOK
+                    : stack.is(ItemRegistry.JEWEL.get()) ? JEWELS : stack.is(ItemRegistry.STRANGE_JEWEL.get()) ? STRANGE : -1;
             if (to < 0 || !this.moveItemStackTo(stack, to, to + 1, false))
                 return ItemStack.EMPTY;
         }

@@ -1,0 +1,26 @@
+{
+  "parent": "umapyoi:cup_finish",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_door"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.cup_quit.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.cup_quit.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "action": {
+      "trigger": "umapyoi:action",
+      "conditions": {
+        "action": "cup_quit"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "umapyoi:block/race_select_block",
+  "textures": {
+    "0": "umapyoi:block/cup_machine",
+    "particle": "umapyoi:block/cup_machine"
+  }
+}

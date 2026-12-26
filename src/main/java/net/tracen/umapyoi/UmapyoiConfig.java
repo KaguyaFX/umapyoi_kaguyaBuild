@@ -264,6 +264,7 @@ public class UmapyoiConfig {
     public static ModConfigSpec.DoubleValue RACE_CHARGE_GAP;
     public static ModConfigSpec.DoubleValue RACE_FRONT_STAMINA_SAVE;
     public static ModConfigSpec.DoubleValue RACE_AI_FORM;
+    public static ModConfigSpec.DoubleValue CUP_COPY_BOOST;
     public static ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> RACE_BET_POOLS;
     public static ModConfigSpec.DoubleValue RACE_BET_KEEP;
     public static ModConfigSpec.DoubleValue RACE_BET_CROWD_MAX;
@@ -664,6 +665,8 @@ public class UmapyoiConfig {
                 .defineInRange("race_block_decel", 6.0, 0.01, 1000.0);
         RACE_AI_BOOST = COMMON_BUILDER.comment("Computer runners: what every one of their stats is multiplied by (like a mood).")
                 .defineInRange("race_computer_boost", 1.05, 0.1, 10.0);
+        CUP_COPY_BOOST = COMMON_BUILDER.comment("Race Circuit, Enemy of My Enemy: what every stat of the copy of your Umamusume is multiplied by, in place of race_computer_boost.")
+                .defineInRange("cup_copy_boost", 1.05, 0.1, 10.0);
         RACE_AI_ERROR = COMMON_BUILDER.comment("Computer runners: how badly they time their last sprint, as a fraction of the race's distance (standard deviation;",
                 "0 = always perfect).")
                 .defineInRange("race_ai_error", 0.04, 0.0, 0.5);

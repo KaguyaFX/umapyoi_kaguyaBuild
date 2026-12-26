@@ -5,6 +5,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.tracen.umapyoi.Umapyoi;
+import net.tracen.umapyoi.race.CupActionPayload;
+import net.tracen.umapyoi.race.CupHistoryPayload;
+import net.tracen.umapyoi.race.CupViewPayload;
 import net.tracen.umapyoi.race.RaceAccountPayload;
 import net.tracen.umapyoi.race.RaceBetPayload;
 import net.tracen.umapyoi.race.RaceCoursePayload;
@@ -25,7 +28,7 @@ import net.tracen.umapyoi.race.RaceStatePayload;
 
 @EventBusSubscriber(modid = Umapyoi.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class NetPacketHandler {
-	public static final String PROTOCOL_VERSION = "1.1";
+	public static final String PROTOCOL_VERSION = "1.2";
 
 	@SubscribeEvent
 	public static void onNetworkRegistry(final RegisterPayloadHandlersEvent event) {
@@ -49,6 +52,11 @@ public class NetPacketHandler {
                          CustomRacePacket.TYPE,
                          CustomRacePacket.STREAM_CODEC,
                          CustomRacePacket::handle
+                 )
+                 .playToServer(
+                         CustomSkillPacket.TYPE,
+                         CustomSkillPacket.STREAM_CODEC,
+                         CustomSkillPacket::handle
                  )
                  .playToServer(
                          EmptyResultPacket.TYPE,
@@ -99,6 +107,21 @@ public class NetPacketHandler {
                          RaceMeetingPayload.TYPE,
                          RaceMeetingPayload.STREAM_CODEC,
                          RaceMeetingPayload::handle
+                 )
+                 .playToServer(
+                         CupActionPayload.TYPE,
+                         CupActionPayload.STREAM_CODEC,
+                         CupActionPayload::handle
+                 )
+                 .playToClient(
+                         CupViewPayload.TYPE,
+                         CupViewPayload.STREAM_CODEC,
+                         CupViewPayload::handle
+                 )
+                 .playToClient(
+                         CupHistoryPayload.TYPE,
+                         CupHistoryPayload.STREAM_CODEC,
+                         CupHistoryPayload::handle
                  )
                  .playToServer(
                          RaceDetailRequestPayload.TYPE,

@@ -29,7 +29,7 @@ public final class SkillOffer {
     }
 
     public static boolean isAvailable(ItemStack soul, ResourceLocation skill) {
-        if (!UmaSkillRegistry.REGISTRY.containsKey(skill))
+        if (!UmaSkillRegistry.REGISTRY.containsKey(skill) || skill.equals(UmaSkillRegistry.CUSTOM_SKILL.getId()))
             return false;
         if (!CHECK_REQUIREMENTS)
             return true;

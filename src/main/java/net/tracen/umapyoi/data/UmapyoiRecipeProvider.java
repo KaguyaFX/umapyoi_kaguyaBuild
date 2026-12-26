@@ -127,6 +127,11 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
         .define('J', ItemRegistry.BLANK_TICKET.get())
         .unlockedBy("has_item", has(ItemRegistry.BLANK_TICKET.get())).save(consumer);
         
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BlockRegistry.CUP_MACHINE.get()).pattern("ITI").pattern(" L ").pattern("INI")
+                .define('I', Tags.Items.INGOTS_IRON).define('T', ItemRegistry.UMA_RACE_TICKET.get())
+                .define('L', Items.LECTERN).define('N', Tags.Items.NUGGETS_GOLD)
+                .unlockedBy("has_item", has(ItemRegistry.UMA_RACE_TICKET.get())).save(consumer);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, BlockRegistry.RACE_SELECT_BLOCK.get()).pattern(" J ").pattern("BLB").pattern("AAA")
         .define('A', Tags.Items.INGOTS_GOLD)
         .define('B', Items.NETHER_STAR).define('L', Items.LECTERN)

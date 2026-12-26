@@ -53,6 +53,8 @@ public class BlockRegistry {
 
 	public static final DeferredBlock<RaceSelectBlock> RACE_SELECT_BLOCK = BLOCKS.register("race_select_block",
 			RaceSelectBlock::new);
+	public static final DeferredBlock<CupMachineBlock> CUP_MACHINE = BLOCKS.register("cup_machine",
+			CupMachineBlock::new);
 
 	public static final DeferredBlock<FactorDecomposeTable> FACTOR_DECOMPOSE_TABLE = BLOCKS.register("factor_decompose_table",
 			FactorDecomposeTable::new);

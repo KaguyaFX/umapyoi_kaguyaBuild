@@ -255,6 +255,9 @@ final class RaceBets {
         version.incrementAndGet();
         // Odds still being worked out for a new field are dropped: the last ones stand.
         ready |= !win.isEmpty();
+        List<Integer> order = favourites();
+        if (!order.isEmpty() && money(order.getFirst(), false) > 0)
+            session.setFavourite(order.getFirst());
         tell = true;
     }
 

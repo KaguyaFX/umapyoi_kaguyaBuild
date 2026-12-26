@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "L": {
+      "item": "minecraft:lectern"
+    },
+    "N": {
+      "tag": "c:nuggets/gold"
+    },
+    "T": {
+      "item": "umapyoi:race_ticket"
+    }
+  },
+  "pattern": [
+    "ITI",
+    " L ",
+    "INI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "umapyoi:cup_machine"
+  }
+}

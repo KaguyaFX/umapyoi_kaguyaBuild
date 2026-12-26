@@ -163,14 +163,14 @@ final class RaceMeetingView {
                     place = result.get(i).time() < 0 ? -1 : i + 1;
                     time = (float) result.get(i).time();
                 }
-            rows.add(new RaceMeetingPayload.Row(slot.lane + 1, UmaSoulUtils.getName(slot.soul), slot.playerName, slot.scratched, form(slot.soul),
+            rows.add(new RaceMeetingPayload.Row(slot.lane + 1, UmaSoulUtils.getName(slot.soul), slot.playerName, slot.scratched, form(slot.soul, slot.player() == null),
                     rated < 0 ? 0 : favourites.contains(slot.lane) ? favourites.indexOf(slot.lane) + 1 : ratings.get(rated).place(), rated < 0 ? new byte[RacePopularity.COLUMNS] : ratings.get(rated).tips(),
                     !result.isEmpty() && place == 0 ? -1 : place, time));
         }
         return rows;
     }
 
-    RaceMeetingPayload.Form form(ItemStack soul) {
+    RaceMeetingPayload.Form form(ItemStack soul, boolean rival) {
         RaceSetup setup = meeting.setup;
         int[] stats = UmaSoulUtils.getProperty(soul).toArray();
         byte[] grades = new byte[RaceMeetingPayload.Form.STATS];
@@ -178,11 +178,13 @@ final class RaceMeetingView {
             grades[i] = (byte) Mth.clamp(stats[i], 0, 39);
         byte[] aptitudes = new byte[RaceMeetingPayload.Form.APTITUDES];
         Distance distance = setup.category();
-        aptitudes[RaceMeetingPayload.Form.SURFACE] = (byte) UmaSoulUtils.getSurfaceAptitude(soul)[setup.surface().ordinal()].ordinal();
-        aptitudes[RaceMeetingPayload.Form.DISTANCE] = (byte) (distance == null ? Aptitude.C : UmaSoulUtils.getDistanceAptitude(soul)[distance.ordinal()]).ordinal();
+        int shift = setup.twists().aptitudeShift(rival);
+        aptitudes[RaceMeetingPayload.Form.SURFACE] = (byte) RaceStats.surfaceGrade(soul, setup.surface(), shift).ordinal();
+        aptitudes[RaceMeetingPayload.Form.DISTANCE] = (byte) (distance == null ? Aptitude.C : RaceStats.distanceGrade(soul, distance, shift)).ordinal();
         Aptitude[] styles = RaceStyle.aptitudes(soul, meeting.level);
         for (int i = 0; i < styles.length; i++)
             aptitudes[RaceMeetingPayload.Form.STYLES + i] = (byte) styles[i].ordinal();
-        return new RaceMeetingPayload.Form(grades, aptitudes, (byte) UmaSoulUtils.getMotivation(soul).ordinal(), RaceSkills.carried(soul, setup));
+        return new RaceMeetingPayload.Form(grades, aptitudes, (byte) UmaSoulUtils.getMotivation(soul).ordinal(),
+                RaceSkills.carried(soul, setup).stream().map(id -> RaceSkillInfo.of(soul, id)).toList());
     }
 }

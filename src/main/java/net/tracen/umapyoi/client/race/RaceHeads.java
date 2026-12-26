@@ -12,7 +12,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,6 +24,7 @@ import net.tracen.umapyoi.race.RaceMeeting;
 import net.tracen.umapyoi.race.RaceMeetingClient;
 import net.tracen.umapyoi.race.RaceMeetingPayload;
 import net.tracen.umapyoi.race.RacePlayerSkillPayload;
+import net.tracen.umapyoi.race.RaceSkillInfo;
 import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
@@ -93,10 +94,11 @@ public final class RaceHeads {
     }
 
     /** A skill just used, as on the HUD: its frame, icon and name, facing the camera, fading at the end. */
-    public static void skill(PoseStack poseStack, MultiBufferSource buffer, Font font, Quaternionf camera, float height, UmaSkill skill,
+    public static void skill(PoseStack poseStack, MultiBufferSource buffer, Font font, Quaternionf camera, float height, RaceSkillInfo info,
             int ticksLeft) {
+        UmaSkill skill = UmaSkillRegistry.REGISTRY.get(info.id());
         float alpha = Math.min(1F, ticksLeft / 10F);
-        if (alpha <= 0.05F)
+        if (skill == null || alpha <= 0.05F)
             return;
         poseStack.pushPose();
         poseStack.translate(0, height, 0);
@@ -106,9 +108,11 @@ public final class RaceHeads {
         VertexConsumer sheet = buffer.getBuffer(RenderType.text(SkillTiers.SHEET));
         quad(sheet, pose, -48, -10, 0, 96, 20, SkillTiers.plateU(skill.getRarity(), false), SkillTiers.plateV(skill.getRarity(), false), alpha);
         // A hair nearer than the plate: the quads are sorted by distance, and the plate mustn't cover it.
-        quad(sheet, pose, -45, -8, 0.1F, 16, 16, SkillTiers.iconU(skill, false), SkillTiers.iconV(skill), alpha);
+        quad(sheet, pose, -45, -8, 0.1F, 16, 16, SkillTiers.iconU(info.type(), false), SkillTiers.iconV(skill), alpha);
         int color = (Math.max(4, (int) (alpha * 255)) << 24) | 0x794016;
-        font.drawInBatch(skill.getDescription(), -26, -4, color, false, pose, buffer, Font.DisplayMode.POLYGON_OFFSET, 0, LIGHT);
+        Component name = info.name();
+        SkillTiers.placeName(poseStack, font, skill, name, -26, -4);
+        font.drawInBatch(name, 0, 0, color, false, pose, buffer, Font.DisplayMode.POLYGON_OFFSET, 0, LIGHT);
         poseStack.popPose();
     }
 
@@ -140,8 +144,7 @@ public final class RaceHeads {
         RaceDebugDraw.player(player, pose, event.getMultiBufferSource(), font, camera);
         if (player == minecraft.player)
             return;
-        ResourceLocation used = RacePlayerSkillPayload.shown(player.getUUID());
-        UmaSkill skill = used == null ? null : UmaSkillRegistry.REGISTRY.get(used);
+        RaceSkillInfo skill = RacePlayerSkillPayload.shown(player.getUUID());
         if (skill != null)
             skill(pose, event.getMultiBufferSource(), font, camera, player.getBbHeight() + PLAYER_SKILL_ABOVE, skill,
                     RacePlayerSkillPayload.ticksLeft(player.getUUID()));

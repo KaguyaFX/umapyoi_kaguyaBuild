@@ -1,5 +1,6 @@
 package net.tracen.umapyoi.client.race;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -93,7 +94,7 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
 
     private static void row(GuiGraphics graphics, Font font, int x, int y, Row row, int age, int barWidth) {
         boolean dim = row.effects().stream().allMatch(Effect::overshadowed);
-        SkillTiers.icon(graphics, UmaSkillRegistry.REGISTRY.get(row.skill()), x + 4, y, 16, dim);
+        SkillTiers.icon(graphics, UmaSkillRegistry.REGISTRY.get(row.skill().id()), row.skill().type(), x + 4, y, 16, dim);
         int ey = y + (row.total() == 0 ? 3 : 1);
         int right = x + WIDTH - 4;
         if (row.gate() != 0) {
@@ -132,9 +133,9 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
         double amount = effect.amount() + age * effect.grow();
         return switch (effect.kind()) {
             case SPEED, SLOW -> LEVEL[(int) amount];
-            case ACCEL, CHARGE, DRAIN -> compact ? (amount > 1 ? "↑" : "↓") : "×" + amount;
+            case ACCEL, CHARGE, DRAIN, LASTING -> compact ? (amount > 1 ? "↑" : "↓") : "×" + amount;
             case FLAT, RELEASE -> (amount < 0 ? "" : "+") + Math.round(amount * 100) / 100.0;
-            case STAMINA_BACK -> "+" + Math.round(amount * 100) + "%";
+            case STAMINA_BACK -> "+" + BigDecimal.valueOf(amount).movePointRight(2).stripTrailingZeros().toPlainString() + "%";
             default -> "";
         };
     }
@@ -189,7 +190,7 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
             case STAMINA_BACK -> 6;
             case CHARGE -> 8;
             case NO_TOUCH -> 9;
-            case RELEASE -> 10;
+            case RELEASE, LASTING -> 10;
             case KEEP_BONUS -> 11;
             case UPHILL -> 14;
         };
@@ -203,7 +204,7 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
                 case SPEED -> 16;
                 case SLOW -> 17;
                 case FLAT -> 18;
-                case RELEASE -> 19;
+                case RELEASE, LASTING -> 19;
                 default -> tile;
             };
         graphics.blit(ICONS, x, y, tile % 4 * 16, tile / 4 * 16, 9, 9, 128, 128);

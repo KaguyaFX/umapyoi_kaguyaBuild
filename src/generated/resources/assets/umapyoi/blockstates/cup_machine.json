@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "umapyoi:block/cup_machine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "umapyoi:block/cup_machine"
+    },
+    "facing=south": {
+      "model": "umapyoi:block/cup_machine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "umapyoi:block/cup_machine",
+      "y": 270
+    }
+  }
+}

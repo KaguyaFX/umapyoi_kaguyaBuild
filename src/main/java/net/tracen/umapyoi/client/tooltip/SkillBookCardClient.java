@@ -39,6 +39,7 @@ import net.tracen.umapyoi.registry.skills.RaceOnlySkill;
 import net.tracen.umapyoi.registry.skills.SkillType;
 import net.tracen.umapyoi.registry.skills.SurvivalSkills;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
+import net.tracen.umapyoi.utils.UmaSkillUtils;
 
 /** A skill book shows learning requirements and survival effects, with race effects on Shift. */
 @EventBusSubscriber(modid = Umapyoi.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -51,6 +52,7 @@ public class SkillBookCardClient implements ClientTooltipComponent {
             FINAL = Component.translatable("umapyoi.race.phase.final");
 
     private final UmaSkill skill;
+    private final SkillType type;
     private final Component name, pill, source;
     private final Component wisdom = text("wisdom");
     private final String grade;
@@ -85,16 +87,18 @@ public class SkillBookCardClient implements ClientTooltipComponent {
 
     public SkillBookCardClient(ItemStack stack) {
         Font font = Minecraft.getInstance().font;
-        skill = ((SkillBookItem) stack.getItem()).getSkill(stack);
-        name = skill.getDescription();
-        passive = skill.getType() == SkillType.PASSIVE || skill.getType() == SkillType.WEAKEN;
-        pill = passive ? text("passive") : text("ap", skill.getActionPoint());
+        skill = stack.getItem() instanceof SkillBookItem book ? book.getSkill(stack) : UmaSkillRegistry.CUSTOM_SKILL.get();
+        ItemStack soul = stack.getItem() instanceof SkillBookItem ? ItemStack.EMPTY : stack;
+        ResourceLocation id = UmaSkillRegistry.REGISTRY.getKey(skill);
+        name = UmaSkillUtils.name(soul, id);
+        type = UmaSkillUtils.type(soul, id);
+        passive = type == SkillType.PASSIVE || type == SkillType.WEAKEN;
+        pill = passive ? text("passive") : text("ap", UmaSkillUtils.actionPoints(soul, id));
         pillW = font.width(pill) + 10;
         int w = Math.max(164, 22 + font.width(name) + 8 + pillW + 4);
 
         int wit = Mth.clamp(skill.getRequiredWisdom(), 0, 39);
         grade = wit > 0 ? ChatFormatting.stripFormatting(Component.translatable("umastatus.level." + wit).getString()) : null;
-        ResourceLocation id = UmaSkillRegistry.REGISTRY.getKey(skill);
         UmaSkill from = null;
         for (UmaSkill candidate : UmaSkillRegistry.REGISTRY) {
             if (id.equals(candidate.getEvolution())) {
@@ -115,9 +119,10 @@ public class SkillBookCardClient implements ClientTooltipComponent {
         showLearning = showSurvival && (grade != null || source != null);
         showRace = !footer || !showSurvival;
 
-        survivalRows = survivalRows(id);
-        race = RaceSkills.card(id);
+        survivalRows = survivalRows(soul, id);
+        race = RaceSkills.card(soul, id);
         phase = race == null ? text("phase.none")
+                : race.once() ? text("phase.once")
                 : race.active() ? text("phase.rest", race.restSeconds()) : text("phase.passive");
         middle = race != null && race.span() == Span.LAST_40 ? text("phase.last40") : Component.translatable("umapyoi.race.phase.middle");
         List<Component> shared = sharedConditions(race);
@@ -142,12 +147,12 @@ public class SkillBookCardClient implements ClientTooltipComponent {
             List<Component> notes) {
     }
 
-    private List<EffectRow> survivalRows(ResourceLocation id) {
-        List<SurvivalSkills.Line> lines = SurvivalSkills.card(id);
+    private List<EffectRow> survivalRows(ItemStack soul, ResourceLocation id) {
+        List<SurvivalSkills.Line> lines = SurvivalSkills.card(soul, id);
         if (lines != null)
             return lines.stream().map(line -> new EffectRow(null, line.label(), TEXT, line.value(),
                     line.harmful() ? HARMFUL : 0xFF84E0FF, line.notes())).toList();
-        if (!(skill instanceof RaceOnlySkill) && skill.getType() != SkillType.WEAKEN)
+        if (!(skill instanceof RaceOnlySkill) && type != SkillType.WEAKEN)
             return List.of();
         Component label = text(skill instanceof RaceOnlySkill ? "survival.race_only" : "survival.none");
         return List.of(new EffectRow(null, label, MUTED, Component.empty(), TEXT, List.of()));
@@ -217,7 +222,7 @@ public class SkillBookCardClient implements ClientTooltipComponent {
     @Override
     public void renderImage(Font font, int x, int y, GuiGraphics g) {
         SkillTiers.plate(g, skill.getRarity(), x, y, width);
-        SkillTiers.icon(g, skill, x + 3, y + 2, 16, false);
+        SkillTiers.icon(g, skill, type, x + 3, y + 2, 16, false);
         g.drawString(font, name, x + 22, y + 6, 0xFF362E34, false);
         int right = x + width - 4, left = right - pillW;
         g.fill(left + 1, y + 4, right - 1, y + 5, 0xEB444A5E);
@@ -304,6 +309,7 @@ public class SkillBookCardClient implements ClientTooltipComponent {
         Component label = i == 0 ? OPENING : i == 1 ? middle : FINAL;
         boolean lit = switch (race.span()) {
             case ALL -> true;
+            case OPENING -> i == 0;
             case MIDDLE -> i == 1;
             case FINAL, LAST_40 -> i == 2;
             case MIDDLE_FINAL -> i > 0;

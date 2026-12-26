@@ -1,0 +1,30 @@
+{
+  "parent": "umapyoi:race_terminal",
+  "display": {
+    "icon": {
+      "id": "umapyoi:cup_machine"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.cup_machine.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.cup_machine.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "umapyoi:cup_machine"
+          }
+        ]
+      }
+    }
+  }
+}

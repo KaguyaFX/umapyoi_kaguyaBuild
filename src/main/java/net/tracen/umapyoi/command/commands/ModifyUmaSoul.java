@@ -33,7 +33,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-import static net.tracen.umapyoi.registry.UmaSkillRegistry.BASIC_PACE;
+import static net.tracen.umapyoi.registry.UmaSkillRegistry.CUSTOM_SKILL;
 
 public class ModifyUmaSoul {
     private static HashMap<String, List<LiteralArgumentBuilder<CommandSourceStack>>> modesMap;
@@ -657,7 +657,7 @@ public class ModifyUmaSoul {
         ArrayList<ResourceLocation> lTag = new ArrayList<>();
         UmaSoulUtils.getSkills(soul).stream().filter(tag -> !tag.equals(rl)).forEach(lTag::add);
         if (lTag.isEmpty()) {
-            lTag.add(BASIC_PACE.getId());
+            lTag.add(CUSTOM_SKILL.getId());
         }
         soul.update(DataComponentsTypeRegistry.UMADATA_SKILLS, UmaDataSkills.DEFAULT, t -> new UmaDataSkills(t.skillSlot(), t.selectedSkill(), lTag));
 
@@ -686,7 +686,7 @@ public class ModifyUmaSoul {
         List<ResourceLocation> ltag = new ArrayList<>(UmaSoulUtils.getSkills(soul));
         ltag.remove(UmaSoulUtils.getSkills(soul).size() - 1);
         if (ltag.isEmpty()) {
-            ltag.add(BASIC_PACE.getId());
+            ltag.add(CUSTOM_SKILL.getId());
         }
 
         soul.update(DataComponentsTypeRegistry.UMADATA_SKILLS, UmaDataSkills.DEFAULT, t -> new UmaDataSkills(t.skillSlot(), t.selectedSkill(), ltag));
@@ -713,7 +713,7 @@ public class ModifyUmaSoul {
         ItemStack soul = getItemStackByMode(mode, player, ctx.getSource()::sendFailure, typeString::set);
         if (soul == null) return 0;
 
-        soul.update(DataComponentsTypeRegistry.UMADATA_SKILLS, UmaDataSkills.DEFAULT, t -> new UmaDataSkills(t.skillSlot(), 0, List.of(BASIC_PACE.getId())));
+        soul.update(DataComponentsTypeRegistry.UMADATA_SKILLS, UmaDataSkills.DEFAULT, t -> new UmaDataSkills(t.skillSlot(), 0, List.of(CUSTOM_SKILL.getId())));
 
         player.getInventory().setChanged();
         player.inventoryMenu.broadcastChanges();

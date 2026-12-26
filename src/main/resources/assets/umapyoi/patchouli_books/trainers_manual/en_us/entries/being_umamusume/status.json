@@ -6,7 +6,7 @@
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "An Umamusume Soul has five base stats, along with several related extra stats and \"skills.\"$(p)The five base stats are $(#57C3F9)Speed$(), $(#FE6C55)Stamina$(), $(#FFAE1F)Power$(), $(#FF8AAF)Guts$(), and $(#23E0A7)Wisdom$()."
+            "text": "An Umamusume Soul has five base stats, along with several related extra stats and \"skills.\"$(p)The five base stats are $(#57C3F9)Speed$(), $(#FE6C55)Stamina$(), $(#FFAE1F)Power$(), $(#FF8AAF)Guts$(), and $(#23E0A7)Wit$()."
         },
         {
             "type": "patchouli:text",
@@ -14,7 +14,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "$(#57C3F9)Speed$() mainly controls movement speed; $(#FE6C55)Stamina$() mainly controls max health and hunger drain; $(#FFAE1F)Power$() mainly controls attack damage; $(#FF8AAF)Guts$() grants extra armor; and $(#23E0A7)Wisdom$() affects skill learning and max action points (AP)."
+            "text": "$(#57C3F9)Speed$() mainly controls movement speed; $(#FE6C55)Stamina$() mainly controls max health and hunger drain; $(#FFAE1F)Power$() mainly controls attack damage; $(#FF8AAF)Guts$() grants extra armor; and $(#23E0A7)Wit$() affects skill learning and max action points (AP)."
         },
         {
             "type": "patchouli:text",
@@ -22,11 +22,11 @@
         },
         {
             "type": "patchouli:text",
-            "text": "At the racecourse, the five stats also decide performance: $(#57C3F9)Speed$() sets top speed, $(#FE6C55)Stamina$() sets stamina bar length, $(#FFAE1F)Power$() sets acceleration and gate break, $(#FF8AAF)Guts$() lowers the low line, keeps more speed when out of stamina, and boosts position fights and duels, and $(#23E0A7)Wisdom$() sets action points (AP) recovery speed."
+            "text": "At the racecourse, the five stats also decide performance: $(#57C3F9)Speed$() sets top speed, $(#FE6C55)Stamina$() sets stamina bar length, $(#FFAE1F)Power$() sets acceleration and gate break, $(#FF8AAF)Guts$() lowers the low line, keeps more speed when out of stamina, and boosts position fights and duels, and $(#23E0A7)Wit$() sets action points (AP) recovery speed."
         },
         {
             "type": "patchouli:text",
-            "text": "On slopes, Power reduces uphill speed loss, Guts reduces uphill stamina drain, and Wisdom makes going downhill faster and easier on stamina.$(p)Stat grades range from G- to MAX, with gains scaling more slowly past SS+."
+            "text": "On slopes, Power reduces uphill speed loss, Guts reduces uphill stamina drain, and Wit makes going downhill faster and easier on stamina.$(p)Stat grades range from G- to MAX, with gains scaling more slowly past SS+."
         },
         {
             "type": "patchouli:text",

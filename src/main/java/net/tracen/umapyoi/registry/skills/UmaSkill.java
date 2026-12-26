@@ -29,6 +29,7 @@ public class UmaSkill{
     private final boolean sold;
     private final boolean bookLoot;
     private final boolean learnable;
+    private final boolean oncePerRace;
     private String descriptionId;
 
     public static final ResourceKey<Registry<UmaSkill>> REGISTRY_KEY = ResourceKey
@@ -48,6 +49,7 @@ public class UmaSkill{
         this.sold = builder.sold;
         this.bookLoot = builder.bookLoot && this.rarity != SkillRarity.EVOLVED;
         this.learnable = builder.learnable;
+        this.oncePerRace = builder.oncePerRace;
     }
 
     /** Whether trainers sell its book (not the computer runners' own skills, nor ones got some other way). */
@@ -63,6 +65,11 @@ public class UmaSkill{
     /** Whether the skill learning table can teach it. */
     public boolean isLearnable() {
         return learnable;
+    }
+
+    /** Whether a runner can use it only once in a race. */
+    public boolean isOncePerRace() {
+        return oncePerRace;
     }
 
     /** Which frame and fire it gets: by its level unless it was said. */
@@ -157,6 +164,7 @@ public class UmaSkill{
         private boolean sold = true;
         private boolean bookLoot = true;
         private boolean learnable = true;
+        private boolean oncePerRace;
 
         public Builder type(SkillType type) {
             this.type = type;
@@ -212,7 +220,13 @@ public class UmaSkill{
             return this;
         }
 
-        /** Only a race can give this skill. */
+        /** A runner can use it only once in a race. */
+        public Builder oncePerRace() {
+            this.oncePerRace = true;
+            return this;
+        }
+
+        /** No book of it: a race gives it, or every horse has it. */
         public Builder raceImposed() {
             return notSold().nonInheritable().noBookLoot().unlearnable();
         }

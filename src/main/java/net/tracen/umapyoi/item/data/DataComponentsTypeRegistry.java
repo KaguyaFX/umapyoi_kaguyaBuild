@@ -17,6 +17,7 @@ import net.tracen.umapyoi.trait.UmaTraits;
 import net.tracen.umapyoi.registry.factors.FactorData;
 import net.tracen.umapyoi.registry.factors.LineageParent;
 import net.tracen.umapyoi.registry.races.UmaRaceHistory;
+import net.tracen.umapyoi.registry.skills.CustomSkill;
 import net.tracen.umapyoi.registry.umadata.*;
 import net.tracen.umapyoi.career.event.CareerEventData;
 import net.tracen.umapyoi.race.CustomRace;
@@ -67,6 +68,10 @@ public class DataComponentsTypeRegistry {
 		        .networkSynchronized(UmaDataExtraStatus.STREAM)
 	);
 	
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomSkill>> CUSTOM_SKILL =
+			DATA_COMPONENTS.registerComponentType("custom_skill",
+					builder -> builder.persistent(CustomSkill.CODEC).networkSynchronized(CustomSkill.STREAM));
+
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<UmaDataSkills>> UMADATA_SKILLS = 
 		DATA_COMPONENTS.registerComponentType("umadata_skills", 
 				builder -> builder
@@ -104,6 +109,10 @@ public class DataComponentsTypeRegistry {
 
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RACE_MEETING =
 			DATA_COMPONENTS.registerComponentType("race_meeting",
+					builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
+
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CUP_RUN =
+			DATA_COMPONENTS.registerComponentType("cup_run",
 					builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
 
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<LineageParent>>> LINEAGE =

@@ -10,7 +10,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "The upper-left is the learning area: place a Skill Book and Carats, and once Wisdom meets the requirement, press \"Learn\" to learn it for sure."
+            "text": "The upper-left is the learning area: place a Skill Book and Carats, and once Wit meets the requirement, press \"Learn\" to learn it for sure.$(p)The second tab on the left is for the $(l:skills_and_evolution/unique_skill)unique skill$(/l)."
         },
         {
             "type": "patchouli:text",
@@ -23,6 +23,14 @@
         {
             "type": "patchouli:text",
             "text": "You cannot learn new skills when skill slots are full, but you can still upgrade a lower skill to its upper version. $(#f00)Retired souls$() cannot learn skills, and evolved skill books cannot be learned directly either."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Pick a skill in the list on the right, press \"Forget,\" and press it again to be sure: the slot is free. $(#0a0)It costs nothing$(), but the Skill Book and Carats you spent on the skill are $(#f00)not returned$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(l)Cannot be forgotten$(): the unique skill, $(#EB4573)Special skills$(), and the last skill a soul has. Retired souls do not fit in the table, so they cannot forget skills either."
         },
         {
             "type": "patchouli:crafting",

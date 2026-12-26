@@ -38,7 +38,6 @@ public class ClientUtils {
     public static final ResourceLocation SUMMER_UNIFORM = getModel("summer_uniform");
     public static final ResourceLocation WINTER_UNIFORM = getModel("winter_uniform");
     public static final ResourceLocation WINTER_UNIFORM_PINK = getModel("winter_uniform_pink");
-    public static final ResourceLocation KINDERGARTEN_UNIFORM = getModel("kindergarten_uniform");
 
     public static final ResourceLocation TRAINNING_SUIT_FLAT = getModel("trainning_suit_flat");
     public static final ResourceLocation SUMMER_UNIFORM_FLAT = getModel("summer_uniform_flat");

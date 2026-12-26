@@ -1,0 +1,26 @@
+{
+  "parent": "umapyoi:cup_machine",
+  "display": {
+    "icon": {
+      "id": "umapyoi:race_ticket"
+    },
+    "title": {
+      "translate": "advancement.umapyoi.cup_finish.title"
+    },
+    "description": {
+      "translate": "advancement.umapyoi.cup_finish.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "action": {
+      "trigger": "umapyoi:action",
+      "conditions": {
+        "action": "cup_finish"
+      }
+    }
+  }
+}

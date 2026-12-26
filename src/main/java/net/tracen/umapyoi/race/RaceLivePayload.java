@@ -18,8 +18,9 @@ public record RaceLivePayload(List<Spot> spots) implements CustomPacketPayload {
      * @param progress blocks run
      * @param offset   off the course's reference line
      * @param state    {@link #RUNNING}, {@link #HOME} (crossed the line) or {@link #OUT}
+     * @param usedUp   one bit for each of her skills ({@link RaceMeetingPayload.Form#skills}) that she can't use again
      */
-    public record Spot(int gate, float progress, float offset, byte state) {
+    public record Spot(int gate, float progress, float offset, byte state, int usedUp) {
     }
 
     public static final Type<RaceLivePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_live"));
@@ -30,10 +31,11 @@ public record RaceLivePayload(List<Spot> spots) implements CustomPacketPayload {
                     b.writeFloat(spot.progress);
                     b.writeFloat(spot.offset);
                     b.writeByte(spot.state);
+                    b.writeVarInt(spot.usedUp);
                 });
             },
             buf -> new RaceLivePayload(
-                    buf.readCollection(ArrayList::new, b -> new Spot(b.readByte(), b.readFloat(), b.readFloat(), b.readByte()))));
+                    buf.readCollection(ArrayList::new, b -> new Spot(b.readByte(), b.readFloat(), b.readFloat(), b.readByte(), b.readVarInt()))));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

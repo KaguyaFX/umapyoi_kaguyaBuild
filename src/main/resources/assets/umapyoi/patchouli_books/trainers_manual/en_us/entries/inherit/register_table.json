@@ -32,6 +32,10 @@
             "type": "patchouli:crafting",
             "recipe": "umapyoi:register_lectern",
             "text": "After graduation, that Umamusume Soul's growth stops fully, including stat growth, skill learning, etc."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(#f00)Before registering a soul$(), set its $(l:skills_and_evolution/unique_skill)unique skill$(/l) and forget the skills you don't want: retired souls no longer fit in the Skill Learning Table."
         }
     ]
 }

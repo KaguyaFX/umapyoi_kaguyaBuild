@@ -17,6 +17,8 @@ import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.item.data.DataLocation;
 import net.tracen.umapyoi.registry.UmaFactorRegistry;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
+import net.tracen.umapyoi.registry.skills.SkillRarity;
+import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.registry.factors.FactorType;
 import net.tracen.umapyoi.registry.factors.UmaFactor;
 import net.tracen.umapyoi.registry.factors.UmaFactorStack;
@@ -187,7 +189,9 @@ public class UmapyoiCreativeGroup {
 
     private static void fillSkillBook(CreativeModeTab.Output output) {
         for (ResourceLocation skill : UmaSkillRegistry.REGISTRY.keySet()) {
-            if (!UmaSkillRegistry.REGISTRY.get(skill).isLearnable())
+            // Drawbacks can't be learned either, but their books are there to read.
+            UmaSkill known = UmaSkillRegistry.REGISTRY.get(skill);
+            if (!known.isLearnable() && known.getRarity() != SkillRarity.WEAKEN)
                 continue;
             ItemStack result = ItemRegistry.SKILL_BOOK.get().getDefaultInstance();
             result.set(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(skill));

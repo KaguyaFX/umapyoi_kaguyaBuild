@@ -98,11 +98,11 @@ final class RaceCast {
      * @param major  for a Major Match: every stat raised to its floor and then some, and the moods it says
      */
     List<Part> cast(List<ItemStack> souls, int[] around, @Nullable RaceDifficulty.Major major, RandomSource random) {
-        return cast(souls, around, major, null, random);
+        return cast(souls, around, major, List.of(), random);
     }
 
-    /** @param mood everyone's mood, or null for as usual */
-    List<Part> cast(List<ItemStack> souls, int[] around, @Nullable RaceDifficulty.Major major, @Nullable Motivations mood, RandomSource random) {
+    /** @param moods each rival draws one of these, or her usual mood if empty */
+    List<Part> cast(List<ItemStack> souls, int[] around, @Nullable RaceDifficulty.Major major, List<Motivations> moods, RandomSource random) {
         Kind kind = Kind.pick(random);
         double usual = 0;
         for (ItemStack soul : souls) {
@@ -129,23 +129,30 @@ final class RaceCast {
             for (Part part : parts)
                 set(part.soul(), raised(UmaSoulUtils.getProperty(part.soul()).toArray(), major, random));
         // A Major Match's rare skills: a few carry one on top, the rest may draw one.
-        List<ResourceLocation> rare = major == null ? List.of()
-                : major.rareSkills().stream().filter(skill -> RaceSkills.fits(skill, setup.category())).toList();
-        Set<Integer> carriers = new HashSet<>();
-        int carrying = rare.isEmpty() ? 0 : Math.min(major.rareRunners(), parts.size());
+        List<RaceSkills.Start> runners = parts.stream().map(part -> RaceSkills.Start.of(part.soul(), setup, this.level, false)).toList();
+        List<ResourceLocation> rare = major == null ? List.of() : major.rareSkills();
+        List<RaceSkills.Start> eligible = runners.stream().filter(runner -> rare.stream().anyMatch(runner::usable)).toList();
+        Set<RaceSkills.Start> carriers = new HashSet<>();
+        int carrying = major == null ? 0 : Math.min(major.rareRunners(), eligible.size());
         while (carriers.size() < carrying)
-            carriers.add(random.nextInt(parts.size()));
-        for (int i = 0; i < parts.size(); i++) {
-            Part part = parts.get(i);
-            UmaSoulUtils.setMotivation(part.soul(), mood != null ? mood : major == null ? mood(random) : mood(major.moods(), random));
-            RaceAiSkills.handOut(part.soul(), level, setup.surface(), carriers.contains(i) ? List.of() : rare, random);
-            if (carriers.contains(i))
-                RaceAiSkills.giveRare(part.soul(), rare, random);
+            carriers.add(eligible.get(random.nextInt(eligible.size())));
+        for (RaceSkills.Start runner : runners) {
+            Motivations mood = switch (moods.size()) {
+                case 0 -> major == null ? mood(random) : mood(major.moods(), random);
+                case 1 -> moods.getFirst();
+                default -> moods.get(random.nextInt(moods.size()));
+            };
+            UmaSoulUtils.setMotivation(runner.soul(), mood);
+            RaceAiSkills.handOut(runner, level, carriers.contains(runner) ? List.of() : rare, random);
+            if (carriers.contains(runner))
+                RaceAiSkills.giveRare(runner, rare, random);
             if (major != null)
                 for (ResourceLocation skill : major.skills())
-                    if (RaceSkills.fits(skill, setup.category()) && !UmaSoulUtils.hasSkill(part.soul(), skill))
-                        UmaSoulUtils.addSkill(part.soul(), skill);
+                    if (runner.usable(skill) && !UmaSoulUtils.hasSkill(runner.soul(), skill))
+                        UmaSoulUtils.addSkill(runner.soul(), skill);
         }
+        for (RaceSkills.Start runner : runners)
+            RaceAiSkills.giveOwn(runner, random);
         return parts;
     }
 
@@ -250,7 +257,7 @@ final class RaceCast {
     }
 
     private RaceStats stats(ItemStack soul, double trim) {
-        return RaceStats.of(soul, RaceStyle.of(soul, level), setup, UmapyoiConfig.RACE_AI_BOOST.get() * trim);
+        return RaceStats.of(soul, RaceStyle.of(soul, level), setup, UmapyoiConfig.RACE_AI_BOOST.get() * trim, true);
     }
 
     /** How long she takes by herself, pacing herself as well as she can. */

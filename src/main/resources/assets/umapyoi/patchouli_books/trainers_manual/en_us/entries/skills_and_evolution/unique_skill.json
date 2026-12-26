@@ -1,0 +1,52 @@
+{
+    "name": "Unique Skill",
+    "icon": "umapyoi:skill_learning_table",
+    "category": "umapyoi:skills_and_evolution",
+    "sortnum": 4,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "Every newly activated Umamusume Soul comes with a unique skill called $(l)Nyoom$(). In a race it gives a short burst of speed in the middle leg; in the survival world it makes you faster, too."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The unique skill takes one skill slot and works $(l)only once per race$(). Outside races you can use it as often as your AP allows. It cannot be forgotten and is not passed on."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "On the left of the $(l:skills_and_evolution/skill_learning_table)Skill Learning Table$(/l), switch to the \"Unique Skill\" page and put in a soul to turn Nyoom into a skill of your own. You choose its name, trigger, race effects, and survival effect, $(#0a0)free of charge$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(#f00)Once set, it cannot be changed.$() Retired souls do not fit in the table, so do this $(#f00)before retiring$()."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Race effects cost points. The stricter the trigger, the more points you have:$(li)$(l)When$(): \"Any\" adds none, one leg of the race adds some, and only the straights or corners of the final leg add the most."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Limits$(): up to two of different kinds, such as one distance only, a place near the front or back, high or low stamina, someone close by, or a price to pay when you use it."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Speed$(): run faster for a while.$(li)$(l)Release$(): saves up some energy at once and releases it faster; final leg only.$(li)$(l)Stamina$(): restores some stamina at once.$(li)$(l)Slow$(): slows down rivals nearby."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "You can put your points into one effect or spread them over several. The more points you spend, the more AP the skill costs."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Pick one of twelve survival effects, such as Speed, Strength, Night Vision, or Slow Falling. It costs no points.$(p)If the skill costs more AP than the soul can hold, $(#0a0)a full bar is enough$(), but all of it is spent. Only the unique skill can do this."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Souls activated in older versions have no Nyoom. If the soul knows $(l)Basic Pace$(), you can turn that into its unique skill on the same page. If not, teach it Basic Pace with a Skill Book first."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Some Umamusume from add-ons have a unique skill of their own. The page then says \"Built in,\" and it cannot be changed."
+        }
+    ]
+}

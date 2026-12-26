@@ -117,9 +117,9 @@ final class RaceOpponent implements RaceSkills.User {
     private List<RaceTraffic.Body> around = List.of();
     private int gate;
 
-    private RaceOpponent(RaceRunner runner, RaceAi ai, ItemStack soul, double trim, double lane, double stallOffset, int delay,
+    private RaceOpponent(RaceRunner runner, RaceAi ai, RaceAiSkills skills, ItemStack soul, double trim, double lane, double stallOffset, int delay,
             RandomSource random) {
-        this.skills = new RaceAiSkills(soul, runner.stats());
+        this.skills = skills;
         this.random = random;
         this.runner = runner;
         this.ai = ai;
@@ -148,12 +148,12 @@ final class RaceOpponent implements RaceSkills.User {
     /** @param major a Major Match's own rules for its field, or null */
     static List<RaceOpponent> field(ServerLevel level, TrackGeometry track, RaceSetup setup, RaceLayout layout, double distance,
             double plainSprint, int[] stats, @Nullable RaceDifficulty.Major major, List<Double> stalls, ItemStack except, RandomSource random) {
-        return field(level, track, setup, layout, distance, plainSprint, stats, major, null, stalls, except, random);
+        return field(level, track, setup, layout, distance, plainSprint, stats, major, List.of(), stalls, except, random);
     }
 
-    /** @param mood everyone's mood, or null for as usual */
+    /** @param moods each rival draws one of these, or her usual mood if empty */
     static List<RaceOpponent> field(ServerLevel level, TrackGeometry track, RaceSetup setup, RaceLayout layout, double distance,
-            double plainSprint, int[] stats, @Nullable RaceDifficulty.Major major, @Nullable Motivations mood, List<Double> stalls,
+            double plainSprint, int[] stats, @Nullable RaceDifficulty.Major major, List<Motivations> moods, List<Double> stalls,
             ItemStack except, RandomSource random) {
         Registry<UmaData> registry = UmapyoiAPI.getUmaDataRegistry(level);
         List<ItemStack> souls = new ArrayList<>();
@@ -192,7 +192,7 @@ final class RaceOpponent implements RaceSkills.User {
             taken.add(identifier(registry, except));
         souls.removeIf(soul -> !taken.add(identifier(registry, soul)));
         List<RaceCast.Part> cast = new RaceCast(level, track, setup, layout, distance, plainSprint)
-                .cast(souls.subList(0, Math.min(stalls.size(), souls.size())), stats, major, mood, random);
+                .cast(souls.subList(0, Math.min(stalls.size(), souls.size())), stats, major, moods, random);
         List<RaceOpponent> field = new ArrayList<>();
         for (int i = 0; i < cast.size(); i++)
             field.add(of(registry, track, setup, layout, distance, plainSprint, cast.get(i).soul(), cast.get(i).trim(), stalls.get(i), random));
@@ -203,15 +203,18 @@ final class RaceOpponent implements RaceSkills.User {
     static RaceOpponent of(Registry<UmaData> registry, TrackGeometry track, RaceSetup setup, RaceLayout layout, double distance, double plainSprint,
             ItemStack soul, double trim, double stall, RandomSource random) {
         double form = 1 + UmapyoiConfig.RACE_AI_FORM.get() * Mth.clamp(random.nextGaussian(), -2, 2);
-        return of(registry, track, setup, layout, distance, plainSprint, soul, trim, UmapyoiConfig.RACE_AI_BOOST.get() * trim * form, stall, random);
+        return of(registry, track, setup, layout, distance, plainSprint, soul, trim, UmapyoiConfig.RACE_AI_BOOST.get() * trim * form, true, stall, random);
     }
 
-    /** @param boost what her stats are multiplied by */
+    /**
+     * @param boost what her stats are multiplied by
+     * @param rival false for a stand-in for a player
+     */
     static RaceOpponent of(Registry<UmaData> registry, TrackGeometry track, RaceSetup setup, RaceLayout layout, double distance, double plainSprint,
-            ItemStack soul, double trim, double boost, double stall, RandomSource random) {
-        RaceStats worth = RaceStats.of(soul, RaceStyle.of(soul, registry), setup, boost);
+            ItemStack soul, double trim, double boost, boolean rival, double stall, RandomSource random) {
+        RaceStats worth = RaceStats.of(soul, RaceStyle.of(soul, registry), setup, boost, rival);
         RaceRunner runner = new RaceRunner(setup, worth, layout, plainSprint, RaceStyle.aptitudes(soul, registry));
-        return new RaceOpponent(runner, new RaceAi(worth.style(), distance, random), soul, trim,
+        return new RaceOpponent(runner, new RaceAi(worth.style(), distance, random), new RaceAiSkills(soul, runner, registry), soul, trim,
                 track.inner() + 0.5 + random.nextDouble() * LANE_SPREAD, stall, startDelay(random), random);
     }
 

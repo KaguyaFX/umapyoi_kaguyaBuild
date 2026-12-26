@@ -45,7 +45,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(l)Downhill$(): slightly raises speed and makes sprinting use less stamina (more noticeable with higher Wisdom).$(p)The $(l)slope meter$() on the left shows the slope underfoot. Where you can, get over a hill first and sprint after it. Some venues have a hill right before the finish, so save stamina for it."
+            "text": "$(li)$(l)Downhill$(): slightly raises speed and makes sprinting use less stamina (more noticeable with higher Wit).$(p)The $(l)slope meter$() on the left shows the slope underfoot. Where you can, get over a hill first and sprint after it. Some venues have a hill right before the finish, so save stamina for it."
         },
         {
             "type": "patchouli:text",

@@ -4,6 +4,8 @@
     "umapyoi:skill_learning_table",
     "umapyoi:register_lectern",
     "umapyoi:uma_select_block",
+    "umapyoi:race_select_block",
+    "umapyoi:cup_machine",
     "umapyoi:jukebox",
     "umapyoi:jukebox_upper",
     "umapyoi:race_rail"

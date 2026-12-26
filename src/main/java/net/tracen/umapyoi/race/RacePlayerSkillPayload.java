@@ -19,16 +19,16 @@ import net.tracen.umapyoi.Umapyoi;
  * Server to clients in the race world: a player running in the race used a skill, so that everyone
  * else sees it over their head for a moment, as they do the computer runners'.
  */
-public record RacePlayerSkillPayload(UUID player, ResourceLocation skill) implements CustomPacketPayload {
+public record RacePlayerSkillPayload(UUID player, RaceSkillInfo skill) implements CustomPacketPayload {
     public static final Type<RacePlayerSkillPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_player_skill"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RacePlayerSkillPayload> STREAM_CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC, RacePlayerSkillPayload::player,
-            ResourceLocation.STREAM_CODEC, RacePlayerSkillPayload::skill,
+            RaceSkillInfo.STREAM, RacePlayerSkillPayload::skill,
             RacePlayerSkillPayload::new);
     /** As long as a computer runner's shows, in milliseconds. */
     private static final long SHOWN_MILLIS = RunnerEntity.SKILL_SHOWN * 50L;
 
-    private record Used(ResourceLocation skill, long at) {
+    private record Used(RaceSkillInfo skill, long at) {
     }
 
     private static final Map<UUID, Used> USED = new HashMap<>();
@@ -44,7 +44,7 @@ public record RacePlayerSkillPayload(UUID player, ResourceLocation skill) implem
 
     /** The skill this player used just now, if it still shows. */
     @Nullable
-    public static ResourceLocation shown(UUID player) {
+    public static RaceSkillInfo shown(UUID player) {
         Used used = USED.get(player);
         if (used == null)
             return null;

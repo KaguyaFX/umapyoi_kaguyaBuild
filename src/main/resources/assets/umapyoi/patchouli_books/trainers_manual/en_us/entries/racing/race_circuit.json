@@ -1,0 +1,61 @@
+{
+    "name": "Race Circuit",
+    "icon": "umapyoi:cup_machine",
+    "category": "umapyoi:racing",
+    "sortnum": 8,
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "A Race Circuit takes one Umamusume Soul through five live races in a row against computer runners only. What counts is the total score of all five.$(p)Any soul you can wear may enter: before its debut, retired, and on any career date."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "A circuit is $(#f00)not an official race$(): it gives no prizes, adds nothing to the race record, and a win in it does not count as a prerequisite win."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "umapyoi:cup_machine",
+            "text": "Entering takes one Race Ticket of any kind; the lowest grade goes first."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Wear the soul that will run, right-click the machine, choose your settings, and press \"Enter.\"$(li)\"Enter Race 1\" takes you straight to the paddock; the race starts soon after.$(li)After each race, return to the machine for the next one, whenever you like."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "In between, the soul may train, learn skills, or even retire, but $(#f00)only the soul you entered with$() can run the next race. If it is lost, all you can do is abandon the circuit."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Surface and distance$(): the more kinds you allow, the higher the multiplier. You can also set a range of your own.$(li)$(l)Rivals$(): the stronger they are, the higher the multiplier."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Schedule$(): \"Shown\" lets you see all five races from the start; \"Hidden\" shows each race only once you enter it, for a higher multiplier.$(p)The races are drawn from the regular ones. The rivals in the last race are the strongest."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The second tab holds the extra rules. You can pick several at once, for example:$(li)$(l)Sudden Death$(): miss the set place and the circuit ends.$(li)$(l)Locks$(): nobody can use one type of skill."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(li)$(l)Enemy of My Enemy$(): a stronger copy of yourself runs in every race.$(p)Rules that make the races harder mostly raise the multiplier; rules that make your rivals weaker lower it."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Races often come with random conditions, such as rain, a larger or smaller field, mixed-up gates, or a longer wait at the start. Some of them change the score of that race."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Some conditions give every runner a $(#8B3FBF)Drawback$(). With the \"Shown\" schedule you can see the conditions of all races once you have entered, and prepare for them."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The better your place, the more points; a race you don't finish gives none. Every score is multiplied by the total you saw when entering.$(p)\"History\" keeps your last ten circuits and your best score, with every race in them."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Only the player who entered can run. Others can watch and bet; all stakes are paid back afterward."
+        }
+    ]
+}

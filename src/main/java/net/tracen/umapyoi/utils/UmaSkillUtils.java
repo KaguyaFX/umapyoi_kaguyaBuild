@@ -3,6 +3,8 @@ package net.tracen.umapyoi.utils;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
@@ -12,11 +14,40 @@ import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.item.data.DataLocation;
 import net.tracen.umapyoi.registry.TrainingSupportRegistry;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
+import net.tracen.umapyoi.registry.skills.CustomSkill;
+import net.tracen.umapyoi.registry.skills.SkillType;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.registry.training.SupportStack;
 import net.tracen.umapyoi.registry.training.card.SupportEntry;
+import net.tracen.umapyoi.registry.umadata.UmaData;
 
 public class UmaSkillUtils {
+
+    public static Component name(ItemStack soul, ResourceLocation id) {
+        if (id.equals(UmaSkillRegistry.CUSTOM_SKILL.getId())) {
+            CustomSkill skill = CustomSkill.of(soul);
+            if (skill != CustomSkill.PLAIN)
+                return Component.literal(skill.name());
+        }
+        UmaSkill skill = UmaSkillRegistry.REGISTRY.get(id);
+        return skill == null ? Component.literal(id.toString()) : skill.getDescription();
+    }
+
+    public static int actionPoints(ItemStack soul, ResourceLocation id) {
+        return id.equals(UmaSkillRegistry.CUSTOM_SKILL.getId()) ? CustomSkill.of(soul).actionPoints()
+                : UmaSkillRegistry.REGISTRY.get(id).getActionPoint();
+    }
+
+    /** What using it takes. Her own skill can be used however few points she can hold: with a full bar, and it takes them all. */
+    public static int taken(ItemStack soul, ResourceLocation id, int cost, Registry<UmaData> registry) {
+        int max = UmaSoulUtils.getMaxActionPoint(soul);
+        return cost > max && id.equals(UmaSoulUtils.ownSkill(soul, registry)) ? max : cost;
+    }
+
+    public static SkillType type(ItemStack soul, ResourceLocation id) {
+        return id.equals(UmaSkillRegistry.CUSTOM_SKILL.getId()) ? CustomSkill.of(soul).type()
+                : UmaSkillRegistry.REGISTRY.get(id).getType();
+    }
 
     public static SupportStack getSkillSupport(UmaSkill skill) {
         if (skill == null)
@@ -35,7 +66,7 @@ public class UmaSkillUtils {
     }
 
     public static ItemStack getSkillBook(UmaSkill skill) {
-        if (skill == null)
+        if (skill == null || skill == UmaSkillRegistry.CUSTOM_SKILL.get())
             return ItemStack.EMPTY;
         ItemStack result = new ItemStack(ItemRegistry.SKILL_BOOK.get());
         result.update(DataComponentsTypeRegistry.DATA_LOCATION, new DataLocation(UmaSkillRegistry.BASIC_PACE.getId()), 
@@ -48,7 +79,7 @@ public class UmaSkillUtils {
     }
 
     public static void learnSkill(ItemStack stack, ResourceLocation skill) {
-        if (!UmaSoulUtils.hasEmptySkillSlot(stack))
+        if (UmaSkillRegistry.CUSTOM_SKILL.getId().equals(skill) || !UmaSoulUtils.hasEmptySkillSlot(stack))
             return;
         if (skill != null && UmaSkillRegistry.REGISTRY.containsKey(skill)) {
             UmaSkill skillItem = UmaSkillRegistry.REGISTRY.get(skill);
