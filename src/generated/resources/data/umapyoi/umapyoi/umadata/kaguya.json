@@ -1,0 +1,29 @@
+{
+  "distance_aptitude": [
+    3,
+    6,
+    6,
+    5
+  ],
+  "identifier": "umapyoi:kaguya",
+  "position": "late_surger",
+  "propertyRate": [
+    30,
+    10,
+    0,
+    0,
+    10
+  ],
+  "ranking": "easter_egg",
+  "style_aptitude": [
+    3,
+    6,
+    6,
+    4
+  ],
+  "surface_aptitude": [
+    6,
+    5,
+    5
+  ]
+}

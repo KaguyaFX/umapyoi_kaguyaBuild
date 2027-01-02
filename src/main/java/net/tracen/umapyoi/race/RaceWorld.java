@@ -25,15 +25,19 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
+import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.block.CourseSliceBlock;
+import net.tracen.umapyoi.block.FlagpoleBlock;
 import net.tracen.umapyoi.race.terrain.RaceTerrain;
 import net.tracen.umapyoi.race.terrain.RaceTerrainGenerator;
 import net.tracen.umapyoi.race.track.TrackBuilder;
 import net.tracen.umapyoi.race.track.TrackSkirt;
 import net.tracen.umapyoi.race.track.VenueSite;
 import net.tracen.umapyoi.race.track.CoursePlan;
+import net.tracen.umapyoi.race.track.Facilities;
 import net.tracen.umapyoi.race.track.OvalTrack;
 import net.tracen.umapyoi.race.track.TrackGeometry;
+import net.tracen.umapyoi.race.track.TrackScreens;
 import net.tracen.umapyoi.utils.Surface;
 
 /**
@@ -91,7 +95,7 @@ public final class RaceWorld {
 
     public static OvalTrack track(double lapMeters, double straightMeters, int width) {
         return TrackGeometry.fromMeters(lapMeters, straightMeters, width, UmapyoiConfig.TRACK_FINISH_METERS.get(),
-                UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
+                CourseLibrary.METERS_PER_BLOCK);
     }
 
     /**
@@ -157,7 +161,7 @@ public final class RaceWorld {
     }
 
     static double blocks(RaceSetup setup) {
-        return setup.distanceMeters() / UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        return setup.distanceMeters() / CourseLibrary.METERS_PER_BLOCK;
     }
 
     /**
@@ -168,7 +172,7 @@ public final class RaceWorld {
     public static CourseLibrary.Venue venueFor(@Nullable ResourceLocation field) {
         if (field == null)
             return null;
-        CourseLibrary.Venue venue = CourseLibrary.venue(field, UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
+        CourseLibrary.Venue venue = CourseLibrary.venue(field, CourseLibrary.METERS_PER_BLOCK);
         return venue != null && venue.facilities() != null ? venue : null;
     }
 
@@ -208,7 +212,7 @@ public final class RaceWorld {
      * @return false if there is no such venue
      */
     public static boolean buildCourse(ServerLevel race, ResourceLocation id, IntConsumer onProgress, Consumer<TrackBuilder.Result> onDone) {
-        double scale = UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        double scale = CourseLibrary.METERS_PER_BLOCK;
         CourseLibrary.Venue venue = CourseLibrary.venue(id, scale);
         if (venue == null)
             return false;
@@ -218,8 +222,8 @@ public final class RaceWorld {
         VenueSite site;
         try {
             site = site(race, venue);
-            if (site != null)
-                site.relief().checkWorldBounds(race, origin);
+            if (site != null && !site.relief().fits(origin.getY(), race.getMinBuildHeight(), race.getMaxBuildHeight()))
+                throw new IllegalArgumentException("Course heights outside the buildable range of this world");
         } catch (IllegalArgumentException invalid) {
             LogUtils.getLogger().error("Cannot build {}: {}", id, invalid.getMessage());
             return false;
@@ -246,7 +250,8 @@ public final class RaceWorld {
     private static VenueSite site(ServerLevel race, CourseLibrary.Venue venue) {
         if (venue.facilities() == null)
             return null;
-        return new VenueSite(venue.facilities(), venue.loops().getFirst().plan().loop(), venue.relief(race));
+        return new VenueSite(venue.facilities(), venue.main().loop(), venue.relief(race),
+                venue.hidden().stream().map(CourseLibrary.Line::loop).toList(), venue.scenery());
     }
 
     private static List<List<CoursePlan.Line>> plans(List<List<CourseLibrary.Line>> groups) {
@@ -416,8 +421,17 @@ public final class RaceWorld {
         return true;
     }
 
+    /** Hoists the flag of a field's country beside the big screen, at Nullum too. */
+    static void hoist(ServerLevel race, RacecourseData data, ResourceLocation field) {
+        CourseLibrary.Venue venue = data.venue();
+        Facilities facilities = venue != null ? venue.facilities() : data.baseTrack() == null ? null : Facilities.of(data.baseTrack());
+        if (facilities != null)
+            TrackScreens.hoist(race, data.origin(), facilities.screen(), UmapyoiAPI.getRaceFieldRegistry(race).getOptional(field)
+                    .flatMap(at -> FlagpoleBlock.FLAG.getValue(at.country())).orElse(FlagpoleBlock.Flag.WHITE));
+    }
+
     private static double poleSpacing() {
-        return POLE_METERS / UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        return POLE_METERS / CourseLibrary.METERS_PER_BLOCK;
     }
 
     /** Puts a player at the start of the home straight, looking down it. */

@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
+import net.tracen.umapyoi.race.CourseLibrary;
 import net.tracen.umapyoi.race.RaceAccounts;
 import net.tracen.umapyoi.race.RaceMeeting;
 import net.tracen.umapyoi.race.RaceWorld;
@@ -160,7 +161,7 @@ public class RaceCommand {
             return 0;
         }
         ServerPlayer player = source.getEntity() instanceof ServerPlayer p ? p : null;
-        double metersPerBlock = UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        double metersPerBlock = CourseLibrary.METERS_PER_BLOCK;
         boolean known = RaceWorld.buildCourse(race, id,
                 percent -> {
                     if (player != null)
@@ -195,7 +196,7 @@ public class RaceCommand {
             return 0;
         }
         ServerPlayer player = source.getEntity() instanceof ServerPlayer p ? p : null;
-        double metersPerBlock = UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        double metersPerBlock = CourseLibrary.METERS_PER_BLOCK;
         RaceWorld.build(race, track,
                 percent -> {
                     if (player != null)

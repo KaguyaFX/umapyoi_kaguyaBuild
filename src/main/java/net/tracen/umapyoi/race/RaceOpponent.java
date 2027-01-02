@@ -76,6 +76,8 @@ final class RaceOpponent implements RaceSkills.User {
     private static final double LATE_CATCH_UP_SECONDS = 60;
     private static final double LATE_SIDESTEP = 0.12;
     private static final int LATE_LANES = 6;
+    /** Somebody ahead no more than this much faster or slower, in blocks per second, is worth hindering. */
+    private static final double ABOUT_AS_FAST = 1;
     /** What a block outward counts for against a block inward, early and later on. */
     private static final double OUTWARD_EARLY = 4;
     private static final double OUTWARD = 1.15;
@@ -214,7 +216,7 @@ final class RaceOpponent implements RaceSkills.User {
             ItemStack soul, double trim, double boost, boolean rival, double stall, RandomSource random) {
         RaceStats worth = RaceStats.of(soul, RaceStyle.of(soul, registry), setup, boost, rival);
         RaceRunner runner = new RaceRunner(setup, worth, layout, plainSprint, RaceStyle.aptitudes(soul, registry));
-        return new RaceOpponent(runner, new RaceAi(worth.style(), distance, random), new RaceAiSkills(soul, runner, registry), soul, trim,
+        return new RaceOpponent(runner, new RaceAi(worth.style(), distance, random), new RaceAiSkills(soul, runner, registry, rival), soul, trim,
                 track.inner() + 0.5 + random.nextDouble() * LANE_SPREAD, stall, startDelay(random), random);
     }
 
@@ -247,6 +249,11 @@ final class RaceOpponent implements RaceSkills.User {
     /** Her pacing, for the debug overlay. */
     RaceAi ai() {
         return ai;
+    }
+
+    /** Her skills and what she means to do with them, for the debug overlay. */
+    RaceAiSkills skills() {
+        return skills;
     }
 
     /** Where across the course she's heading. */
@@ -349,8 +356,21 @@ final class RaceOpponent implements RaceSkills.User {
     }
 
     @Override
+    public int tire(int most, double fraction, Component skill) {
+        return RaceSkills.tire(this, runner, around, most, fraction, gate, name(), skill);
+    }
+
+    @Override
     public int near(double reach) {
         return RaceSkills.within(this, runner, offset, around, reach).size();
+    }
+
+    @Override
+    public int rivals(double reach) {
+        return (int) RaceSkills.within(this, runner, offset, around, reach).stream().filter(other -> {
+            double faster = other.speed() - runner.speed();
+            return other.progress() < runner.progress() ? faster > 0 : Math.abs(faster) < ABOUT_AS_FAST;
+        }).count();
     }
 
     /** What her stats are multiplied by besides ({@link RaceCast.Part}). */
@@ -360,6 +380,11 @@ final class RaceOpponent implements RaceSkills.User {
 
     double offset() {
         return offset;
+    }
+
+    /** Seconds from the gates opening until she was off; below zero while she isn't. */
+    double start() {
+        return runner.started() ? delay / 20.0 : -1;
     }
 
     /** Her stall (0 = innermost). */
@@ -405,10 +430,10 @@ final class RaceOpponent implements RaceSkills.User {
         double before = runner.progress();
         RaceTraffic.Body me = body();
         around = all;
-        ResourceLocation used = skills.tick(this, random);
+        ResourceLocation used = skills.tick(this, ai.doing(), random);
         if (used != null && entity != null && !entity.isRemoved())
             entity.showSkill(used);
-        RaceSkills.charge(runner, soul);
+        RaceSkills.ongoing(runner, soul);
         boolean sprint;
         double cap = RaceTraffic.FREE;
         if (ai.pacing()) {

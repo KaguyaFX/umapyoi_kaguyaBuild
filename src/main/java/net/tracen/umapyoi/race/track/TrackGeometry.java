@@ -25,8 +25,19 @@ public interface TrackGeometry {
      * @param length its length along the reference line
      * @param corner its number (1, 2, ...), or 0 for a straight
      * @param home   whether it is the home straight, the one the finish line is on
+     * @param falseStraight whether it is a false straight: after the last corner, a straight that isn't the home one yet
+     *               (Longchamp's)
      */
-    record Section(double start, double length, int corner, boolean home) {
+    record Section(double start, double length, int corner, boolean home, boolean falseStraight) {
+        public Section(double start, double length, int corner, boolean home) {
+            this(start, length, corner, home, false);
+        }
+
+        /** The same section, beginning at this progress. */
+        public Section at(double from) {
+            return new Section(from, length, corner, home, falseStraight);
+        }
+
         public boolean straight() {
             return corner == 0;
         }
@@ -34,6 +45,8 @@ public interface TrackGeometry {
         public String key() {
             if (corner > 0)
                 return "umapyoi.race.section.turn_" + corner;
+            if (falseStraight)
+                return "umapyoi.race.section.false_straight";
             return home ? "umapyoi.race.section.home_straight" : "umapyoi.race.section.back_straight";
         }
     }

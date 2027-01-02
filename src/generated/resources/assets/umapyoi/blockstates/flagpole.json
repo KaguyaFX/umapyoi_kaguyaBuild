@@ -1,0 +1,1352 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/single",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_white",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "white",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_jp",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "jp",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_fr",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "fr",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_us",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "us",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_au",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "au",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/base",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "part": "base"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/middle",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "part": "middle"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_white",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "white",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_jp",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "jp",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_fr",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "fr",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_us",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "us",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_au",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "au",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_white",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "white",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_jp",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "jp",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_fr",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "fr",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_us",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "us",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_au",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "au",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_white",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "white",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_jp",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "jp",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_fr",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "fr",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_us",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "us",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_au",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "au",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_white",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "white",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_jp",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "jp",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_fr",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "fr",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_us",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "us",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_au",
+        "y": 270
+      },
+      "when": {
+        "facing": "north",
+        "flag": "au",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/single"
+      },
+      "when": {
+        "facing": "east",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_white"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "white",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_jp"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "jp",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_fr"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "fr",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_us"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "us",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_au"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "au",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/base"
+      },
+      "when": {
+        "facing": "east",
+        "part": "base"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/middle"
+      },
+      "when": {
+        "facing": "east",
+        "part": "middle"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top"
+      },
+      "when": {
+        "facing": "east",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_white"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "white",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_jp"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "jp",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_fr"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "fr",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_us"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "us",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_au"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "au",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top"
+      },
+      "when": {
+        "facing": "east",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_white"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "white",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_jp"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "jp",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_fr"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "fr",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_us"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "us",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_au"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "au",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top"
+      },
+      "when": {
+        "facing": "east",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_white"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "white",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_jp"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "jp",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_fr"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "fr",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_us"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "us",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_au"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "au",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top"
+      },
+      "when": {
+        "facing": "east",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_white"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "white",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_jp"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "jp",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_fr"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "fr",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_us"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "us",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_au"
+      },
+      "when": {
+        "facing": "east",
+        "flag": "au",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/single",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_white",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "white",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_jp",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "jp",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_fr",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "fr",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_us",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "us",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_au",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "au",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/base",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "part": "base"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/middle",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "part": "middle"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_white",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "white",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_jp",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "jp",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_fr",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "fr",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_us",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "us",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_au",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "au",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_white",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "white",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_jp",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "jp",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_fr",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "fr",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_us",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "us",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_au",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "au",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_white",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "white",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_jp",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "jp",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_fr",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "fr",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_us",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "us",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_au",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "au",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_white",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "white",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_jp",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "jp",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_fr",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "fr",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_us",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "us",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_au",
+        "y": 90
+      },
+      "when": {
+        "facing": "south",
+        "flag": "au",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/single",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_white",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "white",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_jp",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "jp",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_fr",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "fr",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_us",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "us",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_single_au",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "au",
+        "part": "single"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/base",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "part": "base"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/middle",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "part": "middle"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_white",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "white",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_jp",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "jp",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_fr",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "fr",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_us",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "us",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_low_au",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "au",
+        "part": "top_low"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_white",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "white",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_jp",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "jp",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_fr",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "fr",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_us",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "us",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_au",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "au",
+        "part": "top"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_white",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "white",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_jp",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "jp",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_fr",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "fr",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_us",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "us",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_high_au",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "au",
+        "part": "top_high"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/top",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_white",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "white",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_jp",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "jp",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_fr",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "fr",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_us",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "us",
+        "part": "top_giant"
+      }
+    },
+    {
+      "apply": {
+        "model": "umapyoi:block/flagpole/cloth_top_giant_au",
+        "y": 180
+      },
+      "when": {
+        "facing": "west",
+        "flag": "au",
+        "part": "top_giant"
+      }
+    }
+  ]
+}

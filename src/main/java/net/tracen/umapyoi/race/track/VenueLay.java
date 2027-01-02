@@ -41,7 +41,7 @@ final class VenueLay implements TrackBuilder.Work {
         this.touched = List.copyOf(touched);
         this.site = site;
         this.onDone = onDone;
-        this.sweep = new ColumnSweep(bounds(this.touched, MARGIN), onProgress);
+        this.sweep = new ColumnSweep(CoursePlan.bounds(this.touched, MARGIN), onProgress);
     }
 
     @Override

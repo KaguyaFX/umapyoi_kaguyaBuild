@@ -9,7 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.container.RetireRegisterMenu;
 import net.tracen.umapyoi.item.UmaSoulItem;
-import net.tracen.umapyoi.registry.umadata.UmaDataBasicStatus;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 import net.tracen.umapyoi.utils.UmaStatusUtils;
 
@@ -51,17 +50,11 @@ public class RetireRegisterScreen extends AbstractContainerScreen<RetireRegister
             graphic.blit(BACKGROUND_TEXTURE, this.leftPos + 74, this.topPos + 57, 176, 0, 29, 19);
 
         else if (input.getItem() instanceof UmaSoulItem) {
-            UmaDataBasicStatus status = UmaSoulUtils.getProperty(input);
-            graphic.drawString(this.font, UmaStatusUtils.getStatusLevel(status.speed()), this.leftPos + 21,
-                    this.topPos + 31, 0x40C100);
-            graphic.drawString(this.font, UmaStatusUtils.getStatusLevel(status.stamina()), this.leftPos + 52,
-                    this.topPos + 31, 0x40C100);
-            graphic.drawString(this.font, UmaStatusUtils.getStatusLevel(status.strength()), this.leftPos + 83,
-                    this.topPos + 31, 0x40C100);
-            graphic.drawString(this.font, UmaStatusUtils.getStatusLevel(status.guts()), this.leftPos + 114,
-                    this.topPos + 31, 0x40C100);
-            graphic.drawString(this.font, UmaStatusUtils.getStatusLevel(status.wisdom()), this.leftPos + 146,
-                    this.topPos + 31, 0x40C100);
+            int[] stats = UmaSoulUtils.getProperty(input).toArray();
+            for (int i = 0; i < stats.length; i++) {
+                Component grade = UmaStatusUtils.getStatusLevel(stats[i]);
+                graphic.drawString(this.font, grade, this.leftPos + 26 + i * 31 - this.font.width(grade) / 2, this.topPos + 31, 0x40C100);
+            }
         }
     }
 

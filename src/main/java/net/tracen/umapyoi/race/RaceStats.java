@@ -38,13 +38,15 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
  * @param mood           the race mood multiplier
  * @param startDash      extra acceleration out of the gates, more with power, in blocks per second per second
  * @param lowLine        below this fraction of the bar the speed bonus drops: lower with more guts
- * @param guts           guts, 0 to 1 (the highest): how much fights for position and duels give, and stamina uphill
- * @param power          power, 0 to 1 (the highest): speed and acceleration uphill
- * @param wisdom         wisdom, 0 to 1 (the highest): speed and stamina downhill
+ * @param guts           guts, 1 = {@link #BASELINE}, more above it: how much fights for position and duels give, and stamina uphill
+ * @param power          power, 1 = {@link #BASELINE}, more above it: speed and acceleration uphill
+ * @param wisdom         wisdom, 1 = {@link #BASELINE}, more above it: speed and stamina downhill
  */
 public record RaceStats(Position style, double bonusRatio, double stamina, double accel, double apRegen, double emptyFloor,
         double distanceFactor, double surfaceFactor, double mood, double startDash, double lowLine, double guts, double power, double wisdom) {
     private static final int SPEED = 0, STAMINA = 1, POWER = 2, GUTS = 3, WISDOM = 4;
+    /** LG-: the level that counts as 100% for guts, power and wisdom. The grades above it give more than 100%. */
+    private static final int BASELINE = 39;
     /** Races count half of a soul's growth rate. */
     private static final double RACE_GROWTH_SHARE = 0.5;
 
@@ -58,7 +60,7 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
      * @param rival a computer runner, not a player
      */
     public static RaceStats of(ItemStack soul, Position style, RaceSetup setup, double boost, boolean rival) {
-        return of(soul, style, setup.surface(), setup.category(), boost, setup.corrected(), setup.twists().aptitudeShift(rival));
+        return of(soul, style, setup.surface(), setup.category(), boost, setup.corrected(), setup.aptitudeShift(rival));
     }
 
     /** @param boost multiplies every stat, like the mood does (computer runners get a little) */
@@ -140,26 +142,26 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
     public static int corrected(int level) {
         List<? extends Integer> rule = UmapyoiConfig.RACE_STAT_CORRECTION.get();
         int below = rule.size() > 0 ? rule.get(0) : 2, above = rule.size() > 1 ? rule.get(1) : 1, from = rule.size() > 2 ? rule.get(2) : 19;
-        return Math.min(39, level + (level >= from ? above : below));
+        return Math.min(UmaSoulUtils.MAX_PROPERTY, level + (level >= from ? above : below));
     }
 
-    /** A stat as a share of the highest, from 0 to 1. */
+    /**
+     * A stat as a share of the {@link #BASELINE}, with mood, growth rate and boost. There is no ceiling: they can take
+     * it past 1 below the baseline too.
+     */
     private static double share(ItemStack soul, int stat, double boost, Set<Integer> corrected) {
-        return Math.min(1, boost * curve(soul, stat, corrected) / curveMax());
+        return boost * curve(soul, stat, corrected) / UmaSoulCuriosWrapper.propertyPercentageByValue(BASELINE);
     }
 
-    /** The best any stat reaches on the survival curve (level 39). */
-    private static double curveMax() {
-        return UmaSoulCuriosWrapper.propertyPercentageByValue(39);
+    private static int level(ItemStack soul, int stat, Set<Integer> corrected) {
+        int level = UmaSoulUtils.getProperty(soul).toArray()[stat];
+        return corrected.contains(stat) ? corrected(level) : level;
     }
 
     /** A stat through the survival curve, with mood and growth rate. */
     private static double curve(ItemStack soul, int stat, Set<Integer> corrected) {
-        int level = UmaSoulUtils.getProperty(soul).toArray()[stat];
-        if (corrected.contains(stat))
-            level = corrected(level);
         int rate = UmaSoulUtils.getPropertyRate(soul).toArray()[stat];
-        return mood(soul) * (1 + RACE_GROWTH_SHARE * rate / 100.0) * UmaSoulCuriosWrapper.propertyPercentageByValue(level);
+        return mood(soul) * (1 + RACE_GROWTH_SHARE * rate / 100.0) * UmaSoulCuriosWrapper.propertyPercentageByValue(level(soul, stat, corrected));
     }
 
     /**
@@ -173,5 +175,12 @@ public record RaceStats(Position style, double bonusRatio, double stamina, doubl
         double t = Math.max(0, staminaFraction) / low;
         double bottom = Math.min(start, floor);
         return bottom + (start - bottom) * t;
+    }
+
+    /** What is lost of it on the way from the low line down to this fraction of stamina, added up over the stamina used. */
+    static double bonusLost(double staminaFraction, double floor, double low) {
+        if (staminaFraction >= low || low <= 0)
+            return 0;
+        return (low - staminaFraction) * (1 - bonusLeft((low + staminaFraction) / 2, floor, low));
     }
 }

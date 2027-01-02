@@ -48,6 +48,11 @@ public record RaceSetup(double distanceMeters, Surface surface, boolean leftHand
         return Distance.match((int) Math.round(distanceMeters));
     }
 
+    /** Grades on top of a runner's own surface and distance aptitudes. */
+    int aptitudeShift(boolean rival) {
+        return twists.aptitudeShift(rival) + RaceSkills.aptitudeShift(this);
+    }
+
     public RaceGround ground() {
         return weather.ground();
     }

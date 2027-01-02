@@ -33,13 +33,15 @@ import net.tracen.umapyoi.registry.umadata.Motivations;
 /**
  * What shows over runners' heads in the race world, players' and computer runners' alike: before the
  * race, the stall's number on its bracket's colour and the runner's mood, for those looking at them in
- * the paddock; during it, a skill just used, as on the HUD.
+ * the paddock (and the number over the stall itself); during it, a skill just used, as on the HUD.
  */
 @EventBusSubscriber(modid = Umapyoi.MODID, value = Dist.CLIENT)
 public final class RaceHeads {
     /** Over the head, above the name. */
     public static final float TAG_ABOVE = 0.8F, SKILL_ABOVE = 0.95F, PLAYER_SKILL_ABOVE = 1.1F;
     private static final float SCALE = 0.025F;
+    /** Over the stalls, big enough to read from where the runners come in, and not wider than a stall. */
+    private static final float STALL_SCALE = 0.05F, STALL_ABOVE = 3.4F, OWN_STALL_ABOVE = 3.65F;
     private static final int LIGHT = LightTexture.FULL_BRIGHT;
 
     private RaceHeads() {
@@ -62,17 +64,39 @@ public final class RaceHeads {
     /** A stall's number on its bracket's colour and a mood's arrow, side by side, facing the camera. */
     public static void tag(PoseStack poseStack, MultiBufferSource buffer, Font font, Quaternionf camera, float height, int gate, int field,
             Motivations mood) {
+        mark(poseStack, buffer, font, camera, height, SCALE, gate, field, mood, false);
+    }
+
+    /** Before the race, a stall's number over it if anybody starts from it, as over her head; the player's own has an arrow under it. */
+    public static void stall(PoseStack poseStack, MultiBufferSource buffer, Font font, Quaternionf camera, int gate) {
+        RaceMeetingPayload.Row row = tagsShown() ? RaceMeetingClient.current().row(gate) : null;
+        if (row == null || row.scratched())
+            return;
+        boolean own = RaceArt.mine(row);
+        mark(poseStack, buffer, font, camera, own ? OWN_STALL_ABOVE : STALL_ABOVE, STALL_SCALE, gate, field(), null, own);
+    }
+
+    private static void mark(PoseStack poseStack, MultiBufferSource buffer, Font font, Quaternionf camera, float height, float scale, int gate,
+            int field, @Nullable Motivations mood, boolean arrowUnder) {
         poseStack.pushPose();
         poseStack.translate(0, height, 0);
         poseStack.mulPose(camera);
-        poseStack.scale(SCALE, -SCALE, SCALE);
+        poseStack.scale(scale, -scale, scale);
         Matrix4f pose = poseStack.last().pose();
         VertexConsumer to = buffer.getBuffer(RenderType.textBackground());
         String number = String.valueOf(gate);
-        int chipW = font.width(number) + 5, total = chipW + 2 + 9;
+        int chipW = font.width(number) + 5, total = mood == null ? chipW : chipW + 2 + 9;
         int x = -total / 2, y = -5;
         rect(to, pose, x, y, chipW, 9, RaceArt.bracketColor(gate, field));
-        int mx = x + chipW + 2;
+        if (mood != null)
+            mood(to, pose, x + chipW + 2, y, mood);
+        for (int row = 0; arrowUnder && row < 4; row++)
+            rect(to, pose, -3.5F + row, y + 10 + row, 7 - 2 * row, 1, RaceFlowArt.GOLD);
+        font.drawInBatch(number, x + 3, y + 1, RaceArt.bracketTextColor(gate, field), false, pose, buffer, Font.DisplayMode.POLYGON_OFFSET, 0, LIGHT);
+        poseStack.popPose();
+    }
+
+    private static void mood(VertexConsumer to, Matrix4f pose, int x, int y, Motivations mood) {
         int moodColor = RaceArt.moodColor(mood);
         for (int dy = 0; dy < 9; dy++)
             for (int dx = 0; dx < 9; dx++) {
@@ -80,10 +104,8 @@ public final class RaceHeads {
                 if (corner)
                     continue;
                 boolean arrow = dx >= 2 && dx < 7 && dy >= 2 && dy < 7 && RaceArt.moodArrow(mood, dx - 2, dy - 2);
-                rect(to, pose, mx + dx, y + dy, 1, 1, arrow ? 0xFFFFFFFF : moodColor);
+                rect(to, pose, x + dx, y + dy, 1, 1, arrow ? 0xFFFFFFFF : moodColor);
             }
-        font.drawInBatch(number, x + 3, y + 1, RaceArt.bracketTextColor(gate, field), false, pose, buffer, Font.DisplayMode.POLYGON_OFFSET, 0, LIGHT);
-        poseStack.popPose();
     }
 
     private static void rect(VertexConsumer to, Matrix4f pose, float x, float y, float w, float h, int argb) {

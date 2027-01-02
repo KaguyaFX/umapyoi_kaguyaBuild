@@ -88,6 +88,20 @@ public final class RaceDebugDraw {
         poseStack.scale(SCALE, -SCALE, SCALE);
         Matrix4f pose = poseStack.last().pose();
         int color = color(entry.doing());
+        if (entry.points() >= 0) {
+            MutableComponent third = Component.translatable("umapyoi.race.debug.points", entry.points(), entry.kept(), entry.change());
+            if ((entry.flags() & RaceDebugPayload.KEEPS_TOO_LITTLE) != 0)
+                third.append(" ").append(Component.translatable("umapyoi.race.debug.keeps_too_little"));
+            if ((entry.flags() & RaceDebugPayload.STARTS_TOO_LATE) != 0)
+                third.append(" ").append(Component.translatable("umapyoi.race.debug.starts_too_late"));
+            if ((entry.flags() & RaceDebugPayload.SPENDS_AT_ONCE) != 0)
+                third.append(" ").append(Component.translatable("umapyoi.race.debug.spends_at_once"));
+            if ((entry.flags() & RaceDebugPayload.RESTS_TOO_LATE) != 0)
+                third.append(" ").append(Component.translatable("umapyoi.race.debug.rests_too_late"));
+            if ((entry.flags() & RaceDebugPayload.HINDERS_ANYBODY) != 0)
+                third.append(" ").append(Component.translatable("umapyoi.race.debug.hinders_anybody"));
+            font.drawInBatch(third, -font.width(third) / 2F, -20, 0xFF9FE0FF, false, pose, buffer, Font.DisplayMode.SEE_THROUGH, BACKGROUND, LIGHT);
+        }
         font.drawInBatch(first, -font.width(first) / 2F, -10, color, false, pose, buffer, Font.DisplayMode.SEE_THROUGH, BACKGROUND, LIGHT);
         font.drawInBatch(second, -font.width(second) / 2F, 0, 0xFFFFFFFF, false, pose, buffer, Font.DisplayMode.SEE_THROUGH, BACKGROUND, LIGHT);
         poseStack.popPose();

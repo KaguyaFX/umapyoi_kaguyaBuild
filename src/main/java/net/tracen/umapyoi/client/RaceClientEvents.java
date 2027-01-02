@@ -32,5 +32,6 @@ public final class RaceClientEvents {
         RaceMeetingClient.reset();
         RaceBetClient.reset();
         net.tracen.umapyoi.race.RacePlatePayload.forget();
+        net.tracen.umapyoi.race.RaceSayPayload.forget();
     }
 }

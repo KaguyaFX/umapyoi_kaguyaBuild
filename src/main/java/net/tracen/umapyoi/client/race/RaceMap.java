@@ -123,6 +123,11 @@ public final class RaceMap {
                 double z = midZ + ((i + 0.5) / DETAIL - width / 2.0) / scale;
                 double cx = midX - ((j + 0.5) / DETAIL - height / 2.0) / scale;
                 TrackGeometry.Spot spot = track.locate(cx, z);
+                if (!track.onSurface(spot.offset())) { // just off a chute, but run on when the race comes round again
+                    TrackGeometry.Spot later = track.locate(cx, z, finish);
+                    if (track.beyondSurface(later.offset()) < track.beyondSurface(spot.offset()))
+                        spot = later;
+                }
                 int color = GROUND;
                 if (track.onSurface(spot.offset())) {
                     boolean stripe = (int) (spot.progress() / lap * 40) % 2 == 0;

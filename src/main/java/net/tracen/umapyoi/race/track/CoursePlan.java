@@ -26,6 +26,8 @@ public final class CoursePlan {
     public static final double STRIPE = 4;
     /** How far before a start straight's ends a race may start, in blocks. */
     public static final double START_MARGIN = 3;
+    /** A rail this near a loop's surface (blocks), and turned less than this from its way (a sine), doubles its rail. */
+    private static final double DOUBLED = 5, ALONG = 0.35;
 
     private CoursePlan() {
     }
@@ -45,6 +47,22 @@ public final class CoursePlan {
      * surface wanted it too (a crossing, or where a chute meets its loop).
      */
     public record Cell(Kind kind, int line, boolean shared) {
+    }
+
+    /**
+     * The area lines cover, loops up to {@code beyond} blocks outside them, chutes with their rails and a little more:
+     * min X, max X (exclusive), min Z, max Z (exclusive).
+     */
+    static int[] bounds(List<Line> lines, double beyond) {
+        int[] box = { Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE };
+        for (Line line : lines) {
+            TrackGeometry.Bounds b = line.loop() != null ? line.loop().bounds(beyond) : line.chute().bounds();
+            box[0] = Math.min(box[0], (int) Math.floor(b.minX()));
+            box[1] = Math.max(box[1], (int) Math.ceil(b.maxX()));
+            box[2] = Math.min(box[2], (int) Math.floor(b.minZ()));
+            box[3] = Math.max(box[3], (int) Math.ceil(b.maxZ()));
+        }
+        return box;
     }
 
     /**
@@ -88,6 +106,8 @@ public final class CoursePlan {
      * chute runs over another loop's surface (or across its rail), that loop's surface stays as it is: a race may start
      * on the turf and run onto the dirt.
      * <p>
+     * A chute that always lies on the ground is a group of its own at the very end: it stops at every rail above it.
+     * <p>
      * One exception to surfaces winning within a group: a chute's rail on its loop's surface stays where that is the
      * stretch of the loop a race from the chute doesn't run ({@link #closedOff}), so the way is closed off from it.
      *
@@ -104,7 +124,7 @@ public final class CoursePlan {
             if (cell.kind() == Kind.HEDGE) {
                 if (hedge < 0)
                     hedge = base + cell.line();
-            } else if (cell.kind() != Kind.GROUND) {
+            } else if (cell.kind() != Kind.GROUND && !(cell.kind() == Kind.RAIL && g > 0 && doubled(groups, g, i, k))) {
                 if (cell.line() >= 0 && group.get(cell.line()).chute() != null && isSurface(cell.kind())) {
                     Cell under = surfaceBelow(groups, g + 1, base + group.size(), i, k);
                     if (under != null)
@@ -115,6 +135,30 @@ public final class CoursePlan {
             base += group.size();
         }
         return hedge >= 0 ? new Cell(Kind.HEDGE, hedge, false) : new Cell(Kind.GROUND, -1, false);
+    }
+
+    /**
+     * Whether a chute's rail, the chute only lying there under the lines of earlier groups, would stand beside the rail
+     * of one of their loops and along it, with a strip of ground between the two: that one is enough.
+     */
+    private static boolean doubled(List<List<Line>> groups, int group, int i, int k) {
+        Line own = groups.get(group).getFirst();
+        if (groups.get(group).size() > 1 || own.chute() == null)
+            return false;
+        double x = i + 0.5, z = k + 0.5;
+        OpenLine.Spot at = own.chute().locate(x, z);
+        TrackGeometry.Point out = own.chute().pointAt(at.along(), at.offset() + (at.offset() < 0 ? -1 : 1));
+        for (int g = 0; g < group; g++)
+            for (Line line : groups.get(g)) {
+                if (line.loop() == null)
+                    continue;
+                TrackGeometry.Spot spot = line.loop().locate(x, z);
+                double beyond = line.loop().beyondSurface(spot.offset());
+                if (beyond < DOUBLED && line.loop().beyondSurface(line.loop().locate(out.x(), out.z()).offset()) < beyond
+                        && Math.abs(Math.sin(Math.toRadians(line.loop().pointAt(spot.progress(), 0).yaw() - out.yaw()))) < ALONG)
+                    return true;
+            }
+        return false;
     }
 
     /**

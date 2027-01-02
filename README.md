@@ -28,8 +28,8 @@ Older versions are no longer maintained. Only the **1.21** line is maintained, p
 
 | Branch                                          | Minecraft | Loader          | Mod version    | Status                 |
 | :---------------------------------------------- | :-------- | :-------------- | :------------- | :--------------------- |
-| [`Alpha-1.21`](../../tree/Alpha-1.21)           | 1.21.1    | NeoForge 21.1.x | 2.2.3-1.21.1 (NewGen 0.2.3 beta)  | 🧪 Newest, changes often |
-| [`Beta-1.21`](../../tree/Beta-1.21)             | 1.21.1    | NeoForge 21.1.x | 2.2.3-1.21.1 (NewGen 0.2.3 beta)  | 🔧 Tested in Alpha first |
+| [`Alpha-1.21`](../../tree/Alpha-1.21)           | 1.21.1    | NeoForge 21.1.x | 2.2.4-1.21.1 (NewGen 0.2.4 beta)  | 🧪 Newest, changes often |
+| [`Beta-1.21`](../../tree/Beta-1.21)             | 1.21.1    | NeoForge 21.1.x | 2.2.4-1.21.1 (NewGen 0.2.4 beta)  | 🔧 Tested in Alpha first |
 | [`1.21`](../../tree/1.21)                       | 1.21.1    | NeoForge 21.1.x | 2.1.4-1.21.1 (NewGen 0.1.4)       | ✅ Stable                |
 | *(future)*                                      | 26.1+     | —               | —              | 🗓️ Planned              |
 | [`1.20.1-outdated`](../../tree/1.20.1-outdated) | 1.20.1    | Forge 47.x      | 1.12.72-1.20.1 | ❌ No longer maintained |
@@ -82,8 +82,8 @@ The 1.21 branch will only be updated when a major update is fully completed
   (see the credits page in the in-game manual). Thanks to them for this base!
 - **This fork:** new models and changes by [KaguyaFX](https://github.com/KaguyaFX).
 - **Racecourse maps:** the layouts of Fukushima, Kokura, Chukyo, Kyoto, Nakayama, Hanshin, Niigata,
-  Kawasaki, Morioka, Funabashi and Oi are traced from [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  data, © OpenStreetMap contributors. Tokyo, Sapporo and Hakodate are based on the public-domain (CC0)
+  Kawasaki, Morioka, Funabashi, Oi and ParisLongchamp are traced from [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  data, © OpenStreetMap contributors. Santa Anita is drawn by hand for this mod; its heights follow the U.S. Geological Survey's 3D Elevation Program (public domain). Tokyo, Sapporo and Hakodate are based on the public-domain (CC0)
   course maps by Ocdp on Wikimedia Commons.
 
 ## License
@@ -95,9 +95,9 @@ The 1.21 branch will only be updated when a major update is fully completed
 - **The original Umapyoi code, models and textures** keep their upstream licenses: see the
   [Umapyoi repository](https://github.com/0999312/umapyoi). The original code's MIT notice is kept in
   [LICENSE-MIT](LICENSE-MIT).
-- **Racecourse data:** the files for the eleven OpenStreetMap-based venues (`fukushima`, `kokura`, `chukyo`,
-  `kyoto`, `nakayama`, `hanshin`, `niigata`, `kawasaki`, `morioka`, `funabashi` and `ohi` in
-  `src/main/resources/data/umapyoi/race_course/`, from 0.2.0) are adapted from OpenStreetMap (simplified, widened
+- **Racecourse data:** the files for the twelve OpenStreetMap-based venues (`fukushima`, `kokura`, `chukyo`,
+  `kyoto`, `nakayama`, `hanshin`, `niigata`, `kawasaki`, `morioka`, `funabashi`, `ohi` and, from 0.2.4,
+  `longchamp` in `src/main/resources/data/umapyoi/race_course/`) are adapted from OpenStreetMap (simplified, widened
   and fitted to the official course figures). They are a derivative database of OpenStreetMap and are licensed
   under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not the GPL.
   Data © OpenStreetMap contributors.

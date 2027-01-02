@@ -1,5 +1,6 @@
 package net.tracen.umapyoi.client;
 
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.tracen.umapyoi.client.race.RaceGateCard;
 
 import org.lwjgl.glfw.GLFW;
@@ -15,17 +16,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.tracen.umapyoi.Umapyoi;
-import net.tracen.umapyoi.block.GateDoor;
 import net.tracen.umapyoi.race.RaceClientState;
 import net.tracen.umapyoi.race.RaceGatePayload;
 import net.tracen.umapyoi.race.RaceNoticePayload;
+import net.tracen.umapyoi.race.RaceStartPayload;
 import net.tracen.umapyoi.race.RaceWorld;
 import net.tracen.umapyoi.race.StartingStall;
 
@@ -203,10 +203,6 @@ public final class RaceStart {
 
     /** Whether this player can see their door open. */
     private static boolean opened(Level level) {
-        BlockState state = level.getBlockState(door);
-        if (state.getBlock() instanceof GateDoor)
-            return state.getValue(GateDoor.OPEN);
-        // On a venue the stalls are entities: the one whose door is here.
         StartingStall nearest = null;
         double best = 1.0;
         for (StartingStall stall : level.getEntitiesOfClass(StartingStall.class, new AABB(door).inflate(2))) {
@@ -233,7 +229,9 @@ public final class RaceStart {
         long went = pressNanos > openNanos && pressNanos <= now ? pressNanos : now;
         if (lateOut)
             went = Math.max(went, openNanos + late * 50_000_000L);
-        String seconds = String.format("%.2f", (went - openNanos) / 1e9);
+        double took = (went - openNanos) / 1e9;
+        PacketDistributor.sendToServer(new RaceStartPayload((float) took));
+        String seconds = String.format("%.2f", took);
         RaceGateCard.out(Component.translatable(lateOut ? "umapyoi.race.start.late_out" : "umapyoi.race.start.out", seconds), lateOut);
         reset();
     }

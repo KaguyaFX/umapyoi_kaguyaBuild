@@ -28,6 +28,7 @@ import net.tracen.umapyoi.trait.PersonalityTrait;
 import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.utils.UmaStatusUtils;
 import net.tracen.umapyoi.advancements.trigger.UmapyoiActionTrigger;
+import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 /**
  * The per-turn event system. When a career starts it gets an event table. At the
@@ -211,9 +212,9 @@ public final class CareerEventManager {
             case ACUPUNCTURE -> {
                 if ("success".equals(note)) {
                     soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaDataBasicStatus.DEFAULT_MAX_STATUS,
-                            max -> new UmaDataBasicStatus(Math.min(39, max.speed() + 1), Math.min(39, max.stamina() + 1),
-                                    Math.min(39, max.strength() + 1), Math.min(39, max.guts() + 1),
-                                    Math.min(39, max.wisdom() + 1)));
+                            max -> new UmaDataBasicStatus(Math.min(UmaSoulUtils.MAX_PROPERTY, max.speed() + 1), Math.min(UmaSoulUtils.MAX_PROPERTY, max.stamina() + 1),
+                                    Math.min(UmaSoulUtils.MAX_PROPERTY, max.strength() + 1), Math.min(UmaSoulUtils.MAX_PROPERTY, max.guts() + 1),
+                                    Math.min(UmaSoulUtils.MAX_PROPERTY, max.wisdom() + 1)));
                 } else {
                     UmaStatusUtils.changeMotivation(player, -1);
                 }

@@ -6,7 +6,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.tracen.umapyoi.Umapyoi;
-import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.race.CourseLibrary;
 import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.Surface;
@@ -44,7 +43,7 @@ public record RaceField(ResourceLocation id, Set<Distance> turfs, Set<Distance> 
     public int compareToAbs(Distance distance, Surface surface) {
         if (!hostsAdaptive)
             return -1;
-        CourseLibrary.Venue venue = CourseLibrary.venue(id, UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
+        CourseLibrary.Venue venue = CourseLibrary.venue(id, CourseLibrary.METERS_PER_BLOCK);
         Map<Surface, Set<Distance>> classes = new EnumMap<>(Surface.class);
         if (venue == null) {
             classes.put(Surface.TURF, turfs);

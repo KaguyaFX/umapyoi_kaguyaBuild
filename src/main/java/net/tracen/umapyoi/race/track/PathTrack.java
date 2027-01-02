@@ -39,7 +39,7 @@ public final class PathTrack implements TrackGeometry {
         } else {
             List<Section> shifted = new ArrayList<>(data.baseSections.size());
             for (Section s : data.baseSections) {
-                shifted.add(new Section(wrap(s.start() - zero, data.lap), s.length(), s.corner(), s.home()));
+                shifted.add(s.at(wrap(s.start() - zero, data.lap)));
             }
             this.sections = List.copyOf(shifted);
         }
@@ -50,15 +50,21 @@ public final class PathTrack implements TrackGeometry {
      * the running surface's width, and where the finish line is as a distance along the given points from point 0.
      */
     public static PathTrack loop(double[] xs, double[] zs, double width, double finishProgress) {
-        return loop(xs, zs, width, finishProgress, null);
+        return loop(xs, zs, width, finishProgress, null, null);
     }
 
     /** A course from a course file: as {@link #loop}, remembering its id so it can be sent as one. */
     public static PathTrack course(String id, double[] xs, double[] zs, double width) {
-        return loop(xs, zs, width, 0, id);
+        return course(id, xs, zs, width, null);
     }
 
-    private static PathTrack loop(double[] xs, double[] zs, double width, double finishProgress, @Nullable String course) {
+    /** As {@link #course(String, double[], double[], double)}, its sections as the file marks them (null: found from its bends). */
+    public static PathTrack course(String id, double[] xs, double[] zs, double width, @Nullable List<Mark> marks) {
+        return loop(xs, zs, width, 0, id, marks);
+    }
+
+    private static PathTrack loop(double[] xs, double[] zs, double width, double finishProgress, @Nullable String course,
+            @Nullable List<Mark> marks) {
         if (xs == null || zs == null) {
             throw new IllegalArgumentException("xs and zs must not be null");
         }
@@ -118,7 +124,7 @@ public final class PathTrack implements TrackGeometry {
             rz[i] = zs[lo] + (zs[next] - zs[lo]) * frac;
         }
 
-        Geometry geometry = new Geometry(rx, rz, h, lap, width, course);
+        Geometry geometry = new Geometry(rx, rz, h, lap, width, course, marks);
         return new PathTrack(geometry, 0.0, false);
     }
 
@@ -409,6 +415,13 @@ public final class PathTrack implements TrackGeometry {
         return t;
     }
 
+    /** Where a section begins, in blocks on from the finish line (a chute's: from its free end), for a course whose bends don't say (Longchamp). */
+    public record Mark(double from, Kind kind) {
+        public enum Kind {
+            TURN, STRAIGHT, FALSE_STRAIGHT
+        }
+    }
+
     private record Run(int startIdx, int count, boolean corner) {
     }
 
@@ -452,7 +465,7 @@ public final class PathTrack implements TrackGeometry {
         @Nullable
         final String course;
 
-        Geometry(double[] rx, double[] rz, double h, double lap, double width, @Nullable String course) {
+        Geometry(double[] rx, double[] rz, double h, double lap, double width, @Nullable String course, @Nullable List<Mark> marks) {
             this.course = course;
             this.n = rx.length;
             this.h = h;
@@ -608,7 +621,24 @@ public final class PathTrack implements TrackGeometry {
                 }
             }
 
-            this.baseSections = buildSections();
+            this.baseSections = marks == null ? buildSections() : marked(marks);
+        }
+
+        /** The sections as marked, in running order from the finish line: the last one runs on over it, the home straight. */
+        private List<Section> marked(List<Mark> marks) {
+            if (marks.getLast().kind() != Mark.Kind.STRAIGHT) {
+                throw new IllegalArgumentException("the finish line must be on a straight");
+            }
+            List<Section> out = new ArrayList<>(marks.size());
+            int corner = 0;
+            for (int i = 0; i < marks.size(); i++) {
+                Mark mark = marks.get(i);
+                boolean home = i + 1 == marks.size();
+                double to = home ? lap + marks.getFirst().from() : marks.get(i + 1).from();
+                out.add(new Section(mark.from(), to - mark.from(), mark.kind() == Mark.Kind.TURN ? ++corner : 0, home,
+                        mark.kind() == Mark.Kind.FALSE_STRAIGHT));
+            }
+            return List.copyOf(out);
         }
 
         int[] cellCandidates(double x, double z) {

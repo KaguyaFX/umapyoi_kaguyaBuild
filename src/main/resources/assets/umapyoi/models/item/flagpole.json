@@ -1,0 +1,25 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "umapyoi:item/flagpole"
+    }
+  },
+  "perspectives": {
+    "thirdperson_righthand": {
+      "parent": "umapyoi:item/flagpole/hand"
+    },
+    "thirdperson_lefthand": {
+      "parent": "umapyoi:item/flagpole/hand"
+    },
+    "firstperson_righthand": {
+      "parent": "umapyoi:item/flagpole/hand"
+    },
+    "firstperson_lefthand": {
+      "parent": "umapyoi:item/flagpole/hand"
+    }
+  }
+}

@@ -91,10 +91,16 @@ public final class RaceDebug {
                 RunnerEntity figure = opponent.entity();
                 if (figure == null)
                     continue;
+                RaceAiPlan plan = opponent.skills().plan();
+                if (plan != null)
+                    flags |= (plan.keepsTooLittle() ? RaceDebugPayload.KEEPS_TOO_LITTLE : 0) | (plan.spendsAtOnce() ? RaceDebugPayload.SPENDS_AT_ONCE : 0)
+                            | (plan.startsTooLate() ? RaceDebugPayload.STARTS_TOO_LATE : 0)
+                            | (plan.restsTooLate() ? RaceDebugPayload.RESTS_TOO_LATE : 0) | (plan.hindersAnybody() ? RaceDebugPayload.HINDERS_ANYBODY : 0);
                 entries.add(new RaceDebugPayload.Entry(figure.getId(), opponent.ai().doing().ordinal(), stamina, (float) opponent.ai().keeping(),
-                        (float) opponent.aim(), id(opponent.blocker()), flags));
+                        (float) opponent.aim(), id(opponent.blocker()), flags, plan == null ? -1 : (int) opponent.skills().points(),
+                        plan == null ? 0 : (int) plan.kept(), plan == null ? 0 : (int) plan.change()));
             } else if (body.who() instanceof ServerPlayer player) {
-                entries.add(new RaceDebugPayload.Entry(player.getId(), -1, stamina, 0, Float.NaN, -1, flags));
+                entries.add(new RaceDebugPayload.Entry(player.getId(), -1, stamina, 0, Float.NaN, -1, flags, -1, 0, 0));
             }
         }
         RaceDebugPayload payload = new RaceDebugPayload(entries);

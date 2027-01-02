@@ -2,14 +2,17 @@ package net.tracen.umapyoi.race;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.DoubleFunction;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.ObjIntConsumer;
 import java.util.function.Predicate;
@@ -38,7 +41,6 @@ import net.tracen.umapyoi.registry.skills.CustomSkill.Moment;
 import net.tracen.umapyoi.registry.skills.RaceOnlySkill;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.registry.umadata.UmaDataBasicStatus;
-import net.tracen.umapyoi.utils.Aptitude;
 import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.Position;
 import net.tracen.umapyoi.utils.Surface;
@@ -55,12 +57,14 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 @EventBusSubscriber(modid = Umapyoi.MODID)
 public final class RaceSkills {
     /** Blocks around the user that a hindering skill reaches. */
-    private static final double REACH = 2.5;
+    private static final double REACH = 2;
     /** Requiem reaches a little further. */
     private static final double REQUIEM_REACH = 3;
     private static final double CUSTOM_REACH = 4;
-    /** Stat levels: C+, B, A and S. */
-    private static final int C_PLUS = 10, B = 11, A = 13, S = 15;
+    /** What Dominator and Requiem leave of acceleration, and the share of a full bar of stamina Requiem takes. */
+    private static final double HINDERED_ACCEL = 0.5, REQUIEM_STAMINA = 0.05;
+    /** Stat levels: C+, A, S and UG. */
+    private static final int C_PLUS = 10, A = 13, S = 15, UG = 20;
     private static final int SPEED = 0, STAMINA = 1, POWER = 2, GUTS = 3, WISDOM = 4;
     /** I Haven't Lost Yet: saved up anywhere at this much of the last runner's rate, and faster in the back half of the final leg. */
     private static final double NEVER_LOST_FLOOR = 0.2, NEVER_LOST_SPEED = 0.4;
@@ -69,9 +73,10 @@ public final class RaceSkills {
     private static final int MOUNTAINTOP_FROM = 60;
     /** Highlander and what it grows into: times the speed an uphill takes and times the extra stamina it costs. */
     private static final double CLIMBER_SPEED = 0.5, CLIMBER_DRAIN = 0.75;
-    private static final double IMPULSE_SPEED = 0.05, IMPULSE_RELEASE = 0.2, IMPULSE_LASTING = 1.1, IMPULSE_EARLY_DRAIN = 1.10;
+    private static final double IMPULSE_SPEED = 0.05, IMPULSE_RELEASE = 0.4, IMPULSE_LASTING = 2.0, IMPULSE_EARLY_DRAIN = 1.10;
     private static final double MALACCLIMATIZATION_SPEED = -1.0;
     private static final double AMAZING_FAVOURITE_SPEED = -0.2;
+    private static final int WHERE_AM_I_GRADES = -2;
     private static final double DECOMPENSATION_DRAIN = 1.5, DECOMPENSATION_CRUISE_DRAIN = 0.01;
 
     private RaceSkills() {
@@ -119,6 +124,19 @@ public final class RaceSkills {
 
         /** How many others are within this many blocks. */
         int near(double reach);
+
+        /** How many of them matter to her: coming up from behind, or ahead and no faster than she is. */
+        default int rivals(double reach) {
+            return near(reach);
+        }
+
+        /** Takes this fraction of a full bar of stamina from the nearest ones ahead, so many at most; @return how many */
+        int tire(int most, double fraction, Component skill);
+
+        /** Whether she is steered by hand, and can swerve. */
+        default boolean steered() {
+            return false;
+        }
     }
 
     /** Whether a hindering skill makes them lose touch (save nothing up). */
@@ -127,21 +145,23 @@ public final class RaceSkills {
     }
 
     /**
-     * What a hindering skill does to everyone else further than {@code inner} and within {@code reach}: slows
-     * them, and it may make them use more stamina for as long, lose touch for as long, and give the user this
-     * share of what they saved up.
+     * What a hindering skill does to everyone else further than {@code inner} and within {@code reach} (from her to them, so
+     * a circle's radius): slows them, and it may multiply their acceleration for as long, take this share of a full bar of
+     * stamina at once, make them lose touch for as long, and give the user this share of what they saved up.
      */
-    record Hindrance(int level, int ticks, double inner, double reach, double drain, Touch touch, double steal) {
-        static Hindrance slow(int level, int ticks) {
-            return new Hindrance(level, ticks, 0, REACH, 1, Touch.KEPT, 0);
+    record Hindrance(int level, int ticks, double inner, double reach, double accel, double stamina, Touch touch, double steal) {
+        static Hindrance slow(int level, int ticks, double accel) {
+            return new Hindrance(level, ticks, 0, REACH, accel, 0, Touch.KEPT, 0);
         }
 
         void on(RaceRunner runner, RaceSkillInfo skill, int gate) {
             RaceBoosts boosts = runner.boosts();
             boosts.cast(skill, gate, () -> {
                 boosts.slow(level, ticks);
-                if (drain != 1)
-                    boosts.drain(drain, ticks);
+                if (accel != 1)
+                    boosts.accel(accel, ticks);
+                if (stamina > 0)
+                    runner.lose(stamina);
                 if (touch == Touch.LOST || touch == Touch.IF_CRUISING && !runner.sprinting())
                     boosts.loseTouch(ticks);
                 return ticks;
@@ -151,32 +171,56 @@ public final class RaceSkills {
 
     /** When an active skill may be used. */
     enum When {
-        ANY, OPENING, MIDDLE, FINAL, FINAL_STRAIGHT, FINAL_LEG_CORNER, FINAL_MIDDLE_RANKS, FINAL_CORNER, FINAL_MIDDLE_DISTANCE,
-        MEDIUM_LONG, SPRINT_MILE, GUTS_ABOVE_A, STAMINA_ABOVE_A, FINAL_SPEED_STAMINA_ABOVE_S, CLOSER_LAST_40, FRONT_MIDDLE, STRAIGHT_ABOVE_LOW_LINE;
+        ANY, FROM_MIDDLE, OPENING, MIDDLE, FINAL, LAST_STRAIGHT, FINAL_STRAIGHT, FINAL_LEG_CORNER, FINAL_MIDDLE_RANKS, FINAL_CORNER,
+        MEDIUM_LONG, SPRINT_MILE, GUTS_ABOVE_A, STAMINA_ABOVE_A, FINAL_SPEED_STAMINA_ABOVE_S, CLOSER_ABOVE_UG, CLOSER_LAST_40, FRONT_FROM_MIDDLE, CLOSER_MIDDLE, STRAIGHT_ABOVE_LOW_LINE,
+        CORNER_ABOVE_LOW_LINE, FRONT_OPENING, PACE_FINAL_CORNER, LATE_SURGER_BACK_45(45), LATE_SURGER_BACK_60(60), END_CLOSER_BACK_40(40),
+        END_CLOSER_BACK_50(50), LONG_BEHIND_3(3), LONG_BEHIND_4(4);
 
         private static final int RANK_FROM = 20, RANK_TO = 60;
+        /** The back this many percent of the field, or so many runners ahead; 0 for neither. */
+        private final int n;
 
-        private Span span() {
+        When() {
+            this(0);
+        }
+
+        When(int n) {
+            this.n = n;
+        }
+
+        private String key() {
+            String key = name().toLowerCase(Locale.ROOT);
+            return n == 0 ? key : key.substring(0, key.lastIndexOf('_'));
+        }
+
+        /** The first place of the back of this field. */
+        private int backFrom(int field) {
+            return order(field, 100 - n);
+        }
+
+        Span span() {
             return switch (this) {
-                case ANY, MEDIUM_LONG, SPRINT_MILE, GUTS_ABOVE_A, STRAIGHT_ABOVE_LOW_LINE -> Span.ALL;
-                case OPENING -> Span.OPENING;
-                case MIDDLE, FRONT_MIDDLE -> Span.MIDDLE;
-                case FINAL, FINAL_STRAIGHT, FINAL_LEG_CORNER, FINAL_MIDDLE_RANKS, FINAL_CORNER, FINAL_MIDDLE_DISTANCE, FINAL_SPEED_STAMINA_ABOVE_S -> Span.FINAL;
-                case STAMINA_ABOVE_A -> Span.MIDDLE_FINAL;
+                case ANY, MEDIUM_LONG, SPRINT_MILE, CLOSER_ABOVE_UG, STRAIGHT_ABOVE_LOW_LINE, CORNER_ABOVE_LOW_LINE -> Span.ALL;
+                case OPENING, FRONT_OPENING -> Span.OPENING;
+                case MIDDLE, CLOSER_MIDDLE, LATE_SURGER_BACK_45, LATE_SURGER_BACK_60, END_CLOSER_BACK_40, END_CLOSER_BACK_50 -> Span.MIDDLE;
+                case FINAL, LAST_STRAIGHT, FINAL_STRAIGHT, FINAL_LEG_CORNER, FINAL_MIDDLE_RANKS, FINAL_CORNER, FINAL_SPEED_STAMINA_ABOVE_S -> Span.FINAL;
+                case FROM_MIDDLE, FRONT_FROM_MIDDLE, GUTS_ABOVE_A, STAMINA_ABOVE_A, PACE_FINAL_CORNER, LONG_BEHIND_3, LONG_BEHIND_4 -> Span.MIDDLE_FINAL;
                 case CLOSER_LAST_40 -> Span.LAST_40;
             };
         }
 
         @Nullable
         private Component condition() {
-            String key = "tooltip.umapyoi.skill_book.when." + name().toLowerCase(Locale.ROOT);
+            String key = "tooltip.umapyoi.skill_book.when." + key();
             return switch (this) {
-                case ANY, MIDDLE, FINAL -> null;
+                case ANY, FROM_MIDDLE, MIDDLE, FINAL -> null;
                 case OPENING -> label(Moment.OPENING);
+                case LAST_STRAIGHT -> Component.translatable("umapyoi.race.section.final_straight");
                 case FINAL_STRAIGHT -> label(Moment.FINAL_STRAIGHT);
                 case FINAL_LEG_CORNER -> label(Moment.FINAL_CORNER);
                 case FINAL_MIDDLE_RANKS -> Component.translatable(key, RANK_FROM, RANK_TO);
-                default -> Component.translatable(key);
+                case CLOSER_MIDDLE -> text("cond.closer");
+                default -> n == 0 ? Component.translatable(key) : Component.translatable(key, n);
             };
         }
 
@@ -187,18 +231,34 @@ public final class RaceSkills {
             if (!possible(user.soul(), runner.stats().style(), user.setup().category()))
                 return false;
             return switch (this) {
-                case ANY, MEDIUM_LONG, SPRINT_MILE, GUTS_ABOVE_A -> true;
-                case OPENING -> phase == RacePhase.OPENING;
+                case ANY, MEDIUM_LONG, SPRINT_MILE, CLOSER_ABOVE_UG -> true;
+                case OPENING, FRONT_OPENING -> phase == RacePhase.OPENING;
+                // the one the race finishes on; the other is any straight of the final leg
+                case LAST_STRAIGHT -> last && runner.progress() >= runner.layout().finalStraightFrom();
                 case FINAL_STRAIGHT -> last && !user.onCorner();
-                case MIDDLE, FRONT_MIDDLE -> phase == RacePhase.MIDDLE;
-                case FINAL, FINAL_MIDDLE_DISTANCE, FINAL_SPEED_STAMINA_ABOVE_S -> last;
+                case MIDDLE, CLOSER_MIDDLE -> phase == RacePhase.MIDDLE;
+                case FINAL, FINAL_SPEED_STAMINA_ABOVE_S -> last;
                 case FINAL_MIDDLE_RANKS -> last && runner.rank() >= order(runner.field(), RANK_FROM)
                         && runner.rank() <= order(runner.field(), RANK_TO);
                 case FINAL_CORNER, FINAL_LEG_CORNER -> last && user.onCorner();
-                case STAMINA_ABOVE_A -> phase != RacePhase.OPENING;
+                case FROM_MIDDLE, FRONT_FROM_MIDDLE, GUTS_ABOVE_A, STAMINA_ABOVE_A -> phase != RacePhase.OPENING;
                 case CLOSER_LAST_40 -> runner.progress() >= runner.layout().distance() * 0.6;
                 // on a straight, not below the low line at that moment
                 case STRAIGHT_ABOVE_LOW_LINE -> !user.onCorner() && runner.staminaFraction() >= runner.stats().lowLine();
+                case CORNER_ABOVE_LOW_LINE -> user.onCorner() && runner.staminaFraction() >= runner.stats().lowLine();
+                case PACE_FINAL_CORNER -> runner.progress() >= runner.layout().finalCornerFrom() && runner.progress() < runner.layout().finalStraightFrom()
+                        && user.onCorner();
+                case LATE_SURGER_BACK_45, LATE_SURGER_BACK_60, END_CLOSER_BACK_40, END_CLOSER_BACK_50 -> phase == RacePhase.MIDDLE
+                        && runner.rank() >= backFrom(runner.field());
+                case LONG_BEHIND_3, LONG_BEHIND_4 -> phase != RacePhase.OPENING && runner.rank() > n && !runner.lostTouch();
+            };
+        }
+
+        /** All through the final leg, whatever her place and the course do. */
+        boolean allFinalLeg() {
+            return switch (this) {
+                case ANY, FROM_MIDDLE, FINAL, MEDIUM_LONG, SPRINT_MILE, GUTS_ABOVE_A, STAMINA_ABOVE_A, FINAL_SPEED_STAMINA_ABOVE_S -> true;
+                default -> false;
             };
         }
 
@@ -210,8 +270,16 @@ public final class RaceSkills {
                     UmaDataBasicStatus stats = UmaSoulUtils.getProperty(soul);
                     yield stats.speed() >= S && stats.stamina() >= S;
                 }
-                case CLOSER_LAST_40 -> closer(style);
-                case FRONT_MIDDLE -> !closer(style);
+                case CLOSER_ABOVE_UG -> {
+                    UmaDataBasicStatus stats = UmaSoulUtils.getProperty(soul);
+                    yield closer(style) && stats.stamina() >= UG && stats.wisdom() >= UG;
+                }
+                case CLOSER_LAST_40, CLOSER_MIDDLE -> closer(style);
+                case FRONT_FROM_MIDDLE -> !closer(style);
+                case FRONT_OPENING -> style == Position.RUNAWAY || style == Position.FRONT_RUNNER;
+                case PACE_FINAL_CORNER -> style == Position.PACE_CHASER;
+                case LATE_SURGER_BACK_45, LATE_SURGER_BACK_60 -> style == Position.LATE_SURGER;
+                case END_CLOSER_BACK_40, END_CLOSER_BACK_50 -> style == Position.END_CLOSER;
                 default -> true;
             };
         }
@@ -219,29 +287,36 @@ public final class RaceSkills {
         /** Whether a race of this length is one for it at all. */
         boolean fits(Distance category) {
             return switch (this) {
-                case FINAL_MIDDLE_DISTANCE -> category == Distance.MEDIUM;
                 case MEDIUM_LONG, FINAL_CORNER -> category == Distance.MEDIUM || category == Distance.LONG;
                 case SPRINT_MILE -> category == Distance.SPRINT || category == Distance.MILE;
                 case FINAL_SPEED_STAMINA_ABOVE_S -> category != Distance.LONG;
+                case LONG_BEHIND_3, LONG_BEHIND_4 -> category == Distance.LONG;
                 default -> true;
             };
         }
 
         /** Why it can't be used now. */
         MutableComponent why(Component skill, User user) {
-            String key = "umapyoi.race.skill.when." + name().toLowerCase(Locale.ROOT);
-            if (this == OPENING || this == FINAL_STRAIGHT || this == FINAL_LEG_CORNER)
+            String key = "umapyoi.race.skill.when." + key();
+            if (this == OPENING || this == LAST_STRAIGHT || this == FINAL_STRAIGHT || this == FINAL_LEG_CORNER)
                 return Component.translatable("umapyoi.race.skill.requires", skill, condition());
             if (this == FINAL_MIDDLE_RANKS) {
                 int field = user.runner().field();
                 return Component.translatable(key, skill, order(field, RANK_FROM), order(field, RANK_TO));
             }
+            if (n != 0)
+                return Component.translatable(key, skill, span() == Span.MIDDLE ? backFrom(user.runner().field()) : n);
             return Component.translatable(key, skill);
         }
     }
 
-    /** An active skill's race version. */
-    record Active(When when, List<Step> steps, Kind kind, double reach, List<Limit> limits) {
+    /** An active skill's race version. @param cooldown ticks until it may be used again, if that is longer than it lasts */
+    record Active(When when, List<Step> steps, Kind kind, double reach, List<Limit> limits, int cooldown) {
+        /** Ticks until it may be used again after a use that lasts this long. */
+        int rest(int lasts) {
+            return Math.max(Math.max(20, cooldown), lasts);
+        }
+
         boolean possible(Start start) {
             return when.possible(start.soul(), start.style(), start.setup().category())
                     && limits.stream().allMatch(limit -> fits(limit, start.setup().category()));
@@ -249,6 +324,40 @@ public final class RaceSkills {
 
         boolean holds(User user) {
             return when.holds(user) && unmet(user) == null;
+        }
+
+        /** Whether every action point she has goes with it, whatever it costs. */
+        boolean takesAll() {
+            return steps.contains(ALL_ACTION_POINTS);
+        }
+
+        /** Whether it may take stamina at once, more than she has: nothing to weigh, it has its moment or not. */
+        boolean gamble() {
+            return steps.stream().anyMatch(Price.class::isInstance);
+        }
+
+        /** The share of a full bar of stamina it would take now, whether she has as much or not. */
+        double price(User user) {
+            double price = 0;
+            for (Step step : steps)
+                if (step instanceof Price taken && taken.when().holds(user))
+                    price += taken.share();
+            return price;
+        }
+
+        /** How long what she'd get for it now lasts, 0 if it doesn't make her faster. */
+        double seconds(User user) {
+            return steps.stream().mapToInt(step -> step.worth(user).ticks()).max().orElse(0) / 20.0;
+        }
+
+        /** What one use brings her right now, all its parts together; nothing can be told of a gamble. */
+        Worth worth(User user) {
+            Worth all = Worth.NOTHING;
+            if (gamble())
+                return all;
+            for (Step step : steps)
+                all = all.and(step.worth(user));
+            return all;
         }
 
         @Nullable
@@ -294,18 +403,86 @@ public final class RaceSkills {
         }
     }
 
+    /**
+     * What a skill brings whoever uses it, in numbers, for a computer runner to weigh one against another. To her a skill is
+     * worth nothing but what it says here: acceleration, speed that grows and using saved-up legs faster aren't told yet.
+     *
+     * @param level  of the speed effect, for this many {@code ticks}
+     * @param rest   stamina back, a fraction of the full bar
+     * @param drain  how many times the usual stamina she uses meanwhile
+     * @param slowed levels of slowness on herself, times the seconds they last
+     * @param blocks what full speed added brings while it lasts
+     * @param legs   saved up at once, a share of all she can save
+     * @param early  whether what it does to others is worth more before the final leg: what they lose is missing from then on
+     */
+    record Worth(int level, int ticks, double rest, double drain, double slowed, double blocks, double legs, boolean early) {
+        static final Worth NOTHING = new Worth(0, 0, 0, 1, 0, 0, 0, false), EARLY = new Worth(0, 0, 0, 1, 0, 0, 0, true);
+
+        static Worth speed(int level, int ticks) {
+            return new Worth(level, ticks, 0, 1, 0, 0, 0, false);
+        }
+
+        static Worth rest(double fraction) {
+            return new Worth(0, 0, fraction, 1, 0, 0, 0, false);
+        }
+
+        static Worth drain(double times) {
+            return new Worth(0, 0, 0, times, 0, 0, 0, false);
+        }
+
+        static Worth slowed(int level, int seconds) {
+            return new Worth(0, 0, 0, 1, level * seconds, 0, 0, false);
+        }
+
+        static Worth blocks(double blocks) {
+            return new Worth(0, 0, 0, 1, 0, blocks, 0, false);
+        }
+
+        static Worth legs(double share) {
+            return new Worth(0, 0, 0, 1, 0, 0, share, false);
+        }
+
+        private Worth and(Worth other) {
+            Worth faster = other.level > level ? other : this;
+            return new Worth(faster.level, faster.ticks, rest + other.rest, drain * other.drain, slowed + other.slowed,
+                    blocks + other.blocks, legs + other.legs, early || other.early);
+        }
+    }
+
     /** One part of a skill, in the race and in the book. */
     private interface Step {
         /** @return how long it lasts, in ticks (0 = all at once) */
         int apply(User user);
 
+        default Worth worth(User user) {
+            return Worth.NOTHING;
+        }
+
         /** How long it lasts at base values, in ticks (for the book). */
         int lasts();
+
+        /** How far away somebody may be for it to do anything to her, in blocks; 0 if it's only for the one who uses it. */
+        default double reach() {
+            return 0;
+        }
 
         void describe(List<Line> out);
     }
 
-    private record Action(int lasts, ToIntFunction<User> run, Consumer<List<Line>> description) implements Step {
+    private record Action(int lasts, ToIntFunction<User> run, Consumer<List<Line>> description, Function<User, Worth> brings) implements Step {
+        Action(int lasts, ToIntFunction<User> run, Consumer<List<Line>> description) {
+            this(lasts, run, description, user -> Worth.NOTHING);
+        }
+
+        Action bringing(Worth worth) {
+            return new Action(lasts, run, description, user -> worth);
+        }
+
+        @Override
+        public Worth worth(User user) {
+            return brings.apply(user);
+        }
+
         @Override
         public int apply(User user) {
             return run.applyAsInt(user);
@@ -332,7 +509,7 @@ public final class RaceSkills {
             return base;
         }
 
-        /** One note for all its steps: "power B / A or higher: II / III". */
+        /** One note for all its steps: "power A or higher: II". */
         void describe(List<Component> notes, IntFunction<?> format) {
             if (at.length == 0)
                 return;
@@ -357,7 +534,12 @@ public final class RaceSkills {
 
     private static final Check FINAL_LEG = new Check(user -> finalLeg(user.runner().phase()), "final_leg");
     private static final Check BELOW_HALF = new Check(user -> user.runner().staminaFraction() < 0.5, "below_half");
+    private static final Check FIRM = new Check(user -> user.setup().ground() == RaceGround.FIRM, "firm");
+    private static final Check SOFT = new Check(user -> !FIRM.holds(user), "soft");
     private static final Check STRAIGHT = new Check(user -> !user.onCorner(), "straight");
+
+    private static final Step ALL_ACTION_POINTS = fixed(0, user -> UmaSoulUtils.setActionPoint(user.soul(), 0),
+            new Line(null, text("all_ap"), Component.empty(), List.of(), true));
 
     /** How a computer runner picks a good moment for a skill. */
     enum Kind {
@@ -365,13 +547,13 @@ public final class RaceSkills {
     }
 
     /** What can be known about a runner before the gates open. */
-    record Start(ItemStack soul, RaceSetup setup, Position style, Aptitude[] styles, boolean favourite) {
+    record Start(ItemStack soul, RaceSetup setup, Position style, boolean favourite) {
         static Start of(ItemStack soul, RaceSetup setup, Level level, boolean favourite) {
-            return new Start(soul, setup, RaceStyle.of(soul, level), RaceStyle.aptitudes(soul, level), favourite);
+            return new Start(soul, setup, RaceStyle.of(soul, level), favourite);
         }
 
         static Start of(RaceRunner runner, ItemStack soul) {
-            return new Start(soul, runner.setup(), runner.stats().style(), runner.styles(), runner.favourite);
+            return new Start(soul, runner.setup(), runner.stats().style(), runner.favourite);
         }
 
         /** Whether she can meet the skill's requirements at some point in this race. */
@@ -429,10 +611,11 @@ public final class RaceSkills {
                 case EARLY_DRAIN -> line(RaceEffectsPayload.Kind.DRAIN, "early_drain", RaceSkills::times, true);
                 case UPHILL_SPEED -> line(RaceEffectsPayload.Kind.UPHILL, "uphill_speed", RaceSkills::times, false);
                 case UPHILL_DRAIN -> line(RaceEffectsPayload.Kind.DRAIN, "uphill_drain", RaceSkills::times, false);
+                case APTITUDE -> line(null, "aptitude", grades -> text("grades", signed(grades)), true);
             };
         }
 
-        private Line line(RaceEffectsPayload.Kind icon, String label, DoubleFunction<Component> format, boolean harmful) {
+        private Line line(@Nullable RaceEffectsPayload.Kind icon, String label, DoubleFunction<Component> format, boolean harmful) {
             Line line = new Line(icon, text(label), format.apply(amount.base()), when.text(), List.of(), harmful);
             if (amount.better() == null)
                 return line;
@@ -441,37 +624,30 @@ public final class RaceSkills {
         }
     }
 
-    /** What changes while a condition holds. */
-    private enum Change {
-        CHARGE, SPEED
-    }
-
-    /** A bonus checked again each tick, including its phase and position conditions. */
-    private record Ongoing(Change change, double amount, Cond when) {
+    /** Full speed added while a condition holds, checked again each tick, including its phase and position conditions. */
+    private record Ongoing(double speed, Cond when) {
         Line describe() {
-            return switch (change) {
-                case CHARGE -> new Line(RaceEffectsPayload.Kind.CHARGE, text("charge"), times(amount), when.text(), List.of(), false);
-                case SPEED -> new Line(RaceEffectsPayload.Kind.FLAT, text("flat"), bps(amount), when.text(), List.of(), amount < 0);
-            };
+            return new Line(RaceEffectsPayload.Kind.FLAT, text("flat"), bps(speed), when.text(), List.of(), speed < 0);
         }
     }
 
-    /** One skill's race effects and whether it is in the ordinary draw. */
+    /** One skill's race effects. */
     private static final class Definition {
         @Nullable
         private Active active;
         private final List<Grant> grants = new ArrayList<>();
         private final List<Ongoing> ongoing = new ArrayList<>();
-        private boolean common;
 
-        Definition common() {
-            common = true;
+        Definition active(When when, Kind kind, Step... steps) {
+            double reach = 0;
+            for (Step step : steps)
+                reach = Math.max(reach, step.reach());
+            active = new Active(when, List.of(steps), kind, reach, List.of(), 0);
             return this;
         }
 
-        void active(When when, Kind kind, Step... steps) {
-            double reach = kind == Kind.HINDER && steps[0] instanceof Hindering(Hindrance h) ? h.reach() : 0;
-            active = new Active(when, List.of(steps), kind, reach, List.of());
+        void cooldown(int seconds) {
+            active = new Active(active.when(), active.steps(), active.kind(), active.reach(), active.limits(), seconds * 20);
         }
 
         Definition passive(Bonus bonus, Cond when, Amount amount) {
@@ -491,8 +667,8 @@ public final class RaceSkills {
             return passive(Bonus.UPHILL_SPEED, CLIMBER_SPEED).passive(Bonus.UPHILL_DRAIN, CLIMBER_DRAIN);
         }
 
-        Definition ongoing(Change change, double amount, Cond when) {
-            ongoing.add(new Ongoing(change, amount, when));
+        Definition ongoing(double speed, Cond when) {
+            ongoing.add(new Ongoing(speed, when));
             return this;
         }
     }
@@ -508,21 +684,26 @@ public final class RaceSkills {
     static {
         define(UmaSkillRegistry.BASIC_PACE.getId()).active(When.MIDDLE, Kind.SPEED,
                 speed(1, new Scaled(10, WISDOM, new int[] { C_PLUS }, new int[] { 12 })));
-        define(UmaSkillRegistry.LAST_LEG.getId()).common().active(When.FINAL, Kind.SPEED, speed(byPower(1), 5));
-        define(UmaSkillRegistry.HEART_AND_SOUL.getId()).active(When.FINAL, Kind.SPEED, speed(byPower(2), 5));
-        define(UmaSkillRegistry.RAPID.getId()).common().active(When.ANY, Kind.SPEED, when(FINAL_LEG, rest(0.03)), speed(1, 6));
-        define(UmaSkillRegistry.DIVINE_SPEED.getId()).active(When.ANY, Kind.SPEED, when(FINAL_LEG, rest(0.03)), speed(2, 8));
-        define(UmaSkillRegistry.LOW_HEALTH_BUFF.getId()).common().active(When.FINAL_MIDDLE_RANKS, Kind.SPEED, speed(1, 10));
-        define(UmaSkillRegistry.ADV_LOWHEALTH_BUFF.getId()).active(When.FINAL_MIDDLE_RANKS, Kind.SPEED, speed(2, 10));
+        define(UmaSkillRegistry.LAST_LEG.getId()).active(When.LAST_STRAIGHT, Kind.SPEED, speed(byPower(1), 5));
+        define(UmaSkillRegistry.HEART_AND_SOUL.getId()).active(When.LAST_STRAIGHT, Kind.SPEED, speed(byPower(2), 5));
+        define(UmaSkillRegistry.RAPID.getId()).active(When.FROM_MIDDLE, Kind.SPEED, when(FINAL_LEG, rest(0.03)), speed(1, 6));
+        define(UmaSkillRegistry.DIVINE_SPEED.getId()).active(When.FROM_MIDDLE, Kind.SPEED, when(FINAL_LEG, rest(0.03)), speed(2, 8));
+        define(UmaSkillRegistry.LOW_HEALTH_BUFF.getId()).active(When.FINAL_MIDDLE_RANKS, Kind.SPEED, speed(3, 8));
+        define(UmaSkillRegistry.ADV_LOWHEALTH_BUFF.getId()).active(When.FINAL_MIDDLE_RANKS, Kind.SPEED, speed(4, 8));
         define(UmaSkillRegistry.TOP_UMAMUSUME.getId()).active(When.FINAL_CORNER, Kind.SPEED, accel(1.5, 5), speed(5, 5));
-        define(UmaSkillRegistry.DEEP_BREATHS.getId()).common().active(When.MIDDLE, Kind.REST, rest(0.05));
+        define(UmaSkillRegistry.DEEP_BREATHS.getId()).active(When.MIDDLE, Kind.REST, rest(0.05));
         define(UmaSkillRegistry.COOLDOWN.getId()).active(When.MIDDLE, Kind.REST, rest(0.10));
-        define(UmaSkillRegistry.NUTRITIONAL_SUPPLEMENTS.getId()).common().active(When.MIDDLE, Kind.REST, rest(0.07), slowSelf(1, 5));
-        define(UmaSkillRegistry.BIG_EATER.getId()).active(When.MIDDLE, Kind.REST, rest(0.12), slowSelf(1, 6));
-        define(UmaSkillRegistry.LOW_HEALTH_HEAL.getId()).common().active(When.FINAL_MIDDLE_DISTANCE, Kind.SPEED, rest(0.03), speed(1, 5));
-        define(UmaSkillRegistry.ADV_LOWHEALTH_HEAL.getId()).active(When.FINAL_MIDDLE_DISTANCE, Kind.SPEED, rest(0.05), speed(1, 6));
-        define(UmaSkillRegistry.TETHER.getId()).common().active(When.ANY, Kind.HINDER, hinder(Hindrance.slow(1, 5 * 20)));
-        define(UmaSkillRegistry.DOMINATOR.getId()).active(When.ANY, Kind.HINDER, hinder(Hindrance.slow(1, 8 * 20)));
+        define(UmaSkillRegistry.NUTRITIONAL_SUPPLEMENTS.getId()).active(When.MIDDLE, Kind.REST, rest(0.09), slowSelf(1, 5));
+        define(UmaSkillRegistry.BIG_EATER.getId()).active(When.MIDDLE, Kind.REST, rest(0.15), slowSelf(1, 6));
+        // For late surgers and end closers: little stamina, but more saved up for the last leg. Without the cooldown, whoever
+        // runs in front fills up within seconds.
+        define(UmaSkillRegistry.SERENE.getId()).active(When.CLOSER_MIDDLE, Kind.REST, rest(0.03), refill(0.06)).cooldown(20);
+        define(UmaSkillRegistry.STEEL_WILL.getId()).active(When.CLOSER_MIDDLE, Kind.REST, rest(0.06), refill(0.12)).cooldown(20);
+        // For whoever runs out of stamina too early; full speed adds to what a speed skill gives.
+        define(UmaSkillRegistry.LOW_HEALTH_HEAL.getId()).active(When.FINAL, Kind.REST, rest(0.05), flat(0.2, 5));
+        define(UmaSkillRegistry.ADV_LOWHEALTH_HEAL.getId()).active(When.FINAL, Kind.REST, rest(0.10), flat(0.4, 6));
+        define(UmaSkillRegistry.TETHER.getId()).active(When.FROM_MIDDLE, Kind.HINDER, hinder(Hindrance.slow(1, 5 * 20, 1)));
+        define(UmaSkillRegistry.DOMINATOR.getId()).active(When.FROM_MIDDLE, Kind.HINDER, hinder(Hindrance.slow(2, 6 * 20, HINDERED_ACCEL)));
         // The zodiac cups' computer runners. A little more saved up at once; in the final leg what was saved is used
         // faster and goes further. A runner low on stamina gets some back.
         define(UmaSkillRegistry.CONQUEROR_OF_STARS.getId()).active(When.MEDIUM_LONG, Kind.CHARGE,
@@ -534,17 +715,22 @@ public final class RaceSkills {
         // From the Brink evolved: stamina back and speed II, and for as long the speed bonus doesn't fall below half stamina.
         define(UmaSkillRegistry.TRINITAS.getId()).active(When.STAMINA_ABOVE_A, Kind.SPEED,
                 rest(0.10), keepBonus(6), speed(2, 6));
-        // Prepared to Die evolved: speed V at 1.70 times the stamina, over at once if she runs out.
+        // Prepared to Die evolved: speed V at 1.35 times the stamina, over at once if she runs out.
         define(UmaSkillRegistry.DETERMINATION.getId()).active(When.FINAL_SPEED_STAMINA_ABOVE_S, Kind.SPEED,
-                drainUntilSpent(1.70, 7), speedUntilSpent(5, 7));
-        // Dominator evolved: further, harder, and it wears them out; anyone just cruising loses touch.
+                drainUntilSpent(1.35, 7), speedUntilSpent(5, 7));
+        // Dominator evolved: further, harder, and it takes stamina from them; anyone just cruising loses touch.
         define(UmaSkillRegistry.REQUIEM.getId()).active(When.GUTS_ABOVE_A, Kind.HINDER,
-                hinder(new Hindrance(2, 5 * 20, 0, REQUIEM_REACH, 1.10, Touch.IF_CRUISING, 0)));
+                hinder(new Hindrance(2, 5 * 20, 0, REQUIEM_REACH, HINDERED_ACCEL, REQUIEM_STAMINA, Touch.IF_CRUISING, 0)));
         // For late surgers and end closers, from 40% to go: every action point left gone; full speed rises
         // by 0.05 every half second for two minutes, with no top yet, but acceleration is at 0.4 times, so
         // power decides who keeps up; what was saved is used 0.1 faster and goes further.
         define(UmaSkillRegistry.BLUESHIFT.getId()).active(When.CLOSER_LAST_40, Kind.SPEED,
-                allActionPoints(), ramp(0.15, 0.05 / 10, 120), accel(0.4, 120), release(0.1, 120), lasting(1.2, 120));
+                ALL_ACTION_POINTS, ramp(0.15, 0.05 / 10, 120), accel(0.4, 120), release(0.1, 120), lasting(1.2, 120));
+        // For late surgers and end closers with stamina and wisdom of UG: 70% of her stamina for fifteen seconds far beyond what
+        // she can do, none of which costs any; on soft ground two minutes without tiring, but slower.
+        define(UmaSkillRegistry.NAME_OF_SIN.getId()).active(When.CLOSER_ABOVE_UG, Kind.SPEED,
+                new Price(0.7, FIRM), when(FIRM, speed(10, 15)), when(FIRM, accel(4.5, 15)), either(SOFT, flat(-1, 120), flat(2, 15)),
+                either(SOFT, free(120), free(15)));
         // Straightaway Adept: speed I on a straight.
         define(UmaSkillRegistry.STRAIGHTAWAY_ADEPT.getId()).active(When.STRAIGHT_ABOVE_LOW_LINE, Kind.SPEED, speed(1, 5));
         // Beeline Burst: speed II on a straight, and speed I for four seconds more if still on one when it ends.
@@ -552,24 +738,21 @@ public final class RaceSkills {
                 speed(2, 5), later(5, STRAIGHT, speed(1, 4)));
         // For runaways, front runners and pace chasers, mid-race: those within 2 blocks slowed and a quarter of what they
         // saved up taken; those 2 to 4.5 blocks away slowed more and out of touch.
-        define(UmaSkillRegistry.REDSHIFT.getId()).active(When.FRONT_MIDDLE, Kind.SPEED,
-                hinder(new Hindrance(1, 3 * 20, 0, 2, 1, Touch.KEPT, 0.25)),
-                hinder(new Hindrance(2, 5 * 20, 2, 4.5, 1, Touch.LOST, 0)));
+        define(UmaSkillRegistry.REDSHIFT.getId()).active(When.FRONT_FROM_MIDDLE, Kind.HINDER,
+                hinder(new Hindrance(1, 3 * 20, 0, 2, 1, 0, Touch.KEPT, 0.25)),
+                hinder(new Hindrance(2, 5 * 20, 2, 4.5, 1, 0, Touch.LOST, 0)));
 
-        define(UmaSkillRegistry.TURF_RUNNER.getId()).common().passive(Bonus.SPEED, surface(Surface.TURF), 0.05);
-        define(UmaSkillRegistry.DIRT_RUNNER.getId()).common().passive(Bonus.SPEED, surface(Surface.DIRT), 0.05);
-        Cond heldBack = heldBack(70);
-        define(UmaSkillRegistry.SERENE.getId()).common().ongoing(Change.CHARGE, 1.05, heldBack);
-        define(UmaSkillRegistry.STEEL_WILL.getId()).ongoing(Change.CHARGE, 1.10, heldBack);
+        define(UmaSkillRegistry.TURF_RUNNER.getId()).passive(Bonus.SPEED, surface(Surface.TURF), 0.05);
+        define(UmaSkillRegistry.DIRT_RUNNER.getId()).passive(Bonus.SPEED, surface(Surface.DIRT), 0.05);
         define(UmaSkillRegistry.INQUISITIVE_MIND.getId()).passive(Bonus.SPEED, stat(SPEED, S),
                 new Amount(0.2, stat(WISDOM, S), 0.3));
         define(UmaSkillRegistry.MOUNTAIN_CLIMBER.getId()).climber();
         // I Haven't Lost Yet: faster in the back half of the final leg, until she's in the front half.
         define(UmaSkillRegistry.HAVENT_LOST_YET.getId()).climber()
                 .passive(Bonus.CHARGE_FLOOR, speedAndGuts(S), NEVER_LOST_FLOOR)
-                .ongoing(Change.SPEED, NEVER_LOST_SPEED, finalBack(50).and(speedAndGuts(S)));
+                .ongoing(NEVER_LOST_SPEED, finalBack(50).and(speedAndGuts(S)));
         // Mountaintop: a little of that, further back, with speed and guts at A or better.
-        define(UmaSkillRegistry.MOUNTAINTOP.getId()).climber().ongoing(Change.SPEED, MOUNTAINTOP_SPEED,
+        define(UmaSkillRegistry.MOUNTAINTOP.getId()).climber().ongoing(MOUNTAINTOP_SPEED,
                 finalBack(MOUNTAINTOP_FROM).and(speedAndGuts(A)));
         Cond turfCloser = surface(Surface.TURF).and(closer());
         define(UmaSkillRegistry.IMPULSE.getId())
@@ -581,8 +764,25 @@ public final class RaceSkills {
         define(UmaSkillRegistry.DECOMPENSATION.getId())
                 .passive(Bonus.DRAIN, DECOMPENSATION_DRAIN)
                 .passive(Bonus.CRUISE_DRAIN, DECOMPENSATION_CRUISE_DRAIN);
+        define(UmaSkillRegistry.WHERE_AM_I.getId()).passive(Bonus.APTITUDE, WHERE_AM_I_GRADES);
         define(UmaSkillRegistry.AMAZING_FAVOURITE.getId()).passive(Bonus.SPEED,
                 new Cond(Start::favourite, List.of(text("cond.favourite"))), AMAZING_FAVOURITE_SPEED);
+
+        // For corners. Whoever keeps steady through one gets a level more; computer runners always have the lower one.
+        define(UmaSkillRegistry.CORNER_ADEPT.getId()).active(When.CORNER_ABOVE_LOW_LINE, Kind.SPEED, cornering(2, 6));
+        define(UmaSkillRegistry.PROFESSOR_OF_CURVATURE.getId()).active(When.CORNER_ABOVE_LOW_LINE, Kind.SPEED, cornering(4, 7));
+        // One line for each running style, each with its own part of the race. Full speed, so it adds to what a speed skill gives.
+        define(UmaSkillRegistry.EARLY_LEAD.getId()).active(When.FRONT_OPENING, Kind.SPEED, accel(1.3, 4), flat(0.6, 4));
+        define(UmaSkillRegistry.TAKING_THE_LEAD.getId()).active(When.FRONT_OPENING, Kind.SPEED, accel(1.5, 6), flat(0.8, 6), drain(0.9, 6));
+        define(UmaSkillRegistry.PREPARED_TO_PASS.getId()).active(When.PACE_FINAL_CORNER, Kind.SPEED, flat(1.0, 5));
+        define(UmaSkillRegistry.SPEED_STAR.getId()).active(When.PACE_FINAL_CORNER, Kind.SPEED, flat(1.4, 7));
+        define(UmaSkillRegistry.POSITION_PILFER.getId()).active(When.LATE_SURGER_BACK_45, Kind.SPEED, accel(1.3, 5), flat(0.7, 5));
+        define(UmaSkillRegistry.FAST_AND_FURIOUS.getId()).active(When.LATE_SURGER_BACK_60, Kind.SPEED, accel(1.5, 7), flat(0.9, 7));
+        define(UmaSkillRegistry.EARLY_START.getId()).active(When.END_CLOSER_BACK_40, Kind.SPEED, accel(1.2, 8), flat(0.6, 8));
+        define(UmaSkillRegistry.DARING_STRIKE.getId()).active(When.END_CLOSER_BACK_50, Kind.SPEED, accel(1.3, 8), flat(1.0, 8));
+        // Stamina from whoever is ahead, however far. Only every half a minute: it costs them for the rest of the race.
+        define(UmaSkillRegistry.STAMINA_EATER.getId()).active(When.LONG_BEHIND_3, Kind.HINDER, tire(3, 0.04)).cooldown(30);
+        define(UmaSkillRegistry.STAMINA_SIPHON.getId()).active(When.LONG_BEHIND_4, Kind.HINDER, tire(4, 0.05)).cooldown(30);
     }
 
     /** The race effects shown in the book, or null for a skill without a race definition. */
@@ -606,7 +806,7 @@ public final class RaceSkills {
             for (Limit limit : active.limits())
                 if (limit.kind != CustomSkill.Kind.PRICE)
                     condition = Component.translatable("tooltip.umapyoi.skill_book.join", condition, label(limit));
-            return new Card(true, active.when().span(), condition, once ? 0 : rest(lasts) / 20, once, List.copyOf(lines));
+            return new Card(true, active.when().span(), condition, once ? 0 : active.rest(lasts) / 20, once, List.copyOf(lines));
         }
         Definition definition = DEFINITIONS.get(skill);
         if (definition == null)
@@ -616,20 +816,6 @@ public final class RaceSkills {
         for (Ongoing effect : definition.ongoing)
             lines.add(effect.describe());
         return new Card(false, Span.ALL, null, 0, false, List.copyOf(lines));
-    }
-
-    static int rest(int lasts) {
-        return Math.max(20, lasts);
-    }
-
-    /** Ordinary skills a computer runner may have, in draw order. */
-    static List<ResourceLocation> common() {
-        List<ResourceLocation> pool = new ArrayList<>();
-        DEFINITIONS.forEach((id, definition) -> {
-            if (definition.common)
-                pool.add(id);
-        });
-        return pool;
     }
 
     /** The race version of an active skill, or null if it has none (it may be passive, or do nothing here). */
@@ -667,7 +853,7 @@ public final class RaceSkills {
 
     /** No inner exclusion, even when two runners are at the same spot. */
     private static Step slowOthers(int level, int seconds) {
-        return hinder(new Hindrance(level, seconds * 20, -1, CUSTOM_REACH, 1, Touch.KEPT, 0));
+        return hinder(new Hindrance(level, seconds * 20, -1, CUSTOM_REACH, 1, 0, Touch.KEPT, 0));
     }
 
     private static Component label(Limit limit) {
@@ -697,7 +883,7 @@ public final class RaceSkills {
         List<Step> steps = new ArrayList<>();
         if (skill.limits().contains(Limit.TIRING))
             steps.add(fixed(0, user -> user.runner().spend(0.015),
-                    new Line(RaceEffectsPayload.Kind.DRAIN, label(Limit.TIRING), Component.empty(), List.of(), true)));
+                    new Line(RaceEffectsPayload.Kind.DRAIN, label(Limit.TIRING), Component.empty(), List.of(), true)).bringing(Worth.rest(-0.015)));
         for (CustomSkill.Purchase purchase : skill.effects())
             steps.addAll(bought(purchase));
         if (skill.limits().contains(Limit.STUMBLE)) {
@@ -708,9 +894,9 @@ public final class RaceSkills {
                     slow.apply(user);
                 else
                     user.runner().boosts().then(delay, () -> slow.apply(user));
-            }, new Line(RaceEffectsPayload.Kind.SLOW, label(Limit.STUMBLE), Component.empty(), List.of(), true)));
+            }, new Line(RaceEffectsPayload.Kind.SLOW, label(Limit.STUMBLE), Component.empty(), List.of(), true)).bringing(Worth.slowed(1, 3)));
         }
-        return new Active(when, List.copyOf(steps), kind, kind == Kind.HINDER ? CUSTOM_REACH : 0, skill.limits());
+        return new Active(when, List.copyOf(steps), kind, kind == Kind.HINDER ? CUSTOM_REACH : 0, skill.limits(), 0);
     }
 
     static boolean passive(ResourceLocation skill) {
@@ -732,9 +918,9 @@ public final class RaceSkills {
         return UmaSoulUtils.getProperty(user.soul()).toArray()[stat];
     }
 
-    /** Last-leg skills grow with power: one level from B, two from A. */
+    /** Last-leg skills grow with power: a level more from A. */
     private static Scaled byPower(int n) {
-        return new Scaled(n, POWER, new int[] { B, A }, new int[] { n + 1, n + 2 });
+        return new Scaled(n, POWER, new int[] { A }, new int[] { n + 1 });
     }
 
     private static Step speed(int level, int seconds) {
@@ -761,17 +947,30 @@ public final class RaceSkills {
             seconds.describe(notes, n -> text("seconds", n));
             out.add(new Line(RaceEffectsPayload.Kind.SPEED, text("speed"), levelSeconds(level.base(), seconds.base()),
                     List.copyOf(notes), false));
-        });
+        }, user -> Worth.speed(level.value(user), seconds.value(user) * 20));
     }
 
-    private static Step fixed(int ticks, Consumer<User> run, Line line) {
+    /** For a corner: a level less from the moment she swerves. Whoever isn't steered by hand never does, and gets the lower one. */
+    private static Step cornering(int level, int seconds) {
+        int ticks = seconds * 20;
+        return new Action(ticks, user -> {
+            if (user.steered())
+                user.runner().boosts().steadySpeed(level, ticks);
+            else
+                user.runner().boosts().speed(level - 1, ticks);
+            return ticks;
+        }, out -> out.add(new Line(RaceEffectsPayload.Kind.SPEED, text("speed"), levelSeconds(level, seconds), List.of(text("swerving", roman(level - 1))), false)),
+                user -> Worth.speed(user.steered() ? level : level - 1, ticks));
+    }
+
+    private static Action fixed(int ticks, Consumer<User> run, Line line) {
         return new Action(ticks, user -> {
             run.accept(user);
             return ticks;
         }, out -> out.add(line));
     }
 
-    private static Step boost(int seconds, ObjIntConsumer<RaceBoosts> run, RaceEffectsPayload.Kind icon, String label,
+    private static Action boost(int seconds, ObjIntConsumer<RaceBoosts> run, RaceEffectsPayload.Kind icon, String label,
             Component value, boolean harmful, Component... notes) {
         int ticks = seconds * 20;
         return fixed(ticks, user -> run.accept(user.runner().boosts(), ticks),
@@ -780,7 +979,7 @@ public final class RaceSkills {
 
     private static Step slowSelf(int level, int seconds) {
         return boost(seconds, (boosts, ticks) -> boosts.slow(level, ticks), RaceEffectsPayload.Kind.SLOW, "slow_self",
-                levelSeconds(level, seconds), true);
+                levelSeconds(level, seconds), true).bringing(Worth.slowed(level, seconds));
     }
 
     private static Step accel(double times, int seconds) {
@@ -790,7 +989,7 @@ public final class RaceSkills {
 
     private static Step flat(double bps, int seconds) {
         return boost(seconds, (boosts, ticks) -> boosts.flat(bps, ticks), RaceEffectsPayload.Kind.FLAT, "flat",
-                text("bps_seconds", signed(bps), seconds), bps < 0);
+                text("bps_seconds", signed(bps), seconds), bps < 0).bringing(Worth.blocks(bps * seconds));
     }
 
     private static Step ramp(double from, double perTick, int seconds) {
@@ -810,7 +1009,13 @@ public final class RaceSkills {
 
     private static Step refill(double share) {
         return fixed(0, user -> user.runner().addCharge(share),
-                new Line(RaceEffectsPayload.Kind.CHARGE, text("refill"), percent(share), List.of(), false));
+                new Line(RaceEffectsPayload.Kind.CHARGE, text("refill"), percent(share), List.of(), false)).bringing(Worth.legs(share));
+    }
+
+    /** Less stamina used, or more, for a while. */
+    private static Step drain(double times, int seconds) {
+        return boost(seconds, (boosts, ticks) -> boosts.drain(times, ticks), RaceEffectsPayload.Kind.DRAIN, "drain",
+                text("times_seconds", number(times), seconds), times > 1);
     }
 
     private static Step free(int seconds) {
@@ -823,17 +1028,17 @@ public final class RaceSkills {
 
     private static Step speedUntilSpent(int level, int seconds) {
         return boost(seconds, (boosts, ticks) -> boosts.speedUntilSpent(level, ticks), RaceEffectsPayload.Kind.SPEED, "speed",
-                levelSeconds(level, seconds), false, text("until_spent"));
+                levelSeconds(level, seconds), false, text("until_spent")).bringing(Worth.speed(level, seconds * 20));
     }
 
     private static Step drainUntilSpent(double times, int seconds) {
         return boost(seconds, (boosts, ticks) -> boosts.drainUntilSpent(times, ticks), RaceEffectsPayload.Kind.DRAIN, "drain",
-                text("times_seconds", number(times), seconds), true, text("until_spent"));
+                text("times_seconds", number(times), seconds), true, text("until_spent")).bringing(Worth.drain(times));
     }
 
     private static Step rest(double fraction) {
         return fixed(0, user -> user.runner().restore(fraction),
-                new Line(RaceEffectsPayload.Kind.STAMINA_BACK, text("rest"), percent(fraction), List.of(), false));
+                new Line(RaceEffectsPayload.Kind.STAMINA_BACK, text("rest"), percent(fraction), List.of(), false)).bringing(Worth.rest(fraction));
     }
 
     private static Step spendDownTo(double max, double floor) {
@@ -843,13 +1048,61 @@ public final class RaceSkills {
         }, new Line(RaceEffectsPayload.Kind.DRAIN, text("spend"), percent(max), List.of(text("spend_floor", wholePercent(floor))), true));
     }
 
-    private static Step allActionPoints() {
-        return fixed(0, user -> UmaSoulUtils.setActionPoint(user.soul(), 0),
-                new Line(null, text("all_ap"), Component.empty(), List.of(), true));
+    /** Takes this share of a full bar at once if the check holds; whoever hasn't as much is exhausted. */
+    private record Price(double share, Check when) implements Step {
+        @Override
+        public int apply(User user) {
+            if (when.holds(user))
+                user.runner().lose(share);
+            return 0;
+        }
+
+        @Override
+        public int lasts() {
+            return 0;
+        }
+
+        @Override
+        public void describe(List<Line> out) {
+            out.add(new Line(RaceEffectsPayload.Kind.DRAIN, text("spend"), percent(share), List.of(when.description(), text("spend_all")), true));
+        }
     }
 
     private static Step hinder(Hindrance h) {
         return new Hindering(h);
+    }
+
+    private static Step tire(int most, double fraction) {
+        return new Tiring(most, fraction);
+    }
+
+    /** Takes stamina from the nearest ones ahead, however far. */
+    private record Tiring(int most, double fraction) implements Step {
+        @Override
+        public int apply(User user) {
+            user.tire(most, fraction, user.runner().boosts().skill().name());
+            return 0;
+        }
+
+        @Override
+        public Worth worth(User user) {
+            return Worth.EARLY;
+        }
+
+        @Override
+        public int lasts() {
+            return 0;
+        }
+
+        @Override
+        public double reach() {
+            return Double.MAX_VALUE;
+        }
+
+        @Override
+        public void describe(List<Line> out) {
+            out.add(new Line(RaceEffectsPayload.Kind.DRAIN, text("tire"), percent(fraction), List.of(text("tire_ahead", most)), false));
+        }
     }
 
     private record Hindering(Hindrance h) implements Step {
@@ -857,6 +1110,16 @@ public final class RaceSkills {
         public int apply(User user) {
             user.hinder(h, user.runner().boosts().skill().name());
             return h.ticks();
+        }
+
+        @Override
+        public Worth worth(User user) {
+            return h.touch() != Touch.KEPT || h.stamina() > 0 ? Worth.EARLY : Worth.NOTHING;
+        }
+
+        @Override
+        public double reach() {
+            return h.reach();
         }
 
         @Override
@@ -868,8 +1131,10 @@ public final class RaceSkills {
         public void describe(List<Line> out) {
             List<Component> notes = new ArrayList<>();
             notes.add(h.inner() > 0 ? text("reach_ring", number(h.inner()), number(h.reach())) : text("reach", number(h.reach())));
-            if (h.drain() != 1)
-                notes.add(text("hinder_drain", number(h.drain())));
+            if (h.accel() != 1)
+                notes.add(text("hinder_accel", number(h.accel())));
+            if (h.stamina() > 0)
+                notes.add(text("hinder_stamina", wholePercent(h.stamina())));
             if (h.touch() == Touch.LOST)
                 notes.add(text("lose_touch"));
             if (h.touch() == Touch.IF_CRUISING)
@@ -890,7 +1155,7 @@ public final class RaceSkills {
 
     private static Step when(Check check, Step step) {
         return new Action(step.lasts(), user -> check.holds(user) ? step.apply(user) : 0,
-                out -> describe(step, out, i -> check.description()));
+                out -> describe(step, out, i -> check.description()), user -> check.holds(user) ? step.worth(user) : Worth.NOTHING);
     }
 
     private static Step either(Check check, Step yes, Step no) {
@@ -898,7 +1163,7 @@ public final class RaceSkills {
             List<Line> alternative = new ArrayList<>();
             yes.describe(alternative);
             describe(no, out, i -> text("either", check.description(), alternative.get(i).value()));
-        });
+        }, user -> (check.holds(user) ? yes : no).worth(user));
     }
 
     private static Step later(int seconds, Check check, Step step) {
@@ -911,7 +1176,7 @@ public final class RaceSkills {
         }, out -> describe(step, out, i -> text("later", seconds, check.description())));
     }
 
-    private static boolean closer(Position style) {
+    static boolean closer(Position style) {
         return style == Position.LATE_SURGER || style == Position.END_CLOSER;
     }
 
@@ -941,7 +1206,7 @@ public final class RaceSkills {
     }
 
     private static String roman(int level) {
-        return List.of("I", "II", "III", "IV", "V").get(level - 1);
+        return List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X").get(level - 1);
     }
 
     private static Component levelSeconds(int level, double seconds) {
@@ -988,10 +1253,25 @@ public final class RaceSkills {
         return caught.size();
     }
 
+    /** Takes stamina from the nearest ones ahead; players are told who did it. @return how many */
+    static int tire(Object self, RaceRunner runner, List<RaceTraffic.Body> everyone, int most, double fraction, int gate, Component by, Component skill) {
+        List<RaceTraffic.Body> ahead = everyone.stream().filter(other -> other.who() != self && other.runner().started() && other.progress() > runner.progress())
+                .sorted(Comparator.comparingDouble(RaceTraffic.Body::progress)).limit(most).toList();
+        for (RaceTraffic.Body other : ahead) {
+            other.runner().boosts().cast(runner.boosts().skill(), gate, () -> {
+                other.runner().lose(fraction);
+                return 0;
+            });
+            if (other.who() instanceof ServerPlayer player)
+                RaceSession.notice(player, Component.translatable("umapyoi.race.skill.tired", by, skill, wholePercent(fraction)).withStyle(ChatFormatting.RED));
+        }
+        return ahead.size();
+    }
+
     // ---- passive skills
 
     public enum Bonus {
-        SPEED, CHARGE_FLOOR, DRAIN, CRUISE_DRAIN, RELEASE, LASTING, EARLY_DRAIN, UPHILL_SPEED, UPHILL_DRAIN
+        SPEED, CHARGE_FLOOR, DRAIN, CRUISE_DRAIN, RELEASE, LASTING, EARLY_DRAIN, UPHILL_SPEED, UPHILL_DRAIN, APTITUDE
     }
 
     public record Passive(ResourceLocation skill, Bonus bonus, double amount) {
@@ -1006,6 +1286,12 @@ public final class RaceSkills {
             return skill != null && !setup.twists().allows(soul, id);
         });
         return List.copyOf(skills);
+    }
+
+    /** Grades that the skills a race gives everyone add to the surface and distance aptitudes. */
+    static int aptitudeShift(RaceSetup setup) {
+        return setup.skills().stream().map(DEFINITIONS::get).filter(Objects::nonNull).flatMap(definition -> definition.grants.stream())
+                .filter(grant -> grant.bonus() == Bonus.APTITUDE).mapToInt(grant -> (int) grant.amount().base()).sum();
     }
 
     /** At the start: what passive skills give for the whole race. */
@@ -1040,28 +1326,24 @@ public final class RaceSkills {
                 case EARLY_DRAIN -> runner.earlyDrain(passive.amount());
                 case UPHILL_SPEED -> runner.climb(passive.amount(), 1);
                 case UPHILL_DRAIN -> runner.climb(1, passive.amount());
+                case APTITUDE -> {
+                    // already in her stats: RaceSetup.aptitudeShift
+                }
             }
         return passives;
     }
 
-    static void charge(RaceRunner runner, ItemStack soul) {
+    static void ongoing(RaceRunner runner, ItemStack soul) {
         Start start = Start.of(runner, soul);
-        double times = 1;
         double speed = 0;
         for (ResourceLocation skill : runner.skills()) {
             Definition definition = DEFINITIONS.get(skill);
             if (definition == null)
                 continue;
-            for (Ongoing effect : definition.ongoing) {
-                if (!effect.when().holds(start) || !effect.when().during().test(runner))
-                    continue;
-                switch (effect.change()) {
-                    case CHARGE -> times = Math.max(times, effect.amount());
-                    case SPEED -> speed = Math.max(speed, effect.amount());
-                }
-            }
+            for (Ongoing effect : definition.ongoing)
+                if (effect.when().holds(start) && effect.when().during().test(runner))
+                    speed = Math.max(speed, effect.speed());
         }
-        runner.chargeTimes(times);
         runner.conditionalSpeed(speed);
     }
 
@@ -1089,13 +1371,6 @@ public final class RaceSkills {
 
     private static Cond speedAndGuts(int level) {
         return stat(SPEED, level).and(stat(GUTS, level));
-    }
-
-    /** A runner with end closer aptitude A or better, held up at the back of the field. */
-    private static Cond heldBack(int from) {
-        return new Cond(start -> start.styles()[Position.END_CLOSER.ordinal()].compareTo(Aptitude.A) >= 0,
-                runner -> runner.heldTicks() > 0 && runner.rank() >= order(runner.field(), from),
-                List.of(text("cond.held_back", 100 - from)));
     }
 
     private static Cond finalBack(int from) {

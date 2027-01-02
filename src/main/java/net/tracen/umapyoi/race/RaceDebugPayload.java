@@ -23,6 +23,9 @@ public record RaceDebugPayload(List<Entry> entries) implements CustomPacketPaylo
     public static final int CHASED = 4;
     /** In a fight for position, in a duel. */
     public static final int FIGHT = 8, DUEL = 16;
+    /** What she gets wrong with her action points: keeping too little for the final leg, sparing it until the last spurt, spending the rest at once,
+     * getting stamina back too late, hindering whoever is near. */
+    public static final int KEEPS_TOO_LITTLE = 32, SPENDS_AT_ONCE = 64, STARTS_TOO_LATE = 128, RESTS_TOO_LATE = 256, HINDERS_ANYBODY = 512;
 
     /**
      * One runner.
@@ -33,9 +36,12 @@ public record RaceDebugPayload(List<Entry> entries) implements CustomPacketPaylo
      * @param keeping what she keeps for the final leg, a fraction (0 for a player)
      * @param aim     where across the course she's heading (NaN for a player)
      * @param blocker the entity id of who holds her up; -1 for nobody
-     * @param flags   {@link #PACEMAKER}, {@link #CLEAR}, {@link #CHASED}
+     * @param flags   {@link #PACEMAKER} and the others
+     * @param points  her action points; -1 for a player and for a runner without skills
+     * @param kept    those she keeps for the final leg
+     * @param change  what she can spend before it
      */
-    public record Entry(int entity, int doing, float stamina, float keeping, float aim, int blocker, int flags) {
+    public record Entry(int entity, int doing, float stamina, float keeping, float aim, int blocker, int flags, int points, int kept, int change) {
     }
 
     public static final Type<RaceDebugPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_debug"));
@@ -49,7 +55,10 @@ public record RaceDebugPayload(List<Entry> entries) implements CustomPacketPaylo
                     buf.writeFloat(e.keeping);
                     buf.writeFloat(e.aim);
                     buf.writeInt(e.blocker);
-                    buf.writeByte(e.flags);
+                    buf.writeShort(e.flags);
+                    buf.writeInt(e.points);
+                    buf.writeInt(e.kept);
+                    buf.writeInt(e.change);
                 }
             },
             buf -> {
@@ -57,7 +66,7 @@ public record RaceDebugPayload(List<Entry> entries) implements CustomPacketPaylo
                 List<Entry> entries = new ArrayList<>(size);
                 for (int i = 0; i < size; i++)
                     entries.add(new Entry(buf.readInt(), buf.readByte(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readInt(),
-                            buf.readByte()));
+                            buf.readShort(), buf.readInt(), buf.readInt(), buf.readInt()));
                 return new RaceDebugPayload(entries);
             });
 

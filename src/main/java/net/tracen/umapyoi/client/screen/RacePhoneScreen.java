@@ -555,6 +555,7 @@ public class RacePhoneScreen extends Screen {
                     case EARLY_DRAIN -> Component.translatable("gui.umapyoi.phone.detail.early_drain", skill, String.format("%.2f", passive.amount()));
                     case UPHILL_SPEED -> Component.translatable("gui.umapyoi.phone.detail.uphill_speed", skill, String.format("%.2f", passive.amount()));
                     case UPHILL_DRAIN -> Component.translatable("gui.umapyoi.phone.detail.uphill_drain", skill, String.format("%.2f", passive.amount()));
+                    case APTITUDE -> Component.translatable("gui.umapyoi.phone.detail.aptitude", skill, String.format("%+.0f", passive.amount()));
                 });
             }
         }

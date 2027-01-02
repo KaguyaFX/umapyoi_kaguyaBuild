@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.PinkPetalsBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -105,7 +106,8 @@ final class TrackBlocks {
         BlockPos floor = ground.below();
         while (floor.getY() >= level.getMinBuildHeight()) {
             BlockState state = level.getBlockState(floor);
-            if (!state.isAir() && !(state.getBlock() instanceof RaceRailBlock) && !(state.getBlock() instanceof CourseSliceBlock)
+            if (!state.isAir() && !(state.getBlock() instanceof LiquidBlock)
+                    && !(state.getBlock() instanceof RaceRailBlock) && !(state.getBlock() instanceof CourseSliceBlock)
                     && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES))
                 break;
             floor = floor.below();
@@ -283,19 +285,6 @@ final class TrackBlocks {
             case SYNTHETIC -> SYNTHETIC;
             default -> TURF;
         };
-    }
-
-    /**
-     * The area lines cover, loops up to {@code beyond} blocks outside them, chutes with their rails and a little more:
-     * min X, max X (exclusive), min Z, max Z (exclusive).
-     */
-    static int[] bounds(List<CoursePlan.Line> lines, double beyond) {
-        int[] box = { Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE };
-        for (CoursePlan.Line line : lines) {
-            TrackGeometry.Bounds b = line.loop() != null ? line.loop().bounds(beyond) : line.chute().bounds();
-            grow(box, Mth.floor(b.minX()), Mth.ceil(b.maxX()), Mth.floor(b.minZ()), Mth.ceil(b.maxZ()));
-        }
-        return box;
     }
 
     /**

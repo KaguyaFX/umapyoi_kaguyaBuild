@@ -81,7 +81,7 @@ public class TrainingItem extends Item implements SupportContainer {
         }
     }
 
-    /** Low: a chance of +1; mid: +1; high: +2 (all configurable), up to the absolute max of 39. */
+    /** Low: a chance of +1; mid: +1; high: +2 (all configurable), up to MAX. */
     private void raiseCapInCareer(Player player, ItemStack soul, RandomSource random) {
         int amount = switch (this.level) {
             case 1 -> random.nextDouble() < UmapyoiConfig.NOTEBOOK_CAP_LOW_CHANCE.get() ? 1 : 0;
@@ -92,7 +92,7 @@ public class TrainingItem extends Item implements SupportContainer {
         if (amount <= 0 || stat > 4)
             return;
         int[] max = UmaSoulUtils.getMaxProperty(soul).toArray();
-        int raised = Math.min(39, max[stat] + amount) - max[stat];
+        int raised = Math.min(UmaSoulUtils.MAX_PROPERTY, max[stat] + amount) - max[stat];
         if (raised <= 0)
             return;
         max[stat] += raised;

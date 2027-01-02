@@ -15,6 +15,9 @@ import net.tracen.umapyoi.race.RaceDetailPayload;
 import net.tracen.umapyoi.race.RaceDetailRequestPayload;
 import net.tracen.umapyoi.race.RaceLivePayload;
 import net.tracen.umapyoi.race.RacePlatePayload;
+import net.tracen.umapyoi.race.RaceSayPayload;
+import net.tracen.umapyoi.race.RaceTalkPayload;
+import net.tracen.umapyoi.race.RaceStartPayload;
 import net.tracen.umapyoi.race.RaceCardPayload;
 import net.tracen.umapyoi.race.RaceJoinPayload;
 import net.tracen.umapyoi.race.RaceMeetingPayload;
@@ -28,7 +31,7 @@ import net.tracen.umapyoi.race.RaceStatePayload;
 
 @EventBusSubscriber(modid = Umapyoi.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class NetPacketHandler {
-	public static final String PROTOCOL_VERSION = "1.2";
+	public static final String PROTOCOL_VERSION = "1.3";
 
 	@SubscribeEvent
 	public static void onNetworkRegistry(final RegisterPayloadHandlersEvent event) {
@@ -37,6 +40,11 @@ public class NetPacketHandler {
                          UseSkillPacket.TYPE,
                          UseSkillPacket.STREAM_CODEC,
                          UseSkillPacket::handle
+                 )
+                 .playToServer(
+                         RaceStartPayload.TYPE,
+                         RaceStartPayload.STREAM_CODEC,
+                         RaceStartPayload::handle
                  )
                  .playToServer(
                          SelectSkillPacket.TYPE,
@@ -152,6 +160,16 @@ public class NetPacketHandler {
                          RacePlatePayload.TYPE,
                          RacePlatePayload.STREAM_CODEC,
                          RacePlatePayload::handle
+                 )
+                 .playToClient(
+                         RaceSayPayload.TYPE,
+                         RaceSayPayload.STREAM_CODEC,
+                         RaceSayPayload::handle
+                 )
+                 .playToClient(
+                         RaceTalkPayload.TYPE,
+                         RaceTalkPayload.STREAM_CODEC,
+                         RaceSayPayload::handle
                  )
                  .playToClient(
                          RaceLivePayload.TYPE,

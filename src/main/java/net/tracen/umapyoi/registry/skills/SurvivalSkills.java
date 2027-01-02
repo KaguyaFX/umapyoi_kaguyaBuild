@@ -212,6 +212,18 @@ public final class SurvivalSkills {
                 self(MobEffects.MOVEMENT_SPEED, 2, 400), self(MobEffects.SATURATION, 2, 20));
         define(UmaSkillRegistry.STRAIGHTAWAY_ADEPT.getId()).active(self(MobEffects.MOVEMENT_SPEED, 2, 600));
         define(UmaSkillRegistry.BEELINE_BURST.getId()).active(self(MobEffects.MOVEMENT_SPEED, 2, 1200));
+        define(UmaSkillRegistry.CORNER_ADEPT.getId()).active(self(MobEffects.MOVEMENT_SPEED, 2, 600));
+        define(UmaSkillRegistry.PROFESSOR_OF_CURVATURE.getId()).active(self(MobEffects.MOVEMENT_SPEED, 2, 1200));
+        define(UmaSkillRegistry.EARLY_LEAD.getId()).active(self(MobEffects.MOVEMENT_SPEED, 2, 200));
+        define(UmaSkillRegistry.TAKING_THE_LEAD.getId()).active(self(MobEffects.MOVEMENT_SPEED, 3, 200));
+        define(UmaSkillRegistry.PREPARED_TO_PASS.getId()).active(self(MobEffects.MOVEMENT_SPEED, 1, 300), self(MobEffects.DAMAGE_BOOST, 1, 300));
+        define(UmaSkillRegistry.SPEED_STAR.getId()).active(self(MobEffects.MOVEMENT_SPEED, 2, 300), self(MobEffects.DAMAGE_BOOST, 2, 300));
+        define(UmaSkillRegistry.POSITION_PILFER.getId()).active(self(MobEffects.MOVEMENT_SPEED, 1, 400), self(MobEffects.DIG_SPEED, 1, 400));
+        define(UmaSkillRegistry.FAST_AND_FURIOUS.getId()).active(self(MobEffects.MOVEMENT_SPEED, 2, 400), self(MobEffects.DIG_SPEED, 2, 400));
+        define(UmaSkillRegistry.EARLY_START.getId()).active(self(MobEffects.MOVEMENT_SPEED, 1, 800));
+        define(UmaSkillRegistry.DARING_STRIKE.getId()).active(self(MobEffects.MOVEMENT_SPEED, 1, 1200), self(MobEffects.DAMAGE_BOOST, 1, 1200));
+        define(UmaSkillRegistry.STAMINA_EATER.getId()).active(others(16, 23, MobEffects.WEAKNESS, 1, 300), self(MobEffects.SATURATION, 1, 10));
+        define(UmaSkillRegistry.STAMINA_SIPHON.getId()).active(others(16, 23, MobEffects.WEAKNESS, 2, 400), self(MobEffects.SATURATION, 2, 20));
         define(UmaSkillRegistry.TOP_UMAMUSUME.getId()).active(motivation(), self(MobEffects.DAMAGE_BOOST, 2, 300),
                 self(MobEffects.MOVEMENT_SPEED, 2, 100));
         define(UmaSkillRegistry.TETHER.getId()).active(others(25, 32, MobEffects.MOVEMENT_SLOWDOWN, 2, 400));
@@ -220,6 +232,9 @@ public final class SurvivalSkills {
         define(UmaSkillRegistry.TRINITAS.getId()).active(heal(Check.healthBelow(0.75), 2, 600, 800));
         define(UmaSkillRegistry.DETERMINATION.getId()).active(
                 self(MobEffects.MOVEMENT_SPEED, 3, 300), self(MobEffects.DAMAGE_BOOST, 3, 300));
+
+        define(UmaSkillRegistry.NAME_OF_SIN.getId()).active(self(MobEffects.MOVEMENT_SPEED, 5, 300), self(MobEffects.DAMAGE_BOOST, 5, 300),
+                self(MobEffects.REGENERATION, 2, 300), self(MobEffects.JUMP, 5, 300), self(MobEffects.HUNGER, 10, 300));
 
         define(UmaSkillRegistry.TURF_RUNNER.getId()).terrain("terrain_turf");
         define(UmaSkillRegistry.DIRT_RUNNER.getId()).terrain("terrain_dirt");
@@ -348,7 +363,7 @@ public final class SurvivalSkills {
         ticks.describe(notes, SurvivalSkills::seconds);
         boolean instant = ticks.base() == 1 && effect.value().isInstantenous();
         return new Line(label, instant ? text("instant") : seconds(ticks.base()), List.copyOf(notes),
-                range == 0 && effect == MobEffects.MOVEMENT_SLOWDOWN);
+                range == 0 && (effect == MobEffects.MOVEMENT_SLOWDOWN || effect == MobEffects.HUNGER));
     }
 
     /** The part only if the check holds; its lines carry the check's text. */

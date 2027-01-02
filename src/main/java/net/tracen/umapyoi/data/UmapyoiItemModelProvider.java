@@ -42,6 +42,7 @@ public class UmapyoiItemModelProvider extends AbstractItemModelProvider {
                     item == ItemRegistry.GATE_DOOR ||
                     item == ItemRegistry.GATE ||
                     item == ItemRegistry.RACE_RAIL || // hand-written: the block model, shown as blocks are
+                    item == ItemRegistry.FLAGPOLE || // hand-written: an icon, and a big flag in the hand
                     item == ItemRegistry.CAREER_KEEPSAKE // hand-written: drawn by CareerKeepsakeItemRenderer
             ) return;
 

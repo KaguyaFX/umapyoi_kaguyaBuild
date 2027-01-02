@@ -50,6 +50,11 @@ public final class HeightProfile {
         return 100 * rise / (2 * GRADE_RADIUS_METERS);
     }
 
+    /** The most it is above or below the finish anywhere, in metres. */
+    public double most() {
+        return Arrays.stream(heights).map(Math::abs).max().orElse(0);
+    }
+
     /** Metres above the finish at this many blocks from the first point. */
     public double height(double along) {
         int last = at.length - 1;

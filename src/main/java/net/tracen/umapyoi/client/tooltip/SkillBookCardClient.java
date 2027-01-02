@@ -40,6 +40,7 @@ import net.tracen.umapyoi.registry.skills.SkillType;
 import net.tracen.umapyoi.registry.skills.SurvivalSkills;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
 import net.tracen.umapyoi.utils.UmaSkillUtils;
+import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 /** A skill book shows learning requirements and survival effects, with race effects on Shift. */
 @EventBusSubscriber(modid = Umapyoi.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -97,7 +98,7 @@ public class SkillBookCardClient implements ClientTooltipComponent {
         pillW = font.width(pill) + 10;
         int w = Math.max(164, 22 + font.width(name) + 8 + pillW + 4);
 
-        int wit = Mth.clamp(skill.getRequiredWisdom(), 0, 39);
+        int wit = Mth.clamp(skill.getRequiredWisdom(), 0, UmaSoulUtils.MAX_PROPERTY);
         grade = wit > 0 ? ChatFormatting.stripFormatting(Component.translatable("umastatus.level." + wit).getString()) : null;
         UmaSkill from = null;
         for (UmaSkill candidate : UmaSkillRegistry.REGISTRY) {

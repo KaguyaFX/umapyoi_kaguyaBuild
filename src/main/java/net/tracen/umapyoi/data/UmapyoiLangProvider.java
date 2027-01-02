@@ -134,14 +134,14 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
 
         add("tooltip.umapyoi.skill_book.when.final_middle_ranks", "Ranked %s%% to %s%% from the front");
         add("tooltip.umapyoi.skill_book.when.final_corner", "On a corner in a medium or long race");
-        add("tooltip.umapyoi.skill_book.when.final_middle_distance", "Medium races");
         add("tooltip.umapyoi.skill_book.when.medium_long", "Medium or long races");
         add("tooltip.umapyoi.skill_book.when.sprint_mile", "Sprint or mile races");
         add("tooltip.umapyoi.skill_book.when.guts_above_a", "Guts A or higher");
         add("tooltip.umapyoi.skill_book.when.stamina_above_a", "Stamina A or higher");
         add("tooltip.umapyoi.skill_book.when.final_speed_stamina_above_s", "Speed and stamina S or higher, except in long races");
+        add("tooltip.umapyoi.skill_book.when.closer_above_ug", "Late surger or end closer, stamina and wisdom UG or higher");
         add("tooltip.umapyoi.skill_book.when.closer_last_40", "Late surger or end closer");
-        add("tooltip.umapyoi.skill_book.when.front_middle", "Runaway, front runner or pace chaser");
+        add("tooltip.umapyoi.skill_book.when.front_from_middle", "Runaway, front runner or pace chaser");
         add("tooltip.umapyoi.skill_book.when.straight_above_low_line", "On a straight with stamina at or above the low line");
 
         add("tooltip.umapyoi.skill_book.race.speed", "Target speed");
@@ -150,7 +150,6 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("tooltip.umapyoi.skill_book.race.flat", "Full speed");
         add("tooltip.umapyoi.skill_book.race.release", "Speed while using saved energy");
         add("tooltip.umapyoi.skill_book.race.lasting", "Saved energy lasts");
-        add("tooltip.umapyoi.skill_book.race.charge", "Saving rate");
         add("tooltip.umapyoi.skill_book.race.refill", "Saved energy restored");
         add("tooltip.umapyoi.skill_book.race.drain", "Stamina use");
         add("tooltip.umapyoi.skill_book.race.free", "No stamina use");
@@ -164,6 +163,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("tooltip.umapyoi.skill_book.race.early_drain", "Stamina use before the final leg");
         add("tooltip.umapyoi.skill_book.race.uphill_speed", "Speed lost uphill");
         add("tooltip.umapyoi.skill_book.race.uphill_drain", "Extra stamina use uphill");
+        add("tooltip.umapyoi.skill_book.race.aptitude", "Surface and distance aptitude");
+        add("tooltip.umapyoi.skill_book.race.grades", "%s grades");
 
         add("tooltip.umapyoi.skill_book.race.level_seconds", "%s, %s s");
         add("tooltip.umapyoi.skill_book.race.times_seconds", "×%s, %s s");
@@ -175,9 +176,11 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
 
         add("tooltip.umapyoi.skill_book.race.ramp", "Gains %s blocks/s each second");
         add("tooltip.umapyoi.skill_book.race.spend_floor", "Stamina won't drop below %s%%");
-        add("tooltip.umapyoi.skill_book.race.reach", "Within %s blocks");
+        add("tooltip.umapyoi.skill_book.race.spend_all", "Exhausted at once without enough");
+        add("tooltip.umapyoi.skill_book.race.reach", "Within a radius of %s blocks");
         add("tooltip.umapyoi.skill_book.race.reach_ring", "Over %s and up to %s blocks away");
-        add("tooltip.umapyoi.skill_book.race.hinder_drain", "Their stamina use ×%s");
+        add("tooltip.umapyoi.skill_book.race.hinder_accel", "Their acceleration ×%s");
+        add("tooltip.umapyoi.skill_book.race.hinder_stamina", "They lose %s%% of their stamina");
         add("tooltip.umapyoi.skill_book.race.lose_touch", "They lose touch");
         add("tooltip.umapyoi.skill_book.race.lose_touch_cruising", "Cruising runners lose touch");
         add("tooltip.umapyoi.skill_book.race.steal", "Take %s%% of what they saved");
@@ -188,11 +191,12 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("tooltip.umapyoi.skill_book.race.better", "%s gives %s");
         add("tooltip.umapyoi.skill_book.race.check.final_leg", "In the final leg");
         add("tooltip.umapyoi.skill_book.race.check.below_half", "Below half stamina");
+        add("tooltip.umapyoi.skill_book.race.check.firm", "On firm ground");
+        add("tooltip.umapyoi.skill_book.race.check.soft", "On yielding or heavy ground");
         add("tooltip.umapyoi.skill_book.race.check.straight", "on a straight");
         add("tooltip.umapyoi.skill_book.race.cond.surface", "On %s");
         add("tooltip.umapyoi.skill_book.race.cond.closer", "Late surger or end closer");
         add("tooltip.umapyoi.skill_book.race.cond.stat", "%s %s or higher");
-        add("tooltip.umapyoi.skill_book.race.cond.held_back", "Held up in the back %s%%, end closer aptitude A or higher");
         add("tooltip.umapyoi.skill_book.race.cond.final_back", "In the final leg, in the back %s%%");
 
         add(ItemRegistry.BLANK_TICKET.get(), "Blank Ticket");
@@ -245,6 +249,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add(BlockRegistry.GATE_DOOR.get(), "Gate Door");
         add(BlockRegistry.GATE.get(), "Gate");
         add(BlockRegistry.RACE_RAIL.get(), "Race Rail");
+        add(BlockRegistry.FLAGPOLE.get(), "Flagpole");
         add(BlockRegistry.COURSE_SLICE.get(), "Racecourse Ground");
 
         add(ItemRegistry.SWIMSUIT.get(), "Tracen Swimsuit");
@@ -378,6 +383,12 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.race.debug.let_go", "(clear, let go)");
         add("umapyoi.race.debug.stamina", "Stamina %s%% / keeps %s%%");
         add("umapyoi.race.debug.stamina_only", "Stamina %s%%");
+        add("umapyoi.race.debug.points", "AP %s: %s kept for the final leg, %s to spend");
+        add("umapyoi.race.debug.keeps_too_little", "(keeps too little)");
+        add("umapyoi.race.debug.starts_too_late", "(starts too late)");
+        add("umapyoi.race.debug.rests_too_late", "(rests too late)");
+        add("umapyoi.race.debug.hinders_anybody", "(hinders anybody)");
+        add("umapyoi.race.debug.spends_at_once", "(spends at once)");
         add("umapyoi.race.contest.duel", "Duel");
         add("umapyoi.race.contest.fight", "Fighting for position");
         add("umapyoi.race.sidestep", "Swerving");
@@ -418,7 +429,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.race.skill.resting", "%s: ready in %ss");
         add("umapyoi.race.skill.no_points", "%s: not enough AP (needs %s)");
         add("umapyoi.race.skill.used", "%s!");
-        add("umapyoi.race.skill.caught", "%s! Runners slowed: %s");
+        add("umapyoi.race.skill.caught", "%s! Runners affected: %s");
         add("umapyoi.race.skill.used_up", "%s can only be used once per race.");
         add("umapyoi.race.skill.requires", "%s needs: %s");
         add("umapyoi.custom_skill.moment.any", "Any");
@@ -445,16 +456,17 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.custom_skill.effect.hinder", "Slow");
         add("umapyoi.race.skill.hit", "%s's %s slows you for %ss");
         add("umapyoi.race.skill.when.any", "%s");
+        add("umapyoi.race.skill.when.from_middle", "%s: not in the opening");
         add("umapyoi.race.skill.when.middle", "%s: only in the middle of the race");
         add("umapyoi.race.skill.when.final", "%s: only in the final leg");
         add("umapyoi.race.skill.when.final_middle_ranks", "%s: only in the final leg, in places %s to %s");
         add("umapyoi.race.skill.when.final_corner", "%s: only on a corner in the final leg of a medium or long race");
-        add("umapyoi.race.skill.when.final_middle_distance", "%s: only in the final leg of a medium race");
         add("umapyoi.race.skill.when.medium_long", "%s: only in a medium or long race");
         add("umapyoi.race.skill.when.sprint_mile", "%s: only in a sprint or mile race");
-        add("umapyoi.race.skill.when.guts_above_a", "%s: only with guts at A or better");
+        add("umapyoi.race.skill.when.guts_above_a", "%s: only with guts at A or better, after the opening");
         add("umapyoi.race.skill.when.stamina_above_a", "%s: only with stamina at A or better, after the opening");
         add("umapyoi.race.skill.when.final_speed_stamina_above_s", "%s: only with speed and stamina both at S or better, in the final leg of a race that isn't long");
+        add("umapyoi.race.skill.when.closer_above_ug", "%s: only for a late surger or end closer with stamina and wisdom both at UG or better");
         add("umapyoi.skill.race_only", "%s: only works in a race");
         add("umapyoi.race.trial.hud", "%s m to go   %s");
         add("umapyoi.race.surface.dirt", "dirt");
@@ -488,6 +500,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.race.phase.middle", "Middle leg");
         add("umapyoi.race.phase.opening", "Opening leg");
         add("umapyoi.race.section.back_straight", "Backstretch");
+        add("umapyoi.race.section.false_straight", "False straight");
         add("umapyoi.race.section.final_straight", "Final straight");
         add("umapyoi.race.section.home_straight", "Homestretch");
         add("umapyoi.race.speed", "%s blocks/s");
@@ -543,6 +556,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("gui.umapyoi.phone.detail.stamina", "Stamina %s");
         add("gui.umapyoi.phone.detail.uma", "Umamusume");
         add("gui.umapyoi.phone.detail.uphill_drain", "%s: extra stamina use uphill ×%s");
+        add("gui.umapyoi.phone.detail.aptitude", "%s: surface and distance aptitude %s grades");
         add("gui.umapyoi.phone.detail.uphill_speed", "%s: speed lost uphill ×%s");
         add("gui.umapyoi.phone.gate", "No.");
         add("gui.umapyoi.phone.runner", "Runner");
@@ -774,6 +788,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.cup.sudden_death_3", "Sudden Death: Top 3");
         add("umapyoi.cup.sudden_death_3.description", "Your circuit ends if you finish below 3rd or fail to finish.");
         add("umapyoi.meeting.problem.busy", "A race is already being held or prepared.");
+        add("umapyoi.meeting.course_closed", "Thunder: the usual course is closed. Today the race is over %s m");
         add("umapyoi.race.switching", "The racecourse is being changed to %s, so you have been sent back.");
         add("umapyoi.meeting.problem.adaptive", "This race's distance and surface go by the runner, so you have to run in it yourself.");
         add("umapyoi.meeting.problem.no_soul", "You have no Umamusume soul with you, so you can only watch.");
@@ -859,6 +874,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.meeting.exit.sneak", "Leaving now is giving up. Sneak and use it again if you're sure.");
         add("umapyoi.meeting.hurry", "Skip to the stalls");
         add("umapyoi.meeting.hurry.hint", "Right-click: entries and betting close, and into the stalls in %s seconds");
+        add("umapyoi.meeting.hurry.talk", "Skip to the pre-race talk");
+        add("umapyoi.meeting.hurry.talk.hint", "Right-click: entries close and the talk before the race begins");
         add("umapyoi.meeting.hurried", "%s skipped ahead: entries and betting are closed, into the stalls in %s seconds.");
         add("umapyoi.meeting.problem.hurry_op", "In multiplayer only operators can skip ahead.");
         add("umapyoi.meeting.problem.hurry_preparing", "The course is still being got ready; skip ahead in a moment.");
@@ -1199,6 +1216,18 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addSkill(UmaSkillRegistry.MOUNTAINTOP, "Mountaintop");
         addSkill(UmaSkillRegistry.STRAIGHTAWAY_ADEPT, "Straightaway Adept");
         addSkill(UmaSkillRegistry.BEELINE_BURST, "Beeline Burst");
+        addSkill(UmaSkillRegistry.CORNER_ADEPT, "Corner Adept");
+        addSkill(UmaSkillRegistry.PROFESSOR_OF_CURVATURE, "Professor of Curvature");
+        addSkill(UmaSkillRegistry.EARLY_LEAD, "Early Lead");
+        addSkill(UmaSkillRegistry.TAKING_THE_LEAD, "Taking the Lead");
+        addSkill(UmaSkillRegistry.PREPARED_TO_PASS, "Prepared to Pass");
+        addSkill(UmaSkillRegistry.SPEED_STAR, "Speed Star");
+        addSkill(UmaSkillRegistry.POSITION_PILFER, "Position Pilfer");
+        addSkill(UmaSkillRegistry.FAST_AND_FURIOUS, "Fast & Furious");
+        addSkill(UmaSkillRegistry.EARLY_START, "Early Start");
+        addSkill(UmaSkillRegistry.DARING_STRIKE, "Daring Strike");
+        addSkill(UmaSkillRegistry.STAMINA_EATER, "Stamina Eater");
+        addSkill(UmaSkillRegistry.STAMINA_SIPHON, "Stamina Siphon");
         addSkill(UmaSkillRegistry.DIG_SPEED, "Mining Skills");
         addSkill(UmaSkillRegistry.TURF_RUNNER, "Turf Runner");
         addSkill(UmaSkillRegistry.DIRT_RUNNER, "Dirt Runner");
@@ -1243,6 +1272,18 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addSkillDetail(UmaSkillRegistry.MOUNTAINTOP, "Increase the step height and the urge to catch up.");
         addSkillDetail(UmaSkillRegistry.STRAIGHTAWAY_ADEPT, "Faster on straights.");
         addSkillDetail(UmaSkillRegistry.BEELINE_BURST, "Much faster on straights.");
+        addSkillDetail(UmaSkillRegistry.CORNER_ADEPT, "Clean cornering makes you faster on corners.");
+        addSkillDetail(UmaSkillRegistry.PROFESSOR_OF_CURVATURE, "Clean cornering makes you much faster on corners.");
+        addSkillDetail(UmaSkillRegistry.EARLY_LEAD, "Faster off the start, and quicker to get going.");
+        addSkillDetail(UmaSkillRegistry.TAKING_THE_LEAD, "Much faster off the start, and quicker to get going.");
+        addSkillDetail(UmaSkillRegistry.PREPARED_TO_PASS, "Helps you break out on the final corner.");
+        addSkillDetail(UmaSkillRegistry.SPEED_STAR, "Helps you break out on the final corner with ease.");
+        addSkillDetail(UmaSkillRegistry.POSITION_PILFER, "Helps you catch up mid-race.");
+        addSkillDetail(UmaSkillRegistry.FAST_AND_FURIOUS, "Helps you catch up mid-race with ease.");
+        addSkillDetail(UmaSkillRegistry.EARLY_START, "Helps you chase when you are behind.");
+        addSkillDetail(UmaSkillRegistry.DARING_STRIKE, "Helps you chase with force when you are behind.");
+        addSkillDetail(UmaSkillRegistry.STAMINA_EATER, "Makes whoever is ahead of you pay for it.");
+        addSkillDetail(UmaSkillRegistry.STAMINA_SIPHON, "Makes whoever is ahead of you pay dearly for it.");
         addSkillDetail(UmaSkillRegistry.DIG_SPEED, "Increase the digging speed.");
         addSkillDetail(UmaSkillRegistry.TURF_RUNNER, "Increase speed on turf blocks.");
         addSkillDetail(UmaSkillRegistry.DIRT_RUNNER, "Increase speed on dirt blocks.");
@@ -1294,9 +1335,28 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("uma_skill.umapyoi.blueshift.desc", "A strange blueshift pushes you forward.");
         add("uma_skill.umapyoi.redshift", "Redshift");
         add("uma_skill.umapyoi.redshift.desc", "A strange redshift holds the others back.");
+        add("uma_skill.umapyoi.name_of_sin", "Name of Sin");
+        add("uma_skill.umapyoi.name_of_sin.desc", "Scorned, loathed, looked down on by everyone. But now it is time... They were wrong!");
         add("umapyoi.race.skill.when.closer_last_40", "%s: only for a late surger or end closer, with 40%% or less to go");
-        add("umapyoi.race.skill.when.front_middle", "%s: only for a runaway, front runner or pace chaser, mid-race");
+        add("umapyoi.race.skill.when.front_from_middle", "%s: only for a runaway, front runner or pace chaser, after the opening");
+        add("umapyoi.race.skill.when.closer_middle", "%s: only for a late surger or end closer, mid-race");
         add("umapyoi.race.skill.when.straight_above_low_line", "%s: only on a straight, with stamina not below the low line");
+        add("tooltip.umapyoi.skill_book.when.corner_above_low_line", "On a corner with stamina at or above the low line");
+        add("tooltip.umapyoi.skill_book.when.front_opening", "Runaway or front runner");
+        add("tooltip.umapyoi.skill_book.when.pace_final_corner", "Pace chaser on the final corner");
+        add("tooltip.umapyoi.skill_book.when.late_surger_back", "Late surger in the back %s%%");
+        add("tooltip.umapyoi.skill_book.when.end_closer_back", "End closer in the back %s%%");
+        add("tooltip.umapyoi.skill_book.when.long_behind", "Long races, with at least %s runners ahead and in touch");
+        add("umapyoi.race.skill.when.corner_above_low_line", "%s: only on a corner, with stamina not below the low line");
+        add("umapyoi.race.skill.when.front_opening", "%s: only for a runaway or front runner, in the opening");
+        add("umapyoi.race.skill.when.pace_final_corner", "%s: only for a pace chaser, on the final corner");
+        add("umapyoi.race.skill.when.late_surger_back", "%s: only for a late surger, mid-race, in place %s or further back");
+        add("umapyoi.race.skill.when.end_closer_back", "%s: only for an end closer, mid-race, in place %s or further back");
+        add("umapyoi.race.skill.when.long_behind", "%s: only in a long race after the opening, with at least %s runners ahead and in touch");
+        add("umapyoi.race.skill.tired", "%s's %s takes %s%% of your stamina");
+        add("tooltip.umapyoi.skill_book.race.swerving", "%s once you swerve");
+        add("tooltip.umapyoi.skill_book.race.tire", "Take stamina from rivals");
+        add("tooltip.umapyoi.skill_book.race.tire_ahead", "The %s nearest ahead");
         add("umapyoi.race.no_teleport", "You can't teleport into the race world; come in through a race meeting");
         add("umapyoi.meeting.skill_book", "%s: with the win came \"%s\"; the skill book is in the mail.");
         add("gui.umapyoi.skill_table.skills", "Skills");
@@ -1375,6 +1435,15 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("gui.umapyoi.custom_race.loop.outer", "Outer course");
         add("gui.umapyoi.custom_race.loop.inner_short", "In");
         add("gui.umapyoi.custom_race.loop.outer_short", "Out");
+        add("gui.umapyoi.custom_race.loop.any", "Any with this start, or else the large course");
+        add("gui.umapyoi.custom_race.loop.large", "Large course");
+        add("gui.umapyoi.custom_race.loop.middle", "Middle course");
+        add("gui.umapyoi.custom_race.loop.small", "Small course");
+        add("gui.umapyoi.custom_race.loop.large_short", "L");
+        add("gui.umapyoi.custom_race.loop.middle_short", "M");
+        add("gui.umapyoi.custom_race.loop.small_short", "S");
+        add("gui.umapyoi.custom_race.ruler.official", "Switch to official starts: one step each");
+        add("gui.umapyoi.custom_race.ruler.hundreds", "Switch to free distances: 100 m a step");
         add("gui.umapyoi.custom_race.mood", "AI mood");
         add("gui.umapyoi.custom_race.weather", "Weather");
         add("gui.umapyoi.custom_race.field", "Course");
@@ -1570,7 +1639,27 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umastatus.level.36", "§9U§eS+");
         add("umastatus.level.37", "§9U§eSS");
         add("umastatus.level.38", "§9U§eSS+");
-        add("umastatus.level.39", "§eMAX");
+        add("umastatus.level.39", "§6L§7G-");
+        add("umastatus.level.40", "§6L§7G");
+        add("umastatus.level.41", "§6L§7G+");
+        add("umastatus.level.42", "§6L§5F-");
+        add("umastatus.level.43", "§6L§5F");
+        add("umastatus.level.44", "§6L§5F+");
+        add("umastatus.level.45", "§6L§dE");
+        add("umastatus.level.46", "§6L§dE+");
+        add("umastatus.level.47", "§6L§bD");
+        add("umastatus.level.48", "§6L§bD+");
+        add("umastatus.level.49", "§6L§aC");
+        add("umastatus.level.50", "§6L§aC+");
+        add("umastatus.level.51", "§6L§4B");
+        add("umastatus.level.52", "§6L§4B+");
+        add("umastatus.level.53", "§6L§cA");
+        add("umastatus.level.54", "§6L§cA+");
+        add("umastatus.level.55", "§6L§eS");
+        add("umastatus.level.56", "§6L§eS+");
+        add("umastatus.level.57", "§6L§eSS");
+        add("umastatus.level.58", "§6L§eSS+");
+        add("umastatus.level.59", "§eMAX");
 
 
         add("sound.umapyoi.gate_close", "Gate Closed");
@@ -1721,6 +1810,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addUma(UmaDataRegistry.CHRONO_GENESIS, "Chrono Genesis");
         addUma(UmaDataRegistry.VICTOIRE_PISA, "Victoire Pisa");
         addUma(UmaDataRegistry.WONDER_ACUTE, "Wonder Acute");
+        addUma(UmaDataRegistry.KAGUYA, "Kaguya");
         addUma(UmaDataRegistry.DARING_TACT, "Daring Tact");
         addUma(UmaDataRegistry.FOREVER_YOUNG, "Forever Young");
         addUma(UmaDataRegistry.GRAN_ALEGRIA, "Gran Alegria");
@@ -1895,7 +1985,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         addAdvTitle("umapyoi.cup_quit", "SCREW THIS IM QUIT!");
         addAdvDesc("umapyoi.cup_quit", "With any Sudden Death rule on, get knocked out in the fifth race. ......Wait, how did it come to this!?");
         addAdvTitle("umapyoi.cup_nightmare", "Umamusume's Nightmare");
-        addAdvDesc("umapyoi.cup_nightmare", "I swear, nobody will ever want to race you: your very existence is everyone's nightmare. There is no rival left for you in this world. Congratulations, my new \"Peak of the World\". With Nameless on, against MAX rivals, take five downright absurd first places.");
+        addAdvDesc("umapyoi.cup_nightmare", "I swear, nobody will ever want to race you: your very existence is everyone's nightmare. There is no rival left for you in this world. Congratulations, my new \"Peak of the World\". With Nameless on, against rivals of LG- or above, take five downright absurd first places.");
         addAdvTitle("umapyoi.watch_race", "So This Is Horse Racing?!");
         addAdvDesc("umapyoi.watch_race", "Watch any race to the end as a spectator. Just don't go out there and get in their way...");
         addAdvTitle("umapyoi.bet", "Is This Gambling?");
@@ -2262,6 +2352,8 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.cup.unchanging.description", "Every race is run with the soul as it was when you entered; later changes don't count.");
         addSkill(UmaSkillRegistry.AMAZING_FAVOURITE, "Being the Favourite Is Amazing!");
         addSkillDetail(UmaSkillRegistry.AMAZING_FAVOURITE, "The favourite's full speed is reduced.");
+        addSkill(UmaSkillRegistry.WHERE_AM_I, "Where Am I!?");
+        addSkillDetail(UmaSkillRegistry.WHERE_AM_I, "For some reason, this strange land has made everyone forget how to run. A curse...");
         add("tooltip.umapyoi.skill_book.race.cond.favourite", "Favourite when betting closes");
         add("umapyoi.cup.amazing_favourite", "Being the Favourite Is Amazing!");
         add("umapyoi.cup.amazing_favourite.description", "The favourite runs slower at full speed.");

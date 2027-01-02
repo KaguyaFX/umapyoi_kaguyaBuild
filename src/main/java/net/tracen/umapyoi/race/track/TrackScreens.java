@@ -1,5 +1,7 @@
 package net.tracen.umapyoi.race.track;
 
+import net.tracen.umapyoi.block.BlockRegistry;
+import net.tracen.umapyoi.block.FlagpoleBlock;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -21,6 +23,8 @@ public final class TrackScreens {
             HEIGHT = Facilities.Screen.HEIGHT, GAP = Facilities.Screen.GAP;
     /** Height of the screens' lower edge above the ground. */
     public static final int BOTTOM = Facilities.Screen.BOTTOM;
+    /** The flag beside them: how far to the right of the board's frame, and how high, a little over the screens. */
+    private static final int FLAG_GAP = 5, FLAG_HEIGHT = 26;
 
     private static final BlockState FACE = Blocks.BLACK_CONCRETE.defaultBlockState();
     private static final BlockState FRAME = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
@@ -50,5 +54,16 @@ public final class TrackScreens {
         for (int i : new int[] { from + 4, place.screenX() + SCREEN_WIDTH / 2, place.screenX() + SCREEN_WIDTH - 4, to - 4 })
             for (int h = 1; h < BOTTOM - 1; h++)
                 TrackBlocks.place(level, origin.offset(i, h, k), FRAME);
+    }
+
+    /** Hoists a flag to the right of the screens, flying away from them; changes the one that is there. */
+    public static void hoist(ServerLevel level, BlockPos origin, @Nullable Facilities.Screen place, FlagpoleBlock.Flag flag) {
+        if (place == null)
+            return;
+        BlockPos foot = origin.offset(place.boardX() + BOARD_WIDTH + FLAG_GAP, 1, place.faceZ() - 1);
+        BlockState pole = BlockRegistry.FLAGPOLE.get().defaultBlockState().setValue(FlagpoleBlock.FLAG, flag);
+        for (int h = 0; h < FLAG_HEIGHT; h++)
+            TrackBlocks.place(level, foot.above(h), pole.setValue(FlagpoleBlock.PART, h == 0 ? FlagpoleBlock.Part.BASE
+                    : h < FLAG_HEIGHT - 1 ? FlagpoleBlock.Part.MIDDLE : FlagpoleBlock.Part.TOP_GIANT));
     }
 }

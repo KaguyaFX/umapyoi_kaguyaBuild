@@ -28,7 +28,7 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
     private static final int WHITE = 0xFFFFFFFF, LIME = 0xFF9AE22C, RED = 0xFFF86658, GREY = 0xFF929BA5;
     static final int WIDTH = 84;
     private static final int ROW = 18;
-    private static final String[] LEVEL = { "", "I", "II", "III", "IV", "V" };
+    private static final String[] LEVEL = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" };
 
     private RaceEffectsOverlay() {
     }
@@ -135,7 +135,7 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
             case SPEED, SLOW -> LEVEL[(int) amount];
             case ACCEL, CHARGE, DRAIN, LASTING -> compact ? (amount > 1 ? "↑" : "↓") : "×" + amount;
             case FLAT, RELEASE -> (amount < 0 ? "" : "+") + Math.round(amount * 100) / 100.0;
-            case STAMINA_BACK -> "+" + BigDecimal.valueOf(amount).movePointRight(2).stripTrailingZeros().toPlainString() + "%";
+            case STAMINA_BACK -> (amount < 0 ? "" : "+") + BigDecimal.valueOf(amount).movePointRight(2).stripTrailingZeros().toPlainString() + "%";
             default -> "";
         };
     }
@@ -170,7 +170,7 @@ public final class RaceEffectsOverlay implements LayeredDraw.Layer {
         for (Effect effect : effects) {
             String value = value(effect, age, compact);
             icon(graphics, x, y, effect);
-            int color = effect.overshadowed() ? GREY : effect.kind() == Kind.SPEED ? LIME : effect.kind() == Kind.SLOW ? RED : WHITE;
+            int color = effect.overshadowed() ? GREY : effect.kind() == Kind.SPEED ? LIME : effect.kind() == Kind.SLOW || effect.kind() == Kind.STAMINA_BACK && effect.amount() < 0 ? RED : WHITE;
             if (!value.isEmpty())
                 graphics.drawString(font, value, x + 11, y + 1, color);
             x += width(font, value) + gap;

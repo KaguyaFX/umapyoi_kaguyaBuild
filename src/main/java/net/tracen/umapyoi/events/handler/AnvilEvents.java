@@ -2,6 +2,7 @@ package net.tracen.umapyoi.events.handler;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +39,22 @@ public class AnvilEvents {
         tycheSoul(event, soul, material);
         suzunaSoul(event, soul, material);
         stardustSoul(event, soul, material);
+        kaguyaSoul(event, soul, material);
+    }
+
+    /** A flower, on a night with a thunderstorm, by the one whose Umamusume she is. */
+    private static void kaguyaSoul(AnvilUpdateEvent event, ItemStack soul, ItemStack material) {
+        if (!soul.is(ItemRegistry.BLANK_UMA_SOUL.get()) || !material.is(ItemTags.FLOWERS) || !"OMG".equals(event.getName())) return;
+        Player player = event.getPlayer();
+        // By the clock: isNight() also says yes to a thunderstorm by day.
+        long time = player.level().getDayTime() % 24000;
+        if (!player.getGameProfile().getName().equals("KaguyaFX") || !player.level().isThundering() || time < 13000 || time > 23000) return;
+        var registry = UmapyoiAPI.getUmaDataRegistry(player.level());
+        var id = UmaDataRegistry.KAGUYA.location();
+        if (!registry.containsKey(id)) return;
+        event.setMaterialCost(1);
+        event.setCost(5);
+        event.setOutput(FadedUmaSoulItem.genUmaSoul(id, registry.get(id)));
     }
 
     private static void suzunaSoul(AnvilUpdateEvent event, ItemStack soul, ItemStack material) {

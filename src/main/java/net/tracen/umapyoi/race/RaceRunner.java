@@ -78,8 +78,6 @@ final class RaceRunner {
     private double drain = 1;
     private double earlyDrain = 1;
     private double cruiseDrain;
-    /** What saving up for the last leg is multiplied by right now (a skill may speed it up while it holds). */
-    private double chargeTimes = 1;
     /** Where they were in the field when last counted (1 = first), out of how many. */
     private int rank = 1;
     private int field = 1;
@@ -138,10 +136,6 @@ final class RaceRunner {
         accelTimes *= accel;
     }
 
-    void chargeTimes(double times) {
-        chargeTimes = times;
-    }
-
     void chargeFloor(double share) {
         chargeFloor = share;
     }
@@ -180,7 +174,7 @@ final class RaceRunner {
 
     /** Stamina every block costs at least, even cruising (0 without such a skill). */
     double floorPerBlock() {
-        return UmapyoiConfig.RACE_METERS_PER_BLOCK.get() / 100 * cruiseDrain * stats.stamina();
+        return CourseLibrary.METERS_PER_BLOCK / 100 * cruiseDrain * stats.stamina();
     }
 
     void conditionalSpeed(double blocksPerSecond) {
@@ -212,6 +206,12 @@ final class RaceRunner {
 
     boolean sprinting() {
         return sprinting;
+    }
+
+    /** Somebody else's skill takes this fraction of a full bar from them at once. */
+    void lose(double fraction) {
+        spend(fraction);
+        boosts.staminaBack(-fraction);
     }
 
     /** Gives back this fraction of their full stamina at once. */
@@ -275,8 +275,20 @@ final class RaceRunner {
         lostTouch = !over && (gap > UmapyoiConfig.RACE_CHARGE_GAP.get() || boosts.touchLost());
         if (field < 2 || over || UmapyoiConfig.RACE_CHARGE_BLOCKS.get() <= 0)
             return;
-        double share = lostTouch ? 0 : (rank - 1) / (double) (field - 1) * zoneAptitude().distanceFactor * chargeTimes;
-        charge = Math.min(1, charge + done / layout.finalFrom() * (share + chargeFloor));
+        charge = Math.min(1, charge + done / layout.finalFrom() * ((lostTouch ? 0 : saving()) + chargeFloor));
+    }
+
+    /** What she saves up from here to the final leg at her place in the field, as a share of all she can if it's all the way. */
+    private double saving() {
+        return field < 2 ? 0 : (rank - 1) / (double) (field - 1) * zoneAptitude().distanceFactor;
+    }
+
+    /** How much more saved up she would still get to use: what comes by itself until the final leg, and how long that is, leave no more room. */
+    double roomToSave() {
+        double comes = charge + (1 - Mth.clamp(progress / layout.finalFrom(), 0, 1)) * saving();
+        double faster = UmapyoiConfig.RACE_CHARGE_SPEED.get();
+        double used = (layout.distance() - layout.finalFrom()) * faster / (1 + faster) / (UmapyoiConfig.RACE_CHARGE_BLOCKS.get() * lasting);
+        return Math.max(0, Math.min(1, used) - comes);
     }
 
     /**
@@ -379,6 +391,21 @@ final class RaceRunner {
 
     RaceContests.Kind contest() {
         return contest;
+    }
+
+    /** Sprinting speed in a phase with stamina to spare, in blocks per second, without what skills add for a while. */
+    double fullSpeed(RacePhase phase) {
+        return (RaceStyle.speed(stats.style(), phase) * (1 + stats.bonusRatio()) + sprintAdded) * plainSprint;
+    }
+
+    /** The share of that which is her speed bonus: what speed skills raise and running low on stamina takes away. */
+    double bonusShare(RacePhase phase) {
+        return RaceStyle.speed(stats.style(), phase) * stats.bonusRatio() * plainSprint / fullSpeed(phase);
+    }
+
+    /** Acceleration in a phase, in blocks per second per second, without what skills add for a while. */
+    double accel(RacePhase phase) {
+        return stats.accel() * RaceStyle.accel(stats.style(), phase) * setup.ground().accel() * accelTimes;
     }
 
     /** Cruising speed as of the last tick, in blocks per second. */
@@ -484,11 +511,10 @@ final class RaceRunner {
      * full speed comes out of what was saved up instead.
      *
      * @param moved blocks moved on the ground this tick
-     * @return true if this is the moment they ran out
      */
-    boolean useStamina(RaceStatePayload state, double moved) {
+    void useStamina(RaceStatePayload state, double moved) {
         if (motion == null)
-            return false;
+            return;
         double span = baseSprint - state.cruiseSpeed();
         double effort = span <= 0 ? 0 : Math.max(0, Math.min(1, (motion.speed() - state.cruiseSpeed()) / span));
         if (moved <= MAX_STEP) {
@@ -506,18 +532,17 @@ final class RaceRunner {
         if (stillTicks >= UmapyoiConfig.RACE_REST_SECONDS.get() * 20)
             stamina += stats.stamina() * UmapyoiConfig.RACE_STAMINA_REGEN_PERCENT.get() / 100 / 20;
         stamina = Math.max(0, Math.min(stats.stamina(), stamina));
-        return updateExhaustion();
+        updateExhaustion();
     }
 
-    /** @return true if this is the moment they ran out */
-    boolean jump() {
+    void jump() {
         if (motion == null)
-            return false;
+            return;
         stamina = Math.max(0, stamina - UmapyoiConfig.RACE_JUMP_STAMINA.get());
-        return updateExhaustion();
+        updateExhaustion();
     }
 
-    private boolean updateExhaustion() {
+    private void updateExhaustion() {
         boolean before = exhausted;
         if (stamina <= 0)
             exhausted = true;
@@ -525,6 +550,5 @@ final class RaceRunner {
             exhausted = false;
         if (exhausted && !before)
             boosts.spent();
-        return exhausted && !before;
     }
 }

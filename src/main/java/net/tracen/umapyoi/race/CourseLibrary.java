@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.Supplier;
@@ -14,6 +15,7 @@ import java.util.zip.CRC32;
 import javax.annotation.Nullable;
 
 import com.google.common.base.Suppliers;
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -31,6 +33,7 @@ import net.tracen.umapyoi.race.track.OpenLine;
 import net.tracen.umapyoi.race.track.PathTrack;
 import net.tracen.umapyoi.race.track.RouteTrack;
 import net.tracen.umapyoi.race.track.TrackGeometry;
+import net.tracen.umapyoi.race.track.VenueInfield;
 import net.tracen.umapyoi.utils.Surface;
 
 /**
@@ -48,6 +51,9 @@ import net.tracen.umapyoi.utils.Surface;
  * chute and the loop it runs into ({@link RouteTrack}).
  */
 public final class CourseLibrary {
+    /** How many race metres one block stands for: the venues are drawn for it. */
+    public static final double METERS_PER_BLOCK = 3.2;
+
     /**
      * One running line of a venue: a loop, or a chute (with the way a race runs from it: down the chute and round the
      * loop it runs into).
@@ -56,9 +62,10 @@ public final class CourseLibrary {
      * @param follows for a chute drawn on another loop's own stretch (Nakayama's Arima Kinen: the outer course from the
      *                gate to where it meets the inner one), that loop: the race is laid out as that loop's until everyone
      *                is past the join ({@link RaceSession}), then as its own loop's; else null
+     * @param always  for a chute that lies on the ground in the venue's usual look too (Longchamp's), under the loops
      */
     public record Line(String id, Surface surface, int width, @Nullable PathTrack loop, @Nullable OpenLine chute, @Nullable String into,
-            @Nullable RouteTrack route, @Nullable String follows, @Nullable HeightProfile heights) {
+            @Nullable RouteTrack route, @Nullable String follows, boolean always, @Nullable HeightProfile heights) {
         public CoursePlan.Line plan() {
             return new CoursePlan.Line(id, surface == Surface.DIRT, loop, chute, route == null ? 0 : route.extraLaps());
         }
@@ -77,13 +84,16 @@ public final class CourseLibrary {
      * A venue at one scale, as loaded.
      *
      * @param loops  its loops, the outer first (an inner loop is always the shorter one)
+     * @param hidden loops nobody sees: one of the loops again with a finish of its own (Longchamp's second post), named by
+     *               {@link Line#into} and raced as that loop; or, naming none, one only there for a chute to run into
+     *               (its straight course: the small loop the other way round)
      * @param chutes     its chutes that run into one of its loops, as drawn
      * @param starts     its official starts
      * @param facilities where its stand (with the paddock), deck and screen stand; null if the drawing has none yet
      * @param checksum   of its file (and of {@link #BUILT_AS}): a venue built from another version of it is out of date
      */
-    public record Venue(ResourceLocation id, List<Line> loops, List<Line> chutes, List<Start> starts, @Nullable Facilities facilities,
-            long checksum, double scale, Supplier<CourseRelief> terrain) {
+    public record Venue(ResourceLocation id, List<Line> loops, List<Line> hidden, List<Line> chutes, List<Start> starts, @Nullable Facilities facilities,
+            @Nullable VenueInfield scenery, long checksum, double scale, Supplier<CourseRelief> terrain) {
         /** The ground shared by all layouts, built once on the server thread when first needed. */
         public CourseRelief relief(ServerLevel level) {
             if (!level.getServer().isSameThread())
@@ -129,24 +139,16 @@ public final class CourseLibrary {
             return main().surface();
         }
 
+        /** A loop, a hidden one too. */
         @Nullable
         public Line loop(String id) {
-            for (Line loop : loops)
-                if (loop.id().equals(id))
-                    return loop;
-            return null;
+            return find(id, loops, hidden);
         }
 
         /** A loop or a chute. */
         @Nullable
         public Line line(String id) {
-            Line loop = loop(id);
-            if (loop != null)
-                return loop;
-            for (Line chute : chutes)
-                if (chute.id().equals(id))
-                    return chute;
-            return null;
+            return find(id, loops, hidden, chutes);
         }
 
         /** The loop a line runs on: the line itself, or the loop a chute runs into. */
@@ -154,67 +156,76 @@ public final class CourseLibrary {
             return line.chute() != null ? loop(line.into()) : line;
         }
 
-        /** Whether a loop is an inner one: a longer loop of its surface is the outer one ({@link #loopFor}). */
-        public boolean inner(Line loop) {
-            return loop != loopFor(loop.surface());
+        /** The loops a race on this surface has to choose from here (with a surface the venue lacks, the main loop's surface's), the longest first. */
+        public List<Line> loops(Surface surface) {
+            Surface own = runsOn(surface);
+            return loops.stream().filter(loop -> loop.surface() == own).toList();
         }
 
-        /** The loop of that surface a race on it runs on: the inner one if asked for and there is one, else the outer one. */
+        /** Which of its surface's loops this one is: the longest the outer one, the shortest the inner one; null: none of them. */
+        @Nullable
+        public RaceLoop which(Line loop) {
+            if (hidden.contains(loop))
+                return loop.into() == null ? null : which(loop(loop.into()));
+            List<Line> own = loops(loop.surface());
+            return loop == own.getFirst() ? RaceLoop.OUTER : loop == own.getLast() ? RaceLoop.INNER : RaceLoop.MIDDLE;
+        }
+
+        /** The loop of that surface a race on it runs on: the one asked for if there is one, else the outer one. */
         public Line loopFor(Surface surface, @Nullable RaceLoop which) {
-            surface = runsOn(surface);
-            if (which == RaceLoop.INNER)
-                for (Line loop : loops)
-                    if (loop.surface() == surface && inner(loop))
-                        return loop;
+            for (Line loop : loops(surface))
+                if (which(loop) == which)
+                    return loop;
             return loopFor(surface);
         }
 
         /**
-         * Which loop a race of this surface and length runs on, where the venue has two of that surface: the one it
-         * asks for; else the only one with an official start that far; else, when both have one, either at random; else
-         * the outer one (its start counted back from the finish). Null where the venue has one loop of that surface
-         * (nothing to choose). Decided once for a meeting ({@link RaceSetup#loop}).
+         * Which loop a race of this surface and length runs on, where the venue has several of that surface: the one it
+         * asks for, if it is here; else the only one with an official start that far; else, when more have one, any of
+         * those at random; else the outer one (its start counted back from the finish). Null where the venue has one loop
+         * of that surface (nothing to choose). Decided once for a meeting ({@link RaceSetup#loop}).
          */
         @Nullable
         public RaceLoop choose(Surface surface, double meters, @Nullable RaceLoop wanted, RandomSource random) {
-            RaceLoop.Shown shown = shown(surface, meters, wanted);
-            if (shown == null)
-                return null;
-            return switch (shown) {
-                case INNER -> RaceLoop.INNER;
-                case OUTER -> RaceLoop.OUTER;
-                case EITHER -> random.nextBoolean() ? RaceLoop.INNER : RaceLoop.OUTER;
-            };
+            List<RaceLoop> open = open(surface, meters, wanted);
+            return open.isEmpty() ? null : open.get(random.nextInt(open.size()));
         }
 
-        /** Whether a race on this surface has two loops to choose from here (with a surface the venue lacks, the main loop's surface's). */
-        public boolean twoLoops(Surface surface) {
+        /** The loops {@link #choose} picks from, none where there is nothing to choose; a null among them: a straight course. */
+        private List<RaceLoop> open(Surface surface, double meters, @Nullable RaceLoop wanted) {
+            List<Line> loops = loops(surface);
+            if (loops.size() < 2)
+                return List.of();
+            if (wanted != null && loops.stream().anyMatch(loop -> which(loop) == wanted))
+                return List.of(wanted);
             Surface own = runsOn(surface);
-            return loops.stream().filter(loop -> loop.surface() == own).count() >= 2;
+            List<RaceLoop> starting = starts.stream().filter(start -> Math.abs(start.meters() - meters) <= 0.5).map(start -> line(start.line()))
+                    .filter(line -> line != null && line.surface() == own).map(line -> which(loopOf(line))).distinct().toList();
+            return starting.isEmpty() ? List.of(RaceLoop.OUTER) : starting;
         }
 
         /**
          * What {@link #choose} comes to before the dice: null where there is nothing to choose, the loop asked for, the
-         * only one with an official start that far, either where both have one, else the outer one. Race tickets show it.
+         * only one with an official start that far, any where more have one, else the outer one; or a straight course, if
+         * the race never leaves one straight. Race tickets show it.
          */
         @Nullable
         public RaceLoop.Shown shown(Surface surface, double meters, @Nullable RaceLoop wanted) {
-            if (!twoLoops(surface))
-                return null;
-            if (wanted != null)
-                return RaceLoop.Shown.of(wanted);
+            List<RaceLoop> open = open(surface, meters, wanted);
+            if (open.size() != 1)
+                return open.isEmpty() ? null : RaceLoop.Shown.EITHER;
+            TrackGeometry way = lineFor(surface, meters, open.getFirst()).track();
+            RaceLayout race = new RaceLayout(way.shifted(way.wrap(-meters / scale)), meters / scale);
+            return race.finalStraightFrom() <= 0 ? RaceLoop.Shown.STRAIGHT : RaceLoop.Shown.of(open.getFirst());
+        }
+
+        /** How far the official starts for a race on this surface are from the finish, in metres: on the loop asked for, or on any (null). */
+        public List<Integer> officialMeters(Surface surface, @Nullable RaceLoop which) {
             Surface own = runsOn(surface);
-            boolean inner = false, outer = false;
-            for (Start start : starts) {
+            return starts.stream().filter(start -> {
                 Line line = line(start.line());
-                if (line == null || line.surface() != own || Math.abs(start.meters() - meters) > 0.5)
-                    continue;
-                if (inner(loopOf(line)))
-                    inner = true;
-                else
-                    outer = true;
-            }
-            return inner && outer ? RaceLoop.Shown.EITHER : inner ? RaceLoop.Shown.INNER : RaceLoop.Shown.OUTER;
+                return line != null && line.surface() == own && (which == null || which(loopOf(line)) == which);
+            }).map(start -> (int) Math.round(start.meters())).distinct().sorted().toList();
         }
 
         /** {@link #lineFor(Surface, double, RaceLoop)} on any loop: the first official start of that length. */
@@ -232,7 +243,7 @@ public final class CourseLibrary {
                 Line line = line(start.line());
                 if (line == null || line.surface() != surface || Math.abs(start.meters() - meters) > 0.5)
                     continue;
-                if (which != null && inner(loopOf(line)) != (which == RaceLoop.INNER))
+                if (which != null && which(loopOf(line)) != which)
                     continue;
                 if (line.route() == null || line.route().longest() - meters / scale >= CoursePlan.START_MARGIN)
                     return line;
@@ -263,7 +274,7 @@ public final class CourseLibrary {
 
         /**
          * The lines as planned with this one's group on top ({@link CoursePlan#layered}), then every other loop on its
-         * own, the outer first. Chutes are only there when a race starts on them.
+         * own, the outer first. Chutes are only there when a race starts on them, or below everything if they always are.
          */
         public List<List<Line>> order(String top) {
             List<Line> first = group(top);
@@ -272,6 +283,9 @@ public final class CourseLibrary {
             for (Line loop : loops)
                 if (!first.contains(loop))
                     order.add(List.of(loop));
+            for (Line chute : chutes)
+                if (chute.always() && !first.contains(chute))
+                    order.add(List.of(chute));
             return order;
         }
     }
@@ -287,6 +301,17 @@ public final class CourseLibrary {
     private static final char LINE = '#';
 
     private CourseLibrary() {
+    }
+
+    /** The line of that name in these lists, or null. */
+    @Nullable
+    @SafeVarargs
+    private static Line find(@Nullable String id, List<Line>... lists) {
+        for (List<Line> lines : lists)
+            for (Line line : lines)
+                if (line.id().equals(id))
+                    return line;
+        return null;
     }
 
     /** A venue's loop or route by its name ({@link #track}), or null if it isn't one. */
@@ -305,7 +330,7 @@ public final class CourseLibrary {
         if (name == null)
             return 0;
         for (Venue venue : LOADED.values())
-            for (List<Line> lines : List.of(venue.loops(), venue.chutes()))
+            for (List<Line> lines : List.of(venue.loops(), venue.hidden(), venue.chutes()))
                 for (Line line : lines)
                     if (name.equals(name(line.track())) && Math.abs(line.track().lap() - track.lap()) < 1e-9)
                         return venue.scale();
@@ -380,7 +405,7 @@ public final class CourseLibrary {
             crc.update(bytes);
             crc.update(BUILT_AS);
             JsonObject json = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
-            List<Line> loops = new ArrayList<>(), drawn = new ArrayList<>();
+            List<Line> loops = new ArrayList<>(), hidden = new ArrayList<>(), drawn = new ArrayList<>();
             for (JsonElement element : json.getAsJsonArray("lines")) {
                 JsonObject line = element.getAsJsonObject();
                 String lineId = line.get("id").getAsString();
@@ -400,15 +425,14 @@ public final class CourseLibrary {
                 boolean closed = line.get("closed").getAsBoolean();
                 HeightProfile heights = line.has("heights_m")
                         ? new HeightProfile(line.getAsJsonArray("heights_m"), metersPerBlock, closed) : null;
+                String into = text(line, "into");
                 if (closed) {
-                    PathTrack loop = PathTrack.course(id.toString() + LINE + lineId, xs, zs, width);
-                    loops.add(new Line(lineId, surface, width, loop, null, null, null, null, heights));
+                    PathTrack loop = PathTrack.course(id.toString() + LINE + lineId, xs, zs, width, marks(line, metersPerBlock));
+                    (line.has("hidden") ? hidden : loops).add(new Line(lineId, surface, width, loop, null, into, null, null, false, heights));
                 } else {
                     boolean outerRight = !line.has("outer") || !"left".equals(line.get("outer").getAsString());
-                    JsonElement into = line.get("into"), follows = line.get("follows");
-                    drawn.add(new Line(lineId, surface, width, null, new OpenLine(lineId, xs, zs, width, outerRight),
-                            into == null || into.isJsonNull() ? null : into.getAsString(), null,
-                            follows == null || follows.isJsonNull() ? null : follows.getAsString(), heights));
+                    drawn.add(new Line(lineId, surface, width, null, new OpenLine(lineId, xs, zs, width, outerRight, marks(line, metersPerBlock)),
+                            into, null, text(line, "follows"), line.has("always") && line.get("always").getAsBoolean(), heights));
                 }
             }
             if (loops.isEmpty())
@@ -422,10 +446,7 @@ public final class CourseLibrary {
                 }
             List<Line> chutes = new ArrayList<>();
             for (Line chute : drawn) {
-                Line into = null;
-                for (Line loop : loops)
-                    if (loop.id().equals(chute.into()))
-                        into = loop;
+                Line into = find(chute.into(), loops, hidden);
                 if (into == null) {
                     LogUtils.getLogger().warn("Racecourse {}: chute {} runs into no loop of it, left out", id, chute.id());
                     continue;
@@ -437,7 +458,7 @@ public final class CourseLibrary {
                         longest = Math.max(longest, start.meters() / metersPerBlock);
                 RouteTrack route = new RouteTrack(id.toString() + LINE + chute.id(), chute.chute(), into.loop(), longest);
                 chutes.add(new Line(chute.id(), chute.surface(), chute.width(), null, chute.chute(), chute.into(), route,
-                        chute.follows(), chute.heights()));
+                        chute.follows(), chute.always(), chute.heights()));
             }
             Map<String, double[]> boxes = new HashMap<>();
             if (json.has("facilities"))
@@ -450,18 +471,51 @@ public final class CourseLibrary {
             List<CourseRelief.Line> slopes = new ArrayList<>();
             for (List<Line> lines : List.of(loops, chutes))
                 for (Line line : lines)
-                    if (line.heights() != null)
+                    if (line.heights() != null && find(line.into(), hidden) == null) // a way into a hidden loop runs on ground drawn already
                         slopes.add(new CourseRelief.Line(line.plan(), line.heights()));
             TrackGeometry main = loops.getFirst().loop();
-            Supplier<CourseRelief> relief = Suppliers.memoize(
-                    () -> CourseRelief.build(id, main, slopes, facilities, metersPerBlock));
-            Venue venue = new Venue(id, List.copyOf(loops), List.copyOf(chutes), List.copyOf(starts), facilities,
-                    crc.getValue(), metersPerBlock, relief);
+            Supplier<CourseRelief> relief = Suppliers.memoize(() -> relief(id, main, slopes, facilities, metersPerBlock, json.has("banks")));
+            Venue venue = new Venue(id, List.copyOf(loops), List.copyOf(hidden), List.copyOf(chutes), List.copyOf(starts), facilities,
+                    new Gson().fromJson(json.get("scenery"), VenueInfield.class), crc.getValue(), metersPerBlock, relief);
             LOADED.put(key, venue);
             return venue;
         } catch (Exception e) {
             LogUtils.getLogger().error("Can't read racecourse {}", path, e);
             return null;
         }
+    }
+
+    @Nullable
+    private static String text(JsonObject line, String key) {
+        return line.has(key) && !line.get(key).isJsonNull() ? line.get(key).getAsString() : null;
+    }
+
+    /** Works out a venue's ground; the log says how long it took and whether some line can't have its drawn height. */
+    private static CourseRelief relief(ResourceLocation id, TrackGeometry main, List<CourseRelief.Line> slopes,
+            @Nullable Facilities facilities, double metersPerBlock, boolean steepBanks) {
+        long start = System.nanoTime();
+        CourseRelief relief = CourseRelief.build(main, slopes, facilities, metersPerBlock, steepBanks);
+        if (relief != CourseRelief.FLAT)
+            LogUtils.getLogger().info("Built course relief {} in {} ms, cuts [{}, {}]/32", id, (System.nanoTime() - start) / 1_000_000,
+                    relief.highest(), relief.lowest());
+        CourseRelief.Miss miss = relief.miss();
+        if (miss != null)
+            LogUtils.getLogger().warn("Course relief {} differs from {} at {} m by {}/32 block", id, miss.line(),
+                    Math.round(miss.along() * metersPerBlock), Math.round(miss.steps() * 100) / 100.0);
+        return relief;
+    }
+
+    /** Where a line's sections begin, if its file marks them ({@code sections}: metres on from its first point, kind). */
+    @Nullable
+    private static List<PathTrack.Mark> marks(JsonObject line, double metersPerBlock) {
+        if (!line.has("sections"))
+            return null;
+        List<PathTrack.Mark> marks = new ArrayList<>();
+        for (JsonElement element : line.getAsJsonArray("sections")) {
+            JsonArray mark = element.getAsJsonArray();
+            marks.add(new PathTrack.Mark(mark.get(0).getAsDouble() / metersPerBlock,
+                    PathTrack.Mark.Kind.valueOf(mark.get(1).getAsString().toUpperCase(Locale.ROOT))));
+        }
+        return marks;
     }
 }

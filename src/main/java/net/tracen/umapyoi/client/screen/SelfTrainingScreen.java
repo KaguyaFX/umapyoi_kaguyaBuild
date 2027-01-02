@@ -219,7 +219,7 @@ public class SelfTrainingScreen extends AbstractContainerScreen<SelfTrainingCont
 
     /** Grade letter for a stat value; plain number outside the grade table (e.g. set by commands). */
     private static String grade(int value) {
-        if (value < 0 || value > 39)
+        if (value < 0 || value > UmaSoulUtils.MAX_PROPERTY)
             return String.valueOf(value);
         return ChatFormatting.stripFormatting(Component.translatable("umastatus.level." + value).getString());
     }

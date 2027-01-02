@@ -12,6 +12,7 @@ import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.registry.races.UmaRaceHistory;
 import net.tracen.umapyoi.registry.umadata.UmaDataBasicStatus;
+import net.tracen.umapyoi.utils.UmaSoulUtils;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -51,11 +52,11 @@ public record RaceTag(int maximum, ResourceLocation id, boolean isUnique, int[] 
         }
         if (isFulfill) {
             soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaDataBasicStatus.DEFAULT_MAX_STATUS, s -> new UmaDataBasicStatus(
-                    Math.min(s.speed() + propertyReward[0], 39),
-                    Math.min(s.stamina() + propertyReward[1], 39),
-                    Math.min(s.strength() + propertyReward[2], 39),
-                    Math.min(s.guts() + propertyReward[3], 39),
-                    Math.min(s.wisdom() + propertyReward[4], 39)
+                    Math.min(s.speed() + propertyReward[0], UmaSoulUtils.MAX_PROPERTY),
+                    Math.min(s.stamina() + propertyReward[1], UmaSoulUtils.MAX_PROPERTY),
+                    Math.min(s.strength() + propertyReward[2], UmaSoulUtils.MAX_PROPERTY),
+                    Math.min(s.guts() + propertyReward[3], UmaSoulUtils.MAX_PROPERTY),
+                    Math.min(s.wisdom() + propertyReward[4], UmaSoulUtils.MAX_PROPERTY)
             ));
 
             UmaDataBasicStatus propertiesCeil = soul.getOrDefault(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaDataBasicStatus.DEFAULT_MAX_STATUS);

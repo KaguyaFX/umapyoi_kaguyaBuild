@@ -2,8 +2,10 @@ package net.tracen.umapyoi.race;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.IntSupplier;
 
@@ -47,6 +49,8 @@ final class RaceBoosts {
     /** Instant effects and short-lived casts. Never used in the race calculations. */
     private final List<Boost> reminders = new ArrayList<>();
     private final List<Row> permanent = new ArrayList<>();
+    /** The casts whose speed is still whole because she hasn't swerved. */
+    private final Set<Integer> steady = new HashSet<>();
     private Source current;
     private int casts;
     private int time;
@@ -98,6 +102,24 @@ final class RaceBoosts {
 
     void speed(int level, int ticks) {
         add(Kind.SPEED, level, ticks);
+    }
+
+    /** Speed that drops by a level once she swerves ({@link #swerved}). */
+    void steadySpeed(int level, int ticks) {
+        speed(level, ticks);
+        steady.add(current.cast());
+    }
+
+    /** She moves across the course in a hurry: what was for steady running is a level less from now on. */
+    void swerved() {
+        for (int i = 0; i < running.size() && !steady.isEmpty(); i++) {
+            Boost boost = running.get(i);
+            if (boost.kind() == Kind.SPEED && steady.contains(boost.source().cast())) {
+                running.set(i, new Boost(boost.kind(), boost.amount() - 1, boost.ticks(), boost.untilSpent(), boost.grow(), boost.total(), boost.source()));
+                changed = true;
+            }
+        }
+        steady.clear();
     }
 
     void slow(int level, int ticks) {
@@ -159,6 +181,7 @@ final class RaceBoosts {
         add(Kind.DRAIN, times, ticks, true, 0);
     }
 
+    /** @param fraction below zero if it was taken from her */
     void staminaBack(double fraction) {
         reminders.add(new Boost(Kind.STAMINA_BACK, fraction, 0, false, 0, 0, current));
         changed = true;
@@ -263,7 +286,9 @@ final class RaceBoosts {
             boosts.sort(Comparator.comparing(boost -> boost.kind() == Kind.DRAIN));
             for (Boost boost : boosts) {
                 boolean overshadowed = boost.ticks() > 0 && switch (boost.kind()) {
-                    case SPEED, SLOW, FLAT, RELEASE, LASTING -> winner(boost.kind()) != boost;
+                    case SPEED, SLOW, RELEASE, LASTING -> winner(boost.kind()) != boost;
+                    case FLAT -> boost.amount() < 0 ? boost.amount() != lowestFlat() : winner(Kind.FLAT) != boost;
+                    case ACCEL -> boost.amount() != (boost.amount() < 1 ? lowestAccel() : highest(Kind.ACCEL));
                     default -> false;
                 };
                 effects.add(new Effect(boost.kind(), boost.amount(), boost.grow(), boost.ticks(), boost.untilSpent(), overshadowed));
@@ -290,12 +315,20 @@ final class RaceBoosts {
     }
 
     double accelFactor() {
-        return product(Kind.ACCEL);
+        return Math.max(1, highest(Kind.ACCEL)) * lowestAccel();
     }
 
-    /** Blocks a second added to full speed. */
+    /** Blocks a second added to full speed: the most any skill adds, less the most any takes. */
     double flatSpeed() {
-        return highest(Kind.FLAT);
+        return highest(Kind.FLAT) + lowestFlat();
+    }
+
+    private double lowestFlat() {
+        double least = 0;
+        for (Boost boost : running)
+            if (boost.kind() == Kind.FLAT)
+                least = Math.min(least, boost.amount());
+        return least;
     }
 
     /** Blocks a second added while using what was saved up. */
@@ -340,6 +373,11 @@ final class RaceBoosts {
             if (boost.kind() == Kind.SPEED && boost.amount() == level)
                 ticks = Math.max(ticks, boost.ticks());
         return ticks;
+    }
+
+    /** What slows acceleration doesn't add up either. */
+    private double lowestAccel() {
+        return running.stream().filter(boost -> boost.kind() == Kind.ACCEL).mapToDouble(Boost::amount).reduce(1, Math::min);
     }
 
     private double highest(Kind kind) {

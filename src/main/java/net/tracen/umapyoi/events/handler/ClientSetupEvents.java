@@ -26,6 +26,7 @@ import net.tracen.umapyoi.client.race.RaceEffectsOverlay;
 import net.tracen.umapyoi.client.race.RacePhoneOverlay;
 import net.tracen.umapyoi.client.race.RacePlate;
 import net.tracen.umapyoi.client.race.RaceSlopeOverlay;
+import net.tracen.umapyoi.client.race.RaceSubtitle;
 import net.tracen.umapyoi.client.CareerOverlay;
 import net.tracen.umapyoi.client.MotivationOverlay;
 import net.tracen.umapyoi.client.SkillOverlay;
@@ -199,6 +200,7 @@ public class ClientSetupEvents {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_phone"), RacePhoneOverlay.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_start"), RaceStart.READOUT);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_plate"), RacePlate.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_subtitle"), RaceSubtitle.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_result_card"), net.tracen.umapyoi.client.race.RaceResultCard.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_gate_card"), net.tracen.umapyoi.client.race.RaceGateCard.INSTANCE);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "career_banner"), net.tracen.umapyoi.client.race.RaceBanner.INSTANCE);

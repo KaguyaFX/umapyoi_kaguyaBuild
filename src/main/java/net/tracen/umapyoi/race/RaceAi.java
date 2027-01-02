@@ -23,7 +23,8 @@ import net.tracen.umapyoi.utils.Position;
  * from a runner of a later style. Pace chasers, late surgers and end closers keep a band of distance behind the
  * pacemaker.</li>
  * <li>From there to the final leg whoever has stamina to spare moves up, or keeps the lead, a couple of seconds at a
- * time.</li>
+ * time. Late surgers and end closers who are far behind the head of the field don't wait for the final leg to make up
+ * for it: they go as long as what's left takes them through it.</li>
  * <li>Whoever has stamina to sprint from here to the finish and arrive with {@code race_ai_end_target} left goes,
  * and doesn't ease off; below that is for emergencies: a timing error, or (if she's one to answer, about half of them)
  * somebody going past her in the last spurt.</li>
@@ -61,6 +62,12 @@ final class RaceAi {
     private static final int PULSE_AGAIN = 60;
     /** ...and only with this much more than she keeps for the final leg (the original's 1.035 to 1.04). */
     private static final double SPARE_FREE = 1.04;
+    /**
+     * Late surgers and end closers further behind than this (blocks at 2400 m) close in to a little less, counted from
+     * this runner: one who dashes off alone draws nobody along.
+     */
+    private static final double FAR_BEHIND = 10, NOT_SO_FAR = 8;
+    private static final int HEAD_OF_THE_FIELD = 3;
     /** In the last spurt, somebody who was close behind her (this many blocks) going past her (to this many ahead)... */
     private static final double BEHIND_WATCH = 5;
     private static final double PASSED_BY = 3;
@@ -84,6 +91,8 @@ final class RaceAi {
     private int ticks;
     private int pulseUntil;
     private int pulseAgain;
+    /** She is closing in from far behind; and she has: her last sprint follows on that, down to the last of her stamina. */
+    private boolean closingIn, closedIn;
     /** Her last sprint has started: she doesn't ease off... */
     private boolean going;
     /** ...unless her stamina is all but gone ({@link #HOLD}): then she cruises in rather than run dry. */
@@ -207,7 +216,7 @@ final class RaceAi {
     private boolean lasts(RaceRunner runner, ItemStack soul, TrackGeometry track, double offset, double from) {
         runner.start(0, soul);
         for (int tick = 0; tick < 20 * 600 && runner.progress() < distance; tick++) {
-            RaceSkills.charge(runner, soul);
+            RaceSkills.ongoing(runner, soul);
             step(runner, track, offset, runner.progress() < earlyUntil || runner.progress() >= from, RaceTraffic.FREE);
             if (runner.exhausted())
                 return false;
@@ -316,10 +325,13 @@ final class RaceAi {
         boolean passed = passed(runner, me, all);
         if (progress >= distance)
             return doing(Doing.DONE, Move.CRUISE);
+        // While running costs her nothing there is nothing to save.
+        if (runner.boosts().free())
+            return doing(Doing.GO, Move.SPRINT);
         double full = runner.stats().stamina();
         double stamina = runner.staminaFraction() * full;
         if (going) {
-            keeping = UmapyoiConfig.RACE_AI_END_TARGET.get();
+            keeping = closedIn ? 0 : UmapyoiConfig.RACE_AI_END_TARGET.get();
             // Never to the last drop: run dry, she'd go the rest of the way exhausted. Held back, she goes again once
             // what's left takes her to the line, or a skill gave some back.
             double floor = full * HOLD + toSlow(runner);
@@ -339,14 +351,16 @@ final class RaceAi {
         if (progress >= bandsUntil) {
             double late = error > 0 ? error * Mth.clamp((distance - progress) / (distance * ERROR_FADE), 0, 1) : error;
             double from = Mth.clamp(progress - late, 0, distance);
-            if (stamina - endKeep >= toFinish(runner, from) || answers && passed && stamina >= toFinish(runner, progress)) {
+            boolean reaches = closedIn ? stamina >= toFinish(runner, Math.min(from, progress)) : stamina - endKeep >= toFinish(runner, from);
+            if (reaches || answers && passed && stamina >= toFinish(runner, progress)) {
                 going = true;
                 return doing(Doing.GO, Move.SPRINT);
             }
         }
         if (progress >= finalFrom)
             return doing(Doing.WAIT, Move.CRUISE);
-        double reserve = toFinish(runner, finalFrom) * keep + endKeep + toCruise(runner, progress, finalFrom);
+        double through = toFinish(runner, finalFrom), until = toCruise(runner, progress, finalFrom);
+        double reserve = through * keep + endKeep + until;
         keeping = full <= 0 ? 0 : reserve / full;
         boolean spare = stamina > reserve;
         RaceTraffic.Body leader = pace == null ? null : pace.current();
@@ -357,6 +371,13 @@ final class RaceAi {
         boolean clear = pace != null && me.who() == pace.away();
         if (pace != null && pace.chasing() && !clear && spare && (front || isLeader))
             return doing(Doing.PURSUE, Move.SPRINT);
+        closingIn = progress >= bandsUntil && RaceSkills.closer(style) && stamina > through + until
+                && head(all) - progress > (closingIn ? NOT_SO_FAR : FAR_BEHIND) * scale;
+        if (closingIn) {
+            closedIn = true;
+            pulseUntil = 0;
+            return doing(Doing.MOVE_UP, Move.SPRINT);
+        }
         if (progress >= bandsUntil)
             return free(runner, me, all, pace, spare && stamina > reserve * SPARE_FREE, scale);
         if (leader == null)
@@ -367,6 +388,11 @@ final class RaceAi {
         if (isLeader)
             return doing(Doing.LEAD, Move.CRUISE);
         return band(runner, leader, spare, scale, random);
+    }
+
+    /** Where the head of the field is. */
+    private static double head(List<RaceTraffic.Body> all) {
+        return all.stream().mapToDouble(RaceTraffic.Body::progress).sorted().skip(Math.max(0, all.size() - HEAD_OF_THE_FIELD)).findFirst().orElse(0);
     }
 
     /** Until the bands end, a front runner or runaway: in front, or getting there. */
@@ -489,6 +515,32 @@ final class RaceAi {
             need += Math.max(runner.sprintBlocks(start, end) * cost, (end - start) * runner.floorPerBlock());
         }
         return need;
+    }
+
+    /**
+     * Stamina she would have left at the finish, a fraction of the full bar, if she sprinted there from here, or from
+     * where she may at the earliest; below zero if it doesn't reach that far.
+     */
+    static double arrivesWith(RaceRunner runner) {
+        double from = Math.max(runner.progress(), runner.layout().distance() * UmapyoiConfig.RACE_AI_BAND_UNTIL.get());
+        return runner.staminaFraction() - (toFinish(runner, from) + toCruise(runner, runner.progress(), from)) / runner.stats().stamina();
+    }
+
+    /** Seconds of sprinting in the final leg a full bar of stamina pays for. */
+    static double sprintsFor(RaceRunner runner) {
+        return runner.stats().stamina() / (runner.fullSpeed(RacePhase.FINAL) * RaceRunner.phaseCost(RacePhase.FINAL)
+                * runner.setup().ground().drain() * runner.drainFactor(RacePhase.FINAL));
+    }
+
+    /**
+     * Seconds she loses for want of stamina if she would come to the finish with this much of the bar left: she can't
+     * sprint all the way, and her speed bonus falls once she's low.
+     */
+    static double lostForStamina(RaceRunner runner, double arrives) {
+        double target = UmapyoiConfig.RACE_AI_END_TARGET.get(), cruise = UmapyoiConfig.RACE_CRUISE_RATIO.get();
+        double sprinting = (1 - cruise) * RaceRunner.phaseGain(RacePhase.FINAL) / cruise;
+        return sprintsFor(runner) * (Math.max(0, target - arrives) * sprinting + runner.bonusShare(RacePhase.FINAL)
+                * RaceStats.bonusLost(Math.max(arrives, target), runner.stats().emptyFloor(), runner.stats().lowLine()));
     }
 
     /** Stamina that only cruising from {@code from} to {@code to} still costs (a skill held all race can make cruising cost). */

@@ -70,7 +70,7 @@ final class RaceCast {
     /** Perfect, good, normal, down and bad, out of 100. */
     private static final int[] MOODS = { 20, 30, 30, 15, 5 };
     /** The highest a stat goes. */
-    private static final int MAX = 39;
+    private static final int MAX = UmaSoulUtils.MAX_PROPERTY;
 
     private final ServerLevel level;
     private final TrackGeometry track;
@@ -143,16 +143,16 @@ final class RaceCast {
                 default -> moods.get(random.nextInt(moods.size()));
             };
             UmaSoulUtils.setMotivation(runner.soul(), mood);
-            RaceAiSkills.handOut(runner, level, carriers.contains(runner) ? List.of() : rare, random);
+            RivalSkills.handOut(runner, level, carriers.contains(runner) ? List.of() : rare, random);
             if (carriers.contains(runner))
-                RaceAiSkills.giveRare(runner, rare, random);
+                RivalSkills.giveRare(runner, rare, random);
             if (major != null)
                 for (ResourceLocation skill : major.skills())
                     if (runner.usable(skill) && !UmaSoulUtils.hasSkill(runner.soul(), skill))
                         UmaSoulUtils.addSkill(runner.soul(), skill);
         }
         for (RaceSkills.Start runner : runners)
-            RaceAiSkills.giveOwn(runner, random);
+            RivalSkills.giveOwn(runner, random);
         return parts;
     }
 
@@ -273,7 +273,7 @@ final class RaceCast {
         runner.start(RaceSession.START, soul);
         for (int tick = 1; tick < 20 * 600; tick++) {
             double before = runner.progress();
-            RaceSkills.charge(runner, soul);
+            RaceSkills.ongoing(runner, soul);
             RaceAi.step(runner, track, lane, ai.sprint(runner), RaceTraffic.FREE);
             if (runner.progress() >= distance)
                 return (tick - 1 + (distance - before) / (runner.progress() - before)) / 20;

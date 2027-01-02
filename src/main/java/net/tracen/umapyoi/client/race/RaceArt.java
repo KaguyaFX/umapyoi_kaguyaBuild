@@ -235,6 +235,11 @@ public final class RaceArt {
         return Component.literal((whole > 0 ? String.valueOf(whole) : "") + fraction);
     }
 
+    /** Whether {@link #margin} gives a number of lengths, not a word. */
+    static boolean counted(double lengths) {
+        return lengths >= 0.4 && lengths <= 10.5;
+    }
+
     /**
      * Seconds to a length, as real races go: a length is about 2.4 m, and they're timed at about 6
      * lengths a second. Our runners are faster than real ones, but margins read as they do there.
@@ -248,8 +253,15 @@ public final class RaceArt {
 
     /** The stall's number on its bracket's colour. */
     public static void chip(GuiGraphics graphics, int x, int y, int w, int h, int gate, int field, boolean off) {
-        roundBox(graphics, x, y, w, h, off ? 0xFFD8D8D8 : bracketColor(gate, field), off ? 0xFFB0B0B0 : 0xFF5A5A5A);
-        center(graphics, Component.literal(String.valueOf(gate)), x, w + 1, y + (h - 7) / 2, off ? 0xFF9A9A9A : BRACKET_TEXT[bracket(gate, field)], false);
+        chip(graphics, x, y, w, h, gate, field, off, 1);
+    }
+
+    /** @param alpha 0 to 1, while it comes or goes */
+    static void chip(GuiGraphics graphics, int x, int y, int w, int h, int gate, int field, boolean off, float alpha) {
+        roundBox(graphics, x, y, w, h, RaceFlowArt.faded(off ? 0xFFD8D8D8 : bracketColor(gate, field), alpha), RaceFlowArt.faded(off ? 0xFFB0B0B0 : 0xFF5A5A5A, alpha));
+        int color = RaceFlowArt.faded(off ? 0xFF9A9A9A : BRACKET_TEXT[bracket(gate, field)], alpha);
+        if (color != 0)
+            center(graphics, Component.literal(String.valueOf(gate)), x, w + 1, y + (h - 7) / 2, color, false);
     }
 
     /** A place: the first three get a medal. */
@@ -318,6 +330,7 @@ public final class RaceArt {
             case 'A' -> 0xFFE8603C;
             case 'S', 'M' -> 0xFFD98F10;
             case 'U' -> 0xFF2F66C8;
+            case 'L' -> 0xFFB8741A;
             default -> DARK;
         };
     }

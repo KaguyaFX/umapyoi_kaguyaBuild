@@ -108,11 +108,11 @@ final class RaceKit {
         if (!RaceMeeting.hurryable() || !RaceMeeting.mayHurry(player))
             return;
         Inventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++)
-            if (isHurry(inventory.getItem(i)))
-                return;
-        ItemStack stack = named(marked(new ItemStack(Items.CLOCK), TAG, HURRY_TAG), "umapyoi.meeting.hurry",
-                Component.translatable("umapyoi.meeting.hurry.hint", RaceMeeting.hurrySeconds()));
+        if (inventory.contains(RaceKit::isHurry))
+            return;
+        String name = RaceMeeting.hurriesToTalk() ? "umapyoi.meeting.hurry.talk" : "umapyoi.meeting.hurry";
+        ItemStack stack = named(marked(new ItemStack(Items.CLOCK), TAG, HURRY_TAG), name,
+                Component.translatable(name + ".hint", RaceMeeting.hurrySeconds()));
         if (inventory.getItem(HURRY_SLOT).isEmpty())
             inventory.setItem(HURRY_SLOT, stack);
         else
@@ -153,6 +153,14 @@ final class RaceKit {
     /** Takes the clock off a player: the meeting was skipped ahead, or it's too late for that. */
     static void takeHurry(ServerPlayer player) {
         remove(player, RaceKit::isHurry);
+    }
+
+    /** A new clock for whoever has one, when entries close: it goes on to the stalls from now. */
+    static void renewHurry(ServerPlayer player) {
+        if (!player.getInventory().contains(RaceKit::isHurry))
+            return;
+        takeHurry(player);
+        giveHurry(player);
     }
 
     private static void remove(ServerPlayer player, Predicate<ItemStack> which) {

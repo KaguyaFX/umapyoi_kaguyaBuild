@@ -31,7 +31,8 @@ import net.tracen.umapyoi.utils.RaceRanking;
 @ParametersAreNonnullByDefault
 public class RaceResultCard implements LayeredDraw.Layer {
     public static final RaceResultCard INSTANCE = new RaceResultCard();
-    private static final int H = 54, Y = 36, IN_MS = 300, STAY_MS = 6500, OUT_MS = 300;
+    static final int H = 54, Y = 36, BOTTOM = Y + H;
+    private static final int IN_MS = 300, STAY_MS = 6500, OUT_MS = 300;
 
     /** Which result was shown last, so each is shown once; and the meeting whose own card came at the line. */
     private String shownFor = "";
@@ -43,6 +44,12 @@ public class RaceResultCard implements LayeredDraw.Layer {
     }
 
     private RaceResultCard() {
+    }
+
+    /** How far it is in: 0 not there, 1 all of it. */
+    float in() {
+        long age = Util.getMillis() - since;
+        return card == null ? 0 : age < IN_MS + STAY_MS ? RaceFlowArt.easeOut(age, IN_MS) : 1 - Mth.clamp((age - IN_MS - STAY_MS) / (float) OUT_MS, 0, 1);
     }
 
     @Override
@@ -68,7 +75,7 @@ public class RaceResultCard implements LayeredDraw.Layer {
             card = null;
             return;
         }
-        float in = age < IN_MS + STAY_MS ? RaceFlowArt.easeOut(age, IN_MS) : 1 - Mth.clamp((age - IN_MS - STAY_MS) / (float) OUT_MS, 0, 1);
+        float in = in();
         draw(graphics, card, in, age < IN_MS + STAY_MS ? -12 * (1 - in) : -6 * (1 - in));
     }
 
@@ -152,7 +159,7 @@ public class RaceResultCard implements LayeredDraw.Layer {
     private static Component lengths(double seconds) {
         double lengths = RaceArt.lengths(Math.max(0, seconds));
         Component margin = RaceArt.margin(lengths);
-        return lengths < 0.4 || lengths > 10.5 ? margin : Component.translatable("gui.umapyoi.result_card.lengths", margin);
+        return RaceArt.counted(lengths) ? Component.translatable("gui.umapyoi.result_card.lengths", margin) : margin;
     }
 
     private static void draw(GuiGraphics graphics, Card card, float in, float dy) {

@@ -208,7 +208,7 @@ public record CupDraw(List<Surface> surfaces, List<Distance> distances, int from
         List<Candidate> races = new ArrayList<>(pool);
         races.remove(last);
         Collections.shuffle(races, random);
-        int step = level <= 13 ? 1 : level <= 23 ? 2 : 3;
+        int step = level <= 13 ? 1 : level <= 23 ? 2 : level <= 38 ? 3 : 5;
         List<Integer> offsets = new ArrayList<>(List.of(-step, 0, 0, step));
         Collections.shuffle(offsets, random);
         List<CupLeg> legs = new ArrayList<>();
@@ -241,7 +241,7 @@ public record CupDraw(List<Surface> surfaces, List<Distance> distances, int from
         rules.forEach(rule -> rule.apply.accept(leg));
         conditions.forEach(condition -> condition.apply.accept(leg));
         return new CupLeg(race.id(), race.ranking(), race.field(), entry.leftHanded(), leg.surface,
-                race.length(), leg.loop, leg.runners, Math.clamp(level + offset, 1, CustomRace.MAX_LEVEL),
+                race.rules().meters(leg.weather.thundering(), race.length()), leg.loop, leg.runners, Math.clamp(level + offset, 1, CustomRace.MAX_LEVEL),
                 leg.weather, leg.twists(), List.copyOf(leg.skills), Set.copyOf(race.attrCorr), conditions, factor(conditions));
     }
 

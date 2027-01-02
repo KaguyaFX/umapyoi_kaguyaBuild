@@ -14,7 +14,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "Overseas races are held at the default venue Nullum for now.$(p)Several venues have inner and outer courses, and Niigata has a straight 1000 m. Races such as the Arima Kinen and Takarazuka Kinen switch from outer to inner mid-race; anyone still behind the junction at the switch is disqualified."
+            "text": "ParisLongchamp and Santa Anita have their own courses too; other overseas races are held at the default venue Nullum.$(p)Several venues have inner and outer courses, and Niigata has a straight 1000 m. Races such as the Arima Kinen and Takarazuka Kinen switch from outer to inner mid-race; anyone still behind the junction at the switch is disqualified."
         },
         {
             "type": "patchouli:text",

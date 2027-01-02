@@ -21,7 +21,7 @@ import net.tracen.umapyoi.utils.RaceRanking;
 public final class RaceLoot {
     /** A zodiac cup's skill books: a special skill this often, otherwise an upper one. */
     private static final double ZODIAC_SPECIAL = 0.6;
-    private static final List<String> ZODIAC_SPECIALS = List.of("conqueror_of_stars", "galaxy_destroyer", "blueshift", "redshift");
+    private static final List<String> ZODIAC_SPECIALS = List.of("conqueror_of_stars", "galaxy_destroyer", "blueshift", "redshift", "name_of_sin");
     private static final List<String> ZODIAC_UPPERS = List.of("heart_and_soul", "divine_speed", "adv_low_health_buff", "cooldown",
             "adv_low_health_heal", "big_eater", "steel_will", "dominator");
 

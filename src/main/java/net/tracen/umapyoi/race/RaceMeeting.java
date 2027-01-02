@@ -147,7 +147,7 @@ public final class RaceMeeting {
     private static RaceMeeting current;
 
     private final MinecraftServer server;
-    private final int meetingId;
+    final int meetingId;
     final ServerLevel level;
     final Race race;
     final RaceSetup setup;
@@ -155,10 +155,10 @@ public final class RaceMeeting {
     @Nullable
     final CustomRace custom;
     @Nullable
-    private final CupRun cup;
+    final CupRun cup;
     /** The racecourse it stands for. */
     final ResourceLocation field;
-    private final UUID applicant;
+    final UUID applicant;
     final String applicantName;
     private final boolean applicantRuns;
     private final ItemStack ticket;
@@ -273,7 +273,10 @@ public final class RaceMeeting {
         } else {
             RaceField field = race.field(level, soul);
             fieldId = field != null ? field.id() : race.field();
-            setup = new RaceSetup(race.length(soul), race.surface(soul), field != null && field.leftHanded(), weather, race.attrCorr, null, race.rules().skills());
+            int usual = race.length(soul), meters = race.rules().meters(weather.thundering(), usual);
+            if (meters != usual)
+                player.sendSystemMessage(Component.translatable("umapyoi.meeting.course_closed", meters).withStyle(ChatFormatting.YELLOW));
+            setup = new RaceSetup(meters, race.surface(soul), field != null && field.leftHanded(), weather, race.attrCorr, null, race.rules().skills());
         }
         hold(player, level, race, setup, custom, null, fieldId, run, ticket);
         return null;
@@ -343,7 +346,7 @@ public final class RaceMeeting {
             return race.difficulty().major().get().floor();
         List<? extends Integer> levels = UmapyoiConfig.RACE_MEETING_LEVELS.get();
         int index = Math.min(race.ranking().ordinal(), levels.size() - 1);
-        return index < 0 ? 10 : Mth.clamp(levels.get(index) + race.difficulty().strength(), 1, 39);
+        return index < 0 ? 10 : Mth.clamp(levels.get(index) + race.difficulty().strength(), 1, UmaSoulUtils.MAX_PROPERTY);
     }
 
     /**
@@ -360,7 +363,7 @@ public final class RaceMeeting {
         int above = major.above().draw(random);
         int[] own = UmaSoulUtils.hasSoulData(host) ? UmaSoulUtils.getProperty(host).toArray() : new int[5];
         for (int i = 0; i < 5; i++)
-            around[i] = Mth.clamp(Math.max(own[i] + above, major.floor()), 1, 39);
+            around[i] = Mth.clamp(Math.max(own[i] + above, major.floor()), 1, UmaSoulUtils.MAX_PROPERTY);
         return around;
     }
 
@@ -401,11 +404,15 @@ public final class RaceMeeting {
 
     private void open() {
         RacecourseData data = RacecourseData.get(level);
+        RaceWorld.hoist(level, data, field);
         TrackGeometry track = RaceWorld.raceTrack(data, setup);
+        boolean trial = custom != null && custom.trial();
         session = new RaceSession(level, track, data.origin(), setup, UmapyoiConfig.RACE_MEETING_STRAGGLER_SECONDS.get() * 20, new RaceSession.Listener() {
             @Override
             public void opened() {
                 stage = Stage.RUNNING;
+                if (!trial && UmapyoiConfig.RACE_EXPERIMENTAL_ATMOSPHERE.get())
+                    view.startCommentary();
                 sync();
             }
 
@@ -437,7 +444,6 @@ public final class RaceMeeting {
             }
         });
         session.loopSwitch(RaceWorld.loopSwitch(level, setup));
-        boolean trial = custom != null && custom.trial();
         int runners = custom != null ? custom.runners() : race.runners();
         runners = Mth.clamp(runners, trial ? 1 : 2, RaceSession.stalls(track));
         // A time trial has every stall ready: players who come when it's full take a spare one.
@@ -508,9 +514,7 @@ public final class RaceMeeting {
         if (!setup.twists().rareRivals())
             return race.difficulty().major().orElse(null);
         return new RaceDifficulty.Major(1, RaceDifficulty.Range.ZERO, RaceDifficulty.Range.ZERO, RaceDifficulty.Moods.USUAL, false)
-                .withRare(List.of(UmaSkillRegistry.INQUISITIVE_MIND.getId(), UmaSkillRegistry.REQUIEM.getId(),
-                        UmaSkillRegistry.TRINITAS.getId(), UmaSkillRegistry.DETERMINATION.getId(), UmaSkillRegistry.HAVENT_LOST_YET.getId()),
-                        runners);
+                .withRare(RivalSkills.RARE, runners);
     }
 
     private void announceOpening() {
@@ -782,6 +786,11 @@ public final class RaceMeeting {
         return RaceWorld.leave(player) ? null : Component.translatable("umapyoi.command.race.not_there");
     }
 
+    static void leftStall(ServerPlayer player, double seconds) {
+        if (current != null && current.session != null)
+            current.session.leftStall(player, seconds);
+    }
+
     /** Whether a player is in a race and has to stay until the result is out. */
     static boolean bound(ServerPlayer player) {
         return current != null && current.bound.contains(player.getUUID());
@@ -931,6 +940,10 @@ public final class RaceMeeting {
         return Math.max(0, left - UmapyoiConfig.RACE_MEETING_CLOSE_SECONDS.get() * 20);
     }
 
+    private int callAt() {
+        return (UmapyoiConfig.RACE_MEETING_GATE_SECONDS.get() + WALK_IN_SECONDS) * 20;
+    }
+
     private void tick() {
         age++;
         switch (stage) {
@@ -950,7 +963,7 @@ public final class RaceMeeting {
                 takeBets();
                 int gate = UmapyoiConfig.RACE_MEETING_GATE_SECONDS.get();
                 // The runners' screens go dark a moment before they're moved, and light again at the gates.
-                if (!faded && left <= (gate + WALK_IN_SECONDS) * 20 + CALL_FADE_TICKS) {
+                if (!faded && left <= callAt() + CALL_FADE_TICKS) {
                     faded = true;
                     fadedAt = age;
                     RaceCardPayload call = new RaceCardPayload(RaceCardPayload.CALL, race.ranking().ordinal(), name().plainCopy(), course());
@@ -960,8 +973,9 @@ public final class RaceMeeting {
                             PacketDistributor.sendToPlayer(player, call);
                     }
                 }
-                if (!called && left <= (gate + WALK_IN_SECONDS) * 20 && faded && age >= fadedAt + CALL_FADE_TICKS) {
+                if (!called && left <= callAt() && faded && age >= fadedAt + CALL_FADE_TICKS) {
                     called = true;
+                    view.horn(5);
                     paddock.end();
                     toTheTrack();
                     for (ServerPlayer player : level.players())
@@ -982,6 +996,7 @@ public final class RaceMeeting {
                 bets.close();
                 bets.tick(0);
                 boolean over = session.tick();
+                view.commentate();
                 if (age % LIVE_EVERY == 0)
                     view.showLive();
                 if (over)
@@ -994,6 +1009,7 @@ public final class RaceMeeting {
             case RESULTS -> {
                 bets.tick(0);
                 session.coast();
+                view.commentate();
                 if (--left <= 0)
                     announceResult();
             }
@@ -1015,6 +1031,7 @@ public final class RaceMeeting {
                 int total = UmapyoiConfig.RACE_MEETING_LEAVE_SECONDS.get() * 20;
                 if (total - left < FIREWORK_TICKS) {
                     session.coast();
+                    view.commentate();
                     if (age % FIREWORK_EVERY == 0)
                         view.firework();
                 } else if (total - before < FIREWORK_TICKS) {
@@ -1023,6 +1040,8 @@ public final class RaceMeeting {
                 }
             }
         }
+        if (stage == Stage.CLOSED)
+            view.talk(callAt(), called, loaded);
         if (age % 10 == 0) {
             keepInPlace();
             view.updateBar();
@@ -1071,7 +1090,11 @@ public final class RaceMeeting {
         if (withdrawn || slots.stream().filter(Slot::runs).anyMatch(slot -> !fingerprint(slot.soul).equals(slot.oddsFingerprint)))
             bets.field(entries());
         tell(RaceCardPayload.MEETING, Component.translatable("umapyoi.meeting.entries_closed", clock(left)));
+        for (ServerPlayer player : level.players())
+            RaceKit.renewHurry(player);
         sync();
+        if ((custom == null || !custom.trial()) && UmapyoiConfig.RACE_EXPERIMENTAL_ATMOSPHERE.get())
+            view.startTalk();
     }
 
     /** Into the stalls. @return false if there's nobody and it's off (the ticket goes back) */
@@ -1190,7 +1213,7 @@ public final class RaceMeeting {
         }
     }
 
-    private boolean zodiac() {
+    boolean zodiac() {
         return level.registryAccess().registryOrThrow(Race.REGISTRY_KEY).getHolder(race.id()).map(holder -> holder.is(Race.ZODIAC_CUPS)).orElse(false);
     }
 
@@ -1266,11 +1289,16 @@ public final class RaceMeeting {
         return current != null && current.stage.ordinal() <= Stage.CLOSED.ordinal() && !current.called;
     }
 
+    /** The next skip stops where entries close, for the talk before the race; the one after it goes on to the stalls. */
+    static boolean hurriesToTalk() {
+        return current != null && current.stage == Stage.OPEN && current.closeTicks() > 0 && UmapyoiConfig.RACE_EXPERIMENTAL_ATMOSPHERE.get();
+    }
+
     static int hurrySeconds() {
         return HURRY_SECONDS;
     }
 
-    /** On to a little before the stalls: entries and betting close now. @return why not, or null */
+    /** On to the talk before the race ({@link #hurriesToTalk}), or to a little before the stalls: entries and betting close now. @return why not, or null */
     @Nullable
     public static Component hurry(ServerPlayer player) {
         if (current == null)
@@ -1286,6 +1314,11 @@ public final class RaceMeeting {
             return Component.translatable("umapyoi.meeting.problem.hurry_preparing");
         if (called || stage.ordinal() > Stage.CLOSED.ordinal())
             return Component.translatable("umapyoi.meeting.problem.hurry_late");
+        if (hurriesToTalk()) {
+            left = UmapyoiConfig.RACE_MEETING_CLOSE_SECONDS.get() * 20;
+            sync();
+            return null;
+        }
         // Open: entries close on the next tick (if they close at least this long before the start, as by default).
         // Then the runners are called at once and go into the stalls after this.
         left = Math.min(left, (UmapyoiConfig.RACE_MEETING_GATE_SECONDS.get() + HURRY_SECONDS) * 20);

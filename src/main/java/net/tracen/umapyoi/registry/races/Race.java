@@ -578,19 +578,25 @@ public class Race {
 
         /** How many run in this race, players included. */
         public RaceBuilder setRunners(int runners) {
-            this.rules = new RaceRules(runners, rules.flag(), rules.skills());
+            this.rules = new RaceRules(runners, rules.flag(), rules.skills(), rules.inThunder());
             return this;
         }
 
         /** Which flag the ticket shows in place of the racecourse's. */
         public RaceBuilder setFlag(String flag) {
-            this.rules = new RaceRules(rules.runners(), Optional.of(flag), rules.skills());
+            this.rules = new RaceRules(rules.runners(), Optional.of(flag), rules.skills(), rules.inThunder());
             return this;
         }
 
         /** Skills every runner carries in this race. */
         public RaceBuilder setSkills(List<ResourceLocation> skills) {
-            this.rules = new RaceRules(rules.runners(), rules.flag(), List.copyOf(skills));
+            this.rules = new RaceRules(rules.runners(), rules.flag(), List.copyOf(skills), rules.inThunder());
+            return this;
+        }
+
+        /** Its course is closed when it thunders: over these metres then, on another. */
+        public RaceBuilder setInThunder(int meters) {
+            this.rules = new RaceRules(rules.runners(), rules.flag(), rules.skills(), meters);
             return this;
         }
 

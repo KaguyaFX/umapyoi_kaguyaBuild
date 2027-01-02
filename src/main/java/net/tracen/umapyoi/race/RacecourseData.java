@@ -151,7 +151,7 @@ public class RacecourseData extends SavedData {
     /** The venue built was made from another version of its file: it must be built again before a race. */
     public boolean venueStale() {
         CourseLibrary.Venue venue = venue();
-        return venue != null && venue.checksum() != courseChecksum;
+        return venue != null && (venue.checksum() != courseChecksum || courseScale != CourseLibrary.METERS_PER_BLOCK);
     }
 
     /** The blocks the venue built covers (min X, max X, min Z, max Z, exclusive maxima), or null if unknown. */
