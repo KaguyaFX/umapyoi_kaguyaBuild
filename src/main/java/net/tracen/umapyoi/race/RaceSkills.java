@@ -722,7 +722,7 @@ public final class RaceSkills {
         define(UmaSkillRegistry.REQUIEM.getId()).active(When.GUTS_ABOVE_A, Kind.HINDER,
                 hinder(new Hindrance(2, 5 * 20, 0, REQUIEM_REACH, HINDERED_ACCEL, REQUIEM_STAMINA, Touch.IF_CRUISING, 0)));
         // For late surgers and end closers, from 40% to go: every action point left gone; full speed rises
-        // by 0.05 every half second for two minutes, with no top yet, but acceleration is at 0.4 times, so
+        // by 0.05 every half second for two minutes, without a top, but acceleration is at 0.4 times, so
         // power decides who keeps up; what was saved is used 0.1 faster and goes further.
         define(UmaSkillRegistry.BLUESHIFT.getId()).active(When.CLOSER_LAST_40, Kind.SPEED,
                 ALL_ACTION_POINTS, ramp(0.15, 0.05 / 10, 120), accel(0.4, 120), release(0.1, 120), lasting(1.2, 120));
@@ -905,7 +905,7 @@ public final class RaceSkills {
     }
 
     /**
-     * A position condition in the original game's way: a percentage of the field, turned into a place
+     * A position condition: a percentage of the field, turned into a place
      * (rounded) before comparing. 1 = first.
      */
     static int order(int field, int percent) {

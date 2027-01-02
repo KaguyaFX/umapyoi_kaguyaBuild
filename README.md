@@ -83,7 +83,7 @@ The 1.21 branch will only be updated when a major update is fully completed
 - **This fork:** new models and changes by [KaguyaFX](https://github.com/KaguyaFX).
 - **Racecourse maps:** the layouts of Fukushima, Kokura, Chukyo, Kyoto, Nakayama, Hanshin, Niigata,
   Kawasaki, Morioka, Funabashi, Oi and ParisLongchamp are traced from [OpenStreetMap](https://www.openstreetmap.org/copyright)
-  data, © OpenStreetMap contributors. Santa Anita is drawn by hand for this mod; its heights follow the U.S. Geological Survey's 3D Elevation Program (public domain). Tokyo, Sapporo and Hakodate are based on the public-domain (CC0)
+  data, © OpenStreetMap contributors. Tokyo, Sapporo and Hakodate are based on the public-domain (CC0)
   course maps by Ocdp on Wikimedia Commons.
 
 ## License
@@ -97,8 +97,7 @@ The 1.21 branch will only be updated when a major update is fully completed
   [LICENSE-MIT](LICENSE-MIT).
 - **Racecourse data:** the files for the twelve OpenStreetMap-based venues (`fukushima`, `kokura`, `chukyo`,
   `kyoto`, `nakayama`, `hanshin`, `niigata`, `kawasaki`, `morioka`, `funabashi`, `ohi` and, from 0.2.4,
-  `longchamp` in `src/main/resources/data/umapyoi/race_course/`) are adapted from OpenStreetMap (simplified, widened
-  and fitted to the official course figures). They are a derivative database of OpenStreetMap and are licensed
+  `longchamp` in `src/main/resources/data/umapyoi/race_course/`) are adapted from OpenStreetMap. They are a derivative database of OpenStreetMap and are licensed
   under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not the GPL.
   Data © OpenStreetMap contributors.
 - Releases up to 0.1.4 were published under the MIT License, and copies of those releases keep it.

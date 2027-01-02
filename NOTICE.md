@@ -32,8 +32,7 @@ copyright notice are kept in [LICENSE-MIT](LICENSE-MIT).
 
 From NewGen 0.2.0, the racecourse files for the twelve OpenStreetMap-based venues (`fukushima`, `kokura`,
 `chukyo`, `kyoto`, `nakayama`, `hanshin`, `niigata`, `kawasaki`, `morioka`, `funabashi`, `ohi` and, from 0.2.4, `longchamp` in
-`src/main/resources/data/umapyoi/race_course/`) are adapted from OpenStreetMap (simplified, widened and fitted to
-the official course figures). They are a derivative database of OpenStreetMap and are licensed under the
+`src/main/resources/data/umapyoi/race_course/`) are adapted from OpenStreetMap. They are a derivative database of OpenStreetMap and are licensed under the
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Data © OpenStreetMap
 contributors.
 

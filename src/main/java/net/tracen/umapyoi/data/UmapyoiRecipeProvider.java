@@ -110,7 +110,7 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, ItemRegistry.PONY_TELEPHOTO_CAMERA.get())
                 .requires(ItemRegistry.PONY_CAMERA.get()).requires(Items.SPYGLASS)
                 .unlockedBy("has_item", has(ItemRegistry.PONY_CAMERA.get())).save(consumer);
-        // Weapons (from upstream e1392f3)
+        // Weapons
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.NAGINATA.get())
                 .pattern("  J").pattern(" L ").pattern("A  ")
                 .define('A', Tags.Items.RODS_WOODEN).define('L', Items.LIGHTNING_ROD)

@@ -30,7 +30,7 @@ public class RaceTagRegistry {
 
     private static HashMap<ResourceKey<RaceTag>, Function<ResourceLocation, RaceTag>> forDataGenMap;
 
-    // What a completed set gives is to be decided; it no longer raises the stat caps (it was too easy to get).
+    // A completed set doesn't raise the stat caps.
     public static ResourceKey<RaceTag> simpleRegister(String name, int max, boolean isUnique, int[] propertyReward) {
         ResourceLocation rLoc = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, name);
         ResourceKey<RaceTag> rKey = ResourceKey.create(RaceTag.REGISTRY_KEY, rLoc);

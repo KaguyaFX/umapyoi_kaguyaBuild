@@ -6,10 +6,9 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * Whom the crowd fancies, by the original game's three values: speed with guts, stamina with guts and
+ * Whom the crowd fancies, by three values: speed with guts, stamina with guts and
  * wisdom, power with wisdom, each as a deviation value (50 is average, 10 a standard deviation) within the
- * field. The best five in each get a tip. How the original adds the three up isn't known; here it's just
- * their sum.
+ * field. The best five in each get a tip. Popularity goes by their sum.
  */
 final class RacePopularity {
     /** A runner's tip in one of the three columns. */

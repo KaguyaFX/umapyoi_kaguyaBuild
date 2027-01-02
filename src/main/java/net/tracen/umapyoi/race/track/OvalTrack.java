@@ -197,8 +197,8 @@ public record OvalTrack(double straight, double radius, double width, double fin
     }
 
     /**
-     * The stadium behind a course that is one, for what still needs its straights and curves by number: building the
-     * world, and sending the course to clients until it goes by its racecourse id.
+     * The stadium behind a course that is one, for what needs its straights and curves by number: building the
+     * world, and sending the course to clients.
      */
     public static OvalTrack of(TrackGeometry track) {
         if (track instanceof OvalTrack oval)

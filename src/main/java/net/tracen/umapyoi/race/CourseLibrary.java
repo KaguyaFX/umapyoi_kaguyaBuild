@@ -37,9 +37,8 @@ import net.tracen.umapyoi.race.track.VenueInfield;
 import net.tracen.umapyoi.utils.Surface;
 
 /**
- * Racecourses drawn as lines (new track system): the venue files under {@code data/<namespace>/race_course/}, made by
- * {@code field_convert.py} from a drawing. Read from the mod's own jar, so the server and every client have the very
- * same venue without sending it (venues from datapacks would need syncing; not yet).
+ * Racecourses as lines: the venue files under {@code data/<namespace>/race_course/}. Read from the mod's own jar, so the
+ * server and every client have the very same venue without sending it (venues from datapacks would need syncing).
  * <p>
  * A venue holds every running line of a racecourse in one frame, in metres: its loops (each starting at its finish
  * line, in running order) and its chutes (from their free end to where they meet their loop), each as its reference
@@ -51,7 +50,7 @@ import net.tracen.umapyoi.utils.Surface;
  * chute and the loop it runs into ({@link RouteTrack}).
  */
 public final class CourseLibrary {
-    /** How many race metres one block stands for: the venues are drawn for it. */
+    /** How many race metres one block stands for. */
     public static final double METERS_PER_BLOCK = 3.2;
 
     /**
@@ -59,7 +58,7 @@ public final class CourseLibrary {
      * loop it runs into).
      *
      * @param heights the line's own height profile, or null if the file gives none
-     * @param follows for a chute drawn on another loop's own stretch (Nakayama's Arima Kinen: the outer course from the
+     * @param follows for a chute that lies on another loop's own stretch (Nakayama's Arima Kinen: the outer course from the
      *                gate to where it meets the inner one), that loop: the race is laid out as that loop's until everyone
      *                is past the join ({@link RaceSession}), then as its own loop's; else null
      * @param always  for a chute that lies on the ground in the venue's usual look too (Longchamp's), under the loops
@@ -87,9 +86,9 @@ public final class CourseLibrary {
      * @param hidden loops nobody sees: one of the loops again with a finish of its own (Longchamp's second post), named by
      *               {@link Line#into} and raced as that loop; or, naming none, one only there for a chute to run into
      *               (its straight course: the small loop the other way round)
-     * @param chutes     its chutes that run into one of its loops, as drawn
+     * @param chutes     its chutes that run into one of its loops
      * @param starts     its official starts
-     * @param facilities where its stand (with the paddock), deck and screen stand; null if the drawing has none yet
+     * @param facilities where its stand (with the paddock), deck and screen stand; null if the file has none
      * @param checksum   of its file (and of {@link #BUILT_AS}): a venue built from another version of it is out of date
      */
     public record Venue(ResourceLocation id, List<Line> loops, List<Line> hidden, List<Line> chutes, List<Start> starts, @Nullable Facilities facilities,
@@ -293,8 +292,7 @@ public final class CourseLibrary {
     private static final Map<String, Venue> LOADED = new HashMap<>();
     /**
      * How venues are built, folded into each venue's checksum: raise it when building changes, and venues built the old
-     * way are built again before their next race (2: with their facilities; 3: with their poles, lights, lamps and trees; 4: cherry trees only where their crowns stay clear;
-     * 5: the racecourse rail and the new deck; 6: trees on slopes and the original hill boundary).
+     * way are built again before their next race.
      */
     private static final int BUILT_AS = 6;
     /** What separates a venue's id and a line's in a loop's name ({@link PathTrack#course()}). */
@@ -490,7 +488,7 @@ public final class CourseLibrary {
         return line.has(key) && !line.get(key).isJsonNull() ? line.get(key).getAsString() : null;
     }
 
-    /** Works out a venue's ground; the log says how long it took and whether some line can't have its drawn height. */
+    /** Works out a venue's ground; the log says how long it took and whether some line can't have the height it asks for. */
     private static CourseRelief relief(ResourceLocation id, TrackGeometry main, List<CourseRelief.Line> slopes,
             @Nullable Facilities facilities, double metersPerBlock, boolean steepBanks) {
         long start = System.nanoTime();

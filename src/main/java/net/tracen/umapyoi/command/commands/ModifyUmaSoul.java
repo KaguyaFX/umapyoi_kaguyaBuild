@@ -124,8 +124,8 @@ public class ModifyUmaSoul {
                                         List.of("untrained", "trained", "retired"), builder
                                 )).executes(ctx -> setGrowth(k, ctx))
                 ),
-                // For trying races out: a soul that has debuted, and one that has passed a race (won it for
-                // real, as a race asked for first needs: URA Finals for the zodiac cups).
+                // A soul that has debuted, and one that has won a race (as a race asked for first needs: URA Finals
+                // for the zodiac cups).
                 Commands.literal("debut").executes(ctx -> setDebut(k, ctx)),
                 Commands.literal("pass").then(
                         Commands.argument("race", ResourceLocationArgument.id())

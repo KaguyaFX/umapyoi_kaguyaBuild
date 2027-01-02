@@ -16,7 +16,7 @@ import net.tracen.umapyoi.utils.Position;
 /**
  * When a computer runner sprints. Two ways, by {@code race_ai_pacing}:
  * <ul>
- * <li>On a pacemaker ({@link #move}), after the original game's position keeping:
+ * <li>On a pacemaker ({@link #move}):
  * <ul>
  * <li>Until the bands end ({@code race_ai_bands_until}) front runners and runaways go for the lead: the pacemaker keeps
  * a lead (more when she's the only one), the others try to get past early on, and any of them takes her place back
@@ -33,7 +33,7 @@ import net.tracen.umapyoi.utils.Position;
  * <li>Somebody clear of the field is chased while the gap closes ({@link RacePacemaker}).</li>
  * </ul>
  * Everything is worked out again every tick, so stamina a skill gives back counts at once.</li>
- * <li>The old way ({@link #sprint}): front runners sprint out of the gates for a while; everyone cruises through
+ * <li>Alone ({@link #sprint}): front runners sprint out of the gates for a while; everyone cruises through
  * the middle; then comes a last sprint, timed so that the stamina lasts exactly to the finish. Where it has to
  * start is found by running the race in advance, alone.</li>
  * </ul>
@@ -42,7 +42,7 @@ import net.tracen.umapyoi.utils.Position;
 final class RaceAi {
     /** They stop sprinting with this much stamina left rather than run dry (with pacing, plus what slowing down costs)... */
     private static final double HOLD = 0.02;
-    /** ...unless the finish is this close (the old way; with pacing, unless what's left reaches the line). */
+    /** ...unless the finish is this close (without pacing; with it, unless what's left reaches the line). */
     private static final double HOLD_UNTIL = 12;
     private static final int SEARCH_STEPS = 9;
     /** However far they like to sprint right away, it's not more than this much of their stamina. */
@@ -60,7 +60,7 @@ final class RaceAi {
     /** Moving up or keeping the lead: this many ticks of sprinting, then at least this many until the next time. */
     private static final int PULSE = 40;
     private static final int PULSE_AGAIN = 60;
-    /** ...and only with this much more than she keeps for the final leg (the original's 1.035 to 1.04). */
+    /** ...and only with this much more than she keeps for the final leg. */
     private static final double SPARE_FREE = 1.04;
     /**
      * Late surgers and end closers further behind than this (blocks at 2400 m) close in to a little less, counted from
@@ -97,7 +97,7 @@ final class RaceAi {
     private boolean going;
     /** ...unless her stamina is all but gone ({@link #HOLD}): then she cruises in rather than run dry. */
     private boolean holding;
-    /** Pacing on a pacemaker or the old way ({@code race_ai_pacing}), as it was when she was made: the same all race. */
+    /** Pacing on a pacemaker or alone ({@code race_ai_pacing}), as it was when she was made: the same all race. */
     private final boolean pacing;
     /** Whether somebody going past her in the last spurt makes her go, and who ran close behind her last tick. */
     private final boolean answers;
@@ -182,7 +182,7 @@ final class RaceAi {
         return planned;
     }
 
-    /** Whether she paces on a pacemaker ({@link #move}) rather than the old way ({@link #sprint}); fixed for the race. */
+    /** Whether she paces on a pacemaker ({@link #move}) rather than alone ({@link #sprint}); fixed for the race. */
     boolean pacing() {
         return pacing;
     }
@@ -256,7 +256,7 @@ final class RaceAi {
 
     /** What a computer runner is doing, as the debug overlay shows it. */
     enum Doing {
-        /** Old pacing ({@code race_ai_pacing} off). */
+        /** Without a pacemaker ({@code race_ai_pacing} off). */
         OLD,
         /** Nobody to pace on. */
         ALONE,

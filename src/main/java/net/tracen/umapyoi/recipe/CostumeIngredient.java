@@ -69,7 +69,6 @@ public class CostumeIngredient implements ICustomIngredient {
 
     @Override
     public boolean test(ItemStack itemStack) {
-        // Upstream returned false here, so no costume recipe could ever be made.
         return itemStack != null && items.contains(itemStack.getItem()) && request.test(itemStack);
     }
 

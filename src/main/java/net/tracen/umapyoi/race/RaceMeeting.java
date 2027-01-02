@@ -1253,7 +1253,7 @@ public final class RaceMeeting {
 
     // ---- the end
 
-    /** Skips to the next stage (for testing). */
+    /** Skips to the next stage. */
     public static boolean skip() {
         if (current == null)
             return false;

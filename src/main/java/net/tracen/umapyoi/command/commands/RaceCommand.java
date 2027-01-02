@@ -40,7 +40,7 @@ import net.tracen.umapyoi.race.track.OvalTrack;
  * <li>/umapyoi race bypass: fly as a spectator anywhere at the racecourse, over the course during a race too, to watch the
  * runners close up; again: back to adventure mode and the usual rules.</li>
  * <li>/umapyoi race debug: show over each computer runner what she's doing and why (race_ai_debug); again: hide it.</li>
- * <li>/umapyoi race duel [seconds]: duel without a rival, to try how it feels (race_ai_debug), so many seconds on and off in
+ * <li>/umapyoi race duel [seconds]: duel without a rival (race_ai_debug), so many seconds on and off in
  * turn if given; again without seconds: stop.</li>
  * <li>/umapyoi racetrack rebuild [lap_m straight_m width]: rebuild the course from the config or
  * the given sizes, clearing the old one.</li>
@@ -145,7 +145,7 @@ public class RaceCommand {
         return done ? 1 : 0;
     }
 
-    /** Builds a venue's bare track (new track system, testing): time trials only for now. */
+    /** Builds a venue's bare track, for time trials only. */
     private static int course(CommandSourceStack source, ResourceLocation id) {
         if (TrackBuilder.busy()) {
             source.sendFailure(Component.translatable("umapyoi.command.racetrack.busy"));

@@ -32,8 +32,7 @@ import net.tracen.umapyoi.race.track.TrackGeometry;
  * ({@link RaceSetup#weather()}), fading in and out. It is only for show: the server's race world is
  * always dry, so nothing freezes or burns, and lightning strikes off the course, as decoration.
  * <p>
- * It can only rain where the biome allows it; chunks made before the race world had a biome of its
- * own get it when they load.
+ * It can only rain where the biome allows it; chunks without the race biome get it when they load.
  */
 @EventBusSubscriber(modid = Umapyoi.MODID)
 public final class RaceSky {

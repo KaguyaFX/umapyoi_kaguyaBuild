@@ -3073,10 +3073,10 @@ public class RaceRegistry {
                     ::create
     );
 
-    // Overseas (0.1.4): run like the Japanese races for now (same course, same rules); only the racecourse,
-    // its direction, the surface and the length are their own. Times follow the real calendar.
+    // Overseas: run like the Japanese races (same rules); only the racecourse, its direction, the surface and
+    // the length are their own.
 
-    /** 耶利哥杯（澳，瓦南布尔）。现实中是左右混合的赛道，现在先按左回跑 */
+    /** 耶利哥杯（澳，瓦南布尔） */
     public static final ResourceKey<Race> JERICHO_CUP = simpleRegister("jericho_cup",
             new RaceBuilder().setTime(12, false)
                     .addYear(Year.CLASSIC, Year.SENIOR)
@@ -3157,7 +3157,7 @@ public class RaceRegistry {
     /** What every runner carries in the French races. */
     private static final List<ResourceLocation> FRANCE = List.of(UmaSkillRegistry.DECOMPENSATION.getId(), UmaSkillRegistry.WHERE_AM_I.getId());
 
-    /** 雅克·勒马罗瓦大赛（法，多维尔）。现实中是纯直线赛道，现在先按左回跑 */
+    /** 雅克·勒马罗瓦大赛（法，多维尔） */
     public static final ResourceKey<Race> PRIX_JACQUES_LE_MAROIS = simpleRegister("prix_jacques_le_marois",
             new RaceBuilder().setTime(8, true)
                     .addYear(Year.CLASSIC, Year.SENIOR)

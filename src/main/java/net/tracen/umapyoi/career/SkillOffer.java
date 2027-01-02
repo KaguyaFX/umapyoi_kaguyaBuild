@@ -11,13 +11,11 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 /** Basic skills a player may pick in the self-training terminal; learned when the career starts. */
 public final class SkillOffer {
-    /** Placeholder list, to be tuned later. */
     public static final List<ResourceLocation> SKILLS = List.of(id("last_leg"), id("deep_breaths"),
             id("nutritional_supplements"), id("turf_runner"), id("mountain_climber"), id("dig_speed"));
 
     /**
-     * The usual wisdom requirement and free-slot check are kept here but switched off: every offered
-     * skill is basic. Turn this on if harder skills are ever offered.
+     * The usual wisdom requirement and free-slot check, switched off: every offered skill is basic.
      */
     public static final boolean CHECK_REQUIREMENTS = false;
 

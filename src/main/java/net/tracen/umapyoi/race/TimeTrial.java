@@ -29,7 +29,7 @@ import net.tracen.umapyoi.race.track.TrackGeometry;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 /**
- * Test races, started by command: one player against the clock, or with computer runners
+ * Races started by command: one player against the clock, or with computer runners
  * ({@link RaceSession}). The course is repainted first if the race's surface or handedness isn't what is
  * there.
  */
@@ -126,7 +126,7 @@ public final class TimeTrial {
         return stats;
     }
 
-    /** The race, and what it makes of this soul: shown once at the start, for testing. */
+    /** The race, and what it makes of this soul: shown once at the start. */
     private static void sendStats(ServerPlayer player, RaceSetup setup, RaceStats stats) {
         RaceGround ground = setup.ground();
         Component surface = Component.translatable("umapyoi.race.surface." + setup.surface().name().toLowerCase(Locale.ROOT));

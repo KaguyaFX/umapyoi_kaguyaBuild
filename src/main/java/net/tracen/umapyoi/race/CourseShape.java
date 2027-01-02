@@ -20,13 +20,12 @@ import net.tracen.umapyoi.race.track.TrackGeometry;
  *
  * @param finish   for a stadium: its finish (as {@link OvalTrack#finish()}, after the race's shift)
  * @param zero     for courses: the race's shift ({@link PathTrack#zero()})
- * @param mirrored left-handed (a course file is drawn the way it runs, so never for those)
+ * @param mirrored left-handed (never for a course file: its lines run the way the race does)
  * @param course   for a course file: its id; else empty
  * @param scale    for a course file: meters per block
  */
 public record CourseShape(int kind, double straight, double radius, double width, double finish, double zero, boolean mirrored,
         String course, double scale) {
-    /** (2 was the stadium as points, a test while venues were new.) */
     public static final int NONE = 0, STADIUM = 1, COURSE = 3;
     public static final CourseShape EMPTY = new CourseShape(NONE, 0, 0, 0, 0, 0, false, "", 0);
 

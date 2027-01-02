@@ -360,7 +360,7 @@ public class UmapyoiConfig {
                 .defineInRange("career_length_minutes", 45, 1, 6000);
         COMMON_BUILDER.pop();
 
-        COMMON_BUILDER.comment("Races run in person (prototype).").push("race");
+        COMMON_BUILDER.comment("Races run in person.").push("race");
         TRACK_BUILD_COLUMNS_PER_TICK = COMMON_BUILDER.comment("Building a racecourse: block columns placed per tick. Lower it if building lags.")
                 .defineInRange("track_build_columns_per_tick", 1500, 16, 100000);
         RACE_AI_DEBUG = COMMON_BUILDER.comment("Computer runners: operators may turn on the race debug overlay (/umapyoi race debug): what each runner is doing,",
@@ -623,7 +623,7 @@ public class UmapyoiConfig {
                 .defineInRange("helmet_mood_seconds", 300, 1, 36000));
         CUSTOM_BUILDER.pop();
 
-        CUSTOM_BUILDER.comment("Races run in person (prototype).").push("race");
+        CUSTOM_BUILDER.comment("Races run in person.").push("race");
         TRACK_STRAIGHT_METERS = custom(CUSTOM_BUILDER.comment("Racecourse: length of each straight, in meters.")
                 .defineInRange("track_straight_meters", 480.0, 0.0, 5000.0));
         TRACK_LAP_METERS = custom(CUSTOM_BUILDER.comment("Racecourse: one lap, in meters, measured one block outside the inner rail (where race distance is measured).",
@@ -649,7 +649,7 @@ public class UmapyoiConfig {
                 .defineInRange("race_gate_clear_seconds", 8, 1, 60));
         RACE_SPEED_MAX_BONUS = custom(CUSTOM_BUILDER.comment("Race speed: the most the speed stat can add to an Umamusume's sprint, as a fraction (survival uses 0.84).",
                 "A race sprint is the plain player's sprint plus the Umamusume bonus (body + speed stat, mood and growth rate included).",
-                "Graduated and active souls both count at full strength in races for now.")
+                "Graduated and active souls both count at full strength in races.")
                 .defineInRange("race_speed_max_bonus", 0.5, 0.0, 10.0));
         RACE_STAT_CORRECTION = custom(CUSTOM_BUILDER.comment("Race stat correction: in a race whose data lists stats to correct, every runner's listed stats count this many",
                 "levels higher (first number), or this many (second) from the level in the third number (19 = UG-) up; never past MAX.")
@@ -712,17 +712,17 @@ public class UmapyoiConfig {
         RACE_AI_ERROR = custom(CUSTOM_BUILDER.comment("Computer runners: how badly they time their last sprint, as a fraction of the race's distance (standard deviation;",
                 "0 = always perfect).")
                 .defineInRange("race_ai_error", 0.04, 0.0, 0.5));
-        RACE_AI_PACING = custom(CUSTOM_BUILDER.comment("Computer runners: pace on a pacemaker (true), or the old way: one plan worked out alone before the race (false).")
+        RACE_AI_PACING = custom(CUSTOM_BUILDER.comment("Computer runners: pace on a pacemaker (true), or one plan worked out alone before the race (false).")
                 .define("race_ai_pacing", true));
         RACE_AI_FINAL_LANES = custom(CUSTOM_BUILDER.comment("Computer runners: from the race's last corner on they spread out (the further out, the further) and,",
-                "held up, look for any free lane, moving over quicker and not back in; false: they keep to their lanes as before.")
+                "held up, look for any free lane, moving over quicker and not back in; false: they keep to their lanes.")
                 .define("race_ai_final_lanes", true));
         RACE_PLAYER_SIDESTEP = custom(CUSTOM_BUILDER.comment("Race: a player moving across the course faster than the first number (blocks per second; computer runners move",
                 "at 1.2, 2.4 from the last corner) is slowed by the second for each block per second more, at most by the third (fractions of",
                 "full speed and cruise): changing lanes in a hurry costs speed.")
                 .defineList("race_player_sidestep", java.util.List.of(1.5, 0.08, 0.3), () -> 0.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100));
-        RACE_CONTESTS = custom(CUSTOM_BUILDER.comment("Race: fights for position and duels (the original game's) for everyone, players too; false: neither.",
+        RACE_CONTESTS = custom(CUSTOM_BUILDER.comment("Race: fights for position and duels for everyone, players too; false: neither.",
                 "Fight for position: early on (150 m to a quarter of the race), front runners (or runaways) close together go faster and spend",
                 "more stamina for a while. Duel: on the final straight, runners in the front half side by side for a second and a half go faster",
                 "and accelerate quicker until one of them drops away. Guts decides how much.")
@@ -745,7 +745,7 @@ public class UmapyoiConfig {
                 "pace chasers, late surgers and end closers (each one a little more or less); the rest they may spend getting where they want to be.")
                 .defineList("race_ai_keep_margin", java.util.List.of(1.04, 1.06, 1.1, 1.15, 1.2), () -> 1.1,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10));
-        RACE_AI_BAND_UNTIL = custom(CUSTOM_BUILDER.comment("Computer runners: the bands end at this fraction of the distance (the original game: 10 of 24 sections). From there to",
+        RACE_AI_BAND_UNTIL = custom(CUSTOM_BUILDER.comment("Computer runners: the bands end at this fraction of the distance. From there to",
                 "the final leg whoever has stamina to spare moves up or keeps the lead, a couple of seconds at a time.")
                 .defineInRange("race_ai_bands_until", 0.42, 0.0, 1.0));
         RACE_AI_LEAD = custom(CUSTOM_BUILDER.comment("Computer runners: the lead a pacemaker keeps (blocks at 2400 m) when she is the only front runner, when she is a runaway,",
@@ -806,7 +806,7 @@ public class UmapyoiConfig {
                 .defineInRange("race_phase_middle_from", 1.0 / 6, 0.0, 1.0));
         RACE_PHASE_FINAL_FROM = custom(CUSTOM_BUILDER.comment("Race phases: the late part (final leg) starts at this fraction of the distance.")
                 .defineInRange("race_phase_final_from", 2.0 / 3, 0.0, 1.0));
-        RACE_PHASE_SPURT_FROM = custom(CUSTOM_BUILDER.comment("Race phases: the last spurt starts at this fraction of the distance (the original game splits a race in sixths: 1, 3, 1, 1).")
+        RACE_PHASE_SPURT_FROM = custom(CUSTOM_BUILDER.comment("Race phases: the last spurt starts at this fraction of the distance.")
                 .defineInRange("race_phase_spurt_from", 5.0 / 6, 0.0, 1.0));
         RACE_ACTION_POINT_REGEN_MAX = custom(CUSTOM_BUILDER.comment("Skill action points in the race world never recover faster than this fraction of the usual rate.")
                 .defineInRange("race_action_point_regen_max", 0.9, 0.0, 1.0));
@@ -825,7 +825,7 @@ public class UmapyoiConfig {
                 .defineInRange("race_start_speed", 0.15, 0.0, 2.0));
         RACE_SPRINT_KICK = custom(CUSTOM_BUILDER.comment("Race: starting to sprint puts you at once this fraction of the way from cruising to full speed (it never stacks).")
                 .defineInRange("race_sprint_kick", 0.2, 0.0, 1.0));
-        RACE_STYLE_STRENGTH = custom(CUSTOM_BUILDER.comment("Running styles: how strongly the original game's per-phase speed and acceleration coefficients apply (1 = as in the original, 0 = off).")
+        RACE_STYLE_STRENGTH = custom(CUSTOM_BUILDER.comment("Running styles: how strongly the per-phase speed and acceleration coefficients apply (1 = in full, 0 = off).")
                 .defineInRange("race_style_strength", 1.0, 0.0, 10.0));
         RACE_CHARGE_BLOCKS = custom(CUSTOM_BUILDER.comment("Saving up for the last leg: until the final third, runners save up by their place in the field (nothing in front,",
                 "the most at the very back, times their aptitude for running there). Used while sprinting in the final third, a full one is worth",
@@ -838,7 +838,7 @@ public class UmapyoiConfig {
         RACE_FRONT_STAMINA_SAVE = custom(CUSTOM_BUILDER.comment("Leading: until the final third, a runner in the front-runner places (the first two of twelve) uses this much less stamina",
                         "(the first all of it, the one behind half), times their aptitude for running in front; not runaways. What the others get from saving up. 0 = off.")
                 .defineInRange("race_front_stamina_save", 0.08, 0.0, 0.9));
-        RACE_MOOD_MULTIPLIERS = custom(CUSTOM_BUILDER.comment("Race: what the motivation multiplies every stat by, from perfect to bad (the original game's values).",
+        RACE_MOOD_MULTIPLIERS = custom(CUSTOM_BUILDER.comment("Race: what the motivation multiplies every stat by, from perfect to bad.",
                 "Survival's multipliers are separate.")
                 .defineList("race_mood_multipliers", java.util.List.of(1.04, 1.02, 1.0, 0.98, 0.96), () -> 1.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10));

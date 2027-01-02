@@ -20,9 +20,9 @@ import static net.tracen.umapyoi.race.track.TrackSkirt.SKIRT;
 import static net.tracen.umapyoi.race.track.TrackSkirt.skirtColumn;
 
 /**
- * Builds a venue (new track system), column by column: what {@link CoursePlan#layered} says for every column in its
+ * Builds a venue, column by column: what {@link CoursePlan#layered} says for every column in its
  * usual look (running surfaces, finish lines, rails, hedge, flowers by each finish) and plain ground round them, the
- * stand and paddock where its drawing puts them, the apron in front of the stand; round its area the race world's hills
+ * stand and paddock where its file puts them, the apron in front of the stand; round its area the race world's hills
  * blended down to it ({@link TrackSkirt}), and the stadium or venue that stood here before cleared. Then its poles,
  * lights, lamps and trees ({@link VenueScenery}), the trees grown a few at a time, the deck and screen, and the rails
  * joined up.

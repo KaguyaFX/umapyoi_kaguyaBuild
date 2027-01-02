@@ -11,7 +11,7 @@ import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.utils.Position;
 
 /**
- * The original game's fights for position and duels, for everyone running, players too ({@code race_contests}).
+ * Fights for position and duels, for everyone running, players too ({@code race_contests}).
  * Once a tick, after everyone is counted, it tells each runner whether she's in one ({@link RaceRunner#contest}).
  * <ul>
  * <li>Fight for position (位置取り争い): from 150 m in until a quarter of the race, front runners close behind or
@@ -20,8 +20,8 @@ import net.tracen.umapyoi.utils.Position;
  * away from the others.</li>
  * <li>Duel (追い比べ): on the final straight, a runner side by side with somebody in the front half of the field
  * for a second and a half duels: faster and quicker to accelerate (more with guts) until nobody is beside her any
- * more or she's nearly out of stamina. Not with less than 15% stamina; over below 5%. The original also wants them
- * about as fast as each other; here skills set runners much further apart, and staying together says enough.</li>
+ * more or she's nearly out of stamina. Not with less than 15% stamina; over below 5%. They needn't be about as fast
+ * as each other: staying together says enough.</li>
  * </ul>
  */
 final class RaceContests {

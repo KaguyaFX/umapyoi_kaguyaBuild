@@ -374,8 +374,7 @@ final class RaceRunner {
     /**
      * One tick of speeding up or slowing down, going no faster than {@code cap} (blocks per second) by choice. She gets
      * down to it as quickly as when somebody holds her up (it isn't counted as being held up: {@link #held} goes by
-     * traffic only). Slowing to it gently instead tips the field's balance: front runners get clear far more often and
-     * win several times their share (measured, 2026-12-04).
+     * traffic only). Slowing to it gently instead would favour front runners, who'd get clear far more often.
      */
     void move(RaceStatePayload state, boolean sprinting, double cap) {
         move(cap >= RaceTraffic.FREE ? state : state.limitedTo((float) (cap / plainSprint)), sprinting);

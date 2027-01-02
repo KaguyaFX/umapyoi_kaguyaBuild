@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 /**
- * A venue's things placed one by one after its ground (new track system), worked out from its lines and facilities so
+ * A venue's things placed one by one after its ground, worked out from its lines and facilities so
  * any venue gets them: the goal post and distance poles of each loop, light over every line for races at night (unseen
  * blocks), lamp posts on the apron, and the trees: two rows round the outside with gaps to see through, a
  * cherry tree in the paddock (the infield's stand in {@link VenueInfield}). Nothing goes where any of the venue's lines has anything in any race's layout

@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Three galleries in the original 31-row footprint. Row 0 faces the course.
+ * Three galleries in 31 rows. Row 0 faces the course.
  * Heights of walking surfaces (feet): tunnel 1, lower crosswalk 7, upper galleries 12 and 22.
  * Everything repeats about the tunnel centres. TrackDeck adds the passage only if a deck exists.
  */
@@ -243,7 +243,7 @@ final class Grandstand {
 
     // Two northbound runs, with a protected return along the outside of the stairwell.
     private static BlockState flights(int row, int h) {
-        // Both flights now reach their floor at row 18. Row 17 stays clear.
+        // Both flights reach their floor at row 18. Row 17 stays clear.
         int first = STAIR_FOOT + 1 - row;
         int second = MIDDLE + STAIR_FOOT - row;
         if (h <= first)

@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
  * Where a racecourse's facilities stand, in the course's own coordinates (blocks from its origin), and what of them
  * isn't blocks: the stand (the {@link Grandstand} with the {@link TrackPaddock} behind it), the deck across the course
  * with the passage between them ({@link TrackDeck}), the big screen ({@link TrackScreens}). Free of Minecraft, so the
- * builders, the race meetings and the course preview outside the game all work from the same numbers.
+ * builders and the race meetings work from the same numbers.
  * <p>
  * They always stand as on the stadium: the stand along x, south of the course (its front wall faces north, towards
  * smaller z), the deck north of the course facing south, the screen in between facing the stand. A venue is turned so
@@ -96,7 +96,7 @@ public record Facilities(int standMinX, int standMaxX, double standFront, boolea
         }
     }
 
-    /** The stadium's, worked out from its oval as it always has been. */
+    /** The stadium's, worked out from its oval. */
     public static Facilities of(OvalTrack track) {
         double standStart = track.outer() + STAND_FROM_EDGE;
         return new Facilities((int) Math.ceil(-track.straight() / 2) + STAND_END_GAP, (int) Math.floor(track.straight() / 2) - STAND_END_GAP,
@@ -104,8 +104,8 @@ public record Facilities(int standMinX, int standMaxX, double standFront, boolea
     }
 
     /**
-     * A venue's, from the boxes its drawing has for them ({@code x0, x1, z0, z1} in metres, in the venue's turned frame:
-     * {@code field_convert.py}), whole blocks at this scale. The stand's box: its length (west to east) and its front
+     * A venue's, from the boxes its file has for them ({@code x0, x1, z0, z1} in metres), whole blocks at this scale.
+     * The stand's box: its length (west to east) and its front
      * wall (the north edge). The deck's: its middle and the edge it's built out from (south, towards the course). The
      * screen's: its middle and its north edge. Null without a stand; no deck, no passage; no screen, none.
      */

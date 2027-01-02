@@ -21,8 +21,7 @@ import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
 
 /**
- * Traits stored on a soul. Every field may be empty (souls from commands, the creative menu, old
- * saves, or made before this update). Unknown or repeated ids are skipped when read, never fatal.
+ * Traits stored on a soul. Every field may be empty. Unknown or repeated ids are skipped when read, never fatal.
  *
  * @param uma      Uma traits, e.g. "claustrophobia", "fear:minecraft:skeleton"
  * @param negative negative personality traits (normally one, rolled by the Three Goddesses)

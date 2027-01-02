@@ -15,7 +15,7 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 /**
  * What a soul is worth in a race, kept apart from its survival attributes. Every stat goes through
  * the survival curve (the S-shaped curve with SS+ in the middle), with the soul's growth rate and a
- * race mood multiplier; graduated and active souls both count at full strength for now.
+ * race mood multiplier; graduated and active souls both count at full strength.
  * <ul>
  * <li>Speed: a race sprint is the plain player's sprint plus the Umamusume bonus: the body (the same
  * +5% as in survival) and the speed stat, capped at {@code race_speed_max_bonus} instead of

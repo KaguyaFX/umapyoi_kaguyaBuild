@@ -1785,8 +1785,7 @@
 				{
 					"name": "skirt",
 					"parent": "body",
-					"pivot": [0, 24, 0],
-					"binding": "file:///C:/Users/admin/AppData/Local/Temp/BNZ.66d1dc5929c4e8c/2N%E4%B8%AA%E6%96%B9%E5%9D%97%E7%BB%84%E6%88%90%E7%99%BE%E8%A4%B6%E8%A3%99.html"
+					"pivot": [0, 24, 0]
 				},
 				{
 					"name": "bone1",

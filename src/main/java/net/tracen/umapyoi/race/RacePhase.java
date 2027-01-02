@@ -5,7 +5,7 @@ import java.util.Locale;
 import net.tracen.umapyoi.UmapyoiConfig;
 
 /**
- * The parts of a race by distance run, as in the original game: the opening (first sixth), the
+ * The parts of a race by distance run: the opening (first sixth), the
  * middle (second to fourth sixth), the late part or final leg (fifth sixth) and the last spurt
  * (last sixth). The lines are config fractions. The final straight is separate: it depends on the
  * course, not on the distance (see {@link RaceLayout}).
