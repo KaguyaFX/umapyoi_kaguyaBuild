@@ -14,8 +14,8 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 /**
  * Running styles in a race. Two things by that name:
  * <ul>
- * <li>An Umamusume's own style (her registry data) gives her pace a shape, with the original game's
- * coefficients: front runners are quick early and fade late, closers start slow and finish strong. By
+ * <li>An Umamusume's own style (her registry data) gives her pace a shape, by a coefficient for each
+ * phase: front runners are quick early and fade late, closers start slow and finish strong. By
  * itself that makes closers about one percent faster, which is part of what makes up for the traffic
  * they run into. {@code race_style_strength} scales how far each coefficient is from 1.</li>
  * <li>The style somebody runs in is where in the field they are ({@link #zone}), whatever their own is.
@@ -30,7 +30,7 @@ public final class RaceStyle {
             { 0.978, 0.991, 0.975 }, // pace chaser
             { 0.938, 0.998, 0.994 }, // late surger
             { 0.931, 1.0, 1.0 }, // end closer
-            { 1.058, 0.957, 0.945 } }; // runaway: a little under the original's, whose runaways have less stamina instead
+            { 1.058, 0.957, 0.945 } }; // runaway
     private static final double[][] ACCEL = {
             { 1.0, 1.0, 0.996 },
             { 0.985, 1.0, 0.996 },

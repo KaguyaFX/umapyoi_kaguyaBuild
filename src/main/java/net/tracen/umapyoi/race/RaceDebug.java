@@ -25,7 +25,7 @@ public final class RaceDebug {
     /** How often the overlay's numbers go out, in ticks. */
     static final int EVERY = 4;
     private static final Set<UUID> WATCHING = new HashSet<>();
-    /** Who duels whoever is beside them, to try how it feels: so many seconds on and off in turn, 0: all the time. */
+    /** Who duels whoever is beside them: so many seconds on and off in turn, 0: all the time. */
     private static final Map<UUID, Integer> DUELING = new HashMap<>();
 
     private RaceDebug() {

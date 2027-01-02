@@ -34,7 +34,7 @@ public class RacecourseData extends SavedData {
     private double finishAt;
     /** A repaint was started and never finished: the course may be a mix. */
     private boolean halfDressed;
-    /** A venue built instead of the stadium (new track system), or null; and the meters per block it was built at. */
+    /** A venue built instead of the stadium, or null; and the meters per block it was built at. */
     @Nullable
     private ResourceLocation course;
     private double courseScale;

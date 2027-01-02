@@ -142,7 +142,7 @@ public class Race {
         return this.rules;
     }
 
-    /** How many run, players included, with older races taking their count from difficulty. */
+    /** How many run, players included; the difficulty's count if the race gives none. */
     public int runners() {
         if (rules.runners() > 0) return rules.runners();
         int legacy = difficulty.major().map(RaceDifficulty.Major::runners).filter(n -> n > 0).orElse(difficulty.runners());

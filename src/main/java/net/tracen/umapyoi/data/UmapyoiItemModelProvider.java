@@ -41,15 +41,15 @@ public class UmapyoiItemModelProvider extends AbstractItemModelProvider {
                     item == ItemRegistry.HACHIMI_BIG ||
                     item == ItemRegistry.GATE_DOOR ||
                     item == ItemRegistry.GATE ||
-                    item == ItemRegistry.RACE_RAIL || // hand-written: the block model, shown as blocks are
-                    item == ItemRegistry.FLAGPOLE || // hand-written: an icon, and a big flag in the hand
-                    item == ItemRegistry.CAREER_KEEPSAKE // hand-written: drawn by CareerKeepsakeItemRenderer
+                    item == ItemRegistry.RACE_RAIL || // the block model, shown as blocks are
+                    item == ItemRegistry.FLAGPOLE || // an icon, and a big flag in the hand
+                    item == ItemRegistry.CAREER_KEEPSAKE // drawn by CareerKeepsakeItemRenderer
             ) return;
 
             if (item.get() instanceof UmaWeaponItem)
                 return;
 
-            // Looks like a carrot jewel for now.
+            // Looks like a carrot jewel.
             if (item == ItemRegistry.STRANGE_JEWEL) {
                 withExistingParent("strange_jewel", mcLoc("item/generated")).texture("layer0", modLoc("item/jewel"));
                 return;

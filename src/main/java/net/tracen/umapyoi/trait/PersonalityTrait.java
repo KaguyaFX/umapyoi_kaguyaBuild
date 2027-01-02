@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Personality traits of a three-year career. The random negative one is rolled by the Three
  * Goddesses when a soul is made; the positive one is chosen in the self-training terminal.
- * Effects come in a later step; this is the list, the names and the exclusions.
+ * This is the list, the names and the exclusions.
  */
 public enum PersonalityTrait {
     TIMID("timid", false),

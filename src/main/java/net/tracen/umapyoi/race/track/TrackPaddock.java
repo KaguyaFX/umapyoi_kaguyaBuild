@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
  * <p>
  * Places are in the course's own coordinates (origin = the infield's middle), like everything else;
  * the spots where runners sit or stand are relative to the ring's middle. It stands behind the stand's middle
- * ({@link Facilities}). Free of Minecraft, as the course preview outside the game draws it too.
+ * ({@link Facilities}). Free of Minecraft.
  */
 public final class TrackPaddock {
     /** The walking ring, as a course: its straights, the radius of its reference line, its width. */

@@ -138,7 +138,7 @@ public class DataComponentsTypeRegistry {
 			DATA_COMPONENTS.registerComponentType("race",
 					builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
 
-	/** Training route of a soul (three-year career). Absent = already decided (old souls). */
+	/** Training route of a soul. Absent = already decided. */
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CareerState>> CAREER_STATE =
 			DATA_COMPONENTS.registerComponentType("career_state",
 					builder -> builder.persistent(CareerState.CODEC).networkSynchronized(CareerState.STREAM));

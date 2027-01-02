@@ -7,12 +7,11 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 /**
- * Ground shared by all layouts of a venue. A positive cut lowers the tile in steps of 1/32 block. No Minecraft classes here:
- * the tools that check a drawing lay the same ground.
+ * Ground shared by all layouts of a venue. A positive cut lowers the tile in steps of 1/32 block. No Minecraft classes here.
  */
 public final class CourseRelief {
     public static final CourseRelief FLAT = new CourseRelief(0, 0, 0, 0);
-    /** Heights in the game are this many times the drawn ones. */
+    /** Heights in the game are this many times the file's. */
     public static final double HEIGHT_SCALE = 2;
     /** How many steps two neighbouring columns may differ by off the running surface, and where a venue has steep banks: still walked up. */
     private static final int GENTLE = 5, STEEP = 16;

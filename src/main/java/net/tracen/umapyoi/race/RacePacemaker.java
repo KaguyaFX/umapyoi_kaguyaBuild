@@ -10,8 +10,7 @@ import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.utils.Position;
 
 /**
- * Whom the computer runners pace themselves on until their last sprint (the original game's pacemaker for
- * position keeping):
+ * Whom the computer runners pace themselves on until their last sprint:
  * <ul>
  * <li>At the gates, one of the computer runners: a runaway if there is one, else a front runner, else a pace
  * chaser, else anyone.</li>
@@ -28,7 +27,7 @@ final class RacePacemaker {
     /** How often those chasing a runaway look whether they're getting any closer. */
     private static final int LOOK_EVERY = 40;
 
-    /** Distances in blocks are given for 2400 m; other races scale them like the original game's distance coefficient. */
+    /** Distances in blocks are given for 2400 m; other races scale them. */
     private final double scale;
     @Nullable
     private Object who;

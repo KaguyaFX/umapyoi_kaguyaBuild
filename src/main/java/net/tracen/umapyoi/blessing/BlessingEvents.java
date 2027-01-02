@@ -39,7 +39,7 @@ public class BlessingEvents {
             MobEffectRegistry.FRIGHT);
 
     /**
-     * Uma-only rule (design principle 6): with no soul worn, blessings and the other Umamusume
+     * With no soul worn, blessings and the other Umamusume
      * states are removed right away and don't come back.
      */
     @SubscribeEvent

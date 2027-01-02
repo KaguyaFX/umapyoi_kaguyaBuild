@@ -44,7 +44,7 @@ public final class TrackSkirt {
      * One column outside a course's own area, {@code d} blocks beyond it: the race world's natural ground, brought down
      * to the course's level the nearer it is (all the way at the area's edge, not at all from the skirt's width out),
      * with what grew on it cleared; on the slope now and then a bush, or a tree to grow later. Nothing is placed where
-     * the race world has no terrain (an old flat one) or the course isn't at its base.
+     * the race world has no terrain or the course isn't at its base.
      *
      * @param trees told of the trees to grow on the slope
      * @return whether it was placed

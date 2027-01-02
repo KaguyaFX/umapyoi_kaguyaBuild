@@ -1329,7 +1329,7 @@ public class UmapyoiLangProvider extends AbstractLangProvider {
         add("umapyoi.race.passage.sign", "Underpass");
         add("umapyoi.race.passage.to_stand", "To the stand");
         add("umapyoi.race.passage.to_deck", "To the far deck");
-        // Skill rework: the strange carat, Blueshift and Redshift, the new skill table
+        // The strange carat, Blueshift and Redshift, the skill table
         add("item.umapyoi.strange_jewel", "Strange Carat");
         add("uma_skill.umapyoi.blueshift", "Blueshift");
         add("uma_skill.umapyoi.blueshift.desc", "A strange blueshift pushes you forward.");

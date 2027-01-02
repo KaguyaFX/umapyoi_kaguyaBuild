@@ -12,8 +12,8 @@ import net.tracen.umapyoi.UmapyoiConfig;
  * run any faster than them, and has to go round. It holds for players and computer runners alike, and
  * both can block both.
  * <p>
- * The shape of the rule is the original game's (a wedge behind the runner in front, with a speed a shade
- * under theirs), scaled up to bodies of Minecraft size; and the closer, the stricter, so a fast runner
+ * The rule is a wedge behind the runner in front, with a speed a shade under theirs, as wide as
+ * bodies of Minecraft size need; and the closer, the stricter, so a fast runner
  * closes up and settles in instead of braking at the edge of it.
  */
 final class RaceTraffic {

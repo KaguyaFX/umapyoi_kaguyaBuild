@@ -4,7 +4,7 @@ package net.tracen.umapyoi.race.terrain;
  * The race world's ground: how high it is at every column (pure; no Minecraft). Rolling hills everywhere, from
  * {@link #BASE} (where the racecourses are built: their builders level their own area and blend its edge into the
  * hills) up to {@link #HEIGHT} above it, low enough to keep the view from the stand and the painted backdrop beyond.
- * Only ever at or above the base for now (room is left below it for water later). Seeded from the world.
+ * Only ever at or above the base. Seeded from the world.
  */
 public final class RaceTerrain {
     /** The lowest the ground goes (the grass block's height); courses are built at it. */

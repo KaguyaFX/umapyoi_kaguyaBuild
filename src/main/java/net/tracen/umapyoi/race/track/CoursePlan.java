@@ -6,11 +6,11 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 
 /**
- * What goes in each block column of a course, worked out without Minecraft: the game places blocks from it
- * ({@link TrackBuilder}) and the course preview outside the game draws it, so the two always agree.
+ * What goes in each block column of a course, worked out without Minecraft; the game places blocks from it
+ * ({@link TrackBuilder}).
  * <p>
- * So far it covers the bare track (running surface, finish line, rails, the hedge behind the outer rail). The stand,
- * paddock, hills, pond, trees and screens still come from the stadium's own builder.
+ * It covers the bare track (running surface, finish line, rails, the hedge behind the outer rail). The stand,
+ * paddock, hills, pond, trees and screens come from the stadium's own builder.
  */
 public final class CoursePlan {
     /** What a column is, seen from above. */
@@ -95,7 +95,7 @@ public final class CoursePlan {
     }
 
     /**
-     * A column of a venue whose lines take turns (the new track system's "usual look, and each race laid out in full"):
+     * A column of a venue whose lines take turns (its usual look, or a race laid out in full):
      * groups of lines in order of priority, and the first group that has a running surface or a rail in this column
      * decides it; a hedge only where none of them has either. Within a group (a chute and the loop it runs into) running
      * surfaces win over rails, as in {@link #field}, so the chute opens its loop's rail where it comes in.
@@ -165,7 +165,7 @@ public final class CoursePlan {
      * A chute's rail where it lies on its loop's running surface on the stretch of the loop that a race from the chute
      * doesn't run (from the finish line on to where the chute comes in), or null. Without it a runner could leave the
      * chute there and cut across that stretch to further round (where the chute runs beside a turn of its loop).
-     * Past where the chute comes in the loop's surface wins as before, so the way into the loop stays open. A race that
+     * Past where the chute comes in the loop's surface wins, so the way into the loop stays open. A race that
      * goes round the loop once more runs all of it: nothing is closed off.
      */
     @Nullable
@@ -218,7 +218,7 @@ public final class CoursePlan {
 
     /**
      * A chute's column: its running surface (striped along it), a rail along each side, and one across behind its free
-     * end (nobody leaves the way out of the back, onto whatever the end was drawn on); nothing past where it comes in.
+     * end (nobody leaves the way out of the back); nothing past where it comes in.
      */
     public static Kind chute(OpenLine chute, int i, int k) {
         double x = i + 0.5, z = k + 0.5;
@@ -279,7 +279,7 @@ public final class CoursePlan {
     /** Off the surface with surface among its 8 neighbours: using all 8 keeps the rail 4-connected, no diagonal gaps. */
     public static boolean isRail(TrackGeometry track, int i, int k, double d) {
         // Off the surface and within 2 of it. A column exactly on the surface's outer edge (beyond 0, yet not on it) counts
-        // too: else a straight lying exactly on the grid gets no rail at all (Hakodate's back straight did).
+        // too: else a straight lying exactly on the grid gets no rail at all.
         if (track.onSurface(d) || track.beyondSurface(d) >= 2)
             return false;
         for (int di = -1; di <= 1; di++)

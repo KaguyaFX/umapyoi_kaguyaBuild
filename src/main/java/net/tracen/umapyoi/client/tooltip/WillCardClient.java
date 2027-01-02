@@ -19,7 +19,7 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 /** Her own colored factors as plates, her parents below; Shift turns the card over to the white factors. */
 class WillCardClient extends LineageCard {
     private static final int MIN_WIDTH = 156, MAX_WIDTH = 230, GAP = 10;
-    /** More plates than this (wills from old versions) stand in two columns. */
+    /** More plates than this stand in two columns. */
     private static final int ONE_COLUMN = 4;
 
     private final List<UmaFactorStack> own, white;

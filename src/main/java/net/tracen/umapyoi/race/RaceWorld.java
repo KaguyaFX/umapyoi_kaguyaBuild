@@ -99,8 +99,7 @@ public final class RaceWorld {
     }
 
     /**
-     * Sends a player to the course, building it (Nullum) first if nothing is built yet. Nothing in the mod calls it
-     * now; the in-game checks (reference/dev-checks) use it to bring their bot in.
+     * Sends a player to the course, building it (Nullum) first if nothing is built yet.
      */
     public static Entry enter(ServerPlayer player) {
         ServerLevel race = level(player.server);
@@ -125,7 +124,7 @@ public final class RaceWorld {
         return Entry.PREPARING;
     }
 
-    /** The race field with no venue: the stadium, as the track system was before venues (and where it starts from). */
+    /** The race field with no venue: the stadium. */
     public static final ResourceLocation NULLUM = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "nullum");
 
     /**
@@ -181,8 +180,8 @@ public final class RaceWorld {
      * there (every course has the same origin). Anyone still in the race world is sent back first. The caller checks
      * {@link #busy()} first.
      *
-     * @return false if that course is already there, or nothing is built and it's Nullum (the caller builds it as
-     *         before); else onDone is called once it is built
+     * @return false if that course is already there, or nothing is built and it's Nullum (the caller builds it);
+     *         else onDone is called once it is built
      */
     public static boolean switchTo(ServerLevel race, @Nullable ResourceLocation field, IntConsumer onProgress, Runnable onDone) {
         RacecourseData data = RacecourseData.get(race);
@@ -206,7 +205,7 @@ public final class RaceWorld {
     }
 
     /**
-     * Builds a venue's bare track (new track system) at the course's origin in its usual look, replacing what is
+     * Builds a venue's bare track at the course's origin in its usual look, replacing what is
      * there. The caller checks {@link TrackBuilder#busy()} first.
      *
      * @return false if there is no such venue

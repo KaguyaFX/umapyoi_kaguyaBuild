@@ -110,7 +110,7 @@ public final class RaceScreenRenderer {
         if (minecraft.level == null || held == null || !RaceWorld.isRaceWorld(minecraft.level))
             return null;
         RaceMeetingPayload.Course course = held.course();
-        // the screens stand where the built stadium put them, or where the venue's drawing has them
+        // the screens stand where the built stadium put them, or where the venue's file has them
         CourseShape shape = course.shape();
         Facilities.Screen place;
         if (shape.kind() == CourseShape.COURSE) {

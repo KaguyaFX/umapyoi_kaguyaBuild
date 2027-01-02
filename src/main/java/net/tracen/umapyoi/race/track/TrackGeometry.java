@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * A racecourse, as races see it: one reference line, and everything else (progress, placing, finishing, where a section
- * is) worked out from it. Courses come in more than one shape; today there is {@link OvalTrack}, the stadium.
+ * is) worked out from it. Courses come in more than one shape; {@link OvalTrack} is the stadium.
  * <p>
  * The reference line is where race distance is measured, as on real courses: one block outside the inner edge of the
  * running surface. A runner hugging the inner rail runs about the race's distance; one running wide runs more. Offsets

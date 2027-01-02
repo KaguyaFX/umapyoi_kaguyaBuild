@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * A race's way that starts up a chute (new track system): down the chute from its free end, into its loop where the
+ * A race's way that starts up a chute: down the chute from its free end, into its loop where the
  * chute ends, and on round the loop past the finish line. As races see it, it is still a lap: progress 0 is the loop's
  * finish line (or a race's start, once {@link #shifted}), and going back from the start leads up the chute. Past the
  * whole loop it would come round to the chute's free end again, which no race runs far enough to reach.
@@ -261,7 +261,7 @@ public final class RouteTrack implements TrackGeometry {
         return next == zero ? this : new RouteTrack(this, next);
     }
 
-    /** Routes are drawn the way they run: never mirrored. */
+    /** Routes run the way the race does: never mirrored. */
     @Override
     public RouteTrack withMirrored(boolean left) {
         if (left)
@@ -291,7 +291,7 @@ public final class RouteTrack implements TrackGeometry {
     }
 
     /**
-     * Going round the loop again, the loop's turn may lie over the chute (the turn is far wider than the real one): a
+     * Going round the loop again, the loop's turn may lie over the chute (the turn is wide): a
      * spot there is on the chute for a runner coming down it and on the loop for one coming round it. Once well past
      * where the chute comes in she is on the loop until she is past there again: the two run at a slight angle, so
      * reading now one and now the other would make her jump across lanes. And until she is there the first time she is on

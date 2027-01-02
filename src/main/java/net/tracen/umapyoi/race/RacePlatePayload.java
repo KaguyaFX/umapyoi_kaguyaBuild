@@ -12,8 +12,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.tracen.umapyoi.Umapyoi;
 
 /**
- * Server to client, to those in the race world: the plate at the top of the screen (what the boss bar used to
- * say). Sent every half second while there's a meeting.
+ * Server to client, to those in the race world: the plate at the top of the screen.
+ * Sent every half second while there's a meeting.
  *
  * @param ranking  the race's grade, as {@code RaceRanking.ordinal()}
  * @param status   what's going on, without the race's name

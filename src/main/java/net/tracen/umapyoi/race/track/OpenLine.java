@@ -5,10 +5,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 /**
- * A chute (new track system): an open line from its free end to where it runs into a loop, given as its reference
+ * A chute: an open line from its free end to where it runs into a loop, given as its reference
  * line (one block outside the inner rail, as loops). Its running surface spans offsets {@code -1} to
- * {@code width - 1} from that line, on its outer side, as on a loop. Only what the course plan needs so far: where a
- * block is across and along it.
+ * {@code width - 1} from that line, on its outer side, as on a loop.
  */
 public final class OpenLine {
     /** Where its sections begin, a straight up to the first; null if its bends say ({@link RouteTrack}). */

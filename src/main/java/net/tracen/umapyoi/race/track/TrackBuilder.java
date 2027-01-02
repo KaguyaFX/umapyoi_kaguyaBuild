@@ -70,9 +70,9 @@ public final class TrackBuilder {
     }
 
     /**
-     * Builds a venue (new track system): what {@link CoursePlan#layered} says for every column (running surfaces,
+     * Builds a venue: what {@link CoursePlan#layered} says for every column (running surfaces,
      * finish lines, rails, hedge, flowers by each finish) and plain ground around it; the stand, paddock, deck and big
-     * screen where its drawing puts them, and the apron in front of the stand; then its poles, lights, lamps and trees
+     * screen where its file puts them, and the apron in front of the stand; then its poles, lights, lamps and trees
      * ({@link VenueScenery}); round it the race world's hills blended down to it ({@link TrackSkirt}). Clears the stadium
      * or venue that stood at the same origin before ({@link VenueBuild}).
      *

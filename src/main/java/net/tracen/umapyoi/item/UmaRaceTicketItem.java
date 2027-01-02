@@ -203,7 +203,7 @@ public class UmaRaceTicketItem extends Item {
 
     /**
      * What a ticket says, piece by piece, without the labels: the text tooltip puts each on a labelled line, the card
-     * (feat/info-cards) draws them as pictures. {@code custom} are a custom race's own lines, labels included;
+     * draws them as pictures. {@code custom} are a custom race's own lines, labels included;
      * {@code settings} is that race's choice itself (null for other races), and the kinds and numbers come with the
      * names so the card can pick its pictures.
      */

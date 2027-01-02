@@ -9,7 +9,7 @@ import net.tracen.umapyoi.race.track.TrackGeometry;
 import net.tracen.umapyoi.race.track.TrackPaddock;
 
 /**
- * A venue's grounds (new track system): its facilities stand where its drawing has them ({@link Facilities}), and the
+ * A venue's grounds: its facilities stand where its file has them ({@link Facilities}), and the
  * rest is worked out as on the stadium where it can be.
  * <ul>
  * <li>Spectators come in at the far end of one of the stand's tunnels; runners wait on the paddock's ring.</li>

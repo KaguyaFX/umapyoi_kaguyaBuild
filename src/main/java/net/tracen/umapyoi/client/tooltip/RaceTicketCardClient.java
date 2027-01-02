@@ -36,8 +36,7 @@ import net.tracen.umapyoi.utils.ClientUtils;
 import net.tracen.umapyoi.utils.Distance;
 
 /**
- * The race ticket's card (feat/info-cards), drawn from the user's design pack B3-1
- * ({@code career_ui/race_ticket_card/design_pack/SPEC.md}, art in {@code textures/gui/race_ticket_card.png}).
+ * The race ticket's card (art in {@code textures/gui/race_ticket_card.png}).
  * <ul>
  * <li>Dark header: grade badge, year and time, flag, and a line in the grade's colour under it.</li>
  * <li>Middle: on the left stub the surface and the distance pill (its colour is the distance class), on the right
@@ -63,8 +62,6 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
     private static final int HEADER_TEXT = 0xFFEEF2F8, DISTANCE_TEXT = 0xFF2E200A, ADAPTIVE_TEXT = 0xFF2C1644,
             FIELD_TEXT = 0xFF264C12, RUNNERS_TEXT = 0xFF2A302A, AI_TEXT = 0xFF606A5E, LEVEL_TEXT = 0xFFB25C0C,
             TAG_TEXT = 0xFF2A5C1A;
-    /** Where the card was last drawn, in GUI pixels, for the screenshot check. */
-    public static int lastX, lastY, lastW, lastH;
 
     private record Tag(Component text, int w) {}
 
@@ -96,7 +93,7 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
         this.turnW = leftHanded != null ? 11 : 0;
         this.loop = loop(p);
         this.threeLoops = loop != null && CourseLibrary.venue(p.fieldId(), CourseLibrary.METERS_PER_BLOCK).loops(p.surfaceKind()).size() > 2;
-        // the loop's mark (D3, 9 x 9) 2 after the turn arrow, 4 before the racecourse
+        // the loop's mark (9 x 9) 2 after the turn arrow, 4 before the racecourse
         this.loopW = loop == null ? 0 : leftHanded != null ? 11 : 13;
         this.distanceClass = p.distanceKind() == Distance.ADAPTIVE ? null
                 : Component.translatable("gui.umapyoi.custom_race.category." + p.distanceKind().name().toLowerCase(Locale.ROOT));
@@ -212,10 +209,6 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
 
     @Override
     public void renderImage(Font font, int x, int y, GuiGraphics g) {
-        lastX = x;
-        lastY = y;
-        lastW = width;
-        lastH = height;
 
         // header: dark band, grade line under it, badge, year and time, flag
         g.blit(TEX, x, y, 0, 0, 4, 19);

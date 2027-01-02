@@ -10,7 +10,7 @@ import net.tracen.umapyoi.race.track.TrackGeometry.Section;
 /**
  * One race laid on the course: it starts at the finish line (course progress 0) and runs
  * {@code distance} blocks, possibly over several laps. It answers "which part of the race is
- * this?" for a distance run, the way the original game names them:
+ * this?" for a distance run:
  * <ul>
  * <li>Phases by distance: {@link RacePhase}.</li>
  * <li>Corners are numbered counting back from the finish: the last corner of the race is the
@@ -49,7 +49,7 @@ public final class RaceLayout {
         }
         this.finalStraightFrom = best;
         this.finalStraightTo = Math.min(best + bestLength, distance);
-        // The last corner before it: the original game's final corner.
+        // The last corner before it.
         double corner = Double.NEGATIVE_INFINITY;
         for (Section turn : track.corners()) {
             double start = turn.start();
@@ -89,7 +89,7 @@ public final class RaceLayout {
         return finalStraightTo - Math.max(0, finalStraightFrom);
     }
 
-    /** Where the race's last corner starts (the original game's final corner); the final straight's start if there is none. */
+    /** Where the race's last corner starts; the final straight's start if there is none. */
     public double finalCornerFrom() {
         return finalCornerFrom;
     }

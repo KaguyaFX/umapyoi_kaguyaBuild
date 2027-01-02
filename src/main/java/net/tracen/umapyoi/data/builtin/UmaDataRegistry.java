@@ -155,7 +155,6 @@ public class UmaDataRegistry {
     public static final ResourceKey<UmaData> WONDER_ACUTE = register("wonder_acute");
     public static final ResourceKey<UmaData> KAGUYA = register("kaguya");
 
-    // From upstream (bc3ee46)
     public static final ResourceKey<UmaData> DARING_TACT = register("daring_tact");
     public static final ResourceKey<UmaData> FOREVER_YOUNG = register("forever_young");
     public static final ResourceKey<UmaData> GRAN_ALEGRIA = register("gran_alegria");
@@ -320,7 +319,6 @@ public class UmaDataRegistry {
         bootstrap.register(WONDER_ACUTE, UmaData.createNewUmamusume("wonder_acute", GachaRanking.SR, new int[] {0, 0, 0, 15, 15}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.E}, new Aptitude[]{Aptitude.C, Aptitude.A, Aptitude.C, Aptitude.E}, Position.PACE_CHASER));
         bootstrap.register(KAGUYA, UmaData.createNewUmamusume("kaguya", GachaRanking.EASTER_EGG, new int[] {30, 10, 0, 0, 10}, new Aptitude[]{Aptitude.A, Aptitude.B, Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.B}, new Aptitude[]{Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.C}, Position.LATE_SURGER));
 
-        // From upstream (bc3ee46), aptitude order put right; growth and style aptitudes reviewed 2026-12-02
         bootstrap.register(DARING_TACT, UmaData.createNewUmamusume("daring_tact", GachaRanking.SR, new int[] {0, 0, 10, 10, 10}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.F, Aptitude.A, Aptitude.A, Aptitude.F}, new Aptitude[]{Aptitude.G, Aptitude.D, Aptitude.A, Aptitude.F}, Position.LATE_SURGER));
         bootstrap.register(FOREVER_YOUNG, UmaData.createNewUmamusume("forever_young", GachaRanking.SR, new int[] {6, 6, 6, 6, 6}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.G}, new Aptitude[]{Aptitude.C, Aptitude.A, Aptitude.B, Aptitude.D}, Position.PACE_CHASER));
         bootstrap.register(GRAN_ALEGRIA, UmaData.createNewUmamusume("gran_alegria", GachaRanking.SR, new int[] {0, 0, 10, 20, 0}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.C, Aptitude.G}, new Aptitude[]{Aptitude.F, Aptitude.A, Aptitude.A, Aptitude.B}, Position.LATE_SURGER));

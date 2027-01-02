@@ -14,7 +14,7 @@ import net.tracen.umapyoi.race.track.TrackPaddock;
  * coordinates (blocks from its origin).
  * <p>
  * The stadium works them out from its oval ({@link StadiumGrounds}); a venue has the same facilities where its
- * drawing says ({@link VenueGrounds}).
+ * file says ({@link VenueGrounds}).
  */
 public interface RaceGrounds {
     /** Where someone steps in, facing the course, and how many blocks above the ground they stand. */
@@ -28,7 +28,7 @@ public interface RaceGrounds {
     record Paddock(TrackGeometry ring, int ringX, int ringZ, List<TrackPaddock.Spot> seats, List<List<TrackPaddock.Spot>> groups) {
     }
 
-    /** The grounds of what is built now; null if nothing is, or it is a venue whose drawing has no facilities yet. */
+    /** The grounds of what is built now; null if nothing is, or it is a venue without facilities. */
     @Nullable
     static RaceGrounds of(RacecourseData data) {
         CourseLibrary.Venue venue = data.venue();

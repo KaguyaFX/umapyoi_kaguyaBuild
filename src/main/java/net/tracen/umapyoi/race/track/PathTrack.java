@@ -7,9 +7,7 @@ import javax.annotation.Nullable;
 
 /**
  * A {@link TrackGeometry} defined by a closed polyline representing the reference line
- * (one block outside the inner edge of the running surface). First written by Gemini (Antigravity, neon) from a
- * spec, reviewed and fitted into the game here; checked against {@link OvalTrack} by
- * {@code reference/dev-checks/PathTrackCheck.java.txt}.
+ * (one block outside the inner edge of the running surface).
  */
 public final class PathTrack implements TrackGeometry {
     private static final double TARGET_STEP = 0.5;

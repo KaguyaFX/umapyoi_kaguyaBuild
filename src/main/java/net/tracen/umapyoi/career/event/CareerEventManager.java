@@ -49,7 +49,7 @@ public final class CareerEventManager {
         public static final CardInfo NONE = new CardInfo(List.of(), 0, 0);
     }
 
-    /** For a career started before events existed: no card events. */
+    /** No card events for a career that has no event data. */
     public static CareerEventData buildTable(ItemStack soul) {
         return buildTable(soul, CardInfo.NONE);
     }
