@@ -1,11 +1,19 @@
 package net.tracen.umapyoi.race;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -30,6 +38,10 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 final class RaceMeetingView {
     private final RaceMeeting meeting;
     private RacePlatePayload plate = RacePlatePayload.NONE;
+    @Nullable
+    private RaceTalk talk;
+    @Nullable
+    private RaceCommentary commentary;
 
     RaceMeetingView(RaceMeeting meeting) {
         this.meeting = meeting;
@@ -101,6 +113,56 @@ final class RaceMeetingView {
 
     // ---- the race
 
+    void startTalk() {
+        RaceTalkFacts facts = new RaceTalkFacts(meeting, this);
+        talk = new RaceTalk(facts.race(), facts::runners, RandomSource.create(meeting.meetingId));
+        horn(1);
+    }
+
+    void horn(int variant) {
+        if (talk != null)
+            for (ServerPlayer player : meeting.level.players())
+                player.playNotifySound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(variant).value(), SoundSource.RECORDS, 1, 1);
+    }
+
+    void talk(int callAt, boolean called, boolean loaded) {
+        if (talk == null)
+            return;
+        RaceTalk.Line line = talk.tick(meeting.left, callAt, meeting.bets.closed(), called, loaded);
+        if (line == null)
+            return;
+        Map<String, Component> slots = new HashMap<>();
+        line.slots().forEach((key, value) -> slots.put(key, switch (key) {
+            case "race" -> meeting.name().plainCopy();
+            case "venue" -> CustomRace.fieldName(meeting.field, null);
+            case "surface" -> Component.translatable("race.umapyoi.surface." + value);
+            default -> Component.literal(value.toString());
+        }));
+        RaceTalkPayload payload = new RaceTalkPayload(line.cell(), line.kind(), line.index(), line.gate(), slots, line.ticks());
+        for (ServerPlayer player : meeting.level.players())
+            PacketDistributor.sendToPlayer(player, payload);
+    }
+
+    void startCommentary() {
+        commentary = meeting.session.commentary();
+    }
+
+    void commentate() {
+        if (commentary == null)
+            return;
+        RaceSession session = meeting.session;
+        List<RaceSession.Place> places = meeting.result.isEmpty() ? session.places() : meeting.result;
+        RaceCommentary.Line line = commentary.update(session.raceTicks(), places, meeting.stage != Stage.RUNNING, meeting.stage == Stage.LEAVING);
+        if (line == null)
+            return;
+        // Leave room for the turn even when the meeting drew the largest possible number.
+        int pick = (meeting.meetingId >>> 2) + line.turn();
+        RaceSayPayload say = new RaceSayPayload(line.kind().name().toLowerCase(Locale.ROOT), line.how(), pick, line.gates(), line.numbers(), line.loud());
+        for (ServerPlayer player : meeting.level.players())
+            if (say.loud() || line.kind() == RaceCommentary.Kind.PLACES || !session.running(player))
+                PacketDistributor.sendToPlayer(player, say);
+    }
+
     /** To those who watch; the runners have better things to do. */
     void showLive() {
         RaceLivePayload live = new RaceLivePayload(meeting.session.spots());
@@ -123,7 +185,8 @@ final class RaceMeetingView {
                 it.unimi.dsi.fastutil.ints.IntList.of(dyes[random.nextInt(dyes.length)].getFireworkColor()), random.nextBoolean(), random.nextBoolean());
         ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
         rocket.set(DataComponents.FIREWORKS, new Fireworks(1 + random.nextInt(2), List.of(explosion)));
-        meeting.level.addFreshEntity(new FireworkRocketEntity(meeting.level, data.origin().getX() + at.x(), data.origin().getY() + 1.5, data.origin().getZ() + at.z(), rocket));
+        // From above anything in the infield.
+        meeting.level.addFreshEntity(new FireworkRocketEntity(meeting.level, data.origin().getX() + at.x(), data.origin().getY() + 4, data.origin().getZ() + at.z(), rocket));
     }
 
     // ---- the roster
@@ -143,19 +206,44 @@ final class RaceMeetingView {
                 setup.leftHanded(), setup.weather().ordinal(), meeting.runnerLevel, course, rows());
     }
 
-    private List<RaceMeetingPayload.Row> rows() {
+    private List<Slot> roster() {
         // A time trial's spare stalls only show once a player is in one.
-        List<Slot> all = meeting.slots.stream().filter(slot -> !slot.spare || slot.player() != null)
-                .sorted((a, b) -> Integer.compare(a.lane, b.lane)).toList();
         if (meeting.stage.ordinal() < Stage.RUNNING.ordinal())
             meeting.refreshSouls();
+        return meeting.slots.stream().filter(slot -> !slot.spare || slot.player() != null)
+                .sorted((a, b) -> Integer.compare(a.lane, b.lane)).toList();
+    }
+
+    /** Where she stands with the crowd: her popularity, and what it would be by her stats alone. */
+    record Standing(int pop, int paper, byte[] tips) {
+    }
+
+    /** Of everybody who runs, by stall. */
+    Map<Slot, Standing> standings() {
+        return standings(roster());
+    }
+
+    private Map<Slot, Standing> standings(List<Slot> all) {
         List<Integer> favourites = meeting.bets == null ? List.of() : meeting.bets.favourites();
-        List<Slot> running = all.stream().filter(slot -> !slot.scratched).toList();
+        List<Slot> running = all.stream().filter(Slot::runs).toList();
         List<RacePopularity.Rating> ratings = RacePopularity.rate(running.stream().map(slot -> UmaSoulUtils.getProperty(slot.soul).toArray()).toList());
+        Map<Slot, Standing> standings = new LinkedHashMap<>();
+        for (int i = 0; i < running.size(); i++) {
+            Slot slot = running.get(i);
+            RacePopularity.Rating rating = ratings.get(i);
+            int rank = favourites.indexOf(slot.lane);
+            standings.put(slot, new Standing(rank < 0 ? rating.place() : rank + 1, rating.place(), rating.tips()));
+        }
+        return standings;
+    }
+
+    private List<RaceMeetingPayload.Row> rows() {
+        List<Slot> all = roster();
+        var standings = standings(all);
         List<RaceSession.Place> result = meeting.result;
         List<RaceMeetingPayload.Row> rows = new ArrayList<>();
         for (Slot slot : all) {
-            int rated = running.indexOf(slot);
+            Standing standing = standings.get(slot);
             int place = 0;
             float time = 0;
             for (int i = 0; i < result.size(); i++)
@@ -164,27 +252,31 @@ final class RaceMeetingView {
                     time = (float) result.get(i).time();
                 }
             rows.add(new RaceMeetingPayload.Row(slot.lane + 1, UmaSoulUtils.getName(slot.soul), slot.playerName, slot.scratched, form(slot.soul, slot.player() == null),
-                    rated < 0 ? 0 : favourites.contains(slot.lane) ? favourites.indexOf(slot.lane) + 1 : ratings.get(rated).place(), rated < 0 ? new byte[RacePopularity.COLUMNS] : ratings.get(rated).tips(),
+                    standing == null ? 0 : standing.pop(), standing == null ? new byte[RacePopularity.COLUMNS] : standing.tips(),
                     !result.isEmpty() && place == 0 ? -1 : place, time));
         }
         return rows;
     }
 
     RaceMeetingPayload.Form form(ItemStack soul, boolean rival) {
-        RaceSetup setup = meeting.setup;
         int[] stats = UmaSoulUtils.getProperty(soul).toArray();
         byte[] grades = new byte[RaceMeetingPayload.Form.STATS];
         for (int i = 0; i < grades.length; i++)
-            grades[i] = (byte) Mth.clamp(stats[i], 0, 39);
+            grades[i] = (byte) Mth.clamp(stats[i], 0, UmaSoulUtils.MAX_PROPERTY);
+        return new RaceMeetingPayload.Form(grades, aptitudes(soul, rival), (byte) UmaSoulUtils.getMotivation(soul).ordinal(),
+                RaceSkills.carried(soul, meeting.setup).stream().map(id -> RaceSkillInfo.of(soul, id)).toList());
+    }
+
+    byte[] aptitudes(ItemStack soul, boolean rival) {
+        RaceSetup setup = meeting.setup;
         byte[] aptitudes = new byte[RaceMeetingPayload.Form.APTITUDES];
         Distance distance = setup.category();
-        int shift = setup.twists().aptitudeShift(rival);
+        int shift = setup.aptitudeShift(rival);
         aptitudes[RaceMeetingPayload.Form.SURFACE] = (byte) RaceStats.surfaceGrade(soul, setup.surface(), shift).ordinal();
         aptitudes[RaceMeetingPayload.Form.DISTANCE] = (byte) (distance == null ? Aptitude.C : RaceStats.distanceGrade(soul, distance, shift)).ordinal();
         Aptitude[] styles = RaceStyle.aptitudes(soul, meeting.level);
         for (int i = 0; i < styles.length; i++)
             aptitudes[RaceMeetingPayload.Form.STYLES + i] = (byte) styles[i].ordinal();
-        return new RaceMeetingPayload.Form(grades, aptitudes, (byte) UmaSoulUtils.getMotivation(soul).ordinal(),
-                RaceSkills.carried(soul, setup).stream().map(id -> RaceSkillInfo.of(soul, id)).toList());
+        return aptitudes;
     }
 }

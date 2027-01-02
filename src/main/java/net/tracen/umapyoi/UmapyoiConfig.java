@@ -1,6 +1,7 @@
 package net.tracen.umapyoi;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 public class UmapyoiConfig {
 
@@ -173,7 +174,6 @@ public class UmapyoiConfig {
     public static Custom<Integer> EAR_COOLDOWN_SECONDS;
     public static Custom<Integer> HELMET_MOOD_SECONDS;
 
-    public static Custom<Double> RACE_METERS_PER_BLOCK;
     public static Custom<Double> TRACK_STRAIGHT_METERS;
     public static Custom<Double> TRACK_LAP_METERS;
     public static Custom<Integer> TRACK_WIDTH;
@@ -231,6 +231,7 @@ public class UmapyoiConfig {
     public static Custom<Double> RACE_ZODIAC_BOOK_CHANCE;
     public static ModConfigSpec.DoubleValue RACE_MEETING_RAIN_CHANCE;
     public static ModConfigSpec.DoubleValue RACE_MEETING_STORM_CHANCE;
+    public static ModConfigSpec.BooleanValue RACE_EXPERIMENTAL_ATMOSPHERE;
     public static Custom<Double> RACE_BLOCK_LENGTH;
     public static Custom<Double> RACE_BLOCK_DECEL;
     public static Custom<Double> RACE_AI_BOOST;
@@ -387,6 +388,12 @@ public class UmapyoiConfig {
                 .defineInRange("race_meeting_rain_chance", 0.2, 0.0, 1.0);
         RACE_MEETING_STORM_CHANCE = COMMON_BUILDER.comment("Race meetings: how often there's a thunderstorm.")
                 .defineInRange("race_meeting_storm_chance", 0.05, 0.0, 1.0);
+        RACE_EXPERIMENTAL_ATMOSPHERE = COMMON_BUILDER.comment("开启仍在开发中的赛场氛围效果：赛前和比赛中的解说字幕（目前只有简体中文）、赛前的号角；快进的时钟会先停在赛前解说。",
+                "对本服务器所有玩家生效，默认关闭。今后新增的赛场氛围效果也由此选项控制。",
+                "Atmosphere at race meetings is still in development: commentary before and during the race as subtitles (Simplified Chinese only so far),",
+                "horns before the race; the clock that skips ahead stops at the talk before the race first.",
+                "This setting applies to everyone on the server and is off by default. It will cover future atmosphere effects too.")
+                .define("race_experimental_atmosphere", false);
         COMMON_BUILDER.pop();
 
         COMMON_CONFIG = COMMON_BUILDER.build();
@@ -467,9 +474,9 @@ public class UmapyoiConfig {
         NOTEBOOK_CAP_LOW_CHANCE = custom(CUSTOM_BUILDER.comment("During a career, chance that a low notebook also raises its stat's cap by 1.")
                 .defineInRange("notebook_cap_low_chance", 0.3, 0.0, 1.0));
         NOTEBOOK_CAP_MID = custom(CUSTOM_BUILDER.comment("During a career, how much a mid notebook raises its stat's cap.")
-                .defineInRange("notebook_cap_mid", 1, 0, 39));
+                .defineInRange("notebook_cap_mid", 1, 0, UmaSoulUtils.MAX_PROPERTY));
         NOTEBOOK_CAP_HIGH = custom(CUSTOM_BUILDER.comment("During a career, how much a high notebook raises its stat's cap.")
-                .defineInRange("notebook_cap_high", 2, 0, 39));
+                .defineInRange("notebook_cap_high", 2, 0, UmaSoulUtils.MAX_PROPERTY));
         CUSTOM_BUILDER.pop();
 
         CUSTOM_BUILDER.comment("Uma traits and the fright status. Checked once per second.").push("traits");
@@ -617,8 +624,6 @@ public class UmapyoiConfig {
         CUSTOM_BUILDER.pop();
 
         CUSTOM_BUILDER.comment("Races run in person (prototype).").push("race");
-        RACE_METERS_PER_BLOCK = custom(CUSTOM_BUILDER.comment("How many race meters one block stands for.")
-                .defineInRange("race_meters_per_block", 3.2, 0.5, 20.0));
         TRACK_STRAIGHT_METERS = custom(CUSTOM_BUILDER.comment("Racecourse: length of each straight, in meters.")
                 .defineInRange("track_straight_meters", 480.0, 0.0, 5000.0));
         TRACK_LAP_METERS = custom(CUSTOM_BUILDER.comment("Racecourse: one lap, in meters, measured one block outside the inner rail (where race distance is measured).",
@@ -649,7 +654,7 @@ public class UmapyoiConfig {
         RACE_STAT_CORRECTION = custom(CUSTOM_BUILDER.comment("Race stat correction: in a race whose data lists stats to correct, every runner's listed stats count this many",
                 "levels higher (first number), or this many (second) from the level in the third number (19 = UG-) up; never past MAX.")
                 .defineList("race_stat_correction", java.util.List.of(2, 1, 19), () -> 0,
-                        value -> value instanceof Integer number && number >= 0 && number <= 39));
+                        value -> value instanceof Integer number && number >= 0 && number <= UmaSoulUtils.MAX_PROPERTY));
         RACE_CRUISE_RATIO = custom(CUSTOM_BUILDER.comment("Race speed: walking (cruising) is this fraction of the current sprint speed, and costs no stamina.")
                 .defineInRange("race_cruise_ratio", 0.85, 0.1, 1.0));
         RACE_STAMINA_BASE = custom(CUSTOM_BUILDER.comment("Race stamina: blocks of sprinting any runner has (one point per block sprinted).")
@@ -658,7 +663,7 @@ public class UmapyoiConfig {
                 .defineInRange("race_stamina_scale", 500.0, 0.0, 100000.0));
         RACE_LOW_STAMINA = custom(CUSTOM_BUILDER.comment("Race stamina: below this fraction of the bar, the Umamusume speed bonus drops (at the lowest guts).")
                 .defineInRange("race_low_line", 0.35, 0.0, 1.0));
-        RACE_GUTS_LOW_LINE = custom(CUSTOM_BUILDER.comment("Race stamina: the highest guts puts that line this much lower (0 = guts doesn't move it).")
+        RACE_GUTS_LOW_LINE = custom(CUSTOM_BUILDER.comment("Race stamina: guts of 39 (LG-) puts that line this much lower (0 = guts doesn't move it).")
                 .defineInRange("race_guts_low_line", 0.08, 0.0, 1.0));
         RACE_PHASE_SPRINT_GAIN = custom(CUSTOM_BUILDER.comment("Race stamina: what sprinting adds over cruising is multiplied by these in the opening, the middle and the final leg",
                 "(cruising itself stays the same).")
@@ -667,19 +672,19 @@ public class UmapyoiConfig {
         RACE_PHASE_SPRINT_COST = custom(CUSTOM_BUILDER.comment("Race stamina: what sprinting costs is multiplied by these in the opening, the middle and the final leg.")
                 .defineList("race_phase_sprint_cost", java.util.List.of(1.0, 0.85, 1.3), () -> 1.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10));
-        RACE_SLOPE_UP_SPEED = custom(CUSTOM_BUILDER.comment("Race slopes: percent of full speed and cruise lost per 1% of grade uphill, at the lowest and the highest power.")
+        RACE_SLOPE_UP_SPEED = custom(CUSTOM_BUILDER.comment("Race slopes: percent of full speed and cruise lost per 1% of grade uphill, at the lowest power and at 39 (LG-).")
                 .defineList("race_slope_up_speed", java.util.List.of(3.0, 0.8), () -> 0.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100));
-        RACE_SLOPE_UP_ACCEL = custom(CUSTOM_BUILDER.comment("Race slopes: percent of acceleration lost per 1% of grade uphill, at the lowest and the highest power (at least 30% is left).")
+        RACE_SLOPE_UP_ACCEL = custom(CUSTOM_BUILDER.comment("Race slopes: percent of acceleration lost per 1% of grade uphill, at the lowest power and at 39 (LG-) (at least 30% is left).")
                 .defineList("race_slope_up_accel", java.util.List.of(25.0, 8.0), () -> 0.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100));
-        RACE_SLOPE_UP_COST = custom(CUSTOM_BUILDER.comment("Race slopes: how many percent more sprinting costs per 1% of grade uphill, at the lowest and the highest guts.")
+        RACE_SLOPE_UP_COST = custom(CUSTOM_BUILDER.comment("Race slopes: how many percent more sprinting costs per 1% of grade uphill, at the lowest guts and at 39 (LG-).")
                 .defineList("race_slope_up_cost", java.util.List.of(60.0, 30.0), () -> 0.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100));
-        RACE_SLOPE_DOWN_SPEED = custom(CUSTOM_BUILDER.comment("Race slopes: percent of full speed and cruise gained per 1% of grade downhill, at the lowest and the highest wisdom.")
+        RACE_SLOPE_DOWN_SPEED = custom(CUSTOM_BUILDER.comment("Race slopes: percent of full speed and cruise gained per 1% of grade downhill, at the lowest wisdom and at 39 (LG-).")
                 .defineList("race_slope_down_speed", java.util.List.of(0.2, 0.5), () -> 0.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100));
-        RACE_SLOPE_DOWN_COST = custom(CUSTOM_BUILDER.comment("Race slopes: how many percent less sprinting costs per 1% of grade downhill, at the lowest and the highest wisdom (at least 40% is left).")
+        RACE_SLOPE_DOWN_COST = custom(CUSTOM_BUILDER.comment("Race slopes: how many percent less sprinting costs per 1% of grade downhill, at the lowest wisdom and at 39 (LG-) (at least 40% is left).")
                 .defineList("race_slope_down_cost", java.util.List.of(5.0, 20.0), () -> 0.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100));
         RACE_LOW_BONUS_START = custom(CUSTOM_BUILDER.comment("Race stamina: the bonus drops at once to this fraction when stamina falls below the line above...")
@@ -722,11 +727,11 @@ public class UmapyoiConfig {
                 "more stamina for a while. Duel: on the final straight, runners in the front half side by side for a second and a half go faster",
                 "and accelerate quicker until one of them drops away. Guts decides how much.")
                 .define("race_contests", true));
-        RACE_POSITION_FIGHT = custom(CUSTOM_BUILDER.comment("Race fights for position: extra full speed at the highest guts (a fraction), seconds it lasts, seconds more at the highest",
+        RACE_POSITION_FIGHT = custom(CUSTOM_BUILDER.comment("Race fights for position: extra full speed with guts of 39, LG- (a fraction), seconds it lasts, seconds more with that",
                 "guts, and what stamina costs meanwhile for front runners and for runaways (times).")
                 .defineList("race_position_fight", java.util.List.of(0.02, 6.0, 6.0, 1.4, 2.5), () -> 1.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 100));
-        RACE_DUEL = custom(CUSTOM_BUILDER.comment("Race duels: extra full speed and acceleration at the highest guts (fractions). Worth about a speed skill of level II.")
+        RACE_DUEL = custom(CUSTOM_BUILDER.comment("Race duels: extra full speed and acceleration with guts of 39, LG- (fractions). Worth about a speed skill of level II.")
                 .defineList("race_duel_gain", java.util.List.of(0.14, 0.3), () -> 0.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10));
         RACE_DUEL_RANGE = custom(CUSTOM_BUILDER.comment("Race duels: how close side by side is, in blocks: along the course and across it to start one, and across it to stay in one.")
@@ -758,10 +763,10 @@ public class UmapyoiConfig {
         RACE_AI_FORM = custom(CUSTOM_BUILDER.comment("Computer runners: how they feel on the day, which nobody knows: all their stats are multiplied by 1 plus or minus",
                 "about this (standard deviation; 0 = always the same).")
                 .defineInRange("race_ai_form", 0.04, 0.0, 0.5));
-        RACE_MEETING_LEVELS = custom(CUSTOM_BUILDER.comment("Race meetings: what the computer runners' stats are around (1 to 39; 15 = S), for debut, pre-open, open, GIII, GII and GI races.",
+        RACE_MEETING_LEVELS = custom(CUSTOM_BUILDER.comment("Race meetings: what the computer runners' stats are around (1 to " + UmaSoulUtils.MAX_PROPERTY + "; 15 = S), for debut, pre-open, open, GIII, GII and GI races.",
                 "A race's data may add grades on top (\"difficulty\"); Major Matches (URA Finals, the zodiac cups) go by the player who holds them instead.")
                 .defineList("race_meeting_grade_levels", java.util.List.of(3, 5, 7, 11, 13, 15), () -> 10,
-                        value -> value instanceof Number number && number.intValue() >= 1 && number.intValue() <= 39));
+                        value -> value instanceof Number number && number.intValue() >= 1 && number.intValue() <= UmaSoulUtils.MAX_PROPERTY));
         RACE_MEETING_REWARDS = custom(CUSTOM_BUILDER.comment("Race meetings: what first, second, third and everyone else who finishes gets, as a share of what the",
                 "terminal's quick race pays for the same soul.")
                 .defineList("race_meeting_rewards", java.util.List.of(1.0, 0.4, 0.25, 0.1), () -> 0.1,
@@ -837,7 +842,7 @@ public class UmapyoiConfig {
                 "Survival's multipliers are separate.")
                 .defineList("race_mood_multipliers", java.util.List.of(1.04, 1.02, 1.0, 0.98, 0.96), () -> 1.0,
                         value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= 10));
-        RACE_GUTS_FLOOR_MAX = custom(CUSTOM_BUILDER.comment("Race stamina: how much of the Umamusume speed bonus is still there at empty for the highest guts (lowest guts: race_low_bonus_end).")
+        RACE_GUTS_FLOOR_MAX = custom(CUSTOM_BUILDER.comment("Race stamina: how much of the Umamusume speed bonus is still there at empty with guts of 39, LG- (lowest guts: race_low_bonus_end).")
                 .defineInRange("race_guts_floor_max", 0.4, 0.0, 1.0));
         RACE_GROUND_ACCEL = custom(CUSTOM_BUILDER.comment("Race ground: what acceleration is multiplied by on firm, yielding and heavy ground (from the weather: sunny, rain, thunderstorm).")
                 .defineList("race_ground_accel", java.util.List.of(1.0, 0.95, 0.88), () -> 1.0,

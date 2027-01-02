@@ -26,7 +26,6 @@ import net.tracen.umapyoi.item.ItemRegistry;
 import net.tracen.umapyoi.item.RaceTicketCard;
 import net.tracen.umapyoi.item.UmaRaceTicketItem;
 import net.tracen.umapyoi.item.data.DataComponentsTypeRegistry;
-import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.race.CourseLibrary;
 import net.tracen.umapyoi.race.CustomRace;
 import net.tracen.umapyoi.race.RaceLoop;
@@ -74,9 +73,11 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
     /** "Long" and so on after the racecourse; null for an adaptive race, whose pill already says so. */
     private final Component distanceClass;
     private final Boolean leftHanded;
-    /** Which of its venue's two loops the race runs on (or either, at random); null where there's one. */
+    /** Which of its venue's loops the race runs on (or any, at random); null where there's one. */
     @javax.annotation.Nullable
     private final RaceLoop.Shown loop;
+    /** Whether the venue has three of them (Longchamp's turf), which have marks of their own. */
+    private final boolean threeLoops;
     private final int grade, flag, pillW, stubW, turnW, loopW, width, height, lower;
     private final List<List<Tag>> tagRows = new ArrayList<>();
 
@@ -94,6 +95,7 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
         this.leftHanded = leftHanded(p.fieldId());
         this.turnW = leftHanded != null ? 11 : 0;
         this.loop = loop(p);
+        this.threeLoops = loop != null && CourseLibrary.venue(p.fieldId(), CourseLibrary.METERS_PER_BLOCK).loops(p.surfaceKind()).size() > 2;
         // the loop's mark (D3, 9 x 9) 2 after the turn arrow, 4 before the racecourse
         this.loopW = loop == null ? 0 : leftHanded != null ? 11 : 13;
         this.distanceClass = p.distanceKind() == Distance.ADAPTIVE ? null
@@ -140,7 +142,7 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
     private static RaceLoop.Shown loop(UmaRaceTicketItem.Pieces p) {
         if (p.distanceKind() == Distance.ADAPTIVE || p.surfaceKind() == net.tracen.umapyoi.utils.Surface.ADAPTIVE)
             return null;
-        CourseLibrary.Venue venue = CourseLibrary.venue(p.fieldId(), UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
+        CourseLibrary.Venue venue = CourseLibrary.venue(p.fieldId(), CourseLibrary.METERS_PER_BLOCK);
         if (venue == null)
             return null;
         RaceLoop wanted = null;
@@ -244,8 +246,11 @@ public class RaceTicketCardClient implements ClientTooltipComponent {
         int rx = x + stubW + 7;
         if (leftHanded != null)
             g.blit(TEX, rx, y + 24, leftHanded ? 72 : 82, 108, 7, 7);
-        if (loop != null) // inner, outer, either: two lanes, the arrow on the one the race takes
-            g.blit(TEX, rx + (leftHanded != null ? 9 : 0), y + 23, 104 + loop.ordinal() * 12, 108, 9, 9);
+        int mark = rx + (leftHanded != null ? 9 : 0);
+        if (loop != null) { // a line for each loop, the arrow on the one the race takes: inner, outer, either; small, large, any, middle; straight
+            int picture = loop.ordinal() + (threeLoops || loop == RaceLoop.Shown.STRAIGHT ? 3 : 0);
+            g.blit(TEX, mark, y + 23, 104 + picture * 12, 108, 9, 9);
+        }
         g.drawString(font, p.field(), rx + turnW + loopW, y + 24, FIELD_TEXT, false);
         if (distanceClass != null)
             g.drawString(font, distanceClass, x + width - 7 - ink(font, distanceClass), y + 24,

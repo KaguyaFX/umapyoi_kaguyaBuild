@@ -18,8 +18,8 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 /**
  * A venue's things placed one by one after its ground (new track system), worked out from its lines and facilities so
  * any venue gets them: the goal post and distance poles of each loop, light over every line for races at night (unseen
- * blocks), lamp posts on the apron, and the trees: two rows round the outside with gaps to see through, some in the
- * infield, a cherry tree in the paddock. Nothing goes where any of the venue's lines has anything in any race's layout
+ * blocks), lamp posts on the apron, and the trees: two rows round the outside with gaps to see through, a
+ * cherry tree in the paddock (the infield's stand in {@link VenueInfield}). Nothing goes where any of the venue's lines has anything in any race's layout
  * (so laying one out never touches them), nor on the facilities; only the lamps stand on the apron. Trees are only
  * chosen here and grown later, a few at a time ({@link TrackScenery#grow}). Seeded from the venue's place.
  */
@@ -36,10 +36,6 @@ final class VenueScenery {
      * isn't room for one an oak or a birch grows instead.
      */
     private static final int CHERRY_CLEAR = 8;
-    private static final double TREE_RING = 7, INFIELD_TREE_GAP = 7;
-    private static final int INFIELD_TREES = 26;
-    /** No infield trees between the screen and the stand, this far either side of it too. */
-    private static final double SCREEN_VIEW_MARGIN = 4;
     private static final int FLOODLIGHT_HEIGHT = 5;
     private static final double FLOODLIGHT_SPACING = 8;
 
@@ -76,14 +72,14 @@ final class VenueScenery {
             floodlights(level, origin, line, site);
         List<TrackScenery.Tree> trees = new ArrayList<>();
         if (site != null) {
+            for (TrackGeometry loop : site.hidden())
+                pole(level, origin, loop, 0, true, free, site);
             lamps(level, origin, site, free, connect);
             TrackGeometry.Point cherry = TrackPaddock.tree(site.facilities());
             trees.add(new TrackScenery.Tree(origin.offset(Mth.floor(cherry.x()), 1, Mth.floor(cherry.z())), TreeFeatures.CHERRY, random.nextLong()));
         }
-        if (!loops.isEmpty()) {
+        if (!loops.isEmpty())
             rows(origin, loops.getFirst(), random, free, site, trees);
-            infield(origin, loops.getLast(), random, free, site, trees);
-        }
         return trees;
     }
 
@@ -203,44 +199,11 @@ final class VenueScenery {
         }
     }
 
-    /** Trees scattered over the infield of the inner loop, clear of everything and each other, and not between the screen and the stand. */
-    private static void infield(BlockPos origin, TrackGeometry inner, RandomSource random, Free free, @Nullable VenueSite site,
-            List<TrackScenery.Tree> trees) {
-        TrackGeometry.Bounds box = inner.bounds(0);
-        double inside = inner.inner() - TREE_RING;
-        List<double[]> placed = new ArrayList<>();
-        for (int attempt = 0; attempt < 800 && placed.size() < INFIELD_TREES; attempt++) {
-            double x = box.minX() + random.nextDouble() * (box.maxX() - box.minX());
-            double z = box.minZ() + random.nextDouble() * (box.maxZ() - box.minZ());
-            float roll = random.nextFloat();
-            long seed = random.nextLong();
-            if (inner.locate(x, z).offset() > inside)
-                continue;
-            boolean crowded = false;
-            for (double[] other : placed)
-                if (Math.hypot(other[0] - x, other[1] - z) < INFIELD_TREE_GAP)
-                    crowded = true;
-            int i = Mth.floor(x), k = Mth.floor(z);
-            if (crowded || !clear(i, k, TREE_CLEAR, free, site, false) || beforeScreen(site, x, z))
-                continue;
-            placed.add(new double[] { x, z });
-            ResourceKey<ConfiguredFeature<?, ?>> kind = roll < 0.5F ? TreeFeatures.OAK : roll < 0.8F ? TreeFeatures.BIRCH : TreeFeatures.CHERRY;
-            trees.add(new TrackScenery.Tree(treeBase(origin, i, k, site), roomFor(kind, i, k, seed, free, site), seed));
-        }
-    }
-
     /** The tree to grow here: a cherry where its wide crown stays clear of everything, else an oak or a birch (by its seed). */
     private static ResourceKey<ConfiguredFeature<?, ?>> roomFor(ResourceKey<ConfiguredFeature<?, ?>> kind, int i, int k, long seed, Free free,
             @Nullable VenueSite site) {
         if (kind != TreeFeatures.CHERRY || clear(i, k, CHERRY_CLEAR, free, site, false))
             return kind;
         return (seed & 1) == 0 ? TreeFeatures.OAK : TreeFeatures.BIRCH;
-    }
-
-    /** Whether a place is between the big screen and the stand (within the screen's width and a little), where a tree would hide it. */
-    private static boolean beforeScreen(@Nullable VenueSite site, double x, double z) {
-        Facilities.Screen screen = site == null ? null : site.facilities().screen();
-        return screen != null && z > screen.faceZ() && x >= screen.screenX() - SCREEN_VIEW_MARGIN
-                && x < screen.boardX() + Facilities.Screen.BOARD_WIDTH + SCREEN_VIEW_MARGIN;
     }
 }

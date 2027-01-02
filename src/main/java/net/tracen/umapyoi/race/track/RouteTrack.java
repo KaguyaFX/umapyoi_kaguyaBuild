@@ -30,6 +30,8 @@ public final class RouteTrack implements TrackGeometry {
     private static final int BEND_WINDOW = 8;
     /** A chute's straight or bend shorter than this many blocks is part of the one before it. */
     private static final int MIN_RUN = 10;
+    /** A false straight, where the chute's stretches are told apart by the number of their corner. */
+    private static final int FALSE = -1;
 
     private final String course;
     private final OpenLine chute;
@@ -91,7 +93,7 @@ public final class RouteTrack implements TrackGeometry {
         this.atFinish = base.atFinish;
         List<Section> moved = new ArrayList<>();
         for (Section s : atFinish)
-            moved.add(new Section(wrap(s.start() - zero), s.length(), s.corner(), s.home()));
+            moved.add(s.at(wrap(s.start() - zero)));
         moved.sort(Comparator.comparingDouble(Section::start));
         this.sections = List.copyOf(moved);
     }
@@ -101,7 +103,8 @@ public final class RouteTrack implements TrackGeometry {
      * corners (numbered as the loop's turn beside them; a chute that only crosses the loop's lanes on a turn runs
      * straight), the rest of it is straight; its last stretch and the loop's section it runs into are one if they are
      * the same kind (the chute and the straight it joins are run as one). Going round more than once, the loop's
-     * sections come again each time, the one the chute runs into whole.
+     * sections come again each time, the one the chute runs into whole. A chute may also say itself where it bends and
+     * where it is a false straight ({@link OpenLine#marks}).
      */
     private List<Section> sectionsAtFinish() {
         Section atJoin = loop.section(join);
@@ -111,18 +114,18 @@ public final class RouteTrack implements TrackGeometry {
         for (int round = 0; round <= extraLaps; round++)
             for (Section s : loop.sections())
                 if (s != atJoin)
-                    out.add(new Section(progressAt(chuteLength + round * loop.lap() + loop.wrap(s.start() - join)), s.length(),
-                            s.corner(), s.home()));
+                    out.add(s.at(progressAt(chuteLength + round * loop.lap() + loop.wrap(s.start() - join))));
         for (int round = 1; round <= extraLaps; round++)
-            out.add(new Section(progressAt(chuteLength + round * loop.lap() - into), atJoin.length(), atJoin.corner(), atJoin.home()));
-        // The chute a block at a time: 0 where it runs straight, else the loop's turn it bends beside.
+            out.add(atJoin.at(progressAt(chuteLength + round * loop.lap() - into)));
+        // The chute a block at a time: 0 where it runs straight, FALSE on a false straight, else the loop's turn it bends beside.
         int blocks = Math.max(1, (int) Math.ceil(chuteLength));
         int[] kind = new int[blocks];
         for (int u = 0; u < blocks; u++) {
             double a = Math.max(0, u - BEND_WINDOW), b = Math.min(chuteLength, u + 1 + BEND_WINDOW);
             double turn = Math.abs(Math.toRadians(wrapDegrees(chute.pointAt(b, 0).yaw() - chute.pointAt(a, 0).yaw())));
-            kind[u] = b > a && turn / (b - a) > BEND ? turnBeside(chute.pointAt(u + 0.5, 0)) : 0;
+            kind[u] = chute.marks() != null ? marked(u + 0.5) : b > a && turn / (b - a) > BEND ? turnBeside(chute.pointAt(u + 0.5, 0)) : 0;
         }
+        int joined = atJoin.falseStraight() ? FALSE : atJoin.corner();
         // Stretches too short to be one take the kind before them.
         List<int[]> runs = new ArrayList<>(); // {from, to, kind}
         for (int u = 0; u < blocks; u++) {
@@ -132,7 +135,7 @@ public final class RouteTrack implements TrackGeometry {
                 runs.add(new int[] { u, u + 1, kind[u] });
         }
         for (int r = 1; r < runs.size(); r++)
-            if (runs.get(r)[1] - runs.get(r)[0] < MIN_RUN && (r + 1 < runs.size() || runs.get(r)[2] != atJoin.corner())) {
+            if (runs.get(r)[1] - runs.get(r)[0] < MIN_RUN && (r + 1 < runs.size() || runs.get(r)[2] != joined)) {
                 runs.get(r - 1)[1] = runs.get(r)[1];
                 runs.remove(r--);
                 if (r + 1 < runs.size() && runs.get(r)[2] == runs.get(r + 1)[2]) {
@@ -142,20 +145,33 @@ public final class RouteTrack implements TrackGeometry {
             }
         for (int r = 0; r < runs.size(); r++) {
             double from = runs.get(r)[0], to = r + 1 < runs.size() ? runs.get(r)[1] : chuteLength;
-            int corner = runs.get(r)[2];
+            int here = runs.get(r)[2];
             boolean last = r + 1 == runs.size();
-            if (last && corner == atJoin.corner())
-                out.add(new Section(progressAt(from), to - from + after, corner, atJoin.home()));
+            if (last && here == joined)
+                out.add(new Section(progressAt(from), to - from + after, atJoin.corner(), atJoin.home(), atJoin.falseStraight()));
             else {
-                out.add(new Section(progressAt(from), to - from, corner, false));
+                out.add(new Section(progressAt(from), to - from, Math.max(0, here), false, here == FALSE));
                 if (last && after > 0)
-                    out.add(new Section(progressAt(chuteLength), after, atJoin.corner(), atJoin.home()));
+                    out.add(new Section(progressAt(chuteLength), after, atJoin.corner(), atJoin.home(), atJoin.falseStraight()));
             }
         }
         if (into > 0) // the rest of it before the join: at the very end of the way, never run
-            out.add(new Section(progressAt(lap - into), into, atJoin.corner(), atJoin.home()));
+            out.add(new Section(progressAt(lap - into), into, atJoin.corner(), atJoin.home(), atJoin.falseStraight()));
         out.sort(Comparator.comparingDouble(Section::start));
         return List.copyOf(out);
+    }
+
+    /** What the chute says it is this far down it, as {@link #sectionsAtFinish} counts it. */
+    private int marked(double u) {
+        int here = 0;
+        for (PathTrack.Mark mark : chute.marks())
+            if (mark.from() <= u)
+                here = switch (mark.kind()) {
+                    case STRAIGHT -> 0;
+                    case FALSE_STRAIGHT -> FALSE;
+                    case TURN -> turnBeside(chute.pointAt(mark.from(), 0));
+                };
+        return here;
     }
 
     /** The loop's turn beside a point of the chute: the one it is on, or else the last one before it. */
@@ -276,15 +292,23 @@ public final class RouteTrack implements TrackGeometry {
 
     /**
      * Going round the loop again, the loop's turn may lie over the chute (the turn is far wider than the real one): a
-     * spot there is on the chute for a runner coming down it and on the loop for one coming round it.
+     * spot there is on the chute for a runner coming down it and on the loop for one coming round it. Once well past
+     * where the chute comes in she is on the loop until she is past there again: the two run at a slight angle, so
+     * reading now one and now the other would make her jump across lanes. And until she is there the first time she is on
+     * the chute, however far she cuts in: its inside is open where the loop's own way comes in beside it, and read as on
+     * the loop she would be a whole time round further on.
      */
     @Override
     public Spot locate(double x, double z, double near) {
-        Spot spot = locate(x, z);
-        if (extraLaps == 0 || !chute.near(x, z))
-            return spot;
-        Spot round = onLoop(x, z);
-        return Math.abs(step(near, round.progress())) < Math.abs(step(near, spot.progress())) ? round : spot;
+        if (extraLaps == 0)
+            return locate(x, z);
+        if (wayAt(near) <= chuteLength + JOIN_REACH) {
+            OpenLine.Spot spot = chute.locate(x, z);
+            return !spot.beyondEnds() && spot.offset() < 0 && spot.offset() > -loop.width() ? new Spot(wrap(spot.along() - finishAt - zero), spot.offset())
+                    : locate(x, z);
+        }
+        Spot spot = loop.locate(x, z);
+        return new Spot(wrap(chuteLength + loop.wrap(spot.progress() - join) - finishAt - zero), spot.offset());
     }
 
     /** Where a spot is as on the loop (the first time round), whether or not it is on the chute too. */
@@ -315,12 +339,11 @@ public final class RouteTrack implements TrackGeometry {
     /** As for any course; besides, two spots on the loop (or where the chute meets it) may be whole loops apart. */
     @Override
     public double step(double from, double to) {
-        double d = TrackGeometry.super.step(from, to);
-        if (extraLaps > 0 && Math.min(wayAt(from), wayAt(to)) > chuteLength - JOIN_REACH) {
-            double round = loop.lap();
-            d -= round * Math.round(d / round);
-        }
-        return d;
+        double a = wayAt(from), b = wayAt(to);
+        if (extraLaps == 0 || Math.min(a, b) <= chuteLength - JOIN_REACH)
+            return TrackGeometry.super.step(from, to);
+        double round = loop.lap();
+        return b - a - round * Math.round((b - a) / round);
     }
 
     @Override

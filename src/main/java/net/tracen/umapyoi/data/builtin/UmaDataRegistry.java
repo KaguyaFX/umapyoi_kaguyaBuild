@@ -153,6 +153,7 @@ public class UmaDataRegistry {
     public static final ResourceKey<UmaData> CHRONO_GENESIS = register("chrono_genesis");
     public static final ResourceKey<UmaData> VICTOIRE_PISA = register("victoire_pisa");
     public static final ResourceKey<UmaData> WONDER_ACUTE = register("wonder_acute");
+    public static final ResourceKey<UmaData> KAGUYA = register("kaguya");
 
     // From upstream (bc3ee46)
     public static final ResourceKey<UmaData> DARING_TACT = register("daring_tact");
@@ -317,6 +318,7 @@ public class UmaDataRegistry {
         bootstrap.register(CHRONO_GENESIS, UmaData.createNewUmamusume("chrono_genesis", GachaRanking.SR, new int[] {10, 10, 0, 10, 0}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.G, Aptitude.B, Aptitude.A, Aptitude.A}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.C, Aptitude.E}, Position.PACE_CHASER));
         bootstrap.register(VICTOIRE_PISA, UmaData.createNewUmamusume("victoire_pisa", GachaRanking.SR, new int[] {0, 10, 0, 10, 10}, new Aptitude[]{Aptitude.A, Aptitude.A, Aptitude.G, Aptitude.B, Aptitude.A, Aptitude.B}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.A, Aptitude.E}, Position.LATE_SURGER)); // Pace Chaser (A) / Late Surger (A)
         bootstrap.register(WONDER_ACUTE, UmaData.createNewUmamusume("wonder_acute", GachaRanking.SR, new int[] {0, 0, 0, 15, 15}, new Aptitude[]{Aptitude.G, Aptitude.A, Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.E}, new Aptitude[]{Aptitude.C, Aptitude.A, Aptitude.C, Aptitude.E}, Position.PACE_CHASER));
+        bootstrap.register(KAGUYA, UmaData.createNewUmamusume("kaguya", GachaRanking.EASTER_EGG, new int[] {30, 10, 0, 0, 10}, new Aptitude[]{Aptitude.A, Aptitude.B, Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.B}, new Aptitude[]{Aptitude.D, Aptitude.A, Aptitude.A, Aptitude.C}, Position.LATE_SURGER));
 
         // From upstream (bc3ee46), aptitude order put right; growth and style aptitudes reviewed 2026-12-02
         bootstrap.register(DARING_TACT, UmaData.createNewUmamusume("daring_tact", GachaRanking.SR, new int[] {0, 0, 10, 10, 10}, new Aptitude[]{Aptitude.A, Aptitude.G, Aptitude.F, Aptitude.A, Aptitude.A, Aptitude.F}, new Aptitude[]{Aptitude.G, Aptitude.D, Aptitude.A, Aptitude.F}, Position.LATE_SURGER));

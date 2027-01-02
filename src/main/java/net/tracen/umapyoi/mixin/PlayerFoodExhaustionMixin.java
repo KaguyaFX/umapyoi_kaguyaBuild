@@ -28,7 +28,7 @@ public class PlayerFoodExhaustionMixin {
         if (!umaSoul.isEmpty()) {
             if (!player.getAbilities().invulnerable) {
                 if (!player.level().isClientSide()) {
-                    double exhaustionMultipler = 1.2D - this.getExactProperty(umaSoul, StatusType.STAMINA, 0.85F);
+                    double exhaustionMultipler = Math.max(0, 1.2D - this.getExactProperty(umaSoul, StatusType.STAMINA, 0.85F));
                     // 疾風 blessing: less hunger while sprinting
                     int gale = BlessingManager.level(player, BlessingType.GALE);
                     if (gale >= 0 && player.isSprinting())

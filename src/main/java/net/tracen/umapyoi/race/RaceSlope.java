@@ -19,9 +19,9 @@ record RaceSlope(double upSpeed, double upAccel, double upCost, double downSpeed
                 rate(UmapyoiConfig.RACE_SLOPE_DOWN_COST.get(), stats.wisdom()));
     }
 
-    /** @param percents at the lowest and the highest stat */
+    /** @param percents at the lowest stat and at 1; a stat above 1 goes on, but never past 0 */
     private static double rate(List<? extends Double> percents, double stat) {
-        return Mth.lerp(stat, UmapyoiConfig.entry(percents, 0, 0), UmapyoiConfig.entry(percents, 1, 0)) / 100;
+        return Math.max(0, Mth.lerp(stat, UmapyoiConfig.entry(percents, 0, 0), UmapyoiConfig.entry(percents, 1, 0))) / 100;
     }
 
     double speed(double grade) {

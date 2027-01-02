@@ -4,9 +4,14 @@
   ],
   "field": "umapyoi:churchill_downs",
   "id": "umapyoi:kentucky_derby",
-  "length": 2000,
+  "length": 2012,
   "ranking": "gi",
   "reference_level": 35,
+  "rules": {
+    "skills": [
+      "umapyoi:malacclimatization"
+    ]
+  },
   "surface": "dirt",
   "tags": [],
   "time": 9,

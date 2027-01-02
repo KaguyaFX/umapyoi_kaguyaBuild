@@ -90,6 +90,8 @@ final class VenueBuild implements TrackBuilder.Work {
                 return false;
             }
             case 1 -> {
+                if (site != null && site.scenery() != null)
+                    site.scenery().build(level, origin, site.relief(), this::take);
                 trees = new ArrayList<>(VenueScenery.decorate(level, origin, all, site, poleSpacing, this::isFree, connect));
                 trees.addAll(skirtTrees);
                 phase = 2;
@@ -120,7 +122,7 @@ final class VenueBuild implements TrackBuilder.Work {
             restoreColumn(level, origin, i, k);
         boolean inside = inside(i, k);
         if (inside && buildFacility(i, k)) {
-            taken[index(i, k)] = true;
+            take(i, k);
             return;
         }
         if (!inside && skirtColumn(level, origin, i, k, beyond(own, i, k), CLEAR_TOP, skirtTrees,
@@ -129,7 +131,7 @@ final class VenueBuild implements TrackBuilder.Work {
         CoursePlan.Cell cell = inside ? CoursePlan.layered(order, i, k) : PLAIN;
         venueColumn(level, origin, i, k, cell, lines, surfaces, site, true, CLEAR_TOP, connect::add);
         if (inside && (cell.kind() != CoursePlan.Kind.GROUND || chuteAt(i, k)))
-            taken[index(i, k)] = true;
+            take(i, k);
     }
 
     private boolean inside(int i, int k) {
@@ -138,6 +140,10 @@ final class VenueBuild implements TrackBuilder.Work {
 
     private int index(int i, int k) {
         return (i - own[0]) * (own[3] - own[2]) + (k - own[2]);
+    }
+
+    private void take(int i, int k) {
+        taken[index(i, k)] = true;
     }
 
     /** Whether a chute (laid out or not) has anything in this column. */

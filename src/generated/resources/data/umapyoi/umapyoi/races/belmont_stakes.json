@@ -4,9 +4,14 @@
   ],
   "field": "umapyoi:belmont_park",
   "id": "umapyoi:belmont_stakes",
-  "length": 2400,
+  "length": 2414,
   "ranking": "gi",
   "reference_level": 35,
+  "rules": {
+    "skills": [
+      "umapyoi:malacclimatization"
+    ]
+  },
   "surface": "dirt",
   "tags": [],
   "time": 11,

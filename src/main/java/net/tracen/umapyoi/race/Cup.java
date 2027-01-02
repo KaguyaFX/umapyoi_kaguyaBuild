@@ -36,7 +36,7 @@ import net.tracen.umapyoi.utils.UmaSoulUtils;
 /** Race Circuit: enter one soul, then hold each of its races when the player asks. */
 public final class Cup {
     private static final Map<ServerPlayer, GlobalPos> MACHINES = new WeakHashMap<>();
-    private static final int SS_PLUS = 18;
+    private static final int SS_PLUS = 18, LG_MINUS = 39;
     private static final List<CupCondition> LOCKS = List.of(CupCondition.BUFF_LOCK, CupCondition.HEAL_LOCK, CupCondition.HINDER_LOCK,
             CupCondition.PASSIVE_LOCK, CupCondition.UNIQUE_LOCK);
 
@@ -231,7 +231,7 @@ public final class Cup {
             UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.CUP_LOCKS);
         if (settings.surfaces().size() == 2 && settings.distances().size() == 4 && !rules.contains(CupCondition.SYNTHETIC_FAN))
             UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.CUP_ALL_ROUND);
-        if (settings.level() == CustomRace.MAX_LEVEL && rules.contains(CupCondition.NAMELESS))
+        if (settings.level() >= LG_MINUS && rules.contains(CupCondition.NAMELESS))
             UmapyoiActionTrigger.fire(player, UmapyoiActionTrigger.CUP_NIGHTMARE);
     }
 

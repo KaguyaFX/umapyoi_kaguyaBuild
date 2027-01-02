@@ -1,0 +1,4 @@
+newmtl flag
+map_Kd #flag
+newmtl pole
+map_Kd #pole

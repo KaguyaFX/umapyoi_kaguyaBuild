@@ -24,7 +24,7 @@ import net.tracen.umapyoi.race.track.TrackGeometry.Section;
 public final class RaceLayout {
     private final TrackGeometry track;
     private final double distance;
-    private final int lastCorner;
+    final int lastCorner;
     private final double finalStraightFrom;
     private final double finalStraightTo;
     private final double finalCornerFrom;
@@ -108,11 +108,20 @@ public final class RaceLayout {
         return RacePhase.of(progress, distance);
     }
 
+    /** The part of the course this point of the race is on. */
+    Section section(double progress) {
+        return track.section(track.wrap(progress));
+    }
+
+    boolean onFinalStraight(double progress) {
+        return progress >= finalStraightFrom && progress < finalStraightTo;
+    }
+
     /** The translation key naming where on the course this part of the race is. */
     public String sectionKey(double progress) {
-        if (progress >= finalStraightFrom && progress < finalStraightTo)
+        if (onFinalStraight(progress))
             return "umapyoi.race.section.final_straight";
-        Section section = track.section(track.wrap(progress));
+        Section section = section(progress);
         // Corners a lap has: their numbers, not their sections (a chute's way has its chute's bend and, after the
         // finish, the loop's turn of the same number: one corner).
         int perLap = (int) track.corners().stream().mapToInt(Section::corner).distinct().count();
@@ -124,9 +133,7 @@ public final class RaceLayout {
 
     /** Whether this point is on a corner (the final straight never is). */
     public boolean onCorner(double progress) {
-        if (progress >= finalStraightFrom && progress < finalStraightTo)
-            return false;
-        return !track.section(track.wrap(progress)).straight();
+        return !onFinalStraight(progress) && !section(progress).straight();
     }
 
     /** How many corners the race has entered by this point. */

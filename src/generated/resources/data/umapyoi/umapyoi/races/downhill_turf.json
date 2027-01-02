@@ -1,9 +1,15 @@
 {
   "field": "umapyoi:santa_anita",
   "id": "umapyoi:downhill_turf",
-  "length": 1300,
+  "length": 1310,
   "ranking": "giii",
   "reference_level": 25,
+  "rules": {
+    "in_thunder": 1308,
+    "skills": [
+      "umapyoi:malacclimatization"
+    ]
+  },
   "surface": "turf",
   "tags": [],
   "time": 7,

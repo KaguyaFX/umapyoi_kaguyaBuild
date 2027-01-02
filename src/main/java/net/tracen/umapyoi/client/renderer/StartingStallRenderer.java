@@ -20,6 +20,7 @@ import net.tracen.umapyoi.utils.ThreeBlockPart;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.block.BlockRegistry;
 import net.tracen.umapyoi.block.Gate;
+import net.tracen.umapyoi.client.race.RaceHeads;
 import net.tracen.umapyoi.client.renderer.blockentity.GateRender;
 import net.tracen.umapyoi.race.StartingStall;
 
@@ -65,6 +66,7 @@ public class StartingStallRenderer extends EntityRenderer<StartingStall> {
         door.getChild("door_right").yRot = angle;
         door.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutout(GateRender.TEXTURE)), light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
+        RaceHeads.stall(pose, buffers, getFont(), entityRenderDispatcher.cameraOrientation(), stall.gate());
         super.render(stall, yaw, partialTick, pose, buffers, light);
     }
 

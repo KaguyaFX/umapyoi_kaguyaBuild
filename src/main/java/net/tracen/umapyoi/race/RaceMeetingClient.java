@@ -29,6 +29,12 @@ public final class RaceMeetingClient {
     /** The gates in the order they lie. It stands still once the first is home: the rest is for the result. */
     private static List<Integer> order = List.of();
     private static boolean home;
+    /** Metres in a quarter of a mile. */
+    public static final double QUARTER_MILE = 402.336;
+    /** When the first runner passed each quarter of a mile, in seconds; not a number where nobody here was told. */
+    private static final List<Double> quarters = new ArrayList<>();
+    /** How far the first had come, and the race clock, at the last word from the server. */
+    private static double lead, leadClock;
 
     private RaceMeetingClient() {
     }
@@ -46,12 +52,25 @@ public final class RaceMeetingClient {
         live = payload;
         liveSince = Util.getMillis();
         home |= payload.spots().stream().anyMatch(spot -> spot.state() == RaceLivePayload.HOME);
+        quarters(payload);
         if (!home || order.isEmpty())
             order = payload.spots().stream().filter(spot -> spot.state() != RaceLivePayload.OUT)
                     .sorted(Comparator.comparingDouble(Spot::progress).reversed()).map(Spot::gate).toList();
     }
 
+    private static void quarters(RaceLivePayload payload) {
+        if (current == null || current.course().distance() <= 0)
+            return;
+        double quarter = QUARTER_MILE / current.meters() * current.course().distance(), clock = raceClock();
+        double first = payload.spots().stream().filter(spot -> spot.state() != RaceLivePayload.OUT).mapToDouble(Spot::progress).max().orElse(0);
+        for (double mark = (quarters.size() + 1) * quarter; mark <= first && mark < current.course().distance(); mark += quarter)
+            quarters.add(before == null ? Double.NaN : leadClock + (clock - leadClock) * Math.clamp((mark - lead) / (first - lead), 0, 1));
+        lead = first;
+        leadClock = clock;
+    }
+
     private static void forgetLive() {
+        quarters.clear();
         live = null;
         before = null;
         order = List.of();
@@ -95,7 +114,11 @@ public final class RaceMeetingClient {
 
     /** The race clock, as minutes, seconds and tenths. */
     public static String raceClockText() {
-        double seconds = raceClock();
+        return clockText(raceClock());
+    }
+
+    /** Seconds as minutes, seconds and tenths. */
+    public static String clockText(double seconds) {
         int minutes = (int) (seconds / 60);
         return String.format("%d:%04.1f", minutes, seconds - minutes * 60);
     }
@@ -113,6 +136,11 @@ public final class RaceMeetingClient {
     /** The stalls' numbers in the order their runners lie; empty when not watching. */
     public static List<Integer> order() {
         return order;
+    }
+
+    /** When the first runner passed each quarter of a mile so far, in seconds; not a number where this client wasn't told. */
+    public static List<Double> quarters() {
+        return quarters;
     }
 
     /** Whether the runner of this gate can't use this one of her skills again, by its place among them. */

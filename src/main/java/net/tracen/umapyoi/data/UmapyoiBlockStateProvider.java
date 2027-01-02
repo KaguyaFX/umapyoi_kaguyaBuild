@@ -1,14 +1,18 @@
 package net.tracen.umapyoi.data;
 
+import net.minecraft.core.Direction;
 import cn.mcmod_mmf.mmlib.data.AbstractBlockStateProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.block.BlockRegistry;
+import net.tracen.umapyoi.block.FlagpoleBlock;
 import net.tracen.umapyoi.block.Gate;
 import net.tracen.umapyoi.block.JukeboxBlock;
 import net.tracen.umapyoi.block.RaceRailBlock;
@@ -85,6 +89,29 @@ public class UmapyoiBlockStateProvider extends AbstractBlockStateProvider {
         horizontalBlock(BlockRegistry.FACTOR_DECOMPOSE_TABLE.get(),
                 models().getExistingFile(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "block/factor_decompose_table")));
         getVariantBuilder(BlockRegistry.RACE_RAIL.get()).forAllStatesExcept(this::raceRail, BlockStateProperties.WATERLOGGED);
+        flagpole();
+    }
+
+    /** The pole's part, and at the top the cloth of its size with the flag on it. Both are drawn flying east. */
+    private void flagpole() {
+        MultiPartBlockStateBuilder builder = getMultipartBuilder(BlockRegistry.FLAGPOLE.get());
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            int y = ((int) facing.toYRot() + 90) % 360;
+            for (FlagpoleBlock.Part part : FlagpoleBlock.Part.values()) {
+                String name = part.getSerializedName();
+                builder.part().modelFile(flagpoleModel(name.startsWith("top") ? "top" : name)).rotationY(y).addModel()
+                        .condition(FlagpoleBlock.FACING, facing).condition(FlagpoleBlock.PART, part).end();
+                if (part == FlagpoleBlock.Part.BASE || part == FlagpoleBlock.Part.MIDDLE)
+                    continue;
+                for (FlagpoleBlock.Flag flag : FlagpoleBlock.Flag.values())
+                    builder.part().modelFile(flagpoleModel("cloth_" + name + "_" + flag.getSerializedName())).rotationY(y).addModel()
+                            .condition(FlagpoleBlock.FACING, facing).condition(FlagpoleBlock.PART, part).condition(FlagpoleBlock.FLAG, flag).end();
+            }
+        }
+    }
+
+    private ModelFile flagpoleModel(String name) {
+        return models().getExistingFile(modLoc("block/flagpole/" + name));
     }
 
     /**

@@ -3,11 +3,18 @@
     0,
     1
   ],
+  "difficulty": 5,
   "field": "umapyoi:longchamp",
   "id": "umapyoi:prix_du_cadran",
   "length": 4000,
   "ranking": "gi",
   "reference_level": 35,
+  "rules": {
+    "skills": [
+      "umapyoi:decompensation",
+      "umapyoi:where_am_i"
+    ]
+  },
   "surface": "turf",
   "tags": [],
   "time": 19,

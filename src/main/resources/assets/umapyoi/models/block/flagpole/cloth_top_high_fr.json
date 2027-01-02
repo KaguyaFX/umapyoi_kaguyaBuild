@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "umapyoi:models/block/flagpole/cloth_top_high.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "textures": {
+    "flag": "umapyoi:block/flag/fr",
+    "particle": "umapyoi:block/flag/fr"
+  }
+}

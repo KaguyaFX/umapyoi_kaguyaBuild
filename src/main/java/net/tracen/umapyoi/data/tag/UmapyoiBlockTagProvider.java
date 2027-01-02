@@ -26,7 +26,7 @@ public class UmapyoiBlockTagProvider extends BlockTagsProvider {
                 .add(BlockRegistry.TRAINING_FACILITY.get()).add(BlockRegistry.SELF_TRAINING_TERMINAL.get())
                 .add(BlockRegistry.FACTOR_DECOMPOSE_TABLE.get())
                 .add(BlockRegistry.FACTOR_RESEARCH_TABLE.get()).add(BlockRegistry.GATE.get())
-                .add(BlockRegistry.GATE_DOOR.get()).add(BlockRegistry.RACE_REGISTER_BLOCK.get());
+                .add(BlockRegistry.GATE_DOOR.get()).add(BlockRegistry.RACE_REGISTER_BLOCK.get()).add(BlockRegistry.FLAGPOLE.get());
 
         this.tag(BlockTags.MINEABLE_WITH_AXE).add(BlockRegistry.DISASSEMBLY_BLOCK.get()).add(BlockRegistry.SKILL_LEARNING_TABLE.get())
                 .add(BlockRegistry.REGISTER_LECTERN.get()).add(BlockRegistry.UMA_SELECT_BLOCK.get()).add(BlockRegistry.RACE_SELECT_BLOCK.get())

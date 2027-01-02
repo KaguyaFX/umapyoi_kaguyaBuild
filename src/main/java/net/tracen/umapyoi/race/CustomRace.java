@@ -16,8 +16,10 @@ import net.tracen.umapyoi.registry.races.field.RaceField;
 import net.tracen.umapyoi.registry.umadata.Motivations;
 import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.Surface;
+import net.tracen.umapyoi.utils.UmaSoulUtils;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -25,13 +27,13 @@ import java.util.Locale;
  *
  * @param trial   a time trial: it may have a single runner, and players can always join
  * @param runners how many run, players included
- * @param level   what the computer runners' stats are around (1 to 39)
+ * @param level   what the computer runners' stats are around (1 to {@link #MAX_LEVEL})
  * @param mood    0 = as usual, otherwise everyone's mood ({@link Motivations}, from 1)
  * @param weather 0 = as usual, otherwise {@link RaceWeather}, from 1
  * @param field   the racecourse: which way round it is run
- * @param loop    where the racecourse has two loops of the surface (Kyoto's turf): 0 = as the venue decides
- *                ({@link CourseLibrary.Venue#choose}), 1 = inner, 2 = outer ({@link RaceLoop#of(int)}); not on the custom
- *                race page yet
+ * @param loop    where the racecourse has two loops of the surface (Kyoto's turf) or three (Longchamp's): 0 = as the
+ *                venue decides ({@link CourseLibrary.Venue#choose}), 1 = inner, 2 = outer, 3 = middle
+ *                ({@link RaceLoop#of(int)})
  */
 public record CustomRace(boolean trial, int runners, int level, int mood, int weather, ResourceLocation field,
         Surface surface, int meters, int loop) {
@@ -42,7 +44,7 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
     public static final int MIN_METERS = 1000, MAX_METERS = 4600, METERS_STEP = 100;
     /** Past this, the slider says Hyper; the race is still long. */
     public static final int HYPER_FROM = 3700;
-    public static final int MAX_RUNNERS = 18, MAX_LEVEL = 39;
+    public static final int MAX_RUNNERS = 18, MAX_LEVEL = UmaSoulUtils.MAX_PROPERTY;
     public static final Surface[] SURFACES = {Surface.TURF, Surface.DIRT, Surface.SYNTHETIC};
     public static final CustomRace DEFAULT = new CustomRace(false, 12, 15, 0, 0,
             RaceWorld.NULLUM, Surface.TURF, 2400);
@@ -80,13 +82,24 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
         return trial ? 1 : 2;
     }
 
-    /** The same, with every value in range. */
+    /** The same, with every value in range: the distance in whole hundreds, or that of an official start of the racecourse. */
     public CustomRace clamped() {
         Surface ground = surface == Surface.ADAPTIVE ? Surface.TURF : surface;
-        int m = Math.round(meters / (float) METERS_STEP) * METERS_STEP;
+        int m = official(field, ground, null).contains(meters) ? meters : hundreds(meters);
         return new CustomRace(trial, Mth.clamp(runners, minRunners(trial), MAX_RUNNERS), Mth.clamp(level, 1, MAX_LEVEL),
                 Mth.clamp(mood, 0, Motivations.values().length), Mth.clamp(weather, 0, RaceWeather.values().length), field, ground,
-                Mth.clamp(m, MIN_METERS, MAX_METERS), Mth.clamp(loop, 0, 2));
+                m, Mth.clamp(loop, 0, RaceLoop.values().length));
+    }
+
+    /** In whole hundreds, no shorter and no longer than a race may be. */
+    public static int hundreds(int meters) {
+        return Mth.clamp(Math.round(meters / (float) METERS_STEP) * METERS_STEP, MIN_METERS, MAX_METERS);
+    }
+
+    /** The racecourse's official starts on this surface and loop (null: any), in metres to the finish; none where it has no course of its own. */
+    public static List<Integer> official(ResourceLocation field, Surface surface, @Nullable RaceLoop loop) {
+        CourseLibrary.Venue venue = CourseLibrary.venue(field, CourseLibrary.METERS_PER_BLOCK);
+        return venue == null ? List.of() : venue.officialMeters(surface, loop);
     }
 
     /** Everyone's mood, or null for as usual. */
@@ -165,7 +178,7 @@ public record CustomRace(boolean trial, int runners, int level, int mood, int we
         return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }
 
-    /** 0 = as the venue decides, 1 = inner, 2 = outer ({@link RaceLoop#of(int)}). */
+    /** 0 = as the venue decides, 1 = inner, 2 = outer, 3 = middle ({@link RaceLoop#of(int)}). */
     public CustomRace withLoop(int loop) {
         return new CustomRace(trial, runners, level, mood, weather, field, surface, meters, loop).clamped();
     }

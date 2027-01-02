@@ -20,10 +20,13 @@ final class RaceScreenTrack {
     private final TrackGeometry track;
     private final int width;
     private final double sx, sy, cx, cy;
+    /** The screen pixels the course lies on, a row after another from {@link #TOP} down. */
+    private final boolean[] covered;
 
     RaceScreenTrack(TrackGeometry track, int width) {
         this.track = track;
         this.width = width;
+        covered = new boolean[width * HEIGHT];
         // Bring both edges in to the middle. Fit that line first, then give it a width on the screen.
         TrackGeometry.Bounds box = track.bounds(-track.width() / 2);
         sx = (width - 24 - 2 * RAIL * STRETCH) / (2 * box.halfX());
@@ -66,7 +69,19 @@ final class RaceScreenTrack {
             int stripes = Math.max(1, (int) Math.round(STRIPES * length / loop.lap()));
             strip(pixels, nearest, detail, dark, light, stripes, t -> route.chute().pointAt(length * t, track.middle()));
         }
+        for (int i = 0; i < pixels.length; i++)
+            if (pixels[i] != 0)
+                covered[i / (width * detail) / detail * width + i % (width * detail) / detail] = true;
         return pixels;
+    }
+
+    /** Whether the course, as its picture was made, leaves this much of the screen free. */
+    boolean free(int x, int y, int w, int h) {
+        for (int row = y; row < y + h; row++)
+            for (int column = x; column < x + w; column++)
+                if (covered[(row - TOP) * width + column])
+                    return false;
+        return true;
     }
 
     /** The nearest segment supplies the colour. Work only in the small box around each segment. */

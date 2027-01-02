@@ -11,6 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.tracen.umapyoi.utils.UmaSoulUtils;
 
 /**
  * How hard a race meeting's computer runners are, beyond what its grade gives.
@@ -22,7 +23,7 @@ import net.minecraft.util.StringRepresentable;
  * </pre>
  * Its field is built around the stats of the player who holds it, {@code above} grades higher (drawn
  * once per race); every computer runner then has each stat at least {@code floor} and {@code rise}
- * grades more on top (drawn per stat), never past 39 (MAX). Major Matches are only run for real, and
+ * grades more on top (drawn per stat), never past MAX. Major Matches are only run for real, and
  * only a win in one's own meeting counts as having passed it.
  *
  * @param strength grades added to the usual ones for the race's grade (not used by a Major Match)
@@ -73,7 +74,7 @@ public record RaceDifficulty(int strength, Optional<Major> major, int runners) {
     public record Major(int floor, Range above, Range rise, Moods moods, boolean announce, List<ResourceLocation> skills, int runners,
             List<ResourceLocation> rareSkills, int rareRunners) {
         public static final Codec<Major> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.intRange(1, 39).optionalFieldOf("floor", 1).forGetter(Major::floor),
+                Codec.intRange(1, UmaSoulUtils.MAX_PROPERTY).optionalFieldOf("floor", 1).forGetter(Major::floor),
                 Range.CODEC.optionalFieldOf("above", Range.ZERO).forGetter(Major::above),
                 Range.CODEC.optionalFieldOf("rise", Range.ZERO).forGetter(Major::rise),
                 Moods.CODEC.optionalFieldOf("moods", Moods.USUAL).forGetter(Major::moods),

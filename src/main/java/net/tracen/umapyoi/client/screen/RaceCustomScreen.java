@@ -10,15 +10,17 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.api.UmapyoiAPI;
 import net.tracen.umapyoi.container.RaceCustomMenu;
 import net.tracen.umapyoi.network.CustomRacePacket;
-import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.race.CourseLibrary;
 import net.tracen.umapyoi.race.CustomRace;
+import net.tracen.umapyoi.race.RaceLoop;
 import net.tracen.umapyoi.race.RaceWeather;
 import net.tracen.umapyoi.registry.races.field.RaceField;
 import net.tracen.umapyoi.registry.umadata.Motivations;
+import net.tracen.umapyoi.utils.Distance;
 import net.tracen.umapyoi.utils.Surface;
 
 import java.util.ArrayList;
@@ -40,6 +42,11 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
     /** The slider: 37 steps of 4 px from 1000 m to 4600 m. */
     private static final int SLIDER_X = 13, SLIDER_Y = 97, STEP_W = 4;
     private static final int STEPS = (CustomRace.MAX_METERS - CustomRace.MIN_METERS) / CustomRace.METERS_STEP;
+    /** The button for the other ruler, its states below one another. */
+    private static final ResourceLocation RULER = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "textures/gui/custom_race_ruler.png");
+    private static final int RULER_X = 101, RULER_Y = 85, RULER_W = 16, RULER_H = 11;
+    /** Where each category's colour is on the bar. */
+    private static final int[] CATEGORY_BAR = {15, 35, 51, 75, 123};
     private static final int SURFACE_X = 8, SURFACE_STEP = 25, WEATHER_X = 86, WEATHER_STEP = 21, ICON_Y = 66, ICON_H = 16;
     private static final int MOOD_X = 55, MOOD_STEP = 19, MOOD_Y = 129;
     /** Category text colours: sprint, mile, medium, long, hyper. */
@@ -55,14 +62,24 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
     /**
      * The inner / outer panel (custom_race.png (240, 196, 30, 66)): out from under the page's right edge while the
      * racecourse has two loops of the surface (fully out at x 172, its left 4 still under the page), back under it
-     * otherwise. Its buttons (280 + c * 21, 196 + state * 18, 19 x 16): auto, inner, outer.
+     * otherwise. Its buttons (280 + c * 21, 196 + state * 18, 19 x 16): auto, inner, outer; then for three loops
+     * (Longchamp's turf), where it is a button longer: any, large, middle, small.
      */
     private static final int PANEL_Y = 16, PANEL_W = 30, PANEL_H = 66, PANEL_SLIDE = 26;
     private static final int LOOP_X = 7, LOOP_Y = 5, LOOP_STEP = 20, LOOP_W = 19, LOOP_H = 16;
-    private static final String[] LOOP_NAMES = { "auto", "inner", "outer" };
+    /** What the buttons choose from the top ({@link CustomRace#loop}), and the names of those choices by number. */
+    private static final int[] TWO_LOOPS = { 0, 1, 2 }, THREE_LOOPS = { 0, 2, 3, 1 };
+    private static final String[] TWO_NAMES = { "auto", "inner", "outer" }, THREE_NAMES = { "any", "small", "large", "middle" };
     /** Ticks to slide all the way. */
     private static final float SLIDE_TICKS = 6;
-    private boolean twoLoops;
+    private boolean loops;
+    /**
+     * The bar has two rulers: whole hundreds of metres, or the racecourse's official starts, a step each. The second is
+     * there where the first can't reach them all (America's are in miles).
+     */
+    private boolean rulers, official;
+    private List<Integer> starts = List.of();
+    private int[] choices = TWO_LOOPS;
     private float slide, slideBefore;
 
     public RaceCustomScreen(RaceCustomMenu menu, Inventory inventory, Component title) {
@@ -82,7 +99,7 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         this.arrow(67, 113, RUNNERS, 1);
         this.arrow(107, 113, LEVEL, -1);
         this.arrow(156, 113, LEVEL, 1);
-        this.twoLoops = twoLoops(this.settings);
+        this.lookAtLoops();
         this.send();
     }
 
@@ -90,13 +107,53 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
     protected void containerTick() {
         super.containerTick();
         this.slideBefore = this.slide;
-        this.slide = Mth.approach(this.slide, this.twoLoops ? 1 : 0, 1 / SLIDE_TICKS);
+        this.slide = Mth.approach(this.slide, this.loops ? 1 : 0, 1 / SLIDE_TICKS);
     }
 
-    /** Whether the racecourse chosen has two loops of the surface chosen (Kyoto's turf, Oi's dirt...). */
-    private static boolean twoLoops(CustomRace s) {
-        CourseLibrary.Venue venue = CourseLibrary.venue(s.field(), UmapyoiConfig.RACE_METERS_PER_BLOCK.get());
-        return venue != null && venue.twoLoops(s.surface());
+    /** Whether the racecourse chosen has two loops of the surface chosen (Kyoto's turf, Oi's dirt...) or three, and what to choose from. */
+    private void lookAtLoops() {
+        CourseLibrary.Venue venue = CourseLibrary.venue(this.settings.field(), CourseLibrary.METERS_PER_BLOCK);
+        int count = venue == null ? 0 : venue.loops(this.settings.surface()).size();
+        this.loops = count >= 2;
+        if (this.loops)
+            this.choices = count > 2 ? THREE_LOOPS : TWO_LOOPS;
+        if (this.loops && this.settings.loop() >= this.choices.length)
+            this.settings = this.settings.withLoop(0);
+        this.lookAtStarts();
+    }
+
+    /** What the bar's ruler is for the racecourse, surface and loop chosen. */
+    private void lookAtStarts() {
+        CustomRace s = this.settings;
+        this.rulers = CustomRace.official(s.field(), s.surface(), null).stream().anyMatch(meters -> meters != CustomRace.hundreds(meters));
+        this.starts = this.rulers ? CustomRace.official(s.field(), s.surface(), this.loops ? RaceLoop.of(s.loop()) : null) : List.of();
+        this.official = !this.starts.isEmpty() && (this.official || s.meters() != CustomRace.hundreds(s.meters()));
+        this.settings = s.withMeters(this.official ? this.starts.get(this.nearestStart(s.meters())) : CustomRace.hundreds(s.meters()));
+    }
+
+    private int nearestStart(int meters) {
+        int best = 0;
+        for (int i = 1; i < this.starts.size(); i++)
+            if (Math.abs(this.starts.get(i) - meters) < Math.abs(this.starts.get(best) - meters))
+                best = i;
+        return best;
+    }
+
+    private void changeRuler() {
+        this.official = !this.official;
+        this.settings = this.settings.withMeters(CustomRace.hundreds(this.settings.meters()));
+        this.lookAtStarts();
+        last = this.settings;
+        this.send();
+    }
+
+    /** What a choice of loop is called here, for its translation key. */
+    private String loopName(int loop) {
+        return "gui.umapyoi.custom_race.loop." + (this.choices == THREE_LOOPS ? THREE_NAMES : TWO_NAMES)[loop];
+    }
+
+    private int panelHeight() {
+        return PANEL_H + (this.choices.length - TWO_LOOPS.length) * LOOP_STEP;
     }
 
     /** The panel's left edge in the window's coordinates, slid this far out (0 = under the page, 1 = out). */
@@ -158,8 +215,8 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         if (settings.equals(this.settings))
             return;
         this.settings = settings;
-        last = settings;
-        this.twoLoops = twoLoops(settings);
+        this.lookAtLoops();
+        last = this.settings;
         this.send();
     }
 
@@ -171,8 +228,27 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         return Math.max(0, Arrays.asList(CustomRace.SURFACES).indexOf(this.settings.surface()));
     }
 
+    /** How many steps the bar has, and which of them the distance is. */
+    private int steps() {
+        return this.official ? this.starts.size() - 1 : STEPS;
+    }
+
     private int knobStep() {
-        return (this.settings.meters() - CustomRace.MIN_METERS) / CustomRace.METERS_STEP;
+        return this.official ? this.nearestStart(this.settings.meters()) : (this.settings.meters() - CustomRace.MIN_METERS) / CustomRace.METERS_STEP;
+    }
+
+    private int metersAt(int step) {
+        int at = Mth.clamp(step, 0, this.steps());
+        return this.official ? this.starts.get(at) : CustomRace.MIN_METERS + at * CustomRace.METERS_STEP;
+    }
+
+    /** Pixels from the bar's first step to this one; the steps share out its whole length. */
+    private int stepX(int step) {
+        return Math.round(step * STEPS * STEP_W / (float) Math.max(1, this.steps()));
+    }
+
+    private boolean onRuler(double x, double y) {
+        return this.rulers && in(x, y, RULER_X, RULER_Y, RULER_W, RULER_H);
     }
 
     // ---- where the mouse is (in the window's own coordinates)
@@ -204,14 +280,14 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         return -1;
     }
 
-    /** Auto (0), inner (1) or outer (2) on the panel, only once it is all the way out; or -1. */
+    /** The loop chosen by the button here ({@link CustomRace#loop}), only once the panel is all the way out; or -1. */
     private int loopAt(double x, double y) {
-        if (this.slide < 1)
+        if (!this.loops || this.slide < 1)
             return -1;
         int px = this.panelX(1);
-        for (int i = 0; i < LOOP_NAMES.length; i++)
+        for (int i = 0; i < this.choices.length; i++)
             if (in(x, y, px + LOOP_X, PANEL_Y + LOOP_Y + i * LOOP_STEP, LOOP_W, LOOP_H))
-                return i;
+                return this.choices[i];
         return -1;
     }
 
@@ -221,13 +297,13 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
      */
     @Nullable
     public net.minecraft.client.renderer.Rect2i panelArea() {
-        if (!this.twoLoops && this.slide <= 0)
+        if (!this.loops && this.slide <= 0)
             return null;
-        return new net.minecraft.client.renderer.Rect2i(this.leftPos + this.panelX(1), this.topPos + PANEL_Y, PANEL_W, PANEL_H);
+        return new net.minecraft.client.renderer.Rect2i(this.leftPos + this.panelX(1), this.topPos + PANEL_Y, PANEL_W, this.panelHeight());
     }
 
     private boolean onPanel(double x, double y) {
-        return this.slide > 0 && in(x, y, this.panelX(this.slide), PANEL_Y, PANEL_W, PANEL_H);
+        return this.slide > 0 && in(x, y, this.panelX(this.slide), PANEL_Y, PANEL_W, this.panelHeight());
     }
 
     private static int moodAt(double x, double y) {
@@ -257,8 +333,7 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
     }
 
     private void slideTo(double x) {
-        int at = Mth.clamp((int) Math.round((x - SLIDER_X - 2) / STEP_W), 0, STEPS);
-        this.set(this.settings.withMeters(CustomRace.MIN_METERS + at * CustomRace.METERS_STEP));
+        this.set(this.settings.withMeters(this.metersAt((int) Math.round((x - SLIDER_X - 2) * this.steps() / (STEPS * STEP_W)))));
     }
 
     @Override
@@ -270,6 +345,10 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
             if (this.onSlider(x, y)) {
                 this.dragging = true;
                 this.slideTo(x);
+                return true;
+            }
+            if (this.onRuler(x, y)) {
+                this.changeRuler();
                 return true;
             }
             int loop = this.loopAt(x, y);
@@ -314,11 +393,12 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         if (by == 0)
             return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         if (this.onSlider(x, y)) {
-            this.set(this.settings.withMeters(this.settings.meters() + step(by) * CustomRace.METERS_STEP));
+            this.set(this.settings.withMeters(this.metersAt(this.knobStep() + step(by))));
             return true;
         }
-        if (this.slide >= 1 && this.onPanel(x, y)) {
-            this.set(this.settings.withLoop(Math.floorMod(this.settings.loop() + by, LOOP_NAMES.length)));
+        if (this.loops && this.slide >= 1 && this.onPanel(x, y)) {
+            int at = org.apache.commons.lang3.ArrayUtils.indexOf(this.choices, this.settings.loop());
+            this.set(this.settings.withLoop(this.choices[Math.floorMod(at + by, this.choices.length)]));
             return true;
         }
         int row = rowAt(x, y);
@@ -355,7 +435,9 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
     private Component tipAt(double x, double y) {
         int surface = surfaceAt(x, y), weather = weatherAt(x, y), mood = moodAt(x, y), loop = this.loopAt(x, y);
         if (loop >= 0)
-            return Component.translatable("gui.umapyoi.custom_race.loop." + LOOP_NAMES[loop]);
+            return Component.translatable(this.loopName(loop));
+        if (this.onRuler(x, y))
+            return Component.translatable("gui.umapyoi.custom_race.ruler." + (this.official ? "hundreds" : "official"));
         if (surface >= 0)
             return surfaceName(CustomRace.SURFACES[surface]);
         if (weather >= 0)
@@ -378,17 +460,21 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         return picked ? 2 : over ? 1 : 0;
     }
 
-    /** The panel and its three buttons, at where the slide has got to (drawn before the page, which hides its left part). */
+    /** The panel and its buttons, at where the slide has got to (drawn before the page, which hides its left part). */
     private void renderLoopPanel(GuiGraphics graphics, int x, int y, double mx, double my, float partialTick) {
         float out = Mth.lerp(partialTick, this.slideBefore, this.slide);
         if (out <= 0)
             return;
         int px = x + this.panelX(out), py = y + PANEL_Y;
-        graphics.blit(RaceSelectTabs.TEXTURE, px, py, 240, 196, PANEL_W, PANEL_H, TEX, TEX);
+        int longer = this.panelHeight() - PANEL_H, top = PANEL_H / 2;
+        graphics.blit(RaceSelectTabs.TEXTURE, px, py, 240, 196, PANEL_W, top, TEX, TEX);
+        graphics.blit(RaceSelectTabs.TEXTURE, px, py + top, 240, 196 + top - longer, PANEL_W, longer, TEX, TEX);
+        graphics.blit(RaceSelectTabs.TEXTURE, px, py + top + longer, 240, 196 + top, PANEL_W, PANEL_H - top, TEX, TEX);
         int hover = this.loopAt(mx, my);
-        for (int i = 0; i < LOOP_NAMES.length; i++) {
-            int st = state(this.settings.loop() == i, hover == i);
-            graphics.blit(RaceSelectTabs.TEXTURE, px + LOOP_X, py + LOOP_Y + i * LOOP_STEP, 280 + i * 21, 196 + st * 18, LOOP_W, LOOP_H, TEX, TEX);
+        for (int i = 0; i < this.choices.length; i++) {
+            int loop = this.choices[i], st = state(this.settings.loop() == loop, hover == loop);
+            int picture = this.choices == THREE_LOOPS ? TWO_LOOPS.length + i : i;
+            graphics.blit(RaceSelectTabs.TEXTURE, px + LOOP_X, py + LOOP_Y + i * LOOP_STEP, 280 + picture * 21, 196 + st * 18, LOOP_W, LOOP_H, TEX, TEX);
         }
     }
 
@@ -429,22 +515,39 @@ public class RaceCustomScreen extends AbstractContainerScreen<RaceCustomMenu> {
         for (int i = 0; i <= Motivations.values().length; i++)
             graphics.blit(RaceSelectTabs.TEXTURE, x + MOOD_X + i * MOOD_STEP, y + MOOD_Y, 240 + i * 20,
                     132 + state(i == s.mood(), i == moodOver) * 18, 18, 16, TEX, TEX);
-        int knobX = x + SLIDER_X + this.knobStep() * STEP_W;
+        if (this.rulers)
+            graphics.blit(RULER, x + RULER_X, y + RULER_Y, 0, state(this.official, this.onRuler(mx, my)) * RULER_H, RULER_W, RULER_H, RULER_W, RULER_H * 3);
+        if (this.official)
+            this.renderStarts(graphics, x + SLIDER_X + 2, y + SLIDER_Y + 3);
+        int knobX = x + SLIDER_X + this.stepX(this.knobStep());
         boolean lit = this.dragging || this.onSlider(mx, my);
         graphics.blit(RaceSelectTabs.TEXTURE, knobX, y + SLIDER_Y, lit ? 188 : 180, 56, 5, 11, TEX, TEX);
     }
 
+    /** The bar over the official starts: each with the colour of its category and a notch. */
+    private void renderStarts(GuiGraphics graphics, int x, int y) {
+        for (int i = 0; i <= this.steps(); i++) {
+            int from = i == 0 ? -1 : (this.stepX(i - 1) + this.stepX(i)) / 2, to = i == this.steps() ? STEPS * STEP_W + 2 : (this.stepX(i) + this.stepX(i + 1)) / 2;
+            graphics.blit(RaceSelectTabs.TEXTURE, x + from, y, to - from, 5, CATEGORY_BAR[categoryIndex(this.starts.get(i))], 100, 1, 5, TEX, TEX);
+            graphics.fill(x + this.stepX(i), y + 2, x + this.stepX(i) + 1, y + 5, 0x90202820);
+        }
+    }
+
     /** Sprint, mile, medium, long, or hyper from 3700 m. */
+    private static int categoryIndex(int meters) {
+        return meters >= CustomRace.HYPER_FROM ? 4 : Mth.clamp(Distance.match(meters).ordinal(), 0, 3);
+    }
+
     private int categoryIndex() {
-        return this.settings.meters() >= CustomRace.HYPER_FROM ? 4 : Mth.clamp(this.settings.category().ordinal(), 0, 3);
+        return categoryIndex(this.settings.meters());
     }
 
     private Component summary() {
         CustomRace s = this.settings;
         Component name = this.fieldName();
-        // the course, once one is picked where there are two: Kyoto·R·In
-        if (this.twoLoops && s.loop() > 0)
-            name = Component.empty().append(name).append("·").append(Component.translatable("gui.umapyoi.custom_race.loop." + LOOP_NAMES[s.loop()] + "_short"));
+        // the course, once one is picked where there are several: Kyoto·R·In
+        if (this.loops && s.loop() > 0)
+            name = Component.empty().append(name).append("·").append(Component.translatable(this.loopName(s.loop()) + "_short"));
         return Component.empty().append(name).append("  ").append(surfaceName(s.surface())).append("·").append(CustomRace.weatherName(s.weather()));
     }
 

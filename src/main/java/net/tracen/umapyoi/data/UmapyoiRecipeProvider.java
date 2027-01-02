@@ -235,6 +235,11 @@ public class UmapyoiRecipeProvider extends AbstractRecipeProvider {
                 .define('W', Items.WHITE_DYE).define('F', ItemTags.WOODEN_FENCES).define('G', Items.GREEN_DYE)
                 .unlockedBy("has_item", has(ItemTags.WOODEN_FENCES)).save(consumer);
 
+        // A white cloth on an iron pole with a stone foot.
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ItemRegistry.FLAGPOLE.get(), 4).pattern("IW").pattern("I ").pattern("S ")
+                .define('I', Items.IRON_INGOT).define('W', Items.WHITE_WOOL).define('S', Items.SMOOTH_STONE_SLAB)
+                .unlockedBy("has_item", has(Items.WHITE_WOOL)).save(consumer);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.SUMMER_UNIFORM.get()).pattern("IJI")
                 .pattern("ILI").pattern("ILI").define('I', Items.PURPLE_WOOL).define('L', Items.WHITE_WOOL)
                 .define('J', ItemRegistry.JEWEL.get()).unlockedBy("has_item", has(ItemRegistry.JEWEL.get()))

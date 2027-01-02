@@ -1,0 +1,82 @@
+{
+  "loader": "neoforge:obj",
+  "model": "umapyoi:models/item/flagpole/hand.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": false,
+  "textures": {
+    "flag": "umapyoi:block/flag/white",
+    "pole": "umapyoi:block/flagpole",
+    "particle": "umapyoi:block/flag/white"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        60,
+        30,
+        0
+      ],
+      "translation": [
+        0,
+        4,
+        1
+      ],
+      "scale": [
+        2.1,
+        2.1,
+        2.1
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        60,
+        -150,
+        0
+      ],
+      "translation": [
+        0,
+        4,
+        1
+      ],
+      "scale": [
+        2.1,
+        2.1,
+        2.1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -5,
+        90,
+        0
+      ],
+      "translation": [
+        6,
+        -4,
+        -10
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -5,
+        -90,
+        0
+      ],
+      "translation": [
+        6,
+        -4,
+        -10
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    }
+  }
+}

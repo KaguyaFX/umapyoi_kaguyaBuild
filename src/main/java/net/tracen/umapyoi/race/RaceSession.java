@@ -13,7 +13,6 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.util.Mth;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,9 +28,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
@@ -42,17 +38,13 @@ import net.tracen.umapyoi.Umapyoi;
 import net.tracen.umapyoi.UmapyoiConfig;
 import net.tracen.umapyoi.advancements.trigger.UmapyoiActionTrigger;
 import net.tracen.umapyoi.api.UmapyoiAPI;
-import net.tracen.umapyoi.block.BlockRegistry;
 import net.tracen.umapyoi.block.CourseSliceBlock;
-import net.tracen.umapyoi.block.Gate;
-import net.tracen.umapyoi.block.GateDoor;
 import net.tracen.umapyoi.events.SkillEvent;
 import net.tracen.umapyoi.registry.UmaSkillRegistry;
 import net.tracen.umapyoi.registry.skills.SkillType;
 import net.tracen.umapyoi.registry.skills.UmaSkill;
-import net.tracen.umapyoi.race.track.TrackBuilder;
 import net.tracen.umapyoi.race.track.TrackGeometry;
-import net.tracen.umapyoi.utils.ThreeBlockPart;
+import net.tracen.umapyoi.utils.Position;
 import net.tracen.umapyoi.utils.UmaSkillUtils;
 import net.tracen.umapyoi.utils.UmaSoulUtils;
 
@@ -113,10 +105,15 @@ final class RaceSession {
     /**
      * Someone's place in the field.
      *
-     * @param time   seconds; below zero if they didn't finish
-     * @param player null for a computer runner
+     * @param time      seconds; below zero if they didn't finish
+     * @param player    null for a computer runner
+     * @param offset    blocks from the course's reference line, positive outward
+     * @param exhausted out of stamina
+     * @param start     seconds from the gates opening until they were off; below zero if they aren't or it isn't known
      */
-    record Place(Component name, double time, double progress, int lane, @Nullable ServerPlayer player) {
+    record Place(Component name, double time, double progress, int lane, @Nullable ServerPlayer player, double offset, boolean exhausted, double start) {
+        static final Comparator<Place> ORDER = (a, b) -> a.time() >= 0 && b.time() >= 0 ? Double.compare(a.time(), b.time())
+                : a.time() >= 0 ? -1 : b.time() >= 0 ? 1 : Double.compare(b.progress(), a.progress());
     }
 
     @Nullable
@@ -131,13 +128,6 @@ final class RaceSession {
     private final RaceLayout layout;
     private final int stragglerTicks;
     private final Listener listener;
-    private final List<BlockPos> gateBlocks = new ArrayList<>();
-    private final List<BlockPos> doors = new ArrayList<>();
-    /**
-     * On a venue (new track system) the stalls are entities, square to the start line however it runs, each at its
-     * stall's very place; on the stadium they are blocks.
-     */
-    private final boolean stallEntities;
     private final List<StartingStall> stallBodies = new ArrayList<>();
     private final List<Racer> racers = new ArrayList<>();
     private final List<RaceOpponent> opponents = new ArrayList<>();
@@ -147,8 +137,8 @@ final class RaceSession {
     /** Ticks from the call to stand still until the gates open; below zero until the call. */
     private int wait = -1;
     private int openTick = -1;
-    /** The favourite's stall when betting closed, or -1 without a popularity order. */
-    private int favourite = -1;
+    /** The stalls from the favourite on when betting closed; empty without a popularity order. */
+    private List<Integer> popularity = List.of();
     /** Whom the computer runners pace on; picked when the gates open. */
     @Nullable
     private RacePacemaker pacemaker;
@@ -167,21 +157,13 @@ final class RaceSession {
         this.track = track;
         this.origin = origin;
         this.setup = setup;
-        this.metersPerBlock = UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        this.metersPerBlock = CourseLibrary.METERS_PER_BLOCK;
         this.distance = setup.distanceMeters() / metersPerBlock;
         this.layout = new RaceLayout(track, distance);
         this.stragglerTicks = stragglerTicks;
         this.listener = listener;
-        this.stallEntities = CourseLibrary.name(track) != null;
-        for (int lane = 0; lane < stalls(track); lane++) {
-            double offset = stallOffset(track, lane);
-            TrackGeometry.Point stall = track.pointAt(track.lap() - 0.5, offset);
-            TrackGeometry.Point door = track.pointAt(0.5, offset);
-            if (stallEntities)
-                placeStallEntity(stall);
-            else
-                placeStall(cell(stall), cell(door), Direction.fromYRot(stall.yaw()));
-        }
+        for (int lane = 0; lane < stalls(track); lane++)
+            placeStall(track.pointAt(track.lap() - 0.5, stallOffset(track, lane)), lane + 1);
         current = this;
     }
 
@@ -246,12 +228,21 @@ final class RaceSession {
         return layout;
     }
 
-    void setFavourite(int lane) {
-        favourite = lane;
+    RaceCommentary commentary() {
+        Position[] styles = new Position[STALLS + 1];
+        for (RaceOpponent opponent : opponents)
+            styles[opponent.lane(track) + 1] = opponent.style();
+        for (Racer racer : racers)
+            styles[racer.lane + 1] = RaceStyle.of(racer.soul(), level);
+        return new RaceCommentary(layout, styles, popularity.stream().map(lane -> lane + 1).toList());
+    }
+
+    void setPopularity(List<Integer> lanes) {
+        popularity = lanes;
     }
 
     boolean isFavourite(int lane) {
-        return lane == favourite;
+        return !popularity.isEmpty() && popularity.getFirst() == lane;
     }
 
     boolean opened() {
@@ -325,6 +316,12 @@ final class RaceSession {
         return null;
     }
 
+    void leftStall(ServerPlayer player, double seconds) {
+        Racer racer = racer(player);
+        if (racer != null)
+            racer.start = seconds;
+    }
+
     /** Takes a player out of the race. @return false if they weren't running in it */
     boolean giveUp(ServerPlayer player) {
         Racer racer = racer(player);
@@ -375,11 +372,12 @@ final class RaceSession {
     List<Place> places() {
         List<Place> places = new ArrayList<>();
         for (Racer racer : racers)
-            places.add(new Place(racer.player.getDisplayName(), racer.out ? -1 : racer.time, racer.out ? -1 : racer.runner.progress(), racer.lane, racer.player));
+            places.add(new Place(racer.player.getDisplayName(), racer.out ? -1 : racer.time, racer.out ? -1 : racer.runner.progress(),
+                    racer.lane, racer.player, racer.offset, racer.runner.exhausted(), racer.start));
         for (RaceOpponent opponent : opponents)
-            places.add(new Place(opponent.name(), opponent.time(), opponent.runner().progress(), opponent.lane(track), null));
-        places.sort((a, b) -> a.time() >= 0 && b.time() >= 0 ? Double.compare(a.time(), b.time())
-                : a.time() >= 0 ? -1 : b.time() >= 0 ? 1 : Double.compare(b.progress(), a.progress()));
+            places.add(new Place(opponent.name(), opponent.time(), opponent.runner().progress(), opponent.lane(track), null,
+                    opponent.offset(), opponent.runner().exhausted(), opponent.start()));
+        places.sort(Place.ORDER);
         return places;
     }
 
@@ -580,16 +578,6 @@ final class RaceSession {
             wait--;
             return;
         }
-        for (BlockPos door : doors) {
-            BlockState state = level.getBlockState(door);
-            if (state.getBlock() instanceof GateDoor)
-                level.setBlock(door, state.setValue(GateDoor.OPEN, true), Block.UPDATE_CLIENTS);
-        }
-        if (!doors.isEmpty()) {
-            BlockPos middle = doors.get(doors.size() / 2);
-            if (level.getBlockState(middle).getBlock() instanceof GateDoor gateDoor)
-                gateDoor.playSound(null, level, middle, true);
-        }
         for (StartingStall stall : stallBodies)
             stall.setOpen(true);
         if (!stallBodies.isEmpty()) {
@@ -676,44 +664,19 @@ final class RaceSession {
                 origin.getZ() + (int) Math.floor(point.z()));
     }
 
-    private void placeStall(BlockPos stall, BlockPos door, Direction facing) {
-        BlockState gate = BlockRegistry.GATE.get().defaultBlockState().setValue(Gate.FACING, facing);
-        ThreeBlockPart[] parts = ThreeBlockPart.values();
-        for (int h = 0; h < parts.length; h++) {
-            BlockPos pos = stall.above(h);
-            level.setBlock(pos, gate.setValue(Gate.PART, parts[h]), TrackBuilder.FLAGS);
-            gateBlocks.add(pos);
-        }
-        // Opened by setting its state, not by redstone; left unpowered so no neighbour update closes it again.
-        BlockState closed = BlockRegistry.GATE_DOOR.get().defaultBlockState().setValue(GateDoor.FACING, facing)
-                .setValue(GateDoor.OPEN, false).setValue(GateDoor.POWERED, false);
-        level.setBlock(door, closed, TrackBuilder.FLAGS);
-        gateBlocks.add(door);
-        doors.add(door);
-    }
-
-    /** A stall on a venue: an entity at the stall's place, facing the way the race runs. */
-    private void placeStallEntity(TrackGeometry.Point stall) {
+    /** A stall at its very place, square to the start line however it runs. */
+    private void placeStall(TrackGeometry.Point stall, int gate) {
         StartingStall body = RaceEntities.STARTING_STALL.get().create(level);
         if (body == null)
             return;
         body.moveTo(origin.getX() + stall.x(), CourseSliceBlock.feet(level, origin, stall.x(), stall.z()),
                 origin.getZ() + stall.z(), stall.yaw(), 0);
+        body.gate(gate);
         level.addFreshEntity(body);
         stallBodies.add(body);
     }
 
     private void removeGates(boolean puff) {
-        for (BlockPos pos : gateBlocks) {
-            BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof Gate || state.getBlock() instanceof GateDoor)
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), TrackBuilder.FLAGS);
-        }
-        if (puff)
-            for (BlockPos door : doors)
-                level.sendParticles(ParticleTypes.CLOUD, door.getX() + 0.5, door.getY() + 1.0, door.getZ() + 0.5,
-                        6, 0.6, 0.8, 0.4, 0.02);
-        gateBlocks.clear();
         for (StartingStall stall : stallBodies) {
             if (puff)
                 level.sendParticles(ParticleTypes.CLOUD, stall.doorX(), stall.getY() + 1.0, stall.doorZ(), 6, 0.6, 0.8, 0.4, 0.02);
@@ -752,11 +715,14 @@ final class RaceSession {
         private double swerve;
         /** Their time in seconds; below zero while still running. */
         private double time = -1;
+        /** How long they took to get out of the stall, as their client says; below zero until it does. */
+        private double start = -1;
         /** Stamina left when crossing the line, as a fraction; below zero until then. */
         private double staminaAtLine = -1;
         private boolean told;
         private boolean out;
         private boolean released;
+        private boolean wasExhausted;
         /** The best speed reached, blocks a second; and the tick the result card is due (below zero: sent or not yet). */
         private double top;
         private int cardDue = -1;
@@ -780,11 +746,9 @@ final class RaceSession {
             if (UmaSoulUtils.hasSoulData(soul))
                 UmaSoulUtils.setActionPoint(soul, UmaSoulUtils.getMaxActionPoint(soul));
             TrackGeometry.Point stall = track.pointAt(track.lap() - 0.5, stallOffset(track, lane));
-            BlockPos cell = cell(stall);
-            // In a stall entity: just where it stands; in a stall of blocks: the middle of its block.
-            this.stallX = stallEntities ? origin.getX() + stall.x() : cell.getX() + 0.5;
-            this.stallY = stallEntities ? CourseSliceBlock.feet(level, origin, stall.x(), stall.z()) : origin.getY() + 1;
-            this.stallZ = stallEntities ? origin.getZ() + stall.z() : cell.getZ() + 0.5;
+            this.stallX = origin.getX() + stall.x();
+            this.stallY = CourseSliceBlock.feet(level, origin, stall.x(), stall.z());
+            this.stallZ = origin.getZ() + stall.z();
             if (previousMode != GameType.ADVENTURE)
                 player.setGameMode(GameType.ADVENTURE);
             player.teleportTo(level, stallX, stallY, stallZ, stall.yaw(), 0);
@@ -852,14 +816,18 @@ final class RaceSession {
                     Math.max(0, sideways - UmapyoiConfig.entry(sidestep, 0, 1.5)) * UmapyoiConfig.entry(sidestep, 1, 0.08));
             if (swerve > 0)
                 state = state.slower((float) (1 - swerve));
+            if (swerve >= SWERVE_SHOWN)
+                runner.boosts().swerved();
             runner.held(limit < runner.wanted(state, player.isSprinting()));
-            RaceSkills.charge(runner, soul());
+            RaceSkills.ongoing(runner, soul());
             runner.move(state, player.isSprinting());
             double moved = Math.hypot(player.getX() - lastX, player.getZ() - lastZ);
             lastX = player.getX();
             lastZ = player.getZ();
-            if (runner.useStamina(state, moved))
+            runner.useStamina(state, moved);
+            if (runner.exhausted() && !wasExhausted)
                 gasp();
+            wasExhausted = runner.exhausted();
             PacketDistributor.sendToPlayer(player, state);
             tellSkill();
             if (runner.boosts().changed())
@@ -913,6 +881,18 @@ final class RaceSession {
         @Override
         public int near(double reach) {
             return RaceSkills.within(player, runner, offset, bodies(), reach).size();
+        }
+
+        @Override
+        public int tire(int most, double fraction, Component skill) {
+            int hit = RaceSkills.tire(player, runner, bodies(), most, fraction, lane + 1, player.getDisplayName(), skill);
+            caught = Math.max(caught, 0) + hit;
+            return hit;
+        }
+
+        @Override
+        public boolean steered() {
+            return true;
         }
 
         /** Tells the client how the selected skill stands, if that changed. */
@@ -998,7 +978,7 @@ final class RaceSession {
                 player.playNotifySound(skill.getSound(), SoundSource.PLAYERS, 1.0F, 1.0F);
             caught = -1;
             int lasts = active.apply(this, id);
-            readyAt.put(id, ticks + RaceSkills.rest(lasts));
+            readyAt.put(id, ticks + active.rest(lasts));
             ran.put(id, lasts);
             notice(player, (caught >= 0 ? Component.translatable("umapyoi.race.skill.caught", name, caught)
                     : Component.translatable("umapyoi.race.skill.used", name)).withStyle(ChatFormatting.GOLD));
@@ -1013,8 +993,8 @@ final class RaceSession {
         }
 
         void jump() {
-            if (openTick >= 0 && runner.jump())
-                gasp();
+            if (openTick >= 0)
+                runner.jump();
         }
 
         /** Where they are in the field right now (1 = first). */

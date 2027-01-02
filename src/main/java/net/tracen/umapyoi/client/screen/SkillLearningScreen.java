@@ -79,7 +79,7 @@ public class SkillLearningScreen extends AbstractContainerScreen<SkillLearningMe
     }
 
     private static MutableComponent level(int stat) {
-        return Component.translatable("umastatus.level." + Mth.clamp(stat, 0, 39));
+        return Component.translatable("umastatus.level." + Mth.clamp(stat, 0, UmaSoulUtils.MAX_PROPERTY));
     }
 
     // ---- drawing

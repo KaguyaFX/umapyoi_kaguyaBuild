@@ -54,7 +54,7 @@ final class RaceContests {
 
     RaceContests(RaceLayout layout) {
         this.layout = layout;
-        this.metersPerBlock = UmapyoiConfig.RACE_METERS_PER_BLOCK.get();
+        this.metersPerBlock = CourseLibrary.METERS_PER_BLOCK;
     }
 
     /** Once a tick, before anyone moves. */

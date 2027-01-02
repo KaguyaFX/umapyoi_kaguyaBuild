@@ -1,9 +1,16 @@
 {
+  "difficulty": 3,
   "field": "umapyoi:chantilly",
   "id": "umapyoi:prix_de_diane",
   "length": 2100,
   "ranking": "gi",
   "reference_level": 35,
+  "rules": {
+    "skills": [
+      "umapyoi:decompensation",
+      "umapyoi:where_am_i"
+    ]
+  },
   "surface": "turf",
   "tags": [],
   "time": 12,

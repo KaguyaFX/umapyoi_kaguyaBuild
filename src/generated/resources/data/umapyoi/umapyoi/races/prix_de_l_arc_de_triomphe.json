@@ -4,11 +4,18 @@
     2,
     4
   ],
+  "difficulty": 5,
   "field": "umapyoi:longchamp",
   "id": "umapyoi:prix_de_l_arc_de_triomphe",
   "length": 2400,
   "ranking": "gi",
   "reference_level": 35,
+  "rules": {
+    "skills": [
+      "umapyoi:decompensation",
+      "umapyoi:where_am_i"
+    ]
+  },
   "surface": "turf",
   "tags": [],
   "time": 19,

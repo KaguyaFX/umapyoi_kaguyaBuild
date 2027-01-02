@@ -14,7 +14,7 @@
         },
         {
             "type": "patchouli:text",
-            "text": "$(li)$(#FF8AAF)$(l)Dominator → Requiem$(): Slows nearby rivals and increases their stamina drain, disrupting cruising rivals' rhythm.$(li)$(#FF8AAF)$(l)From the Brink → Trinitas$(): Restores stamina and boosts speed, preventing speed loss below half stamina while active."
+            "text": "$(li)$(#FF8AAF)$(l)Dominator → Requiem$(): Slows nearby rivals and takes some of their stamina, disrupting cruising rivals' rhythm.$(li)$(#FF8AAF)$(l)From the Brink → Trinitas$(): Restores stamina and boosts speed, preventing speed loss below half stamina while active."
         },
         {
             "type": "patchouli:text",

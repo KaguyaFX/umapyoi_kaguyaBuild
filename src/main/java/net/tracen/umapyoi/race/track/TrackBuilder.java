@@ -94,7 +94,7 @@ public final class TrackBuilder {
 
     /** The area a venue with these lines and facilities covers when built: min X, max X, min Z, max Z (the maxima exclusive). */
     public static int[] venueArea(List<CoursePlan.Line> lines, @Nullable VenueSite site) {
-        int[] box = TrackBlocks.bounds(lines, TrackBlocks.MARGIN);
+        int[] box = CoursePlan.bounds(lines, TrackBlocks.MARGIN);
         // The relief runs into the skirt. Keeping its working grid out of the bounds preserves the hill and tree line.
         if (site != null)
             TrackBlocks.grow(box, site.area());

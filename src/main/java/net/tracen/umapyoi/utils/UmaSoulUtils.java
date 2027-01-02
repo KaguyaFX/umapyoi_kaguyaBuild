@@ -26,8 +26,8 @@ import net.tracen.umapyoi.registry.races.UmaRaceHistory;
 import net.tracen.umapyoi.registry.umadata.*;
 
 public class UmaSoulUtils {
-    /** The highest a stat or its cap can be (MAX). */
-    public static final int MAX_PROPERTY = 39;
+    /** The highest a stat, its cap or the overall rating can be: MAX, above LSS+ (58). U grades start at 19, L grades at 39. */
+    public static final int MAX_PROPERTY = 59;
 
     
     public static Component getTranslatedUmaName(ItemStack stack) {

@@ -32,13 +32,7 @@ public final class ResultRankingUtils {
     }
 
     public static int generateRanking(int score) {
-        if (score >= 196)
-            return 39;
-        for (int i = 1; i < 40; i++) {
-            if (score < (i * 5 + 1))
-                return i - 1;
-        }
-        return 0;
+        return Math.clamp((score - 1) / 5, 0, UmaSoulUtils.MAX_PROPERTY);
     }
 
 }

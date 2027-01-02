@@ -191,6 +191,11 @@ final class RaceBets {
         }).toList();
     }
 
+    /** The crowd's estimate, before any players' bets, for a stall in favourites(). */
+    double winPercent(int lane) {
+        return 100 * win.get(lane);
+    }
+
     // ---- bets
 
     /** @return why not, or null */
@@ -257,7 +262,7 @@ final class RaceBets {
         ready |= !win.isEmpty();
         List<Integer> order = favourites();
         if (!order.isEmpty() && money(order.getFirst(), false) > 0)
-            session.setFavourite(order.getFirst());
+            session.setPopularity(order);
         tell = true;
     }
 

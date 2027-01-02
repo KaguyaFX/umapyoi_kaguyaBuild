@@ -39,7 +39,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.tracen.umapyoi.Umapyoi;
-import net.tracen.umapyoi.utils.ClientUtils;
 import net.tracen.umapyoi.race.RaceBetClient;
 import net.tracen.umapyoi.race.RaceLivePayload.Spot;
 import net.tracen.umapyoi.race.RaceMeeting;
@@ -51,7 +50,6 @@ import net.tracen.umapyoi.race.CourseLibrary;
 import net.tracen.umapyoi.race.CourseShape;
 import net.tracen.umapyoi.race.track.Facilities;
 import net.tracen.umapyoi.race.track.TrackScreens;
-import net.tracen.umapyoi.registry.races.Race;
 import net.tracen.umapyoi.utils.Surface;
 
 /**
@@ -68,9 +66,9 @@ import net.tracen.umapyoi.utils.Surface;
  */
 @EventBusSubscriber(modid = Umapyoi.MODID, value = Dist.CLIENT)
 public final class RaceScreenRenderer {
-    private static final int W = TrackScreens.SCREEN_WIDTH * TrackScreens.PIXELS;
-    private static final int H = TrackScreens.HEIGHT * TrackScreens.PIXELS;
-    private static final int BW = TrackScreens.BOARD_WIDTH * TrackScreens.PIXELS;
+    static final int W = TrackScreens.SCREEN_WIDTH * TrackScreens.PIXELS;
+    static final int H = TrackScreens.HEIGHT * TrackScreens.PIXELS;
+    static final int BW = TrackScreens.BOARD_WIDTH * TrackScreens.PIXELS;
     /** Texels to a screen pixel. */
     private static final int TEXELS = 4;
     /** Seen from further away than this nothing is drawn. */
@@ -80,8 +78,8 @@ public final class RaceScreenRenderer {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_screen");
     private static final ResourceLocation COURSE = ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "race_screen_course");
 
-    private static final int NAVY = 0xFF101826, NAVY2 = 0xFF1A2638, PAPER = 0xFF07090C, PAPER2 = 0xFF0F141B, GOLD = 0xFFD8B04A;
-    private static final int WHITE = 0xFFF2F2F2, AMBER = 0xFFFFAE1A, RED = 0xFFE2342B, GREY = 0xFF7A8494, LINE = 0xFF2A3340;
+    static final int NAVY = 0xFF101826, NAVY2 = 0xFF1A2638, PAPER = 0xFF07090C, PAPER2 = 0xFF0F141B, GOLD = 0xFFD8B04A;
+    static final int WHITE = 0xFFF2F2F2, AMBER = 0xFFFFAE1A, RED = 0xFFE2342B, GREY = 0xFF7A8494, LINE = 0xFF2A3340;
     private static final int TURF = 0xFF288641, TURF_LIGHT = 0xFF349548, DIRT = 0xFF9A7A4A, DIRT_LIGHT = 0xFFAA8958;
     private static final int LIGHT = LightTexture.FULL_BRIGHT;
 
@@ -178,16 +176,18 @@ public final class RaceScreenRenderer {
         pose.pushPose();
         pose.scale(TEXELS, TEXELS, 1);
         RaceMeeting.Stage stage = held.stageNow();
+        ScreenLook look = ScreenLook.of(held);
         // The result is only known once it's announced; until then the finish stays on the screen.
         boolean result = stage == RaceMeeting.Stage.LEAVING;
         if (result)
-            after(paint, held);
+            after(paint, held, look);
         else if (stage == RaceMeeting.Stage.RUNNING || stage == RaceMeeting.Stage.RESULTS)
-            during(paint, held);
+            during(paint, held, look);
         else
-            before(paint, held);
+            before(paint, held, look);
         pose.translate(W, 0, 0);
-        board(paint, held, result);
+        if (stage != RaceMeeting.Stage.RUNNING || !look.running(paint, held))
+            board(paint, held, look, result);
         pose.popPose();
         paint.leds(0, W, 0x47000000);
         paint.leds(W, BW, 0xAA000000);
@@ -255,31 +255,6 @@ public final class RaceScreenRenderer {
 
     // ---- the big screen
 
-    /**
-     * The race's tier and name, and something on the right: doubled if it takes no more than half the
-     * width, else plain. The name is cut to what's left, less {@code besides} for what the caller puts
-     * just left of the right-hand text.
-     *
-     * @return the width the right-hand text took
-     */
-    private static int header(Painter paint, RaceMeetingPayload held, Component right, int besides) {
-        paint.rect(0, 0, W, 22, NAVY);
-        paint.rect(0, 22, W, 2, GOLD);
-        Race race = ClientUtils.getRaceRegistry().get(held.race());
-        int x = 4;
-        if (race != null) {
-            Component tier = RaceArt.tier(race.ranking());
-            int w = paint.width(tier) + 8;
-            paint.rect(4, 4, w, 14, RaceArt.tierColor(race.ranking()));
-            paint.text(tier, 8, 7, WHITE, false);
-            x += w + 6;
-        }
-        Fitted fitted = paint.fit(right, W / 2);
-        paint.text(paint.cut(RaceArt.raceName(held.race()), (W - x - fitted.width() - besides - 12) / 2), x, 3, WHITE, true);
-        paint.line(fitted, W - 6 - fitted.width(), 3, WHITE);
-        return fitted.width();
-    }
-
     private static List<RaceMeetingPayload.Row> runners(RaceMeetingPayload held) {
         List<RaceMeetingPayload.Row> rows = new ArrayList<>(held.rows());
         rows.sort(Comparator.comparingInt(RaceMeetingPayload.Row::gate));
@@ -291,12 +266,12 @@ public final class RaceScreenRenderer {
         return odds <= 0 ? "--" : odds >= 100 ? String.valueOf((int) odds) : String.format("%.1f", odds);
     }
 
-    private static void before(Painter paint, RaceMeetingPayload held) {
+    private static void before(Painter paint, RaceMeetingPayload held, ScreenLook look) {
         paint.rect(0, 0, W, H, PAPER);
-        Component clock = held.stageNow() == RaceMeeting.Stage.CLOSED && RaceMeetingClient.left() == 0
-                ? Component.translatable("gui.umapyoi.meeting.gate")
-                : Component.translatable("umapyoi.screen.off", RaceMeetingClient.clock());
-        header(paint, held, clock, 0);
+        if (held.stageNow() == RaceMeeting.Stage.CLOSED && RaceMeetingClient.left() == 0)
+            look.header(paint, held, Component.translatable("gui.umapyoi.meeting.gate"), 0);
+        else
+            look.countdown(paint, held);
         List<RaceMeetingPayload.Row> rows = runners(held);
         int field = rows.size();
         int columns = field > 12 ? 3 : 2;
@@ -305,14 +280,14 @@ public final class RaceScreenRenderer {
         int rowH = Math.min(18, (H - 36) / Math.max(1, perColumn));
         boolean wide = columns == 2;
         int oddsRight = wide ? 168 : colW - 4;
-        paint.rect(0, 24, W, 12, NAVY2);
+        look.label(paint, 24);
         for (int c = 0; c < columns; c++) {
             int x0 = c * colW;
-            paint.text(Component.translatable("umapyoi.screen.number"), x0 + 4, 26, WHITE, false);
-            paint.text(Component.translatable("umapyoi.screen.name"), x0 + 34, 26, WHITE, false);
-            paint.right(Component.translatable("umapyoi.screen.win"), x0 + oddsRight, 26, WHITE);
+            paint.text(look.word("number"), x0 + 4, 26, WHITE, false);
+            paint.text(look.word("name"), x0 + 34, 26, WHITE, false);
+            paint.right(look.oddsHeading(), x0 + oddsRight, 26, WHITE);
             if (wide)
-                paint.text(Component.translatable("umapyoi.screen.favourite"), x0 + 172, 26, WHITE, false);
+                paint.text(look.word("favourite"), x0 + 172, 26, WHITE, false);
             if (c > 0)
                 paint.rect(x0 - 1, 24, 1, H - 24, LINE);
         }
@@ -324,8 +299,7 @@ public final class RaceScreenRenderer {
             paint.chip(x + 6, y + (rowH - 16) / 2, 22, 16, row.gate(), field, false);
             int favourite = RaceBetClient.favourite(row.gate());
             Component shown = Component.literal(row.scratched() ? "--" : odds(RaceBetClient.odds(row.gate(), false, 0)));
-            int oddsLeft = x + oddsRight - paint.width(shown) * 2;
-            paint.text(shown, oddsLeft, y + (rowH - 16) / 2, favourite >= 1 && favourite <= 3 ? AMBER : WHITE, true);
+            int oddsLeft = look.odds(paint, shown, x + oddsRight, y + (rowH - 16) / 2, favourite >= 1 && favourite <= 3 ? AMBER : WHITE);
             // Three columns leave too little room for names in the big letters.
             int room = oddsLeft - 4 - (x + 34);
             int nameColor = row.scratched() ? GREY : WHITE;
@@ -358,11 +332,11 @@ public final class RaceScreenRenderer {
         return coursePicture.map();
     }
 
-    private static void during(Painter paint, RaceMeetingPayload held) {
+    private static void during(Painter paint, RaceMeetingPayload held, ScreenLook look) {
         paint.rect(0, 0, W, H, PAPER);
         TrackGeometry track = held.track();
+        RaceScreenTrack map = track == null ? null : course(held, track);
         if (track != null) {
-            RaceScreenTrack map = course(held, track);
             int h = RaceScreenTrack.HEIGHT;
             paint.graphics.blit(COURSE, 0, RaceScreenTrack.TOP, W, h, 0, 0, W * TEXELS, h * TEXELS, W * TEXELS, h * TEXELS);
             RaceScreenTrack.Pixel line = map.runner(held.course().distance(), track.middle());
@@ -378,39 +352,9 @@ public final class RaceScreenRenderer {
                 paint.chip((int) Math.round(at.x()) - 5, (int) Math.round(at.y()) - 5, 11, 9, spot.gate(), field, true);
             }
         }
-        // what a broadcast lays over the pictures
-        int boxW;
-        if (held.stageNow() == RaceMeeting.Stage.RESULTS) {
-            Fitted waiting = paint.fit(Component.translatable("umapyoi.meeting.stage.results"), W / 2);
-            boxW = waiting.width() + 8;
-            paint.rect(W - 4 - boxW, 4, boxW, 18, 0xD2101010);
-            paint.line(waiting, W - boxW, 5, AMBER);
-        } else {
-            Component left = Component.translatable("umapyoi.screen.left", RaceMeetingClient.metersLeft() + "m");
-            Component clock = Component.literal(RaceMeetingClient.raceClockText());
-            // Both doubled if they take no more than a little over half the width, else both plain.
-            boolean big = (paint.width(left) + paint.width(clock)) * 2 + 20 <= W / 2 + 32;
-            int scale = big ? 2 : 1;
-            boxW = (paint.width(left) + paint.width(clock)) * scale + 20;
-            paint.rect(W - 4 - boxW, 4, boxW, 18, 0xD2101010);
-            int y = big ? 5 : 9;
-            paint.text(left, W - boxW, y, AMBER, big);
-            paint.text(clock, W - 8 - paint.width(clock) * scale, y, WHITE, big);
-        }
-        Race race = ClientUtils.getRaceRegistry().get(held.race());
-        int x = 4;
-        if (race != null) {
-            Component tier = RaceArt.tier(race.ranking());
-            int w = paint.width(tier) + 8;
-            paint.rect(4, 4, w, 18, RaceArt.tierColor(race.ranking()));
-            paint.text(tier, 8, 9, WHITE, false);
-            x += w;
-        }
-        Component name = paint.cut(RaceArt.raceName(held.race()), Math.min(64, (W - 4 - boxW - 6 - x - 8) / 2));
-        paint.rect(x, 4, paint.width(name) * 2 + 8, 18, 0xDC101826);
-        paint.text(name, x + 4, 5, WHITE, true);
+        look.live(paint, held, map);
         // the running order along the bottom, the gaps as on the course
-        paint.rect(0, 118, W, 26, 0xE10C1424);
+        int chipY = look.order(paint);
         List<Integer> order = RaceMeetingClient.order();
         int field = held.rows().size();
         if (!order.isEmpty()) {
@@ -427,7 +371,7 @@ public final class RaceScreenRenderer {
             for (int k = 0; k < order.size(); k++) {
                 if (k > 0)
                     at += 2 + Math.max(0, progress.get(k - 1) - progress.get(k)) * perBlock;
-                paint.chip((int) Math.round(at), 122, chipW, 18, order.get(k), field, false);
+                paint.chip((int) Math.round(at), chipY, chipW, 18, order.get(k), field, false);
                 at += chipW;
             }
         }
@@ -439,15 +383,10 @@ public final class RaceScreenRenderer {
         return String.format("%d:%02d.%d", tenths / 600, tenths / 10 % 60, tenths % 10);
     }
 
-    private static void after(Painter paint, RaceMeetingPayload held) {
+    private static void after(Painter paint, RaceMeetingPayload held, ScreenLook look) {
         paint.rect(0, 0, W, H, PAPER);
         List<RaceMeetingPayload.Row> placed = placed(held);
-        Component time = placed.isEmpty() ? Component.empty() : Component.literal(time(placed.get(0).time()));
-        Fitted confirmed = paint.fit(Component.translatable("umapyoi.screen.confirmed"), 72);
-        int cw = confirmed.width() + 8;
-        int timeW = header(paint, held, time, cw + 6);
-        paint.rect(W - 12 - timeW - cw, 4, cw, 15, RED);
-        paint.line(confirmed, W - 8 - timeW - cw, 3, WHITE);
+        look.confirmed(paint, held, placed.isEmpty() ? "" : time(placed.get(0).time()));
         int field = held.rows().size();
         for (int k = 0; k < Math.min(3, placed.size()); k++) {
             RaceMeetingPayload.Row row = placed.get(k);
@@ -459,21 +398,21 @@ public final class RaceScreenRenderer {
         if (!RaceBetClient.odds().ready() || placed.isEmpty())
             return;
         paint.rect(212, 28, 1, 64, LINE);
-        paint.text(Component.translatable("umapyoi.screen.win"), 222, 30, GREY, false);
+        paint.text(look.word("win"), 222, 30, GREY, false);
         RaceMeetingPayload.Row winner = placed.get(0);
         paint.chip(222, 42, 22, 16, winner.gate(), field, false);
-        paint.text(Component.literal(pays(RaceBetClient.odds(winner.gate(), false, 0))), 252, 42, AMBER, true);
+        look.paid(paint, pays(RaceBetClient.odds(winner.gate(), false, 0)), 252, 42, AMBER);
         paint.text(Component.translatable("umapyoi.screen.per"), 222, 64, GREY, false);
         int places = RaceBetClient.odds().places();
         if (places <= 0)
             return;
-        paint.rect(0, 96, W, 12, NAVY2);
-        paint.text(Component.translatable("umapyoi.screen.place"), 6, 98, WHITE, false);
+        look.label(paint, 96);
+        paint.text(look.word("place"), 6, 98, WHITE, false);
         int x = 6;
         for (int k = 0; k < Math.min(places, placed.size()); k++) {
             RaceMeetingPayload.Row row = placed.get(k);
             paint.chip(x, 112, 22, 16, row.gate(), field, false);
-            paint.text(Component.literal(pays(RaceBetClient.odds(row.gate(), true, 0))), x + 28, 112, WHITE, true);
+            look.paid(paint, pays(RaceBetClient.odds(row.gate(), true, 0)), x + 28, 112, WHITE);
             x += 120;
         }
     }
@@ -493,11 +432,9 @@ public final class RaceScreenRenderer {
 
     // ---- the results board
 
-    private static void board(Painter paint, RaceMeetingPayload held, boolean lit) {
+    private static void board(Painter paint, RaceMeetingPayload held, ScreenLook look, boolean lit) {
         paint.rect(0, 0, BW, H, 0xFF050607);
-        Component confirmed = Component.translatable("umapyoi.screen.confirmed"), inquiry = Component.translatable("umapyoi.screen.inquiry");
-        lamp(paint, confirmed, 4, lit ? RED : 0xFF2A1210, lit ? WHITE : 0xFF5A2A26);
-        lamp(paint, inquiry, 50, 0xFF2A1D08, 0xFF5A4A20);
+        look.lamps(paint, lit);
         List<RaceMeetingPayload.Row> placed = lit ? placed(held) : List.of();
         int field = held.rows().size();
         for (int k = 0; k < 5; k++) {
@@ -514,9 +451,7 @@ public final class RaceScreenRenderer {
             }
         }
         paint.rect(0, 126, BW, 1, 0xFF1C1F24);
-        paint.text(Component.translatable("umapyoi.screen.time"), 4, 131, 0xFF8A6A20, false);
-        Component time = Component.literal(placed.isEmpty() ? "-:--.-" : time(placed.get(0).time()));
-        paint.text(time, BW - 4 - paint.width(time) * 2, 128, placed.isEmpty() ? 0xFF3A2A10 : AMBER, true);
+        look.winningTime(paint, placed.isEmpty() ? null : time(placed.get(0).time()));
     }
 
     /** The screen's digits for runners' numbers: four dots wide, so that two fit where the game's font fits one. */
@@ -533,22 +468,13 @@ public final class RaceScreenRenderer {
             { ".##.", "#..#", "#..#", ".##.", "#..#", "#..#", ".##." },
             { ".##.", "#..#", "#..#", ".###", "...#", "...#", ".##." } };
 
-    private static final int LAMP_W = 42;
-
-    /** One of the board's two lamps, its word doubled if it fits. */
-    private static void lamp(Painter paint, Component word, int x, int lampColor, int wordColor) {
-        paint.rect(x, 4, LAMP_W, 16, lampColor);
-        Fitted fitted = paint.fit(word, LAMP_W - 2);
-        paint.line(fitted, x + (LAMP_W - fitted.width()) / 2 + 1, 4, wordColor);
-    }
-
     /** Some text, and whether it's doubled. */
-    private record Fitted(Component text, int width, boolean big) {
+    record Fitted(Component text, int width, boolean big) {
     }
 
     /** Paints in screen pixels, each thing over the last, in the order it's asked to. */
-    private static final class Painter {
-        private final GuiGraphics graphics;
+    static final class Painter {
+        final GuiGraphics graphics;
         private final Font font;
 
         Painter(GuiGraphics graphics, Font font) {
@@ -571,11 +497,14 @@ public final class RaceScreenRenderer {
         }
 
         void text(Component text, int x, int y, int argb, boolean big) {
+            text(text, x, y, argb, big ? 2 : 1);
+        }
+
+        void text(Component text, int x, int y, int argb, float scale) {
             PoseStack pose = graphics.pose();
             pose.pushPose();
             pose.translate(x, y, 0);
-            if (big)
-                pose.scale(2, 2, 1);
+            pose.scale(scale, scale, 1);
             graphics.drawString(font, text, 0, 0, argb, false);
             pose.popPose();
         }

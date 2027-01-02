@@ -56,11 +56,11 @@ public class UmaSkillRegistry {
                     .sound(SoundEvents.PLAYER_BURP)));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> SERENE = SKILLS.register("serene",
-            () -> new UmaSkill(new UmaSkill.Builder().level(1).upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "steel_will")).type(SkillType.HEAL).actionPoint(300).requiredWisdom(2)
+            () -> new UmaSkill(new UmaSkill.Builder().level(1).upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "steel_will")).type(SkillType.HEAL).actionPoint(350).requiredWisdom(2)
                     .sound(SoundEvents.EXPERIENCE_ORB_PICKUP)));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> STEEL_WILL = SKILLS.register("steel_will",
-            () -> new UmaSkill(new UmaSkill.Builder().level(2).type(SkillType.HEAL).actionPoint(1200).requiredWisdom(8).nonInheritable()));
+            () -> new UmaSkill(new UmaSkill.Builder().level(2).type(SkillType.HEAL).actionPoint(650).requiredWisdom(8).nonInheritable()));
 
     public static final DeferredHolder<UmaSkill, UmaSkill> MOUNTAIN_CLIMBER = SKILLS.register("mountain_climber",
             () -> new PassiveSkill(new UmaSkill.Builder().upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "mountaintop")).level(1).requiredWisdom(2)));
@@ -99,6 +99,38 @@ public class UmaSkillRegistry {
     public static final DeferredHolder<UmaSkill, UmaSkill> BEELINE_BURST = SKILLS.register("beeline_burst",
             () -> new UmaSkill(new UmaSkill.Builder().level(2).requiredWisdom(4).actionPoint(750).type(SkillType.BUFF)));
 
+    /** Corners, one line for each running style, and one for whoever is behind in a long race. */
+    public static final DeferredHolder<UmaSkill, UmaSkill> CORNER_ADEPT = SKILLS.register("corner_adept",
+            () -> new UmaSkill(new UmaSkill.Builder().level(1).requiredWisdom(6).actionPoint(400).type(SkillType.BUFF)
+                    .upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "professor_of_curvature"))));
+    public static final DeferredHolder<UmaSkill, UmaSkill> PROFESSOR_OF_CURVATURE = SKILLS.register("professor_of_curvature",
+            () -> new UmaSkill(new UmaSkill.Builder().level(2).requiredWisdom(8).actionPoint(750).type(SkillType.BUFF)));
+    public static final DeferredHolder<UmaSkill, UmaSkill> EARLY_LEAD = SKILLS.register("early_lead",
+            () -> new UmaSkill(new UmaSkill.Builder().level(1).requiredWisdom(2).actionPoint(300).type(SkillType.BUFF)
+                    .upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "taking_the_lead"))));
+    public static final DeferredHolder<UmaSkill, UmaSkill> TAKING_THE_LEAD = SKILLS.register("taking_the_lead",
+            () -> new UmaSkill(new UmaSkill.Builder().level(2).requiredWisdom(4).actionPoint(500).type(SkillType.BUFF)));
+    public static final DeferredHolder<UmaSkill, UmaSkill> PREPARED_TO_PASS = SKILLS.register("prepared_to_pass",
+            () -> new UmaSkill(new UmaSkill.Builder().level(1).requiredWisdom(4).actionPoint(500).type(SkillType.BUFF)
+                    .upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "speed_star"))));
+    public static final DeferredHolder<UmaSkill, UmaSkill> SPEED_STAR = SKILLS.register("speed_star",
+            () -> new UmaSkill(new UmaSkill.Builder().level(2).requiredWisdom(6).actionPoint(900).type(SkillType.BUFF)));
+    public static final DeferredHolder<UmaSkill, UmaSkill> POSITION_PILFER = SKILLS.register("position_pilfer",
+            () -> new UmaSkill(new UmaSkill.Builder().level(1).requiredWisdom(2).actionPoint(400).type(SkillType.BUFF)
+                    .upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "fast_and_furious"))));
+    public static final DeferredHolder<UmaSkill, UmaSkill> FAST_AND_FURIOUS = SKILLS.register("fast_and_furious",
+            () -> new UmaSkill(new UmaSkill.Builder().level(2).requiredWisdom(4).actionPoint(700).type(SkillType.BUFF)));
+    public static final DeferredHolder<UmaSkill, UmaSkill> EARLY_START = SKILLS.register("early_start",
+            () -> new UmaSkill(new UmaSkill.Builder().level(1).requiredWisdom(2).actionPoint(350).type(SkillType.BUFF)
+                    .upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "daring_strike"))));
+    public static final DeferredHolder<UmaSkill, UmaSkill> DARING_STRIKE = SKILLS.register("daring_strike",
+            () -> new UmaSkill(new UmaSkill.Builder().level(2).requiredWisdom(4).actionPoint(650).type(SkillType.BUFF)));
+    public static final DeferredHolder<UmaSkill, UmaSkill> STAMINA_EATER = SKILLS.register("stamina_eater",
+            () -> new UmaSkill(new UmaSkill.Builder().level(1).requiredWisdom(6).actionPoint(600).type(SkillType.HINDER)
+                    .upperSkill(ResourceLocation.fromNamespaceAndPath(Umapyoi.MODID, "stamina_siphon"))));
+    public static final DeferredHolder<UmaSkill, UmaSkill> STAMINA_SIPHON = SKILLS.register("stamina_siphon",
+            () -> new UmaSkill(new UmaSkill.Builder().level(2).requiredWisdom(8).actionPoint(950).type(SkillType.HINDER)));
+
     public static final DeferredHolder<UmaSkill, UmaSkill> TOP_UMAMUSUME = SKILLS.register("top_umamusme",
             () -> new UmaSkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(1000).requiredWisdom(8).nonInheritable()));
 
@@ -119,7 +151,10 @@ public class UmaSkillRegistry {
     public static final DeferredHolder<UmaSkill, UmaSkill> BLUESHIFT = SKILLS.register("blueshift",
             () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.BUFF).actionPoint(1000).requiredWisdom(15).nonInheritable().notSold()));
     public static final DeferredHolder<UmaSkill, UmaSkill> REDSHIFT = SKILLS.register("redshift",
-            () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.HINDER).actionPoint(1200).requiredWisdom(15).nonInheritable().notSold()));
+            () -> new RaceOnlySkill(new UmaSkill.Builder().level(3).type(SkillType.HINDER).actionPoint(1050).requiredWisdom(15).nonInheritable().notSold()));
+    /** From a zodiac cup too. */
+    public static final DeferredHolder<UmaSkill, UmaSkill> NAME_OF_SIN = SKILLS.register("name_of_sin",
+            () -> new UmaSkill(new UmaSkill.Builder().level(3).type(SkillType.HEAL).actionPoint(2300).requiredWisdom(15).nonInheritable().notSold()));
     /** Evolved skills: an upper skill evolves into one at the skill learning table, with a strange carrot jewel. */
     public static final DeferredHolder<UmaSkill, UmaSkill> REQUIEM = SKILLS.register("requiem",
             () -> new UmaSkill(new UmaSkill.Builder().level(2).rarity(SkillRarity.EVOLVED).type(SkillType.HINDER).actionPoint(700).requiredWisdom(13)
@@ -137,4 +172,5 @@ public class UmaSkillRegistry {
     public static final DeferredHolder<UmaSkill, UmaSkill> MALACCLIMATIZATION = SKILLS.register("malacclimatization", WeakenSkill::new);
     public static final DeferredHolder<UmaSkill, UmaSkill> DECOMPENSATION = SKILLS.register("decompensation", WeakenSkill::new);
     public static final DeferredHolder<UmaSkill, UmaSkill> AMAZING_FAVOURITE = SKILLS.register("amazing_favourite", WeakenSkill::new);
+    public static final DeferredHolder<UmaSkill, UmaSkill> WHERE_AM_I = SKILLS.register("where_am_i", WeakenSkill::new);
 }

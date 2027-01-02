@@ -1,5 +1,9 @@
 package net.tracen.umapyoi.race.track;
 
+import java.util.List;
+
+import javax.annotation.Nullable;
+
 /**
  * A chute (new track system): an open line from its free end to where it runs into a loop, given as its reference
  * line (one block outside the inner rail, as loops). Its running surface spans offsets {@code -1} to
@@ -7,6 +11,9 @@ package net.tracen.umapyoi.race.track;
  * block is across and along it.
  */
 public final class OpenLine {
+    /** Where its sections begin, a straight up to the first; null if its bends say ({@link RouteTrack}). */
+    @Nullable
+    private final List<PathTrack.Mark> marks;
     /** Where a block is: how far along the line (blocks from its free end) and how far out from it (outer side positive). */
     public record Spot(double along, double offset, boolean beyondEnds) {
     }
@@ -20,6 +27,12 @@ public final class OpenLine {
 
     /** @param outerRight the surface lies to the right of the running direction */
     public OpenLine(String id, double[] xs, double[] zs, double width, boolean outerRight) {
+        this(id, xs, zs, width, outerRight, null);
+    }
+
+    /** With its sections as its file marks them. */
+    public OpenLine(String id, double[] xs, double[] zs, double width, boolean outerRight, @Nullable List<PathTrack.Mark> marks) {
+        this.marks = marks;
         this.id = id;
         this.xs = xs.clone();
         this.zs = zs.clone();
@@ -44,6 +57,11 @@ public final class OpenLine {
 
     public String id() {
         return id;
+    }
+
+    @Nullable
+    public List<PathTrack.Mark> marks() {
+        return marks;
     }
 
     public double width() {

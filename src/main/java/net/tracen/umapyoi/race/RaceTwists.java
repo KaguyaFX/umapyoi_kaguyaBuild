@@ -39,7 +39,7 @@ public record RaceTwists(List<Motivations> moods, boolean rareRivals, Set<SkillT
             Codec.BOOL.optionalFieldOf("gifted_rivals", false).forGetter(RaceTwists::giftedRivals)
     ).apply(instance, RaceTwists::new));
 
-    /** Grades on top of a runner's own surface and distance aptitudes. */
+    /** Of the grades on top of a runner's aptitudes, those these conditions add ({@link RaceSetup#aptitudeShift}). */
     int aptitudeShift(boolean rival) {
         return rival && giftedRivals ? 1 : -aptitudeDrop;
     }

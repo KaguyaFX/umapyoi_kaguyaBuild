@@ -35,11 +35,11 @@ public class BorealisSupport extends TrainingSupport {
         switch (AcupuncturistEventTypes.getRandomType(rand)) {
             case STATUS ->{
                 soul.update(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaDataBasicStatus.DEFAULT_MAX_STATUS, maxProperty -> new UmaDataBasicStatus(
-                        Math.min(39, maxProperty.speed() + 1),
-                        Math.min(39, maxProperty.stamina() + 1),
-                        Math.min(39, maxProperty.strength() + 1),
-                        Math.min(39, maxProperty.guts() + 1),
-                        Math.min(39, maxProperty.wisdom() + 1)
+                        Math.min(UmaSoulUtils.MAX_PROPERTY, maxProperty.speed() + 1),
+                        Math.min(UmaSoulUtils.MAX_PROPERTY, maxProperty.stamina() + 1),
+                        Math.min(UmaSoulUtils.MAX_PROPERTY, maxProperty.strength() + 1),
+                        Math.min(UmaSoulUtils.MAX_PROPERTY, maxProperty.guts() + 1),
+                        Math.min(UmaSoulUtils.MAX_PROPERTY, maxProperty.wisdom() + 1)
                 ));
                 UmaDataBasicStatus maxProperty = soul.getOrDefault(DataComponentsTypeRegistry.UMADATA_MAX_BASIC_STATUS, UmaDataBasicStatus.DEFAULT_MAX_STATUS);
                 soul.update(DataComponentsTypeRegistry.UMADATA_BASIC_STATUS, UmaDataBasicStatus.DEFAULT_STATUS, basicProp -> new UmaDataBasicStatus(
